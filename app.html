@@ -9,63 +9,476 @@
     <link rel="stylesheet" href="style.css">
 
     <style>
+        :root {
+            --bg-main: #05080c;
+            --bg-card: #0b121c;
+            --bg-input: #070c13;
+            --border-subtle: #1b2636;
+            --cyan: #38bdf8;
+            --cyan-glow: rgba(56, 189, 248, 0.22);
+            --text-main: #f1f5f9;
+            --muted: #94a3b8;
+            --red: #f87171;
+            --green: #4ade80;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 16px 96px;
+            background: radial-gradient(circle at top center, #0c1929 0%, var(--bg-main) 55%);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            min-height: 100vh;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
         /* Force pages to show/hide properly */
-        .page-view { display: none !important; }
+        .page-view { display: none !important; animation: fadeIn 0.22s ease-out; }
         .page-view.active { display: block !important; }
-        
-        /* Style the links to look like buttons */
-        .btn-link { display:block; text-align:center; width:100%; margin-top:10px; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; box-sizing:border-box; font-family:inherit; font-size:14px; cursor:pointer; background:transparent; }
-        .btn-link-cyan { color:#38bdf8; border:1px solid #38bdf8; }
-        .btn-link-gray { color:#94a3b8; border:1px solid #94a3b8; }
-        
-        .crypto-intro,.crypto-small{color:#94a3b8;font-size:12px;line-height:1.6}
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Headers */
+        .header-text {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+        .header-text h1 {
+            margin: 0 0 6px;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 30%, var(--cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-text p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .full-page-header {
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            color: var(--text-main);
+            padding: 18px 0 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Cards & Containers */
+        .task-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 22px !important;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 11px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
+        }
+        input::placeholder {
+            color: #475569;
+        }
+
+        /* Buttons */
+        .full-action-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: #03111c;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px var(--cyan-glow);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .full-action-btn:active {
+            transform: scale(0.98);
+            filter: brightness(0.95);
+        }
+
+        .prompt-btn-cancel {
+            padding: 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(15, 23, 42, 0.7);
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-link {
+            display: block;
+            text-align: center;
+            width: 100%;
+            margin-top: 12px;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-family: inherit;
+            font-size: 13px;
+            cursor: pointer;
+            background: rgba(56, 189, 248, 0.05);
+            transition: background 0.2s;
+        }
+        .btn-link-cyan { color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.45); }
+        .btn-link-cyan:hover { background: rgba(56, 189, 248, 0.12); }
+        .btn-link-gray { color: var(--muted); border: 1px solid var(--border-subtle); background: transparent; }
+
+        /* Balance Hero Card */
+        .balance-card {
+            position: relative;
+            background: linear-gradient(145deg, #0f2338 0%, #091320 65%, #070d16 100%);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 16px 36px rgba(2, 132, 199, 0.16);
+            overflow: hidden;
+        }
+        .balance-dot {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+        .balance-label {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--cyan);
+            margin-bottom: 8px;
+        }
+        .balance-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .balance-value {
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+        .balance-token {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        .start-mining-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--cyan);
+            font-weight: 800;
+            font-size: 13px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+        }
+
+        /* Service Grid */
+        .interactive-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .action-tile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 16px 14px;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+        .action-tile:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            transform: translateY(-2px);
+        }
+        .action-tile-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        .action-tile-title {
+            font-size: 14px;
+            font-weight: 800;
+        }
+        .action-tile-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Wallet Asset List */
+        .wallet-asset-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .wallet-asset-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 15px;
+            padding: 13px 14px;
+            color: var(--text-main);
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            transition: border-color 0.2s, transform 0.15s, background 0.2s;
+        }
+        .wallet-asset-row:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+            background: rgba(56, 189, 248, 0.05);
+            transform: translateY(-1px);
+        }
+        .wallet-asset-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .wallet-logo-wrap {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #111a26;
+            border: 1px solid #223248;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .wallet-logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .wallet-logo-fallback {
+            font-size: 14px;
+            font-weight: 900;
+        }
+        .wallet-symbol-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .wallet-symbol {
+            font-size: 14px;
+            font-weight: 900;
+        }
+        .wallet-chain-pill {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--cyan);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .wallet-asset-name {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .wallet-asset-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .wallet-balance-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+        .wallet-price-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Crypto & Profile Styles */
+        .crypto-intro,.crypto-small{color:var(--muted);font-size:12px;line-height:1.6;margin-top:4px}
         .crypto-price-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px}
         .crypto-price-header h3{font-size:15px;margin:0}
-        .crypto-refresh{font-size:11px;color:#38bdf8}
+        .crypto-refresh{font-size:11px;color:var(--cyan);cursor:pointer;background:none;border:none;font-family:inherit;padding:0}
         .crypto-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
-        .crypto-card{background:#0a1018;border:1px solid #1b2636;border-radius:13px;padding:13px 10px;color:#f1f5f9;text-align:left;min-width:0;cursor:pointer}
-        .crypto-card.selected{border:1px solid #38bdf8;background:rgba(56,189,248,.09)}
+        .crypto-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:14px;padding:13px 11px;color:var(--text-main);text-align:left;min-width:0;cursor:pointer;transition:all 0.2s}
+        .crypto-card.selected{border:1px solid var(--cyan);background:rgba(56,189,248,.1);box-shadow:0 0 0 1px rgba(56,189,248,.25)}
         .crypto-card-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
-        .crypto-logo{width:32px;height:32px;border-radius:50%;object-fit:contain;background:#111a26;flex-shrink:0}
+        .crypto-logo{width:32px;height:32px;border-radius:50%;object-fit:cover;background:#111a26;flex-shrink:0}
         .crypto-symbol{font-size:14px;font-weight:900}
-        .crypto-name{color:#94a3b8;font-size:10px;margin-top:2px}
+        .crypto-name{color:var(--muted);font-size:10px;margin-top:2px}
         .crypto-price{font-size:13px;font-weight:800;overflow-wrap:anywhere}
-        .crypto-price-label{font-size:10px;color:#94a3b8;margin-top:4px}
-        .crypto-selected-panel,.crypto-estimate{background:#0a1018;border:1px solid #1b2636;border-radius:15px;padding:16px;margin:15px 0}
+        .crypto-price-label{font-size:10px;color:var(--muted);margin-top:4px}
+        .crypto-selected-panel,.crypto-estimate{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:16px;margin:15px 0}
         .crypto-selected-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-        .crypto-selected-top img{width:43px;height:43px;border-radius:50%;object-fit:contain;background:#111a26}
+        .crypto-selected-top img{width:43px;height:43px;border-radius:50%;object-fit:cover;background:#111a26}
         .crypto-selected-name{font-size:16px;font-weight:900}
-        .crypto-selected-network{color:#94a3b8;font-size:12px;margin-top:3px}
-        .crypto-market-price{color:#38bdf8;font-size:14px;font-weight:800}
+        .crypto-selected-network{color:var(--muted);font-size:12px;margin-top:3px}
+        .crypto-market-price{color:var(--cyan);font-size:15px;font-weight:800;margin-top:3px}
         .crypto-note{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);border-radius:11px;padding:12px;color:#cbd5e1;font-size:12px;line-height:1.6;margin:14px 0}
         .crypto-warning{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);border-radius:11px;padding:12px;color:#fde68a;font-size:12px;line-height:1.6;margin:14px 0}
-        .crypto-estimate{display:none;border-color:#38bdf8}
+        .crypto-estimate{display:none;border-color:var(--cyan)}
         .crypto-estimate-row{display:flex;justify-content:space-between;gap:12px;margin:9px 0;font-size:13px}
         .crypto-estimate-row strong{text-align:right;overflow-wrap:anywhere}
-        .crypto-estimate-total{color:#38bdf8;font-size:18px;font-weight:900}
+        .crypto-estimate-total{color:var(--cyan);font-size:18px;font-weight:900}
         .crypto-address{word-break:break-all}
-        .profile-section{background:#0a1018;border:1px solid #1b2636;border-radius:14px;padding:17px;margin-top:14px}
-        .profile-section h3{margin:0 0 12px}
-        .profile-section p{font-size:12px;color:#94a3b8;line-height:1.6}
+
+        /* Profile */
+        .profile-header-card {
+            background: linear-gradient(145deg, #0d1a2a, var(--bg-card));
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            padding: 22px;
+            text-align: center;
+        }
+        .profile-avatar {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .profile-name { font-size: 18px; font-weight: 800; }
+        .profile-username { font-size: 13px; color: var(--cyan); margin-top: 3px; }
+        .profile-section{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:18px;margin-top:14px}
+        .profile-section h3{margin:0 0 12px;font-size:15px}
+        .profile-section p{font-size:12px;color:var(--muted);line-height:1.6}
         .profile-status{font-size:12px;margin-top:10px;line-height:1.5}
-        .profile-readonly{background:#080d14;border:1px solid #1b2636;border-radius:9px;padding:12px;color:#94a3b8;overflow-wrap:anywhere}
+        .profile-readonly{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
         .profile-copy-row{display:flex;gap:8px;align-items:center}
         .profile-copy-row .profile-readonly{flex:1}
-        .profile-mini-btn{background:#0d1c29;color:#38bdf8;border:1px solid #24506b;border-radius:9px;padding:10px}
-        .profile-link{display:block;color:#38bdf8;padding:12px 0;border-bottom:1px solid #1b2636;text-decoration:none;font-size:13px}
+        .profile-mini-btn{background:#0d1c29;color:var(--cyan);border:1px solid #24506b;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+        .profile-link{display:block;color:var(--cyan);padding:12px 0;border-bottom:1px solid var(--border-subtle);text-decoration:none;font-size:13px}
         .profile-link:last-child{border-bottom:0}
+        .profile-menu-item{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);border-radius:14px;padding:14px 16px;cursor:pointer}
+        .profile-menu-left{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
         .pin-entry{letter-spacing:7px;text-align:center;font-size:20px}
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            grid-template-columns: repeat(4, 1fr);
+            background: rgba(8, 13, 21, 0.94);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border-subtle);
+            padding: 8px 6px 12px;
+            z-index: 100;
+        }
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 0;
+            transition: color 0.2s;
+        }
+        .nav-item .nav-icon {
+            font-size: 18px;
+        }
+        .nav-item.active {
+            color: var(--cyan);
+        }
     </style>
 </head>
 <body>
 
 <!-- LOGIN -->
-<div id="auth-screen" class="page-view active" style="padding-top:50px;">
+<div id="auth-screen" class="page-view active" style="padding-top:42px;">
   <div class="header-text">
-    <h1 style="font-size:32px;">Welcome to StrimPay</h1>
+    <h1>Welcome to StrimPay</h1>
     <p>Log in to your crypto &amp; digital wallet.</p>
   </div>
-  <div class="task-card" style="padding:20px;">
+  <div class="task-card">
     <div class="form-group">
       <label>Email Address</label>
       <input type="email" id="login-email" placeholder="Enter your email" autocomplete="email">
@@ -74,21 +487,21 @@
       <label>Password</label>
       <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
     </div>
-    <button class="full-action-btn" style="margin-top:10px;" onclick="doLogin()">LOG IN</button>
+    <button class="full-action-btn" style="margin-top:8px;" onclick="doLogin()">LOG IN</button>
     
     <button type="button" class="btn-link btn-link-cyan" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
     
-    <p id="login-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
+    <p id="login-status" style="text-align:center;font-size:13px;font-weight:bold;color:yellow;margin-top:14px;" aria-live="polite"></p>
   </div>
 </div>
 
 <!-- REGISTRATION -->
-<div id="register-screen" class="page-view" style="padding-top:50px;">
+<div id="register-screen" class="page-view" style="padding-top:34px;">
   <div class="header-text">
-    <h1 style="font-size:32px;">Create Account</h1>
+    <h1>Create Account</h1>
     <p>Join StrimPay and manage crypto, airtime &amp; data.</p>
   </div>
-  <div class="task-card" style="padding:20px;">
+  <div class="task-card">
     <div class="form-group"><label>First Name</label><input type="text" id="reg-first-name" placeholder="First name" autocomplete="given-name"></div>
     <div class="form-group"><label>Last Name</label><input type="text" id="reg-last-name" placeholder="Last name" autocomplete="family-name"></div>
     <div class="form-group">
@@ -104,61 +517,71 @@
     <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="reg-pin" maxlength="4" inputmode="numeric" placeholder="Create 4-digit PIN" autocomplete="new-password"></div>
     <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Create password" autocomplete="new-password"></div>
     <div class="form-group"><label>Confirm Password</label><input type="password" id="reg-confirm-password" placeholder="Confirm password" autocomplete="new-password"></div>
-    <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;">
-      <input type="checkbox" id="reg-terms" style="width:18px;height:18px;min-width:18px;margin-top:3px;">
-      <label for="reg-terms" style="font-size:13px;line-height:1.5;">I agree to StrimPay's <a href="#" onclick="showAppLegal('terms-screen');return false;" style="color:var(--cyan);">Terms &amp; Conditions</a> and Privacy Policy.</label>
+    <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;margin-top:6px;">
+      <input type="checkbox" id="reg-terms" style="width:18px;height:18px;min-width:18px;margin-top:2px;accent-color:#38bdf8;">
+      <label for="reg-terms" style="font-size:12.5px;line-height:1.5;font-weight:400;margin:0;">I agree to StrimPay's <a href="#" onclick="showAppLegal('terms-screen');return false;" style="color:var(--cyan);">Terms &amp; Conditions</a> and Privacy Policy.</label>
     </div>
     <button class="full-action-btn" onclick="doSignup()">CREATE ACCOUNT</button>
     
     <button type="button" class="btn-link btn-link-gray" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
     
-    <p id="reg-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
+    <p id="reg-status" style="text-align:center;font-size:13px;font-weight:bold;color:yellow;margin-top:14px;" aria-live="polite"></p>
   </div>
 </div>
 
 <!-- TERMS -->
-<div id="terms-screen" class="page-view" style="padding-top:50px;">
+<div id="terms-screen" class="page-view" style="padding-top:34px;">
   <div class="header-text"><h1>Terms &amp; Conditions</h1><p>StrimPay Wallet</p></div>
-  <div class="task-card" style="padding:20px;">
-    <h3>Account Registration</h3><p>Users must provide accurate registration information and protect their account credentials.</p>
-    <h3>Account Security</h3><p>Keep your password and Transaction PIN confidential. Never share them with another person.</p>
-    <h3>Transactions</h3><p>Always verify transaction details and external wallet addresses before confirming a transaction.</p>
-    <h3>Privacy</h3><p>Personal information is handled according to StrimPay's Privacy Policy.</p>
-    <button class="full-action-btn" onclick="returnFromTerms()">BACK</button>
+  <div class="task-card">
+    <h3 style="margin-top:0;font-size:15px;">Account Registration</h3><p class="crypto-small">Users must provide accurate registration information and protect their account credentials.</p>
+    <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Keep your password and Transaction PIN confidential. Never share them with another person.</p>
+    <h3 style="font-size:15px;">Transactions</h3><p class="crypto-small">Always verify transaction details and external wallet addresses before confirming a transaction.</p>
+    <h3 style="font-size:15px;">Privacy</h3><p class="crypto-small">Personal information is handled according to StrimPay's Privacy Policy.</p>
+    <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
   </div>
 </div>
 
 <!-- PRIVACY -->
-<div id="privacy-screen" class="page-view" style="padding-top:50px;">
+<div id="privacy-screen" class="page-view" style="padding-top:34px;">
   <div class="header-text"><h1>Privacy Policy</h1><p>StrimPay Wallet</p></div>
-  <div class="task-card" style="padding:20px;">
-    <h3>Information</h3><p>StrimPay may process account information such as your name and email to provide wallet services.</p>
-    <h3>Account Security</h3><p>Your password and Transaction PIN should remain private. Transaction PIN verification must be handled by a secure backend service.</p>
-    <h3>External Wallets</h3><p>When you request a crypto purchase, the destination wallet address you provide is needed to arrange delivery.</p>
-    <button class="full-action-btn" onclick="returnFromTerms()">BACK</button>
+  <div class="task-card">
+    <h3 style="margin-top:0;font-size:15px;">Information</h3><p class="crypto-small">StrimPay may process account information such as your name and email to provide wallet services.</p>
+    <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Your password and Transaction PIN should remain private. Transaction PIN verification must be handled by a secure backend service.</p>
+    <h3 style="font-size:15px;">External Wallets</h3><p class="crypto-small">When you request a crypto purchase, the destination wallet address you provide is needed to arrange delivery.</p>
+    <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
   </div>
 </div>
 
 <!-- MAIN APP -->
-<div class="app" id="main-app" style="display:none;">
+<div class="app" id="main-app" style="display:none;padding-top:18px;">
   <main class="page-view active" id="home-screen">
-    <div class="header-text">
-      <h1>StrimPay Wallet</h1>
+    <div class="header-text" style="text-align:left;margin-bottom:16px;">
+      <h1 style="font-size:24px;">StrimPay Wallet</h1>
       <p id="user-email-display">Welcome back!</p>
     </div>
     <div class="balance-card">
       <div class="balance-dot"></div>
       <div class="balance-label">TOTAL BALANCE</div>
       <div class="balance-row"><div class="balance-value" id="naira-balance">0.00</div><div class="balance-token">NGN</div></div>
-      <button class="start-mining-btn" style="margin-top:15px;" onclick="showScreen('deposit-screen')">+ ADD MONEY</button>
+      <button class="start-mining-btn" style="margin-top:16px;" onclick="showScreen('deposit-screen')">+ ADD MONEY</button>
     </div>
-    <div class="full-page-header" style="margin-top:25px;">⚡ SERVICES</div>
+    <div class="full-page-header" style="margin-top:14px;">⚡ SERVICES</div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('buy-screen')"><div class="action-tile-icon">₿</div><div><div class="action-tile-title">Buy Crypto</div><div class="action-tile-sub">7 crypto options</div></div></button>
+      <button class="action-tile" onclick="showScreen('wallet-screen')"><div class="action-tile-icon">💼</div><div><div class="action-tile-title">My Wallet</div><div class="action-tile-sub">7 supported coins</div></div></button>
       <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon">📱</div><div><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo</div></div></button>
       <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon">🌐</div><div><div class="action-tile-title">Data</div><div class="action-tile-sub">SME &amp; Corporate</div></div></button>
       <button class="action-tile" onclick="showScreen('history-screen')"><div class="action-tile-icon">🧾</div><div><div class="action-tile-title">History</div><div class="action-tile-sub">View receipts</div></div></button>
     </div>
+  </main>
+
+  <!-- WALLET ASSETS SCREEN -->
+  <main class="page-view" id="wallet-screen">
+    <div class="crypto-price-header" style="margin-top:6px;">
+      <div class="full-page-header" style="padding:0;">💼 WALLET</div>
+      <button type="button" class="crypto-refresh" id="wallet-refresh-status" onclick="loadCryptoPrices()">Refresh prices</button>
+    </div>
+    <p class="crypto-intro">Tap any supported coin or network to buy or view live NGN pricing.</p>
+    <div class="wallet-asset-list" id="wallet-asset-list"></div>
   </main>
 
   <main class="page-view" id="buy-screen">
@@ -199,36 +622,48 @@
       <p id="crypto-authorization-status" class="profile-status" aria-live="polite"></p>
     </div>
     <p id="crypto-status" style="text-align:center;font-size:13px;margin-top:12px;" aria-live="polite"></p>
-    <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    <button onclick="showScreen('wallet-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">BACK TO WALLET</button>
   </main>
 
   <main class="page-view" id="airtime-screen">
     <div class="full-page-header">📱 BUY AIRTIME</div>
-    <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option></select></div>
-    <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
-    <div class="form-group"><label>Amount (₦)</label><input type="number" placeholder="e.g. 500"></div>
-    <button class="full-action-btn" onclick="showBackendNotice('Airtime purchase')">BUY AIRTIME</button>
-    <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    <div class="task-card">
+      <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
+      <div class="form-group"><label>Amount (₦)</label><input type="number" placeholder="e.g. 500"></div>
+      <button class="full-action-btn" onclick="showBackendNotice('Airtime purchase')">BUY AIRTIME</button>
+      <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    </div>
   </main>
 
   <main class="page-view" id="data-screen">
     <div class="full-page-header">🌐 BUY DATA</div>
-    <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option></select></div>
-    <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
-    <div class="form-group"><label>Plan</label><select><option>1GB - ₦300</option><option>2GB - ₦600</option></select></div>
-    <button class="full-action-btn" onclick="showBackendNotice('Data purchase')">BUY DATA</button>
-    <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    <div class="task-card">
+      <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
+      <div class="form-group"><label>Plan</label><select><option>1GB - ₦300</option><option>2GB - ₦600</option><option>5GB - ₦1,400</option></select></div>
+      <button class="full-action-btn" onclick="showBackendNotice('Data purchase')">BUY DATA</button>
+      <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    </div>
   </main>
 
   <main class="page-view" id="deposit-screen">
     <div class="full-page-header">💰 FUND WALLET</div>
-    <div class="task-card" style="padding:20px;"><p style="color:var(--muted);font-size:12px;">Deposit account details</p><p style="font-weight:900;font-size:16px;color:var(--cyan);">Not connected yet</p><p class="crypto-small">Connect a payment provider before accepting deposits.</p></div>
-    <button onclick="showScreen('home-screen')" class="full-action-btn">BACK TO HOME</button>
+    <div class="task-card">
+      <p style="color:var(--muted);font-size:12px;margin-top:0;">Deposit account details</p>
+      <p style="font-weight:900;font-size:16px;color:var(--cyan);">Not connected yet</p>
+      <p class="crypto-small">Connect a payment provider before accepting deposits.</p>
+      <button onclick="showScreen('home-screen')" class="full-action-btn" style="margin-top:14px;">BACK TO HOME</button>
+    </div>
   </main>
 
   <main class="page-view" id="history-screen">
     <div class="full-page-header">🕒 HISTORY</div>
-    <div class="task-card" style="padding:30px;text-align:center;"><div style="font-weight:900;">No Transactions Yet</div></div>
+    <div class="task-card" style="padding:36px 20px !important;text-align:center;">
+      <div style="font-size:28px;margin-bottom:8px;">🧾</div>
+      <div style="font-weight:800;font-size:15px;">No Transactions Yet</div>
+      <p class="crypto-small">Your crypto, airtime, and data receipts will appear here.</p>
+    </div>
   </main>
 
   <main class="page-view" id="profile-screen">
@@ -274,7 +709,7 @@
       <a href="#" class="profile-link" onclick="showAppLegal('privacy-screen');return false;">Privacy Policy</a>
       <div class="profile-link" style="color:#94a3b8;">Customer Support — Contact details will be added before launch.</div>
     </div>
-    <div class="profile-menu-item" onclick="handleLogout()" style="border-color:rgba(248,113,113,.3);margin-top:15px;">
+    <div class="profile-menu-item" onclick="handleLogout()" style="margin-top:15px;">
       <div class="profile-menu-left"><span class="profile-menu-icon">🚪</span><span class="profile-menu-title" style="color:var(--red);">Log Out</span></div>
     </div>
   </main>
@@ -282,7 +717,7 @@
 
 <nav class="bottom-nav" id="bottom-nav" style="display:none;">
   <button class="nav-item active" onclick="showScreen('home-screen',this)"><span class="nav-icon">🏠</span>Home</button>
-  <button class="nav-item" onclick="showScreen('airtime-screen',this)"><span class="nav-icon">📱</span>Airtime</button>
+  <button class="nav-item" onclick="showScreen('wallet-screen',this)"><span class="nav-icon">💼</span>Wallet</button>
   <button class="nav-item" onclick="showScreen('history-screen',this)"><span class="nav-icon">🕒</span>History</button>
   <button class="nav-item" onclick="showScreen('profile-screen',this)"><span class="nav-icon">👤</span>Profile</button>
 </nav>
@@ -295,18 +730,182 @@ let selectedCrypto = "usdt";
 let cryptoPrices = {};
 let cryptoPricesUpdatedAt = null;
 
+// Requested Wallet Assets: USDT, ETH BASE, BNB, TRX, TON, SOL, PI
 const CRYPTO_ASSETS = {
-  usdt:{id:"tether",symbol:"USDT",name:"Tether",logo:"https://assets.coingecko.com/coins/images/325/large/Tether.png",networks:["TRC20","BEP20","TON","ARBITRUM"],defaultNetwork:"TRC20"},
-  bnb:{id:"binancecoin",symbol:"BNB",name:"BNB",logo:"https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png",networks:["BEP20"],defaultNetwork:"BEP20"},
-  trx:{id:"tron",symbol:"TRX",name:"TRON",logo:"https://assets.coingecko.com/coins/images/1094/large/tron-logo.png",networks:["TRC20"],defaultNetwork:"TRC20"},
-  ton:{id:"the-open-network",symbol:"TON",name:"Toncoin",logo:"https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png",networks:["TON"],defaultNetwork:"TON"},
-  arb:{id:"arbitrum",symbol:"ARB",name:"Arbitrum",logo:"https://assets.coingecko.com/coins/images/16547/large/arb.jpg",networks:["ARBITRUM"],defaultNetwork:"ARBITRUM"},
-  eth:{id:"ethereum",symbol:"ETH",name:"Ethereum",logo:"https://assets.coingecko.com/coins/images/279/large/ethereum.png",networks:["ARBITRUM"],defaultNetwork:"ARBITRUM"},
-  pi:{id:"pi-network",symbol:"PI",name:"Pi Network",logo:"https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg",networks:["PI"],defaultNetwork:"PI"}
+  usdt: {
+    id: "tether",
+    symbol: "USDT",
+    name: "Tether",
+    badge: "TRC20 / BEP20",
+    color: "#26a17b",
+    logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",
+    networks: ["TRC20", "BEP20", "TON", "ARBITRUM"],
+    defaultNetwork: "TRC20"
+  },
+  eth_base: {
+    id: "ethereum",
+    symbol: "ETH BASE",
+    name: "Ethereum on Base",
+    badge: "BASE",
+    color: "#0052ff",
+    logo: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
+    networks: ["BASE"],
+    defaultNetwork: "BASE"
+  },
+  bnb: {
+    id: "binancecoin",
+    symbol: "BNB",
+    name: "BNB Chain",
+    badge: "BEP20",
+    color: "#f3ba2f",
+    logo: "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png",
+    networks: ["BEP20"],
+    defaultNetwork: "BEP20"
+  },
+  trx: {
+    id: "tron",
+    symbol: "TRX",
+    name: "TRON",
+    badge: "TRC20",
+    color: "#ef4444",
+    logo: "https://assets.coingecko.com/coins/images/1094/large/tron-logo.png",
+    networks: ["TRC20"],
+    defaultNetwork: "TRC20"
+  },
+  ton: {
+    id: "the-open-network",
+    symbol: "TON",
+    name: "Toncoin",
+    badge: "TON",
+    color: "#0088cc",
+    logo: "https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png",
+    networks: ["TON"],
+    defaultNetwork: "TON"
+  },
+  sol: {
+    id: "solana",
+    symbol: "SOL",
+    name: "Solana",
+    badge: "SOLANA",
+    color: "#9945ff",
+    logo: "https://assets.coingecko.com/coins/images/4128/large/solana.png",
+    networks: ["SOLANA"],
+    defaultNetwork: "SOLANA"
+  },
+  pi: {
+    id: "pi-network",
+    symbol: "PI",
+    name: "Pi Network",
+    badge: "PI MAINNET",
+    color: "#a855f7",
+    logo: "https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg",
+    networks: ["PI"],
+    defaultNetwork: "PI"
+  }
 };
 
-const NETWORK_NAMES = { TRC20:"TRON (TRC20)", BEP20:"BNB Smart Chain (BEP20)", TON:"TON Network", ARBITRUM:"Arbitrum One", PI:"Pi Mainnet" };
-const ADDRESS_PATTERNS = { TRC20:/^T[a-zA-Z0-9]{33}$/, BEP20:/^0x[a-fA-F0-9]{40}$/, ARBITRUM:/^0x[a-fA-F0-9]{40}$/, TON:/^(EQ|UQ)[a-zA-Z0-9_-]{46}$/, PI:/^G[a-zA-Z0-9]{55}$/ };
+const NETWORK_NAMES = {
+  TRC20: "TRON (TRC20)",
+  BEP20: "BNB Smart Chain (BEP20)",
+  BASE: "Base Mainnet",
+  TON: "TON Network",
+  ARBITRUM: "Arbitrum One",
+  SOLANA: "Solana Mainnet",
+  PI: "Pi Mainnet"
+};
+
+const ADDRESS_PATTERNS = {
+  TRC20: /^T[a-zA-Z0-9]{33}$/,
+  BEP20: /^0x[a-fA-F0-9]{40}$/,
+  BASE: /^0x[a-fA-F0-9]{40}$/,
+  ARBITRUM: /^0x[a-fA-F0-9]{40}$/,
+  TON: /^(EQ|UQ)[a-zA-Z0-9_-]{46}$/,
+  SOLANA: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
+  PI: /^G[a-zA-Z0-9]{55}$/
+};
+
+function createAssetLogoElement(asset, className = "wallet-logo-img") {
+  const wrap = document.createElement("div");
+  wrap.className = "wallet-logo-wrap";
+  wrap.style.background = `${asset.color}1f`;
+  wrap.style.borderColor = `${asset.color}55`;
+
+  const fallback = document.createElement("span");
+  fallback.className = "wallet-logo-fallback";
+  fallback.style.color = asset.color;
+  fallback.innerText = asset.symbol.slice(0, 2);
+  fallback.style.display = "none";
+
+  const img = document.createElement("img");
+  img.className = className;
+  img.src = asset.logo;
+  img.alt = asset.symbol + " logo";
+  img.onerror = () => {
+    img.style.display = "none";
+    fallback.style.display = "inline";
+  };
+
+  wrap.append(img, fallback);
+  return wrap;
+}
+
+function renderWalletAssets() {
+  const list = document.getElementById("wallet-asset-list");
+  if (!list) return;
+  list.innerHTML = "";
+
+  Object.entries(CRYPTO_ASSETS).forEach(([key, asset]) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "wallet-asset-row";
+    row.onclick = () => {
+      showScreen("buy-screen");
+      selectCrypto(key);
+    };
+
+    const left = document.createElement("div");
+    left.className = "wallet-asset-left";
+    const logoWrap = createAssetLogoElement(asset);
+
+    const info = document.createElement("div");
+    const symLine = document.createElement("div");
+    symLine.className = "wallet-symbol-line";
+
+    const sym = document.createElement("span");
+    sym.className = "wallet-symbol";
+    sym.innerText = asset.symbol;
+
+    const pill = document.createElement("span");
+    pill.className = "wallet-chain-pill";
+    pill.innerText = asset.badge;
+
+    symLine.append(sym, pill);
+
+    const name = document.createElement("div");
+    name.className = "wallet-asset-name";
+    name.innerText = asset.name;
+
+    info.append(symLine, name);
+    left.append(logoWrap, info);
+
+    const right = document.createElement("div");
+    right.className = "wallet-asset-right";
+
+    const bal = document.createElement("div");
+    bal.className = "wallet-balance-val";
+    bal.innerText = "0.00";
+
+    const price = document.createElement("div");
+    price.className = "wallet-price-sub";
+    price.id = "wallet-price-" + key;
+    const market = cryptoPrices[asset.id];
+    price.innerText = market ? formatNaira(market.priceNGN) : "Loading...";
+
+    right.append(bal, price);
+    row.append(left, right);
+    list.appendChild(row);
+  });
+}
 
 function setStatus(id,message,color="yellow"){
   const el=document.getElementById(id);
@@ -340,7 +939,6 @@ function showAuthPage(screenId){
   document.getElementById("main-app").style.display="none";
   document.getElementById("bottom-nav").style.display="none";
 
-  // Update URL without reloading the page
   try {
     const url = new URL(window.location);
     if (screenId === "register-screen") {
@@ -376,7 +974,10 @@ function returnFromTerms(){
 }
 
 function showScreen(screenId,navButton=null){
-  document.querySelectorAll("#main-app .page-view").forEach(screen=>screen.classList.remove("active"));
+  document.querySelectorAll("#main-app .page-view").forEach(screen=>{
+    screen.classList.remove("active");
+    screen.style.display="none";
+  });
   const target=document.getElementById(screenId);
   if(!target)return;
   target.style.display="block";
@@ -387,7 +988,8 @@ function showScreen(screenId,navButton=null){
     const match=Array.from(document.querySelectorAll(".nav-item")).find(button=>button.getAttribute("onclick")?.includes(screenId));
     if(match)match.classList.add("active");
   }
-  if(screenId==="buy-screen"&&!cryptoPricesUpdatedAt)loadCryptoPrices();
+  if((screenId==="buy-screen"||screenId==="wallet-screen")&&!cryptoPricesUpdatedAt)loadCryptoPrices();
+  if(screenId==="wallet-screen")renderWalletAssets();
   if(screenId==="profile-screen")refreshProfileFields();
 }
 
@@ -414,30 +1016,30 @@ function saveProfile() {
   if (!currentUser) return;
   const firstName = document.getElementById("profile-first-name").value.trim();
   const lastName = document.getElementById("profile-last-name").value.trim();
-  if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "red"); }
+  if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "var(--red)"); }
   
-  setStatus("profile-save-status", "Saving...", "#38bdf8");
+  setStatus("profile-save-status", "Saving...", "var(--cyan)");
   
   setTimeout(() => {
     currentUser.firstName = firstName;
     currentUser.lastName = lastName;
     localStorage.setItem("sp_user", JSON.stringify(currentUser));
     refreshProfileFields();
-    setStatus("profile-save-status", "Profile updated successfully!", "green");
+    setStatus("profile-save-status", "Profile updated successfully!", "var(--green)");
   }, 500);
 }
 
 async function copyReferralCode(){
   const code=currentUser?.username;
-  if(!code){setStatus("referral-status","Your username/referral code is not available.","red");return;}
+  if(!code){setStatus("referral-status","Your username/referral code is not available.","var(--red)");return;}
   try{
     if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(code);}
     else{
       const field=document.createElement("textarea");field.value=code;document.body.appendChild(field);field.select();
       document.execCommand("copy");field.remove();
     }
-    setStatus("referral-status","Referral code copied: "+code,"green");
-  }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","red");}
+    setStatus("referral-status","Referral code copied: "+code,"var(--green)");
+  }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","var(--red)");}
 }
 
 function createTransactionPin() {
@@ -448,24 +1050,24 @@ function createTransactionPin() {
 
   if (!/^\d{4}$/.test(pin)) {
     statusEl.innerText = "PIN must be exactly 4 digits.";
-    statusEl.style.color = "red";
+    statusEl.style.color = "var(--red)";
     return;
   }
 
   statusEl.innerText = "Saving PIN...";
-  statusEl.style.color = "#38bdf8";
+  statusEl.style.color = "var(--cyan)";
   document.getElementById("profile-pin").value = "";
 
   setTimeout(() => {
     statusEl.innerText = "PIN created successfully (Local Mock)";
-    statusEl.style.color = "lightgreen";
+    statusEl.style.color = "var(--green)";
   }, 800);
 }
 
 function changePassword(){
   document.getElementById("profile-new-password").value="";
   document.getElementById("profile-confirm-password").value="";
-  setStatus("password-status","Password changes are coming soon.","red");
+  setStatus("password-status","Password changes are coming soon.","var(--red)");
 }
 
 // -----------------------------------------------------
@@ -502,15 +1104,15 @@ function doSignup() {
   const password  = document.getElementById("reg-password").value;
   const confirm   = document.getElementById("reg-confirm-password").value;
 
-  if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) return setStatus("reg-status", "Please complete all required fields.", "red");
-  if (!/^[a-z0-9_]{3,20}$/.test(username)) return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "red");
-  if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus("reg-status", "Enter a valid email address.", "red");
-  if (!/^\d{4}$/.test(pin)) return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "red");
-  if (password.length < 8) return setStatus("reg-status", "Password must be at least 8 characters.", "red");
-  if (password !== confirm) return setStatus("reg-status", "Passwords do not match.", "red");
-  if (!document.getElementById("reg-terms").checked) return setStatus("reg-status", "Please accept the Terms & Conditions.", "red");
+  if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) return setStatus("reg-status", "Please complete all required fields.", "var(--red)");
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "var(--red)");
+  if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus("reg-status", "Enter a valid email address.", "var(--red)");
+  if (!/^\d{4}$/.test(pin)) return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "var(--red)");
+  if (password.length < 8) return setStatus("reg-status", "Password must be at least 8 characters.", "var(--red)");
+  if (password !== confirm) return setStatus("reg-status", "Passwords do not match.", "var(--red)");
+  if (!document.getElementById("reg-terms").checked) return setStatus("reg-status", "Please accept the Terms & Conditions.", "var(--red)");
 
-  setStatus("reg-status", "Creating your account...", "#38bdf8");
+  setStatus("reg-status", "Creating your account...", "var(--cyan)");
   
   setTimeout(() => {
     const mockUser = {
@@ -522,7 +1124,7 @@ function doSignup() {
     };
     
     localStorage.setItem("sp_user", JSON.stringify(mockUser));
-    setStatus("reg-status", "Account created successfully!", "green");
+    setStatus("reg-status", "Account created successfully!", "var(--green)");
     showMainApp(mockUser);
   }, 800);
 }
@@ -531,8 +1133,8 @@ function doLogin() {
   const email    = document.getElementById("login-email").value.trim().toLowerCase();
   const password = document.getElementById("login-password").value;
 
-  if (!email || !password) return setStatus("login-status", "Please enter your email and password.", "red");
-  setStatus("login-status", "Logging in...", "#38bdf8");
+  if (!email || !password) return setStatus("login-status", "Please enter your email and password.", "var(--red)");
+  setStatus("login-status", "Logging in...", "var(--cyan)");
 
   setTimeout(() => {
     const saved = localStorage.getItem("sp_user");
@@ -543,7 +1145,7 @@ function doLogin() {
     }
 
     localStorage.setItem("sp_user", JSON.stringify(userToLogin));
-    setStatus("login-status", "Success!", "green");
+    setStatus("login-status", "Success!", "var(--green)");
     showMainApp(userToLogin);
   }, 800);
 }
@@ -573,6 +1175,7 @@ function renderCryptoCards(){
     img.className="crypto-logo";
     img.src=asset.logo;
     img.alt=asset.symbol+" logo";
+    img.onerror = () => { img.style.display = "none"; };
     const details=document.createElement("div");
     const symbol=document.createElement("div");
     symbol.className="crypto-symbol";
@@ -596,7 +1199,9 @@ function renderCryptoCards(){
 
 async function loadCryptoPrices(){
   const status=document.getElementById("crypto-refresh-status");
+  const walletStatus=document.getElementById("wallet-refresh-status");
   if(status)status.innerText="Updating prices...";
+  if(walletStatus)walletStatus.innerText="Updating...";
   const ids=[...new Set(Object.values(CRYPTO_ASSETS).map(a=>a.id))].join(",");
   const url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=ngn&ids="+encodeURIComponent(ids)+"&order=market_cap_desc&per_page=100&page=1&sparkline=false";
   try{
@@ -614,18 +1219,25 @@ async function loadCryptoPrices(){
       const market=cryptoPrices[asset.id];
       const priceEl=document.getElementById("coin-price-"+key);
       if(priceEl)priceEl.innerText=market?formatNaira(market.priceNGN):"Unavailable";
-      if(market?.image)asset.logo=market.image;
+      const walletPriceEl=document.getElementById("wallet-price-"+key);
+      if(walletPriceEl)walletPriceEl.innerText=market?formatNaira(market.priceNGN):"Unavailable";
+      if(market?.image&&key!=="eth_base")asset.logo=market.image;
     });
     cryptoPricesUpdatedAt=new Date();
-    if(status)status.innerText="Updated "+cryptoPricesUpdatedAt.toLocaleTimeString();
+    const label="Updated "+cryptoPricesUpdatedAt.toLocaleTimeString();
+    if(status)status.innerText=label;
+    if(walletStatus)walletStatus.innerText=label;
     updateSelectedCryptoDisplay();
   }catch(error){
     console.error("Market data error:",error);
     if(status)status.innerText="Live prices unavailable";
+    if(walletStatus)walletStatus.innerText="Retry prices";
     Object.entries(CRYPTO_ASSETS).forEach(([key,asset])=>{
       if(!cryptoPrices[asset.id]){
         const el=document.getElementById("coin-price-"+key);
         if(el)el.innerText="Unavailable";
+        const wEl=document.getElementById("wallet-price-"+key);
+        if(wEl)wEl.innerText="Unavailable";
       }
     });
     updateSelectedCryptoDisplay();
@@ -659,7 +1271,11 @@ function updateSelectedCryptoDisplay(){
   const asset=CRYPTO_ASSETS[selectedCrypto];
   const market=cryptoPrices[asset.id];
   const logoEl = document.getElementById("selected-crypto-logo");
-  if(logoEl) logoEl.src=asset.logo;
+  if(logoEl) {
+    logoEl.style.display = "block";
+    logoEl.src=asset.logo;
+    logoEl.onerror = () => { logoEl.style.display = "none"; };
+  }
   const nameEl = document.getElementById("selected-crypto-name");
   if(nameEl) nameEl.innerText=asset.symbol+" — "+asset.name;
   const networkEl = document.getElementById("crypto-network");
@@ -705,15 +1321,15 @@ function previewCryptoPurchase(){
     document.getElementById("estimate-address").innerText=d.address;
     document.getElementById("crypto-estimate").style.display="block";
     document.getElementById("crypto-transaction-pin").value="";
-    setStatus("crypto-status","Review the details. Purchase authorization is not connected yet.","#38bdf8");
+    setStatus("crypto-status","Review the details. Purchase authorization is not connected yet.","var(--cyan)");
     setStatus("crypto-authorization-status","");
     document.getElementById("crypto-estimate").scrollIntoView({behavior:"smooth",block:"nearest"});
-  }catch(error){setStatus("crypto-status",error.message,"red");}
+  }catch(error){setStatus("crypto-status",error.message,"var(--red)");}
 }
 
 function authorizeCryptoPurchase(){
   document.getElementById("crypto-transaction-pin").value="";
-  setStatus("crypto-authorization-status","Secure PIN verification is unavailable until the new backend is connected.","red");
+  setStatus("crypto-authorization-status","Secure PIN verification is unavailable until the new backend is connected.","var(--red)");
 }
 
 // -----------------------------------------------------
@@ -721,6 +1337,7 @@ function authorizeCryptoPurchase(){
 // -----------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
   try {
+    renderWalletAssets();
     renderCryptoCards();
     selectCrypto("usdt");
   } catch(e) {
