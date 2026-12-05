@@ -118,7 +118,6 @@
     <p>Always verify transaction details and external wallet addresses before confirming a transaction.</p>
     <h3>Privacy</h3>
     <p>Personal information is handled according to StrimPay's Privacy Policy.</p>
-    <p style="color:var(--muted);font-size:12px;margin-top:15px;">These are introductory terms. Complete legal terms and a full Privacy Policy must be published before public launch.</p>
     <button class="full-action-btn" onclick="returnFromTerms()">BACK</button>
   </div>
 </div>
@@ -133,15 +132,12 @@
     <p>Your password and Transaction PIN should remain private. Transaction PIN verification must be handled by a secure backend service.</p>
     <h3>External Wallets</h3>
     <p>When you request a crypto purchase, the destination wallet address you provide is needed to arrange delivery.</p>
-    <h3>Important notice</h3>
-    <p>This is an introductory privacy summary, not a complete legal policy. A full policy must be published before public launch.</p>
     <button class="full-action-btn" onclick="returnFromTerms()">BACK</button>
   </div>
 </div>
 
 <!-- MAIN APP -->
 <div class="app" id="main-app" style="display:none;">
-  <!-- HOME -->
   <main class="page-view active" id="home-screen">
     <div class="header-text">
       <h1>StrimPay Wallet</h1>
@@ -162,7 +158,6 @@
     </div>
   </main>
 
-  <!-- BUY CRYPTO -->
   <main class="page-view" id="buy-screen">
     <div class="full-page-header">₿ BUY CRYPTO</div>
     <p class="crypto-intro">Buy small amounts of cryptocurrency with Naira and receive them at your external wallet. Minimum purchase: ₦1,500.</p>
@@ -192,22 +187,18 @@
       <div class="crypto-estimate-row"><span>Naira amount</span><strong id="estimate-naira">₦0.00</strong></div>
       <div class="crypto-estimate-row"><span>Estimated crypto</span><strong class="crypto-estimate-total" id="estimate-crypto">0</strong></div>
       <div class="crypto-estimate-row"><span>Receiving address</span><strong id="estimate-address" style="max-width:60%;"></strong></div>
-      <p class="crypto-small">This is an indicative market estimate. Provider rates, fees and network charges may change the final amount.</p>
       <div class="crypto-warning"><strong>Review carefully.</strong> Purchase authorization is unavailable until a secure backend and payment provider are connected.</div>
       <div class="form-group">
         <label>StrimPay Transaction PIN</label>
         <input type="password" id="crypto-transaction-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off">
-        <div class="crypto-small">Do not enter a real PIN while the secure backend is disconnected.</div>
       </div>
       <button type="button" class="full-action-btn" id="crypto-authorize-btn" onclick="authorizeCryptoPurchase()">VERIFY PIN &amp; REQUEST APPROVAL</button>
       <p id="crypto-authorization-status" class="profile-status" aria-live="polite"></p>
-      <div class="crypto-note"><strong>Provider status:</strong> Payment and crypto delivery provider integration is not connected yet. No payment will be taken and no cryptocurrency will be sent.</div>
     </div>
     <p id="crypto-status" style="text-align:center;font-size:13px;margin-top:12px;" aria-live="polite"></p>
     <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
   </main>
 
-  <!-- AIRTIME -->
   <main class="page-view" id="airtime-screen">
     <div class="full-page-header">📱 BUY AIRTIME</div>
     <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option></select></div>
@@ -217,7 +208,6 @@
     <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
   </main>
 
-  <!-- DATA -->
   <main class="page-view" id="data-screen">
     <div class="full-page-header">🌐 BUY DATA</div>
     <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option></select></div>
@@ -227,20 +217,17 @@
     <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
   </main>
 
-  <!-- DEPOSIT -->
   <main class="page-view" id="deposit-screen">
     <div class="full-page-header">💰 FUND WALLET</div>
     <div class="task-card" style="padding:20px;"><p style="color:var(--muted);font-size:12px;">Deposit account details</p><p style="font-weight:900;font-size:16px;color:var(--cyan);">Not connected yet</p><p class="crypto-small">Connect a payment provider before accepting deposits.</p></div>
     <button onclick="showScreen('home-screen')" class="full-action-btn">BACK TO HOME</button>
   </main>
 
-  <!-- HISTORY -->
   <main class="page-view" id="history-screen">
     <div class="full-page-header">🕒 HISTORY</div>
     <div class="task-card" style="padding:30px;text-align:center;"><div style="font-weight:900;">No Transactions Yet</div></div>
   </main>
 
-  <!-- PROFILE -->
   <main class="page-view" id="profile-screen">
     <div class="full-page-header">👤 MY PROFILE</div>
     <div class="profile-header-card">
@@ -290,7 +277,6 @@
   </main>
 </div>
 
-<!-- BOTTOM NAV -->
 <nav class="bottom-nav" id="bottom-nav" style="display:none;">
   <button class="nav-item active" onclick="showScreen('home-screen',this)"><span class="nav-icon">🏠</span>Home</button>
   <button class="nav-item" onclick="showScreen('airtime-screen',this)"><span class="nav-icon">📱</span>Airtime</button>
@@ -300,11 +286,17 @@
 
 <script>
 // ==========================================
-// INITIALIZE SUPABASE
+// INITIALIZE SUPABASE (WITH SAFETY CHECK)
 // ==========================================
-const SUPABASE_URL = "https://vduzsjywuhdwcpyytekq.supabase.co";
-const SUPABASE_KEY = "sb_publishable_wc6cG7C86M_ZN91VdgljIg_VpgpX47h";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabase;
+try {
+  const SUPABASE_URL = "https://vduzsjywuhdwcpyytekq.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_wc6cG7C86M_ZN91VdgljIg_VpgpX47h";
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+} catch (e) {
+  console.error("Supabase failed to load", e);
+  alert("Network error: Could not connect to the database. Please check your internet and refresh.");
+}
 
 let currentUser = null;
 let termsReturnScreen = "register-screen";
@@ -566,50 +558,27 @@ function refreshProfileFields(){
 async function fetchWalletBalance() {
   if (!currentUser) return;
   try {
-    const { data, error } = await supabase
-      .from('wallets')
-      .select('naira_balance')
-      .eq('user_id', currentUser.id)
-      .single();
-      
+    const { data, error } = await supabase.from('wallets').select('naira_balance').eq('user_id', currentUser.id).single();
     if (data && !error) {
       document.getElementById("naira-balance").innerText = Number(data.naira_balance).toLocaleString('en-NG', { minimumFractionDigits: 2 });
     }
-  } catch (err) {
-    console.error("Error fetching balance:", err);
-  }
+  } catch (err) { console.error("Error fetching balance:", err); }
 }
 
 async function saveProfile() {
   if (!currentUser) return;
-  
   const firstName = document.getElementById("profile-first-name").value.trim();
   const lastName = document.getElementById("profile-last-name").value.trim();
-  
-  if (!firstName || !lastName) {
-    return setStatus("profile-save-status", "First and last name are required.", "red");
-  }
-
+  if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "red"); }
   setStatus("profile-save-status", "Saving...", "#38bdf8");
-
   try {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ first_name: firstName, last_name: lastName })
-      .eq('id', currentUser.id);
-
+    const { error } = await supabase.from('profiles').update({ first_name: firstName, last_name: lastName }).eq('id', currentUser.id);
     if (error) throw error;
-
     currentUser.firstName = firstName;
     currentUser.lastName = lastName;
-    
     refreshProfileFields();
     setStatus("profile-save-status", "Profile updated successfully!", "green");
-    
-  } catch (err) {
-    console.error(err);
-    setStatus("profile-save-status", "Failed to update profile.", "red");
-  }
+  } catch (err) { setStatus("profile-save-status", "Failed to update profile.", "red"); }
 }
 
 async function copyReferralCode(){
@@ -625,20 +594,8 @@ async function copyReferralCode(){
   }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","red");}
 }
 
-function createTransactionPin(){
-  document.getElementById("profile-pin").value="";
-  setStatus("pin-status","PIN update is unavailable until the secure backend is connected.","red");
-}
-
-function changePassword(){
-  document.getElementById("profile-new-password").value="";
-  document.getElementById("profile-confirm-password").value="";
-  setStatus("password-status","Password changes are unavailable until the new authentication backend is connected.","red");
-}
-
-// ==========================================
-// SUPABASE AUTHENTICATION LOGIC
-// ==========================================
+function createTransactionPin(){ document.getElementById("profile-pin").value=""; setStatus("pin-status","PIN update is unavailable until the secure backend is connected.","red"); }
+function changePassword(){ document.getElementById("profile-new-password").value=""; document.getElementById("profile-confirm-password").value=""; setStatus("password-status","Password changes are unavailable until the new authentication backend is connected.","red"); }
 
 function showMainApp(user) {
   currentUser = {
@@ -655,13 +612,10 @@ function showMainApp(user) {
   document.getElementById("privacy-screen").style.display = "none";
   document.getElementById("main-app").style.display = "block";
   document.getElementById("bottom-nav").style.display = "grid";
-  
   document.getElementById("user-email-display").innerText = currentUser.email || "Welcome back!";
   
   refreshProfileFields();
   showScreen("home-screen");
-  
-  // FETCH WALLET BALANCE
   fetchWalletBalance(); 
 }
 
@@ -677,58 +631,29 @@ async function doSignup() {
   const password  = document.getElementById("reg-password").value;
   const confirm   = document.getElementById("reg-confirm-password").value;
 
-  if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) {
-    return setStatus("reg-status", "Please complete all required fields.", "red");
-  }
-  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
-    return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "red");
-  }
-  if (referral && referral === username) {
-    return setStatus("reg-status", "You cannot use your own username as referral code.", "red");
-  }
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
-    return setStatus("reg-status", "Enter a valid email address.", "red");
-  }
-  if (!/^\d{4}$/.test(pin)) {
-    return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "red");
-  }
-  if (password.length < 8) {
-    return setStatus("reg-status", "Password must be at least 8 characters.", "red");
-  }
-  if (password !== confirm) {
-    return setStatus("reg-status", "Passwords do not match.", "red");
-  }
-  if (!document.getElementById("reg-terms").checked) {
-    return setStatus("reg-status", "Please accept the Terms & Conditions.", "red");
-  }
+  if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) return setStatus("reg-status", "Please complete all required fields.", "red");
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "red");
+  if (referral && referral === username) return setStatus("reg-status", "You cannot use your own username as referral code.", "red");
+  if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus("reg-status", "Enter a valid email address.", "red");
+  if (!/^\d{4}$/.test(pin)) return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "red");
+  if (password.length < 8) return setStatus("reg-status", "Password must be at least 8 characters.", "red");
+  if (password !== confirm) return setStatus("reg-status", "Passwords do not match.", "red");
+  if (!document.getElementById("reg-terms").checked) return setStatus("reg-status", "Please accept the Terms & Conditions.", "red");
 
   setStatus("reg-status", "Creating your account...", "#38bdf8");
   document.getElementById("reg-pin").value = "";
 
   try {
+    if (!supabase) throw new Error("Database not connected. Check internet.");
     const { data, error } = await supabase.auth.signUp({
-      email: email,
-      password: password,
-      options: {
-        data: {
-          first_name: firstName,
-          last_name: lastName,
-          username: username,
-          pin: pin,
-          referral: referral || null
-        }
-      }
+      email: email, password: password,
+      options: { data: { first_name: firstName, last_name: lastName, username: username, pin: pin, referral: referral || null } }
     });
-
     if (error) throw error;
-
     localStorage.setItem("sp_user", JSON.stringify(data.user));
-    
     setStatus("reg-status", "Account created successfully!", "green");
     setTimeout(() => showMainApp(data.user), 800);
-
   } catch (err) {
-    console.error(err);
     setStatus("reg-status", err.message || "Registration failed", "red");
   }
 }
@@ -736,34 +661,22 @@ async function doSignup() {
 async function doLogin() {
   const email    = document.getElementById("login-email").value.trim().toLowerCase();
   const password = document.getElementById("login-password").value;
-
-  if (!email || !password) {
-    return setStatus("login-status", "Please enter your email and password.", "red");
-  }
-
+  if (!email || !password) return setStatus("login-status", "Please enter your email and password.", "red");
   setStatus("login-status", "Logging in...", "#38bdf8");
-
   try {
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
+    if (!supabase) throw new Error("Database not connected. Check internet.");
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: password });
     if (error) throw error;
-
     localStorage.setItem("sp_user", JSON.stringify(data.user));
-    
     setStatus("login-status", "Success!", "green");
     setTimeout(() => showMainApp(data.user), 500);
-
   } catch (err) {
-    console.error(err);
     setStatus("login-status", "Invalid email or password", "red");
   }
 }
 
 async function handleLogout(){
-  await supabase.auth.signOut();
+  if (supabase) await supabase.auth.signOut();
   localStorage.removeItem("sp_user");
   currentUser=null;
   showAuthScreen();
@@ -773,15 +686,16 @@ renderCryptoCards();
 selectCrypto("usdt");
 
 const urlParams=new URLSearchParams(window.location.search);
-if(urlParams.get("mode")==="register")showAuthPage("register-screen");
+// FORCE REGISTER PAGE IF URL SAYS SO
+if(urlParams.get("mode")==="register") showAuthPage("register-screen");
 else showAuthScreen();
 
-setInterval(()=>{
-  if(document.getElementById("main-app").style.display!=="none")loadCryptoPrices();
-},60000);
+setInterval(()=>{ if(document.getElementById("main-app").style.display!=="none")loadCryptoPrices(); },60000);
 
-// Auto-restore session on refresh
+// Auto-restore session on refresh (BUT NOT IF TRYING TO REGISTER)
 (function restoreSession() {
+  if (urlParams.get("mode") === "register") return; // Don't auto-login if they clicked Register
+  
   const saved = localStorage.getItem("sp_user");
   if (saved) {
     try {
@@ -790,7 +704,6 @@ setInterval(()=>{
     } catch (_) { localStorage.removeItem("sp_user"); }
   }
 })();
-
 </script>
 </body>
 </html>
