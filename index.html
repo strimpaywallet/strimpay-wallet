@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StrimPay Wallet - Instant Crypto, Airtime &amp; Data</title>
+
+    <!-- SEO & SOCIAL SHARING TAGS -->
+    <meta name="description" content="The fastest way to buy USDT, top up airtime, and get data in Nigeria. Safe, instant, and built for you.">
+    <meta property="og:title" content="StrimPay Wallet - Your All-in-One Crypto &amp; Digital Wallet">
+    <meta property="og:description" content="Buy USDT, top up airtime, and get data instantly.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./icons/icon-512.png">
+    <meta name="theme-color" content="#05080c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="StrimPay">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="./icons/icon-192.png">
+    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Added to prevent layout shift when download button appears */
+        .hero-actions { min-height: 60px; display: flex; gap: 15px; flex-wrap: wrap; }
+    </style>
+</head>
+<body class="landing-body">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="landing-header">
+        <div class="logo">StrimPay <span>Wallet</span></div>
+        <div class="header-buttons">
+            <a href="app.html" class="btn-login">Log In</a>
+            <!-- FIX: Added ?mode=register so app.html knows to show the signup form -->
+            <a href="app.html?mode=register" class="btn-register">Register</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Your All-in-One <span class="highlight">Crypto &amp; Digital</span> Wallet.</h1>
+            <p>The fastest way to buy USDT, top up airtime, and get data in Nigeria. Safe, instant, and built for you.</p>
+
+            <div class="hero-actions">
+                <a href="app.html?mode=register" class="hero-btn">Create Free Account</a>
+
+                <!-- The Download Button (Hidden by default) -->
+                <button id="download-btn" class="download-btn" style="display: none;">
+                    📥 Download StrimPay App
+                </button>
+            </div>
+
+            <div class="trust-badges">
+                <span>✅ 24/7 Support</span>
+                <span>⚡ Instant Delivery</span>
+                <span>🔒 Secure Payments</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE CRYPTO PRICES SECTION -->
+    <section class="features-section">
+        <h2>Live Market Prices</h2>
+        <div class="crypto-list" id="crypto-prices">
+            <div class="loading-text">Loading live prices...</div>
+        </div>
+    </section>
+
+    <!-- NETWORKS SECTION -->
+    <section class="features-section">
+        <h2>Top Up Any Network</h2>
+        <div class="network-grid">
+            <div class="network-card">
+                <div class="network-logo" style="color: #ffcc00;">MTN</div>
+                <p>Instant Data &amp; Airtime</p>
+            </div>
+            <div class="network-card">
+                <div class="network-logo" style="color: #ff0000;">Airtel</div>
+                <p>Instant Data &amp; Airtime</p>
+            </div>
+            <div class="network-card">
+                <div class="network-logo" style="color: #00b300;">Glo</div>
+                <p>Instant Data &amp; Airtime</p>
+            </div>
+            <div class="network-card">
+                <div class="network-logo" style="color: #006600;">9Mobile</div>
+                <p>Instant Data &amp; Airtime</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECURITY SECTION -->
+    <section class="features-section">
+        <h2>Why Trust StrimPay?</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Bank-Level Security</h3>
+                <p>Your funds and data are protected with 256-bit encryption and secure virtual accounts.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Settlements</h3>
+                <p>We don't hold your crypto. Coins are sent directly to your external wallet instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3>24/7 Human Support</h3>
+                <p>Our team is always online to help you with any transaction issues.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+        <p>© <span id="year"></span> StrimPay Wallet. All rights reserved.</p>
+        <p>Built for the Nigerian Market.</p>
+    </footer>
+
+    <!-- SCRIPT TO FETCH LIVE PRICES & PWA INSTALL -->
+    <script>
+        // --- 0. DYNAMIC YEAR ---
+        document.getElementById('year').innerText = new Date().getFullYear();
+
+        // --- 1. FETCH LIVE PRICES WITH CACHING ---
+        async function fetchLivePrices() {
+            const container = document.getElementById('crypto-prices');
+            const cacheKey = 'strimpay_market_cache';
+            const cacheTimeKey = 'strimpay_market_cache_time';
+            const cacheDuration = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+            // Check if we have valid cached data
+            const cachedData = localStorage.getItem(cacheKey);
+            const cachedTime = localStorage.getItem(cacheTimeKey);
+
+            if (cachedData && cachedTime && (Date.now() - Number(cachedTime) < cacheDuration)) {
+                try {
+                    renderPrices(JSON.parse(cachedData), container);
+                    return;
+                } catch (e) {
+                    console.warn('Bad cached price data, refetching', e);
+                }
+            }
+
+            // If no cache, fetch from API
+            try {
+                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,tron,the-open-network,arbitrum&vs_currencies=usd&include_24hr_change=true');
+                const data = await res.json();
+
+                // Save to cache
+                localStorage.setItem(cacheKey, JSON.stringify(data));
+                localStorage.setItem(cacheTimeKey, Date.now());
+
+                renderPrices(data, container);
+            } catch (e) {
+                // If API fails, try to show old cache anyway, else show error
+                if (cachedData) {
+                    try { renderPrices(JSON.parse(cachedData), container); }
+                    catch { container.innerHTML = '<div class="loading-text" style="color: var(--red);">Failed to load prices. Check connection.</div>'; }
+                } else {
+                    container.innerHTML = '<div class="loading-text" style="color: var(--red);">Failed to load prices. Check connection.</div>';
+                }
+            }
+        }
+
+        function renderPrices(data, container) {
+            const coinData = [
+                { name: 'USDT', id: 'tether', color: '#26a17b' },
+                { name: 'BNB', id: 'binancecoin', color: '#f3ba2f' },
+                { name: 'TRX', id: 'tron', color: '#ff060a' },
+                { name: 'TON', id: 'the-open-network', color: '#0088cc' },
+                { name: 'ARB', id: 'arbitrum', color: '#28a0f0' }
+            ];
+
+            let html = '';
+            coinData.forEach(coin => {
+                const coinInfo = data[coin.id];
+                const hasPrice = coinInfo && typeof coinInfo.usd === 'number';
+                const price = hasPrice ? coinInfo.usd.toFixed(2) : '---';
+                // FIX: null-check usd_24h_change — CoinGecko can return null for low-liquidity coins
+                const rawChange = coinInfo && coinInfo.usd_24h_change != null ? coinInfo.usd_24h_change : 0;
+                const change = Number(rawChange).toFixed(2);
+                const isUp = Number(change) >= 0;
+
+                html += `
+                    <div class="crypto-row">
+                        <div class="crypto-left">
+                            <div class="crypto-icon" style="background: ${coin.color}20; color: ${coin.color}; border: 1px solid ${coin.color}40;">${coin.name[0]}</div>
+                            <div>
+                                <div class="crypto-name">${coin.name}</div>
+                                <div class="crypto-sub">Crypto</div>
+                            </div>
+                        </div>
+                        <div class="crypto-right">
+                            <div class="crypto-price">$${price}</div>
+                            <div class="crypto-change ${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${change}%</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        fetchLivePrices();
+
+        // --- 2. PWA INSTALL LOGIC ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => {
+                    console.warn('SW registration failed:', err);
+                });
+            });
+        }
+
+        let deferredPrompt;
+        const downloadBtn = document.getElementById('download-btn');
+
+        // FIX: iOS/Safari never fires beforeinstallprompt — show the manual instructions button
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const isStandalone =
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true;
+
+        if (isIOS && !isStandalone) {
+            downloadBtn.style.display = 'inline-block';
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            downloadBtn.style.display = 'inline-block';
+        });
+
+        // FIX: hide button once the app is actually installed
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            downloadBtn.style.display = 'none';
+        });
+
+        downloadBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    downloadBtn.style.display = 'none';
+                }
+                deferredPrompt = null;
+            } else {
+                // Fallback for iOS/Safari where beforeinstallprompt doesn't fire
+                alert("To install StrimPay: Tap the Share button (or three dots) at the top of your browser and select 'Add to Home Screen'.");
+            }
+        });
+    </script>
+</body>
+</html>
