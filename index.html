@@ -10,15 +10,15 @@
     <meta property="og:title" content="StrimPay Wallet - Your All-in-One Crypto &amp; Digital Wallet">
     <meta property="og:description" content="Buy USDT, top up airtime, and get data instantly.">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="./icons/icon-512.png">
+    <meta property="og:image" content="./icon-512.png">
     <meta name="theme-color" content="#05080c">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="StrimPay">
 
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="./icons/icon-192.png">
-    <link rel="apple-touch-icon" href="./icons/icon-192.png">
+    <link rel="icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
     <link rel="stylesheet" href="style.css">
 
     <style>
@@ -132,7 +132,6 @@
             const cacheTimeKey = 'strimpay_market_cache_time';
             const cacheDuration = 5 * 60 * 1000; // 5 minutes in milliseconds
 
-            // Check if we have valid cached data
             const cachedData = localStorage.getItem(cacheKey);
             const cachedTime = localStorage.getItem(cacheTimeKey);
 
@@ -145,18 +144,15 @@
                 }
             }
 
-            // If no cache, fetch from API
             try {
                 const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,tron,the-open-network,arbitrum&vs_currencies=usd&include_24hr_change=true');
                 const data = await res.json();
 
-                // Save to cache
                 localStorage.setItem(cacheKey, JSON.stringify(data));
                 localStorage.setItem(cacheTimeKey, Date.now());
 
                 renderPrices(data, container);
             } catch (e) {
-                // If API fails, try to show old cache anyway, else show error
                 if (cachedData) {
                     try { renderPrices(JSON.parse(cachedData), container); }
                     catch { container.innerHTML = '<div class="loading-text" style="color: var(--red);">Failed to load prices. Check connection.</div>'; }
@@ -180,7 +176,6 @@
                 const coinInfo = data[coin.id];
                 const hasPrice = coinInfo && typeof coinInfo.usd === 'number';
                 const price = hasPrice ? coinInfo.usd.toFixed(2) : '---';
-                // FIX: null-check usd_24h_change — CoinGecko can return null for low-liquidity coins
                 const rawChange = coinInfo && coinInfo.usd_24h_change != null ? coinInfo.usd_24h_change : 0;
                 const change = Number(rawChange).toFixed(2);
                 const isUp = Number(change) >= 0;
@@ -217,11 +212,8 @@
         let deferredPrompt;
         const downloadBtn = document.getElementById('download-btn');
 
-        // FIX: iOS/Safari never fires beforeinstallprompt — show the manual instructions button
         const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        const isStandalone =
-            window.matchMedia('(display-mode: standalone)').matches ||
-            window.navigator.standalone === true;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
         if (isIOS && !isStandalone) {
             downloadBtn.style.display = 'inline-block';
@@ -233,7 +225,6 @@
             downloadBtn.style.display = 'inline-block';
         });
 
-        // FIX: hide button once the app is actually installed
         window.addEventListener('appinstalled', () => {
             deferredPrompt = null;
             downloadBtn.style.display = 'none';
@@ -248,7 +239,6 @@
                 }
                 deferredPrompt = null;
             } else {
-                // Fallback for iOS/Safari where beforeinstallprompt doesn't fire
                 alert("To install StrimPay: Tap the Share button (or three dots) at the top of your browser and select 'Add to Home Screen'.");
             }
         });
