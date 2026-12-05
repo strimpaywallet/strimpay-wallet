@@ -6,7 +6,6 @@
     <meta name="theme-color" content="#05080c">
     <title>StrimPay Wallet App</title>
     
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="style.css">
 
     <style>
@@ -77,7 +76,6 @@
     </div>
     <button class="full-action-btn" style="margin-top:10px;" onclick="doLogin()">LOG IN</button>
     
-    <!-- FIXED: Switched from <a> to <button> to prevent file-not-found errors -->
     <button type="button" class="btn-link btn-link-cyan" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
     
     <p id="login-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
@@ -112,7 +110,6 @@
     </div>
     <button class="full-action-btn" onclick="doSignup()">CREATE ACCOUNT</button>
     
-    <!-- FIXED: Switched from <a> to <button> -->
     <button type="button" class="btn-link btn-link-gray" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
     
     <p id="reg-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
@@ -247,7 +244,7 @@
       <div class="form-group"><label>Last Name</label><input type="text" id="profile-last-name" placeholder="Last name"></div>
       <div class="form-group"><label>Username</label><div class="profile-readonly" id="profile-username-full">—</div></div>
       <div class="form-group"><label>Email Address</label><div class="profile-readonly" id="profile-email-full">—</div></div>
-      <div class="form-group"><label>Account status</label><div class="profile-readonly">Active (Supabase)</div></div>
+      <div class="form-group"><label>Account status</label><div class="profile-readonly">Active (Local Testing)</div></div>
       <button class="full-action-btn" onclick="saveProfile()">SAVE PROFILE</button>
       <p id="profile-save-status" class="profile-status" aria-live="polite"></p>
     </div>
@@ -259,7 +256,7 @@
     </div>
     <div class="profile-section">
       <h3>Transaction PIN</h3>
-      <p>Your PIN is securely hashed in the backend.</p>
+      <p>Your PIN is stored locally for testing purposes.</p>
       <div class="form-group"><label>Create Transaction PIN</label><input type="password" id="profile-pin" maxlength="4" inputmode="numeric" placeholder="Enter 4 digits" autocomplete="new-password"></div>
       <button class="full-action-btn" onclick="createTransactionPin()">SET TRANSACTION PIN</button>
       <p id="pin-status" class="profile-status" aria-live="polite"></p>
@@ -291,16 +288,7 @@
 </nav>
 
 <script>
-// 1. INITIALIZE SUPABASE
-let supabase;
-try {
-  const SUPABASE_URL = "https://vduzsjywuhdwcpyytekq.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_wc6cG7C86M_ZN91VdgljIg_VpgpX47h";
-  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-} catch (e) {
-  console.error("Supabase failed to load", e);
-}
-
+// NO SUPABASE - MOCK DATABASE LOGIC
 let currentUser = null;
 let termsReturnScreen = "register-screen";
 let selectedCrypto = "usdt";
@@ -402,7 +390,7 @@ function showScreen(screenId,navButton=null){
 }
 
 // -----------------------------------------------------
-// WALLET & PROFILE LOGIC
+// WALLET & PROFILE LOGIC (LOCAL)
 // -----------------------------------------------------
 function refreshProfileFields(){
   if(!currentUser)return;
@@ -415,30 +403,27 @@ function refreshProfileFields(){
   document.getElementById("profile-referral-code").innerText=currentUser.username||"Username not available";
 }
 
-async function fetchWalletBalance() {
-  if (!currentUser || !supabase) return;
-  try {
-    const { data, error } = await supabase.from('wallets').select('naira_balance').eq('user_id', currentUser.id).single();
-    if (data && !error) {
-      document.getElementById("naira-balance").innerText = Number(data.naira_balance).toLocaleString('en-NG', { minimumFractionDigits: 2 });
-    }
-  } catch (err) { console.error("Error fetching balance:", err); }
+function fetchWalletBalance() {
+  if (!currentUser) return;
+  // Mocking a balance of 0 for local testing
+  document.getElementById("naira-balance").innerText = "0.00";
 }
 
-async function saveProfile() {
-  if (!currentUser || !supabase) return;
+function saveProfile() {
+  if (!currentUser) return;
   const firstName = document.getElementById("profile-first-name").value.trim();
   const lastName = document.getElementById("profile-last-name").value.trim();
   if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "red"); }
+  
   setStatus("profile-save-status", "Saving...", "#38bdf8");
-  try {
-    const { error } = await supabase.from('profiles').update({ first_name: firstName, last_name: lastName }).eq('id', currentUser.id);
-    if (error) throw error;
+  
+  setTimeout(() => {
     currentUser.firstName = firstName;
     currentUser.lastName = lastName;
+    localStorage.setItem("sp_user", JSON.stringify(currentUser));
     refreshProfileFields();
     setStatus("profile-save-status", "Profile updated successfully!", "green");
-  } catch (err) { setStatus("profile-save-status", "Failed to update profile.", "red"); }
+  }, 500);
 }
 
 async function copyReferralCode(){
@@ -454,11 +439,8 @@ async function copyReferralCode(){
   }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","red");}
 }
 
-// -----------------------------------------------------
-// EDGE FUNCTION: TRANSACTION PIN
-// -----------------------------------------------------
-async function createTransactionPin() {
-  if (!currentUser || !supabase) return;
+function createTransactionPin() {
+  if (!currentUser) return;
   
   const pin = document.getElementById("profile-pin").value;
   const statusEl = document.getElementById("pin-status");
@@ -469,27 +451,14 @@ async function createTransactionPin() {
     return;
   }
 
-  statusEl.innerText = "Saving PIN securely...";
+  statusEl.innerText = "Saving PIN...";
   statusEl.style.color = "#38bdf8";
   document.getElementById("profile-pin").value = "";
 
-  try {
-    // Calls the Edge Function 'pin-service' we set up
-    const { data, error } = await supabase.functions.invoke('pin-service', {
-      body: { action: 'set_pin', pin: pin }
-    });
-
-    if (error) throw error;
-    if (data.error) throw new Error(data.error);
-
-    statusEl.innerText = data.message; // "PIN created successfully"
+  setTimeout(() => {
+    statusEl.innerText = "PIN created successfully (Local Mock)";
     statusEl.style.color = "lightgreen";
-
-  } catch (err) {
-    console.error(err);
-    statusEl.innerText = err.message || "Failed to set PIN";
-    statusEl.style.color = "red";
-  }
+  }, 800);
 }
 
 function changePassword(){
@@ -499,15 +468,15 @@ function changePassword(){
 }
 
 // -----------------------------------------------------
-// AUTHENTICATION LOGIC (REGISTER & LOGIN)
+// AUTHENTICATION LOGIC (LOCAL)
 // -----------------------------------------------------
 function showMainApp(user) {
   currentUser = {
-    id: user.id,
-    email: user.email,
-    firstName: user.user_metadata?.first_name || "",
-    lastName: user.user_metadata?.last_name || "",
-    username: user.user_metadata?.username || ""
+    id: user.id || "local-user-123",
+    email: user.email || "user@example.com",
+    firstName: user.firstName || "",
+    lastName: user.lastName || "",
+    username: user.username || ""
   };
 
   document.getElementById("auth-screen").style.display = "none";
@@ -523,19 +492,17 @@ function showMainApp(user) {
   fetchWalletBalance(); 
 }
 
-async function doSignup() {
+function doSignup() {
   const firstName = document.getElementById("reg-first-name").value.trim();
   const lastName  = document.getElementById("reg-last-name").value.trim();
   const username  = document.getElementById("reg-username").value.trim().toLowerCase();
   const email     = document.getElementById("reg-email").value.trim().toLowerCase();
-  const referral  = document.getElementById("reg-referral").value.trim().toLowerCase();
   const pin       = document.getElementById("reg-pin").value;
   const password  = document.getElementById("reg-password").value;
   const confirm   = document.getElementById("reg-confirm-password").value;
 
   if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) return setStatus("reg-status", "Please complete all required fields.", "red");
   if (!/^[a-z0-9_]{3,20}$/.test(username)) return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "red");
-  if (referral && referral === username) return setStatus("reg-status", "You cannot use your own username as referral code.", "red");
   if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus("reg-status", "Enter a valid email address.", "red");
   if (!/^\d{4}$/.test(pin)) return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "red");
   if (password.length < 8) return setStatus("reg-status", "Password must be at least 8 characters.", "red");
@@ -543,65 +510,45 @@ async function doSignup() {
   if (!document.getElementById("reg-terms").checked) return setStatus("reg-status", "Please accept the Terms & Conditions.", "red");
 
   setStatus("reg-status", "Creating your account...", "#38bdf8");
-  document.getElementById("reg-pin").value = "";
-
-  try {
-    if (!supabase) throw new Error("Database connection missing.");
+  
+  setTimeout(() => {
+    const mockUser = {
+      id: "user_" + Date.now(),
+      email: email,
+      firstName: firstName,
+      lastName: lastName,
+      username: username
+    };
     
-    const { data, error } = await supabase.auth.signUp({
-      email: email, 
-      password: password,
-      options: { 
-        data: { 
-          first_name: firstName, 
-          last_name: lastName, 
-          username: username, 
-          pin: pin, 
-          referral: referral || null 
-        } 
-      }
-    });
-    
-    if (error) throw error;
-    
-    localStorage.setItem("sp_user", JSON.stringify(data.user));
+    localStorage.setItem("sp_user", JSON.stringify(mockUser));
     setStatus("reg-status", "Account created successfully!", "green");
-    
-    // Wait a tiny bit for the database trigger to create the profile & wallet
-    setTimeout(() => showMainApp(data.user), 1000);
-
-  } catch (err) {
-    alert("SIGNUP ERROR: " + (err.message || err));
-    setStatus("reg-status", err.message || "Registration failed", "red");
-  }
+    showMainApp(mockUser);
+  }, 800);
 }
 
-async function doLogin() {
+function doLogin() {
   const email    = document.getElementById("login-email").value.trim().toLowerCase();
   const password = document.getElementById("login-password").value;
 
   if (!email || !password) return setStatus("login-status", "Please enter your email and password.", "red");
   setStatus("login-status", "Logging in...", "#38bdf8");
 
-  try {
-    if (!supabase) throw new Error("Database connection missing.");
+  setTimeout(() => {
+    // For local testing, we just accept any email/password or pull the saved user
+    const saved = localStorage.getItem("sp_user");
+    let userToLogin = { id: "user_" + Date.now(), email: email, firstName: "Test", lastName: "User", username: "tester" };
     
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: password });
-    
-    if (error) throw error;
-    
-    localStorage.setItem("sp_user", JSON.stringify(data.user));
-    setStatus("login-status", "Success!", "green");
-    setTimeout(() => showMainApp(data.user), 500);
+    if (saved) {
+      try { userToLogin = JSON.parse(saved); } catch(e){}
+    }
 
-  } catch (err) {
-    alert("LOGIN ERROR: " + (err.message || err));
-    setStatus("login-status", err.message || "Invalid email or password", "red");
-  }
+    localStorage.setItem("sp_user", JSON.stringify(userToLogin));
+    setStatus("login-status", "Success!", "green");
+    showMainApp(userToLogin);
+  }, 800);
 }
 
-async function handleLogout(){
-  if (supabase) await supabase.auth.signOut();
+function handleLogout(){
   localStorage.removeItem("sp_user");
   currentUser=null;
   showAuthScreen();
@@ -768,7 +715,6 @@ function authorizeCryptoPurchase(){
   document.getElementById("crypto-transaction-pin").value="";
   setStatus("crypto-authorization-status","Secure PIN verification is unavailable until the new backend is connected.","red");
 }
-
 
 // -----------------------------------------------------
 // INITIALIZATION
