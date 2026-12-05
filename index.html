@@ -1,199 +1,246 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Abis VTU | Cheap Data & VTU Platform</title>
-  <meta name="description" content="Abis VTU - Cheap Data, Airtime, Cable TV & Electricity Bills." />
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>StrimPay Wallet - Instant Crypto, Airtime &amp; Data</title>
+
+    <!-- SEO & SOCIAL SHARING TAGS -->
+    <meta name="description" content="The fastest way to buy USDT, top up airtime, and get data in Nigeria. Safe, instant, and built for you.">
+    <meta property="og:title" content="StrimPay Wallet - Your All-in-One Crypto &amp; Digital Wallet">
+    <meta property="og:description" content="Buy USDT, top up airtime, and get data instantly.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./icon-512.png">
+    <meta name="theme-color" content="#05080c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="StrimPay">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* Added to prevent layout shift when download button appears */
+        .hero-actions { min-height: 60px; display: flex; gap: 15px; flex-wrap: wrap; }
+    </style>
 </head>
-<body class="antialiased bg-white text-slate-900">
+<body class="landing-body">
 
-  <!-- HEADER -->
-  <header class="fixed inset-x-0 top-0 z-50 bg-white border-b border-transparent">
-    <nav class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-      <a href="/" class="flex items-center gap-2">
-        <img src="/brand/abis-mark.png" alt="" width="34" height="34" />
-        <span class="leading-none text-[#013468]">
-          <span class="block font-extrabold text-xl">Abis</span>
-          <span class="block text-[10px] font-semibold tracking-[0.35em] opacity-80">VTU</span>
-        </span>
-      </a>
-      <div class="hidden md:flex items-center gap-8">
-        <a href="#services" class="text-sm font-medium text-slate-600 hover:text-[#013468]">Services</a>
-        <a href="#how-it-works" class="text-sm font-medium text-slate-600 hover:text-[#013468]">How it works</a>
-        <a href="#download" class="text-sm font-medium text-slate-600 hover:text-[#013468]">Get the app</a>
-        <a href="/contact" class="text-sm font-medium text-slate-600 hover:text-[#013468]">Contact</a>
-      </div>
-      <div class="hidden md:flex items-center gap-3">
-        <a href="/login" class="rounded-lg px-4 py-2 text-sm font-semibold text-[#013468] hover:bg-slate-50">Sign in</a>
-        <a href="/register" class="rounded-lg bg-[#013468] px-4 py-2 text-sm font-semibold text-white hover:bg-[#01264d]">Create account</a>
-      </div>
-    </nav>
-  </header>
+    <!-- HEADER / NAVIGATION -->
+    <header class="landing-header">
+        <div class="logo">StrimPay <span>Wallet</span></div>
+        <div class="header-buttons">
+            <a href="app.html" class="btn-login">Log In</a>
+            <a href="app.html?mode=register" class="btn-register">Register</a>
+        </div>
+    </header>
 
-  <main>
-    <!-- HERO -->
-    <section class="bg-gradient-to-b from-slate-50 to-white pt-28 pb-16 md:pt-36 md:pb-24">
-      <div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 px-4 lg:grid-cols-2">
-        <div>
-          <h1 class="text-4xl font-bold leading-[1.1] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem]">
-            Recharge and pay bills in seconds.
-          </h1>
-          <p class="mt-5 max-w-lg text-lg leading-relaxed text-slate-600">
-            Buy airtime and data for every network, pay for electricity and TV, and get exam PINs, all from one wallet you fund by bank transfer.
-          </p>
-          <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="/register" class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#013468] px-6 py-3.5 text-base font-semibold text-white hover:bg-[#01264d]">
-              Create free account →
-            </a>
-            <a href="/login" class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-base font-semibold text-slate-800 hover:bg-slate-50">
-              Sign in
-            </a>
-          </div>
-          <div class="mt-6">
-            <p class="mb-2.5 text-sm text-slate-500">Or get the app</p>
-            <div class="flex flex-wrap items-center gap-3">
-              <a href="https://play.google.com/store/apps/details?id=com.abisfulani.app" target="_blank" rel="noopener noreferrer">
-                <img src="/playstore.png" alt="Get it on Google Play" width="162" height="48" class="h-10 w-auto rounded-lg" />
-              </a>
-              <a href="https://apps.apple.com/ng/app/abis-vtu-app/id6791345451" target="_blank" rel="noopener noreferrer">
-                <img src="/appstore.jpg" alt="Download on the App Store" width="162" height="48" class="h-10 w-auto rounded-lg" />
-              </a>
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1>Your All-in-One <span class="highlight">Crypto &amp; Digital</span> Wallet.</h1>
+            <p>The fastest way to buy USDT, top up airtime, and get data in Nigeria. Safe, instant, and built for you.</p>
+
+            <div class="hero-actions">
+                <a href="app.html?mode=register" class="hero-btn">Create Free Account</a>
+
+                <!-- The Download Button (Hidden by default) -->
+                <button id="download-btn" class="download-btn" style="display: none;">
+                    📥 Download StrimPay App
+                </button>
             </div>
-          </div>
-          <dl class="mt-10 grid max-w-md grid-cols-3 divide-x divide-slate-200 border-y border-slate-200 py-4">
-            <div class="px-4"><dt class="text-xs text-slate-500">Customers</dt><dd class="mt-1 text-2xl font-bold text-[#013468]">50K+</dd></div>
-            <div class="px-4"><dt class="text-xs text-slate-500">Transactions</dt><dd class="mt-1 text-2xl font-bold text-[#013468]">300K+</dd></div>
-            <div class="px-4"><dt class="text-xs text-slate-500">Automatic delivery</dt><dd class="mt-1 text-2xl font-bold text-[#013468]">24/7</dd></div>
-          </dl>
-        </div>
-        <div class="relative mx-auto w-[280px] sm:w-[300px]">
-          <div class="rounded-[3rem] bg-slate-900 p-3 shadow-xl">
-            <div class="relative overflow-hidden rounded-[2.4rem] bg-[#f3f4f9]">
-              <img src="/brand/app-home.webp" alt="Abis VTU app home screen" width="640" height="1385" class="h-auto w-full" />
+
+            <div class="trust-badges">
+                <span>✅ 24/7 Support</span>
+                <span>⚡ Instant Delivery</span>
+                <span>🔒 Secure Payments</span>
             </div>
-          </div>
         </div>
-      </div>
     </section>
 
-    <!-- SERVICES -->
-    <section id="services" class="scroll-mt-20 bg-white py-20 md:py-24">
-      <div class="mx-auto max-w-6xl px-4">
-        <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">Everything you pay for, in one place</h2>
-        <p class="mt-3 text-lg text-slate-600">One wallet for every network and the bills you pay each month.</p>
-
-        <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          <!-- Card: Data -->
-          <div class="flex flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-[#013468]/40">
-            <h3 class="text-lg font-semibold text-slate-900">Data</h3>
-            <p class="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">SME, gifting and corporate data bundles at low prices, delivered instantly.</p>
-          </div>
-          <!-- Card: Airtime -->
-          <div class="flex flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-[#013468]/40">
-            <h3 class="text-lg font-semibold text-slate-900">Airtime</h3>
-            <p class="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">Top up any line on any network, for yourself or someone else.</p>
-          </div>
-          <!-- Card: Electricity -->
-          <div class="flex flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-[#013468]/40">
-            <h3 class="text-lg font-semibold text-slate-900">Electricity</h3>
-            <p class="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">Prepaid tokens and postpaid bills for the major distribution companies.</p>
-          </div>
-          <!-- Card: Cable TV -->
-          <div class="flex flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-[#013468]/40">
-            <h3 class="text-lg font-semibold text-slate-900">Cable TV</h3>
-            <p class="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">Renew your subscription and your channels come back in moments.</p>
-          </div>
-          <!-- Card: Exam PINs -->
-          <div class="flex flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-[#013468]/40">
-            <h3 class="text-lg font-semibold text-slate-900">Exam PINs</h3>
-            <p class="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">Result checker and registration PINs, sent straight to your account.</p>
-          </div>
-          <!-- Card: Smile / Alpha / Kirani -->
-          <div class="flex flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-[#013468]/40">
-            <h3 class="text-lg font-semibold text-slate-900">Smile, Alpha &amp; Kirani</h3>
-            <p class="mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">Data plans for Smile 4G, Alpha and Kirani, in the same wallet.</p>
-          </div>
+    <!-- LIVE CRYPTO PRICES SECTION -->
+    <section class="features-section">
+        <h2>Live Market Prices</h2>
+        <div class="crypto-list" id="crypto-prices">
+            <div class="loading-text">Loading live prices...</div>
         </div>
-      </div>
     </section>
 
-    <!-- HOW IT WORKS -->
-    <section id="how-it-works" class="scroll-mt-20 border-y border-slate-200 bg-slate-50 py-20 md:py-24">
-      <div class="mx-auto max-w-6xl px-4">
-        <h2 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">How it works</h2>
-        <ol class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-          <li>
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#013468] text-sm font-bold text-white">1</span>
-            <h3 class="mt-4 text-lg font-semibold text-slate-900">Create your account</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-slate-600">Sign up with your name, email and phone number, then set a 4-digit transaction PIN.</p>
-          </li>
-          <li>
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#013468] text-sm font-bold text-white">2</span>
-            <h3 class="mt-4 text-lg font-semibold text-slate-900">Fund your wallet</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-slate-600">You get your own bank account number. Transfer from any bank app and your wallet is credited automatically.</p>
-          </li>
-          <li>
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-[#013468] text-sm font-bold text-white">3</span>
-            <h3 class="mt-4 text-lg font-semibold text-slate-900">Buy in seconds</h3>
-            <p class="mt-2 text-[15px] leading-relaxed text-slate-600">Choose a service, enter the number or meter, confirm with your PIN. Done.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <!-- DOWNLOAD -->
-    <section id="download" class="scroll-mt-20 bg-white pt-20 pb-10 md:pt-24">
-      <div class="mx-auto max-w-6xl px-4">
-        <div class="grid grid-cols-1 items-center gap-10 overflow-hidden rounded-2xl bg-slate-50 px-6 pt-10 ring-1 ring-slate-200 sm:px-10 md:grid-cols-2 md:pt-0">
-          <div class="md:py-14">
-            <img src="/brand/abis-mark.png" alt="" width="56" height="56" class="h-14 w-14 rounded-2xl bg-white p-2 ring-1 ring-slate-200" />
-            <h2 class="mt-5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Get the Abis VTU app</h2>
-            <p class="mt-2 max-w-md text-slate-600">The same account on your phone. Buy data in a few taps and get notified the moment your wallet is funded.</p>
-            <div class="mt-7 flex flex-wrap items-center gap-3">
-              <a href="https://play.google.com/store/apps/details?id=com.abisfulani.app" target="_blank" rel="noopener noreferrer">
-                <img src="/playstore.png" alt="Get it on Google Play" width="162" height="48" class="h-12 w-auto rounded-lg" />
-              </a>
-              <a href="https://apps.apple.com/ng/app/abis-vtu-app/id6791345451" target="_blank" rel="noopener noreferrer">
-                <img src="/appstore.jpg" alt="Download on the App Store" width="162" height="48" class="h-12 w-auto rounded-lg" />
-              </a>
+    <!-- NETWORKS SECTION -->
+    <section class="features-section">
+        <h2>Top Up Any Network</h2>
+        <div class="network-grid">
+            <div class="network-card">
+                <div class="network-logo" style="color: #ffcc00;">MTN</div>
+                <p>Instant Data &amp; Airtime</p>
             </div>
-          </div>
-          <div class="relative mx-auto h-[360px] w-full max-w-[300px] sm:h-[420px] md:mt-12">
-            <div class="absolute inset-x-0 top-0 rounded-t-[2.6rem] bg-slate-900 p-2.5 pb-0">
-              <div class="relative overflow-hidden rounded-t-[2.1rem] bg-[#f3f4f9]">
-                <img src="/brand/app-home.webp" alt="Abis VTU app" width="640" height="1385" class="h-auto w-full" />
-              </div>
+            <div class="network-card">
+                <div class="network-logo" style="color: #ff0000;">Airtel</div>
+                <p>Instant Data &amp; Airtime</p>
             </div>
-          </div>
+            <div class="network-card">
+                <div class="network-logo" style="color: #00b300;">Glo</div>
+                <p>Instant Data &amp; Airtime</p>
+            </div>
+            <div class="network-card">
+                <div class="network-logo" style="color: #006600;">9Mobile</div>
+                <p>Instant Data &amp; Airtime</p>
+            </div>
         </div>
-      </div>
     </section>
 
-    <!-- FINAL CTA -->
-    <section class="bg-white pb-20 md:pb-24">
-      <div class="mx-auto max-w-6xl px-4">
-        <div class="flex flex-col items-start justify-between gap-6 rounded-2xl bg-[#013468] px-6 py-10 sm:px-10 md:flex-row md:items-center">
-          <div>
-            <h2 class="text-2xl font-bold text-white sm:text-3xl">Join 50,000+ Nigerians using Abis VTU</h2>
-            <p class="mt-2 text-white/75">Free to sign up. Fund your wallet and make your first purchase in minutes.</p>
-          </div>
-          <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <a href="/register" class="rounded-lg bg-white px-6 py-3 text-center font-semibold text-[#013468] hover:bg-slate-100">Create free account</a>
-            <a href="/contact" class="rounded-lg border border-white/40 px-6 py-3 text-center font-semibold text-white hover:bg-white/10">Talk to support</a>
-          </div>
+    <!-- SECURITY SECTION -->
+    <section class="features-section">
+        <h2>Why Trust StrimPay?</h2>
+        <div class="feature-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <h3>Bank-Level Security</h3>
+                <p>Your funds and data are protected with 256-bit encryption and secure virtual accounts.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Instant Settlements</h3>
+                <p>We don't hold your crypto. Coins are sent directly to your external wallet instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💬</div>
+                <h3>24/7 Human Support</h3>
+                <p>Our team is always online to help you with any transaction issues.</p>
+            </div>
         </div>
-      </div>
     </section>
-  </main>
 
-  <!-- FOOTER -->
-  <footer class="border-t border-slate-200 bg-slate-50">
-    <div class="mx-auto max-w-6xl px-4 py-14">
-      <p class="text-sm text-slate-600">© 2026 Abis VTU. A product of Abis Fulani General Services Ltd.</p>
-    </div>
-  </footer>
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+        <p>© <span id="year"></span> StrimPay Wallet. All rights reserved.</p>
+        <p>Built for the Nigerian Market.</p>
+    </footer>
 
+    <!-- SCRIPT TO FETCH LIVE PRICES & PWA INSTALL -->
+    <script>
+        // --- 0. DYNAMIC YEAR ---
+        document.getElementById('year').innerText = new Date().getFullYear();
+
+        // --- 1. FETCH LIVE PRICES WITH CACHING ---
+        async function fetchLivePrices() {
+            const container = document.getElementById('crypto-prices');
+            const cacheKey = 'strimpay_market_cache';
+            const cacheTimeKey = 'strimpay_market_cache_time';
+            const cacheDuration = 5 * 60 * 1000; // 5 minutes in milliseconds
+
+            const cachedData = localStorage.getItem(cacheKey);
+            const cachedTime = localStorage.getItem(cacheTimeKey);
+
+            if (cachedData && cachedTime && (Date.now() - Number(cachedTime) < cacheDuration)) {
+                try {
+                    renderPrices(JSON.parse(cachedData), container);
+                    return;
+                } catch (e) {
+                    console.warn('Bad cached price data, refetching', e);
+                }
+            }
+
+            try {
+                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,tron,the-open-network,arbitrum&vs_currencies=ngn&include_24hr_change=true');
+                const data = await res.json();
+
+                localStorage.setItem(cacheKey, JSON.stringify(data));
+                localStorage.setItem(cacheTimeKey, Date.now());
+
+                renderPrices(data, container);
+            } catch (e) {
+                if (cachedData) {
+                    try { renderPrices(JSON.parse(cachedData), container); }
+                    catch { container.innerHTML = '<div class="loading-text" style="color: var(--red);">Failed to load prices. Check connection.</div>'; }
+                } else {
+                    container.innerHTML = '<div class="loading-text" style="color: var(--red);">Failed to load prices. Check connection.</div>';
+                }
+            }
+        }
+
+        function renderPrices(data, container) {
+            const coinData = [
+                { name: 'USDT', id: 'tether', color: '#26a17b' },
+                { name: 'BNB', id: 'binancecoin', color: '#f3ba2f' },
+                { name: 'TRX', id: 'tron', color: '#ff060a' },
+                { name: 'TON', id: 'the-open-network', color: '#0088cc' },
+                { name: 'ARB', id: 'arbitrum', color: '#28a0f0' }
+            ];
+
+            let html = '';
+            coinData.forEach(coin => {
+                const coinInfo = data[coin.id];
+                const hasPrice = coinInfo && typeof coinInfo.ngn === 'number';
+                const price = hasPrice ? coinInfo.ngn.toLocaleString('en-NG', { maximumFractionDigits: 2 }) : '---';
+                const rawChange = coinInfo && coinInfo.ngn_24h_change != null ? coinInfo.ngn_24h_change : 0;
+                const change = Number(rawChange).toFixed(2);
+                const isUp = Number(change) >= 0;
+
+                html += `
+                    <div class="crypto-row">
+                        <div class="crypto-left">
+                            <div class="crypto-icon" style="background: ${coin.color}20; color: ${coin.color}; border: 1px solid ${coin.color}40;">${coin.name[0]}</div>
+                            <div>
+                                <div class="crypto-name">${coin.name}</div>
+                                <div class="crypto-sub">Crypto</div>
+                            </div>
+                        </div>
+                        <div class="crypto-right">
+                            <div class="crypto-price">₦${price}</div>
+                            <div class="crypto-change ${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${change}%</div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+        fetchLivePrices();
+
+        // --- 2. PWA INSTALL LOGIC ---
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(err => {
+                    console.warn('SW registration failed:', err);
+                });
+            });
+        }
+
+        let deferredPrompt;
+        const downloadBtn = document.getElementById('download-btn');
+
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+        if (isIOS && !isStandalone) {
+            downloadBtn.style.display = 'inline-block';
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            downloadBtn.style.display = 'inline-block';
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredPrompt = null;
+            downloadBtn.style.display = 'none';
+        });
+
+        downloadBtn.addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                if (outcome === 'accepted') {
+                    downloadBtn.style.display = 'none';
+                }
+                deferredPrompt = null;
+            } else {
+                alert("To install StrimPay: Tap your browser menu (⋮ or Share) and select 'Add to Home Screen' or 'Install App'.");
+            }
+        });
+    </script>
 </body>
 </html>
