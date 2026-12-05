@@ -10,9 +10,14 @@
     <link rel="stylesheet" href="style.css">
 
     <style>
-        /* Force these styles so the pages hide/show correctly even if style.css fails */
-        .page-view { display: none; }
+        /* Force pages to show/hide properly */
+        .page-view { display: none !important; }
         .page-view.active { display: block !important; }
+        
+        /* Style the links to look like buttons */
+        .btn-link { display:block; text-align:center; width:100%; margin-top:10px; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; box-sizing:border-box; font-family:inherit; font-size:14px; }
+        .btn-link-cyan { color:#38bdf8; border:1px solid #38bdf8; }
+        .btn-link-gray { color:#94a3b8; border:1px solid #94a3b8; }
         
         .crypto-intro,.crypto-small{color:#94a3b8;font-size:12px;line-height:1.6}
         .crypto-price-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px}
@@ -71,8 +76,10 @@
       <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
     </div>
     <button class="full-action-btn" style="margin-top:10px;" onclick="doLogin()">LOG IN</button>
-    <!-- Added explicit return to prevent any form submission issues -->
-    <button type="button" class="prompt-btn-cancel" style="width:100%;margin-top:10px;color:var(--cyan);border-color:var(--cyan);" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
+    
+    <!-- FORCED RELOAD TO REGISTER PAGE -->
+    <a href="app.html?mode=register" class="btn-link btn-link-cyan">CREATE NEW ACCOUNT</a>
+    
     <p id="login-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
   </div>
 </div>
@@ -101,10 +108,13 @@
     <div class="form-group"><label>Confirm Password</label><input type="password" id="reg-confirm-password" placeholder="Confirm password" autocomplete="new-password"></div>
     <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;">
       <input type="checkbox" id="reg-terms" style="width:18px;height:18px;min-width:18px;margin-top:3px;">
-      <label for="reg-terms" style="font-size:13px;line-height:1.5;">I agree to StrimPay's <a href="#" onclick="showTerms();return false;" style="color:var(--cyan);">Terms &amp; Conditions</a> and Privacy Policy.</label>
+      <label for="reg-terms" style="font-size:13px;line-height:1.5;">I agree to StrimPay's <a href="#" onclick="showAppLegal('terms-screen');return false;" style="color:var(--cyan);">Terms &amp; Conditions</a> and Privacy Policy.</label>
     </div>
     <button class="full-action-btn" onclick="doSignup()">CREATE ACCOUNT</button>
-    <button type="button" class="prompt-btn-cancel" style="width:100%;margin-top:10px;" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
+    
+    <!-- FORCED RELOAD TO LOGIN PAGE -->
+    <a href="app.html" class="btn-link btn-link-gray">BACK TO LOGIN</a>
+    
     <p id="reg-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
   </div>
 </div>
@@ -249,7 +259,7 @@
     </div>
     <div class="profile-section">
       <h3>Transaction PIN</h3>
-      <p>Your PIN is securely hashed in the database.</p>
+      <p>Your PIN is securely hashed in the backend.</p>
       <div class="form-group"><label>Create Transaction PIN</label><input type="password" id="profile-pin" maxlength="4" inputmode="numeric" placeholder="Enter 4 digits" autocomplete="new-password"></div>
       <button class="full-action-btn" onclick="createTransactionPin()">SET TRANSACTION PIN</button>
       <p id="pin-status" class="profile-status" aria-live="polite"></p>
@@ -281,44 +291,7 @@
 </nav>
 
 <script>
-// ==========================================
-// 1. PAGE NAVIGATION (LOADED FIRST SO BUTTONS NEVER FAIL)
-// ==========================================
-function showAuthPage(screenId){
-  document.querySelectorAll(".page-view").forEach(screen=>{
-    screen.classList.remove("active");
-    screen.style.display="none";
-  });
-  const target = document.getElementById(screenId);
-  if(target) {
-    target.style.display="block";
-    target.classList.add("active");
-  }
-  document.getElementById("main-app").style.display="none";
-  document.getElementById("bottom-nav").style.display="none";
-}
-
-function showAuthScreen(){
-  showAuthPage("auth-screen");
-}
-
-function showTerms(){
-  showAuthPage("terms-screen");
-}
-
-function returnFromTerms(){
-  if(document.getElementById("profile-screen").classList.contains("active") || document.getElementById("main-app").style.display === "block"){
-    document.getElementById("main-app").style.display="block";
-    document.getElementById("bottom-nav").style.display="grid";
-    showScreen("profile-screen");
-  } else {
-    showAuthPage("register-screen");
-  }
-}
-
-// ==========================================
-// 2. INITIALIZE SUPABASE
-// ==========================================
+// 1. INITIALIZE SUPABASE
 let supabase;
 try {
   const SUPABASE_URL = "https://vduzsjywuhdwcpyytekq.supabase.co";
@@ -366,6 +339,268 @@ function showBackendNotice(feature){
   alert(feature+" is not available yet. Connect the new StrimPay backend and service provider first.");
 }
 
+function showAuthPage(screenId){
+  document.querySelectorAll(".page-view").forEach(screen=>{
+    screen.classList.remove("active");
+    screen.style.display="none";
+  });
+  const target = document.getElementById(screenId);
+  if(target) {
+    target.style.display="block";
+    target.classList.add("active");
+  }
+  document.getElementById("main-app").style.display="none";
+  document.getElementById("bottom-nav").style.display="none";
+}
+
+function showAuthScreen(){ currentUser=null; showAuthPage("auth-screen"); }
+
+function showTerms(){ termsReturnScreen="register-screen"; showAuthPage("terms-screen"); }
+
+function showAppLegal(screenId){
+  termsReturnScreen="profile-screen";
+  document.getElementById("main-app").style.display="none";
+  document.getElementById("bottom-nav").style.display="none";
+  document.querySelectorAll(".page-view").forEach(screen=>{screen.classList.remove("active");screen.style.display="none";});
+  const page=document.getElementById(screenId);
+  if(page){ page.style.display="block"; page.classList.add("active"); }
+}
+
+function returnFromTerms(){
+  if(termsReturnScreen==="profile-screen"){
+    document.getElementById("terms-screen").style.display="none";
+    document.getElementById("privacy-screen").style.display="none";
+    document.getElementById("main-app").style.display="block";
+    document.getElementById("bottom-nav").style.display="grid";
+    showScreen("profile-screen");
+  }else{showAuthPage("register-screen");}
+}
+
+function showScreen(screenId,navButton=null){
+  document.querySelectorAll("#main-app .page-view").forEach(screen=>screen.classList.remove("active"));
+  const target=document.getElementById(screenId);
+  if(!target)return;
+  target.style.display="block";
+  target.classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(button=>button.classList.remove("active"));
+  if(navButton)navButton.classList.add("active");
+  else{
+    const match=Array.from(document.querySelectorAll(".nav-item")).find(button=>button.getAttribute("onclick")?.includes(screenId));
+    if(match)match.classList.add("active");
+  }
+  if(screenId==="buy-screen"&&!cryptoPricesUpdatedAt)loadCryptoPrices();
+  if(screenId==="profile-screen")refreshProfileFields();
+}
+
+// -----------------------------------------------------
+// WALLET & PROFILE LOGIC
+// -----------------------------------------------------
+function refreshProfileFields(){
+  if(!currentUser)return;
+  document.getElementById("profile-name").innerText=((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
+  document.getElementById("profile-email").innerText="@"+(currentUser.username||"");
+  document.getElementById("profile-first-name").value=currentUser.firstName||"";
+  document.getElementById("profile-last-name").value=currentUser.lastName||"";
+  document.getElementById("profile-username-full").innerText=currentUser.username||"—";
+  document.getElementById("profile-email-full").innerText=currentUser.email||"—";
+  document.getElementById("profile-referral-code").innerText=currentUser.username||"Username not available";
+}
+
+async function fetchWalletBalance() {
+  if (!currentUser || !supabase) return;
+  try {
+    const { data, error } = await supabase.from('wallets').select('naira_balance').eq('user_id', currentUser.id).single();
+    if (data && !error) {
+      document.getElementById("naira-balance").innerText = Number(data.naira_balance).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+    }
+  } catch (err) { console.error("Error fetching balance:", err); }
+}
+
+async function saveProfile() {
+  if (!currentUser || !supabase) return;
+  const firstName = document.getElementById("profile-first-name").value.trim();
+  const lastName = document.getElementById("profile-last-name").value.trim();
+  if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "red"); }
+  setStatus("profile-save-status", "Saving...", "#38bdf8");
+  try {
+    const { error } = await supabase.from('profiles').update({ first_name: firstName, last_name: lastName }).eq('id', currentUser.id);
+    if (error) throw error;
+    currentUser.firstName = firstName;
+    currentUser.lastName = lastName;
+    refreshProfileFields();
+    setStatus("profile-save-status", "Profile updated successfully!", "green");
+  } catch (err) { setStatus("profile-save-status", "Failed to update profile.", "red"); }
+}
+
+async function copyReferralCode(){
+  const code=currentUser?.username;
+  if(!code){setStatus("referral-status","Your username/referral code is not available.","red");return;}
+  try{
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(code);}
+    else{
+      const field=document.createElement("textarea");field.value=code;document.body.appendChild(field);field.select();
+      document.execCommand("copy");field.remove();
+    }
+    setStatus("referral-status","Referral code copied: "+code,"green");
+  }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","red");}
+}
+
+// -----------------------------------------------------
+// EDGE FUNCTION: TRANSACTION PIN
+// -----------------------------------------------------
+async function createTransactionPin() {
+  if (!currentUser || !supabase) return;
+  
+  const pin = document.getElementById("profile-pin").value;
+  const statusEl = document.getElementById("pin-status");
+
+  if (!/^\d{4}$/.test(pin)) {
+    statusEl.innerText = "PIN must be exactly 4 digits.";
+    statusEl.style.color = "red";
+    return;
+  }
+
+  statusEl.innerText = "Saving PIN securely...";
+  statusEl.style.color = "#38bdf8";
+  document.getElementById("profile-pin").value = "";
+
+  try {
+    // Calls the Edge Function 'pin-service' we set up
+    const { data, error } = await supabase.functions.invoke('pin-service', {
+      body: { action: 'set_pin', pin: pin }
+    });
+
+    if (error) throw error;
+    if (data.error) throw new Error(data.error);
+
+    statusEl.innerText = data.message; // "PIN created successfully"
+    statusEl.style.color = "lightgreen";
+
+  } catch (err) {
+    console.error(err);
+    statusEl.innerText = err.message || "Failed to set PIN";
+    statusEl.style.color = "red";
+  }
+}
+
+function changePassword(){
+  document.getElementById("profile-new-password").value="";
+  document.getElementById("profile-confirm-password").value="";
+  setStatus("password-status","Password changes are coming soon.","red");
+}
+
+// -----------------------------------------------------
+// AUTHENTICATION LOGIC (REGISTER & LOGIN)
+// -----------------------------------------------------
+function showMainApp(user) {
+  currentUser = {
+    id: user.id,
+    email: user.email,
+    firstName: user.user_metadata?.first_name || "",
+    lastName: user.user_metadata?.last_name || "",
+    username: user.user_metadata?.username || ""
+  };
+
+  document.getElementById("auth-screen").style.display = "none";
+  document.getElementById("register-screen").style.display = "none";
+  document.getElementById("terms-screen").style.display = "none";
+  document.getElementById("privacy-screen").style.display = "none";
+  document.getElementById("main-app").style.display = "block";
+  document.getElementById("bottom-nav").style.display = "grid";
+  document.getElementById("user-email-display").innerText = currentUser.email || "Welcome back!";
+  
+  refreshProfileFields();
+  showScreen("home-screen");
+  fetchWalletBalance(); 
+}
+
+async function doSignup() {
+  const firstName = document.getElementById("reg-first-name").value.trim();
+  const lastName  = document.getElementById("reg-last-name").value.trim();
+  const username  = document.getElementById("reg-username").value.trim().toLowerCase();
+  const email     = document.getElementById("reg-email").value.trim().toLowerCase();
+  const referral  = document.getElementById("reg-referral").value.trim().toLowerCase();
+  const pin       = document.getElementById("reg-pin").value;
+  const password  = document.getElementById("reg-password").value;
+  const confirm   = document.getElementById("reg-confirm-password").value;
+
+  if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) return setStatus("reg-status", "Please complete all required fields.", "red");
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "red");
+  if (referral && referral === username) return setStatus("reg-status", "You cannot use your own username as referral code.", "red");
+  if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus("reg-status", "Enter a valid email address.", "red");
+  if (!/^\d{4}$/.test(pin)) return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "red");
+  if (password.length < 8) return setStatus("reg-status", "Password must be at least 8 characters.", "red");
+  if (password !== confirm) return setStatus("reg-status", "Passwords do not match.", "red");
+  if (!document.getElementById("reg-terms").checked) return setStatus("reg-status", "Please accept the Terms & Conditions.", "red");
+
+  setStatus("reg-status", "Creating your account...", "#38bdf8");
+  document.getElementById("reg-pin").value = "";
+
+  try {
+    if (!supabase) throw new Error("Database connection missing.");
+    
+    const { data, error } = await supabase.auth.signUp({
+      email: email, 
+      password: password,
+      options: { 
+        data: { 
+          first_name: firstName, 
+          last_name: lastName, 
+          username: username, 
+          pin: pin, 
+          referral: referral || null 
+        } 
+      }
+    });
+    
+    if (error) throw error;
+    
+    localStorage.setItem("sp_user", JSON.stringify(data.user));
+    setStatus("reg-status", "Account created successfully!", "green");
+    
+    // Wait a tiny bit for the database trigger to create the profile & wallet
+    setTimeout(() => showMainApp(data.user), 1000);
+
+  } catch (err) {
+    alert("SIGNUP ERROR: " + (err.message || err));
+    setStatus("reg-status", err.message || "Registration failed", "red");
+  }
+}
+
+async function doLogin() {
+  const email    = document.getElementById("login-email").value.trim().toLowerCase();
+  const password = document.getElementById("login-password").value;
+
+  if (!email || !password) return setStatus("login-status", "Please enter your email and password.", "red");
+  setStatus("login-status", "Logging in...", "#38bdf8");
+
+  try {
+    if (!supabase) throw new Error("Database connection missing.");
+    
+    const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: password });
+    
+    if (error) throw error;
+    
+    localStorage.setItem("sp_user", JSON.stringify(data.user));
+    setStatus("login-status", "Success!", "green");
+    setTimeout(() => showMainApp(data.user), 500);
+
+  } catch (err) {
+    alert("LOGIN ERROR: " + (err.message || err));
+    setStatus("login-status", err.message || "Invalid email or password", "red");
+  }
+}
+
+async function handleLogout(){
+  if (supabase) await supabase.auth.signOut();
+  localStorage.removeItem("sp_user");
+  currentUser=null;
+  showAuthScreen();
+}
+
+// -----------------------------------------------------
+// CRYPTO PRICES LOGIC
+// -----------------------------------------------------
 function renderCryptoCards(){
   const grid=document.getElementById("crypto-grid");
   if(!grid) return;
@@ -525,162 +760,11 @@ function authorizeCryptoPurchase(){
   setStatus("crypto-authorization-status","Secure PIN verification is unavailable until the new backend is connected.","red");
 }
 
-function showScreen(screenId,navButton=null){
-  document.querySelectorAll("#main-app .page-view").forEach(screen=>screen.classList.remove("active"));
-  const target=document.getElementById(screenId);
-  if(!target)return;
-  target.style.display="block";
-  target.classList.add("active");
-  document.querySelectorAll(".nav-item").forEach(button=>button.classList.remove("active"));
-  if(navButton)navButton.classList.add("active");
-  else{
-    const match=Array.from(document.querySelectorAll(".nav-item")).find(button=>button.getAttribute("onclick")?.includes(screenId));
-    if(match)match.classList.add("active");
-  }
-  if(screenId==="buy-screen"&&!cryptoPricesUpdatedAt)loadCryptoPrices();
-  if(screenId==="profile-screen")refreshProfileFields();
-}
 
-function refreshProfileFields(){
-  if(!currentUser)return;
-  document.getElementById("profile-name").innerText=((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
-  document.getElementById("profile-email").innerText="@"+(currentUser.username||"");
-  document.getElementById("profile-first-name").value=currentUser.firstName||"";
-  document.getElementById("profile-last-name").value=currentUser.lastName||"";
-  document.getElementById("profile-username-full").innerText=currentUser.username||"—";
-  document.getElementById("profile-email-full").innerText=currentUser.email||"—";
-  document.getElementById("profile-referral-code").innerText=currentUser.username||"Username not available";
-}
-
-async function fetchWalletBalance() {
-  if (!currentUser || !supabase) return;
-  try {
-    const { data, error } = await supabase.from('wallets').select('naira_balance').eq('user_id', currentUser.id).single();
-    if (data && !error) {
-      document.getElementById("naira-balance").innerText = Number(data.naira_balance).toLocaleString('en-NG', { minimumFractionDigits: 2 });
-    }
-  } catch (err) { console.error("Error fetching balance:", err); }
-}
-
-async function saveProfile() {
-  if (!currentUser || !supabase) return;
-  const firstName = document.getElementById("profile-first-name").value.trim();
-  const lastName = document.getElementById("profile-last-name").value.trim();
-  if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "red"); }
-  setStatus("profile-save-status", "Saving...", "#38bdf8");
-  try {
-    const { error } = await supabase.from('profiles').update({ first_name: firstName, last_name: lastName }).eq('id', currentUser.id);
-    if (error) throw error;
-    currentUser.firstName = firstName;
-    currentUser.lastName = lastName;
-    refreshProfileFields();
-    setStatus("profile-save-status", "Profile updated successfully!", "green");
-  } catch (err) { setStatus("profile-save-status", "Failed to update profile.", "red"); }
-}
-
-async function copyReferralCode(){
-  const code=currentUser?.username;
-  if(!code){setStatus("referral-status","Your username/referral code is not available.","red");return;}
-  try{
-    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(code);}
-    else{
-      const field=document.createElement("textarea");field.value=code;document.body.appendChild(field);field.select();
-      document.execCommand("copy");field.remove();
-    }
-    setStatus("referral-status","Referral code copied: "+code,"green");
-  }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","red");}
-}
-
-function createTransactionPin(){ document.getElementById("profile-pin").value=""; setStatus("pin-status","PIN update is unavailable until the secure backend is connected.","red"); }
-function changePassword(){ document.getElementById("profile-new-password").value=""; document.getElementById("profile-confirm-password").value=""; setStatus("password-status","Password changes are unavailable until the new authentication backend is connected.","red"); }
-
-function showMainApp(user) {
-  currentUser = {
-    id: user.id,
-    email: user.email,
-    firstName: user.user_metadata?.first_name || "",
-    lastName: user.user_metadata?.last_name || "",
-    username: user.user_metadata?.username || ""
-  };
-
-  document.getElementById("auth-screen").style.display = "none";
-  document.getElementById("register-screen").style.display = "none";
-  document.getElementById("terms-screen").style.display = "none";
-  document.getElementById("privacy-screen").style.display = "none";
-  document.getElementById("main-app").style.display = "block";
-  document.getElementById("bottom-nav").style.display = "grid";
-  document.getElementById("user-email-display").innerText = currentUser.email || "Welcome back!";
-  
-  refreshProfileFields();
-  showScreen("home-screen");
-  fetchWalletBalance(); 
-}
-
-async function doSignup() {
-  const firstName = document.getElementById("reg-first-name").value.trim();
-  const lastName  = document.getElementById("reg-last-name").value.trim();
-  const username  = document.getElementById("reg-username").value.trim().toLowerCase();
-  const email     = document.getElementById("reg-email").value.trim().toLowerCase();
-  const referral  = document.getElementById("reg-referral").value.trim().toLowerCase();
-  const pin       = document.getElementById("reg-pin").value;
-  const password  = document.getElementById("reg-password").value;
-  const confirm   = document.getElementById("reg-confirm-password").value;
-
-  if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) return setStatus("reg-status", "Please complete all required fields.", "red");
-  if (!/^[a-z0-9_]{3,20}$/.test(username)) return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "red");
-  if (referral && referral === username) return setStatus("reg-status", "You cannot use your own username as referral code.", "red");
-  if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus("reg-status", "Enter a valid email address.", "red");
-  if (!/^\d{4}$/.test(pin)) return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "red");
-  if (password.length < 8) return setStatus("reg-status", "Password must be at least 8 characters.", "red");
-  if (password !== confirm) return setStatus("reg-status", "Passwords do not match.", "red");
-  if (!document.getElementById("reg-terms").checked) return setStatus("reg-status", "Please accept the Terms & Conditions.", "red");
-
-  setStatus("reg-status", "Creating your account...", "#38bdf8");
-  document.getElementById("reg-pin").value = "";
-
-  try {
-    if (!supabase) throw new Error("Database connection missing.");
-    const { data, error } = await supabase.auth.signUp({
-      email: email, password: password,
-      options: { data: { first_name: firstName, last_name: lastName, username: username, pin: pin, referral: referral || null } }
-    });
-    if (error) throw error;
-    localStorage.setItem("sp_user", JSON.stringify(data.user));
-    setStatus("reg-status", "Account created successfully!", "green");
-    setTimeout(() => showMainApp(data.user), 800);
-  } catch (err) {
-    alert("SIGNUP ERROR: " + (err.message || err));
-    setStatus("reg-status", err.message || "Registration failed", "red");
-  }
-}
-
-async function doLogin() {
-  const email    = document.getElementById("login-email").value.trim().toLowerCase();
-  const password = document.getElementById("login-password").value;
-  if (!email || !password) return setStatus("login-status", "Please enter your email and password.", "red");
-  setStatus("login-status", "Logging in...", "#38bdf8");
-  try {
-    if (!supabase) throw new Error("Database connection missing.");
-    const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: password });
-    if (error) throw error;
-    localStorage.setItem("sp_user", JSON.stringify(data.user));
-    setStatus("login-status", "Success!", "green");
-    setTimeout(() => showMainApp(data.user), 500);
-  } catch (err) {
-    alert("LOGIN ERROR: " + (err.message || err));
-    setStatus("login-status", err.message || "Invalid email or password", "red");
-  }
-}
-
-async function handleLogout(){
-  if (supabase) await supabase.auth.signOut();
-  localStorage.removeItem("sp_user");
-  currentUser=null;
-  showAuthScreen();
-}
-
+// -----------------------------------------------------
+// INITIALIZATION
+// -----------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
-  // 1. Render Crypto Cards safely
   try {
     renderCryptoCards();
     selectCrypto("usdt");
@@ -688,7 +772,7 @@ document.addEventListener("DOMContentLoaded", () => {
     console.error("Crypto UI failed to load:", e);
   }
 
-  // 2. Handle URL routing safely
+  // Handle URL routing to force correct page
   const urlParams = new URLSearchParams(window.location.search);
   if(urlParams.get("mode") === "register") {
     showAuthPage("register-screen");
@@ -696,12 +780,12 @@ document.addEventListener("DOMContentLoaded", () => {
     showAuthScreen();
   }
 
-  // 3. Refresh prices
+  // Refresh prices automatically
   setInterval(()=>{ 
     if(document.getElementById("main-app").style.display !== "none") loadCryptoPrices(); 
   }, 60000);
 
-  // 4. Restore session (skip if they explicitly clicked register)
+  // Auto-restore session (skip if they explicitly clicked register)
   if (urlParams.get("mode") !== "register") {
     const saved = localStorage.getItem("sp_user");
     if (saved) {
