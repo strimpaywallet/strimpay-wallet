@@ -6,12 +6,14 @@
     <meta name="theme-color" content="#05080c">
     <title>StrimPay Wallet App</title>
     
-    <!-- SUPABASE LIBRARY -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    
     <link rel="stylesheet" href="style.css">
 
     <style>
+        /* Force these styles so the pages hide/show correctly even if style.css fails */
+        .page-view { display: none; }
+        .page-view.active { display: block !important; }
+        
         .crypto-intro,.crypto-small{color:#94a3b8;font-size:12px;line-height:1.6}
         .crypto-price-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px}
         .crypto-price-header h3{font-size:15px;margin:0}
@@ -69,7 +71,8 @@
       <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
     </div>
     <button class="full-action-btn" style="margin-top:10px;" onclick="doLogin()">LOG IN</button>
-    <button class="prompt-btn-cancel" style="width:100%;margin-top:10px;color:var(--cyan);border-color:var(--cyan);" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
+    <!-- Added explicit return to prevent any form submission issues -->
+    <button type="button" class="prompt-btn-cancel" style="width:100%;margin-top:10px;color:var(--cyan);border-color:var(--cyan);" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
     <p id="login-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
   </div>
 </div>
@@ -101,7 +104,7 @@
       <label for="reg-terms" style="font-size:13px;line-height:1.5;">I agree to StrimPay's <a href="#" onclick="showTerms();return false;" style="color:var(--cyan);">Terms &amp; Conditions</a> and Privacy Policy.</label>
     </div>
     <button class="full-action-btn" onclick="doSignup()">CREATE ACCOUNT</button>
-    <button class="prompt-btn-cancel" style="width:100%;margin-top:10px;" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
+    <button type="button" class="prompt-btn-cancel" style="width:100%;margin-top:10px;" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
     <p id="reg-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
   </div>
 </div>
@@ -110,14 +113,10 @@
 <div id="terms-screen" class="page-view" style="padding-top:50px;">
   <div class="header-text"><h1>Terms &amp; Conditions</h1><p>StrimPay Wallet</p></div>
   <div class="task-card" style="padding:20px;">
-    <h3>Account Registration</h3>
-    <p>Users must provide accurate registration information and protect their account credentials.</p>
-    <h3>Account Security</h3>
-    <p>Keep your password and Transaction PIN confidential. Never share them with another person.</p>
-    <h3>Transactions</h3>
-    <p>Always verify transaction details and external wallet addresses before confirming a transaction.</p>
-    <h3>Privacy</h3>
-    <p>Personal information is handled according to StrimPay's Privacy Policy.</p>
+    <h3>Account Registration</h3><p>Users must provide accurate registration information and protect their account credentials.</p>
+    <h3>Account Security</h3><p>Keep your password and Transaction PIN confidential. Never share them with another person.</p>
+    <h3>Transactions</h3><p>Always verify transaction details and external wallet addresses before confirming a transaction.</p>
+    <h3>Privacy</h3><p>Personal information is handled according to StrimPay's Privacy Policy.</p>
     <button class="full-action-btn" onclick="returnFromTerms()">BACK</button>
   </div>
 </div>
@@ -126,12 +125,9 @@
 <div id="privacy-screen" class="page-view" style="padding-top:50px;">
   <div class="header-text"><h1>Privacy Policy</h1><p>StrimPay Wallet</p></div>
   <div class="task-card" style="padding:20px;">
-    <h3>Information</h3>
-    <p>StrimPay may process account information such as your name and email to provide wallet services.</p>
-    <h3>Account Security</h3>
-    <p>Your password and Transaction PIN should remain private. Transaction PIN verification must be handled by a secure backend service.</p>
-    <h3>External Wallets</h3>
-    <p>When you request a crypto purchase, the destination wallet address you provide is needed to arrange delivery.</p>
+    <h3>Information</h3><p>StrimPay may process account information such as your name and email to provide wallet services.</p>
+    <h3>Account Security</h3><p>Your password and Transaction PIN should remain private. Transaction PIN verification must be handled by a secure backend service.</p>
+    <h3>External Wallets</h3><p>When you request a crypto purchase, the destination wallet address you provide is needed to arrange delivery.</p>
     <button class="full-action-btn" onclick="returnFromTerms()">BACK</button>
   </div>
 </div>
@@ -286,7 +282,42 @@
 
 <script>
 // ==========================================
-// INITIALIZE SUPABASE (WITH SAFETY CHECK)
+// 1. PAGE NAVIGATION (LOADED FIRST SO BUTTONS NEVER FAIL)
+// ==========================================
+function showAuthPage(screenId){
+  document.querySelectorAll(".page-view").forEach(screen=>{
+    screen.classList.remove("active");
+    screen.style.display="none";
+  });
+  const target = document.getElementById(screenId);
+  if(target) {
+    target.style.display="block";
+    target.classList.add("active");
+  }
+  document.getElementById("main-app").style.display="none";
+  document.getElementById("bottom-nav").style.display="none";
+}
+
+function showAuthScreen(){
+  showAuthPage("auth-screen");
+}
+
+function showTerms(){
+  showAuthPage("terms-screen");
+}
+
+function returnFromTerms(){
+  if(document.getElementById("profile-screen").classList.contains("active") || document.getElementById("main-app").style.display === "block"){
+    document.getElementById("main-app").style.display="block";
+    document.getElementById("bottom-nav").style.display="grid";
+    showScreen("profile-screen");
+  } else {
+    showAuthPage("register-screen");
+  }
+}
+
+// ==========================================
+// 2. INITIALIZE SUPABASE
 // ==========================================
 let supabase;
 try {
@@ -295,7 +326,6 @@ try {
   supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 } catch (e) {
   console.error("Supabase failed to load", e);
-  alert("Network error: Could not connect to the database. Please check your internet and refresh.");
 }
 
 let currentUser = null;
@@ -314,18 +344,8 @@ const CRYPTO_ASSETS = {
   pi:{id:"pi-network",symbol:"PI",name:"Pi Network",logo:"https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg",networks:["PI"],defaultNetwork:"PI"}
 };
 
-const NETWORK_NAMES = {
-  TRC20:"TRON (TRC20)", BEP20:"BNB Smart Chain (BEP20)",
-  TON:"TON Network", ARBITRUM:"Arbitrum One", PI:"Pi Mainnet"
-};
-
-const ADDRESS_PATTERNS = {
-  TRC20:/^T[a-zA-Z0-9]{33}$/,
-  BEP20:/^0x[a-fA-F0-9]{40}$/,
-  ARBITRUM:/^0x[a-fA-F0-9]{40}$/,
-  TON:/^(EQ|UQ)[a-zA-Z0-9_-]{46}$/,
-  PI:/^G[a-zA-Z0-9]{55}$/
-};
+const NETWORK_NAMES = { TRC20:"TRON (TRC20)", BEP20:"BNB Smart Chain (BEP20)", TON:"TON Network", ARBITRUM:"Arbitrum One", PI:"Pi Mainnet" };
+const ADDRESS_PATTERNS = { TRC20:/^T[a-zA-Z0-9]{33}$/, BEP20:/^0x[a-fA-F0-9]{40}$/, ARBITRUM:/^0x[a-fA-F0-9]{40}$/, TON:/^(EQ|UQ)[a-zA-Z0-9_-]{46}$/, PI:/^G[a-zA-Z0-9]{55}$/ };
 
 function setStatus(id,message,color="yellow"){
   const el=document.getElementById(id);
@@ -348,6 +368,7 @@ function showBackendNotice(feature){
 
 function renderCryptoCards(){
   const grid=document.getElementById("crypto-grid");
+  if(!grid) return;
   grid.innerHTML="";
   Object.entries(CRYPTO_ASSETS).forEach(([key,asset])=>{
     const button=document.createElement("button");
@@ -428,6 +449,7 @@ function selectCrypto(key){
   if(selectedCard)selectedCard.classList.add("selected");
   const asset=CRYPTO_ASSETS[key];
   const select=document.getElementById("crypto-network");
+  if(!select) return;
   select.innerHTML="";
   asset.networks.forEach(network=>{
     const option=document.createElement("option");
@@ -445,16 +467,24 @@ function updateCryptoNetwork(){hidePurchaseSteps();updateSelectedCryptoDisplay()
 function updateSelectedCryptoDisplay(){
   const asset=CRYPTO_ASSETS[selectedCrypto];
   const market=cryptoPrices[asset.id];
-  document.getElementById("selected-crypto-logo").src=asset.logo;
-  document.getElementById("selected-crypto-name").innerText=asset.symbol+" — "+asset.name;
-  const network=document.getElementById("crypto-network").value;
-  document.getElementById("selected-crypto-network").innerText="Network: "+(NETWORK_NAMES[network]||network);
-  document.getElementById("selected-crypto-price").innerText=market?formatNaira(market.priceNGN)+" per "+asset.symbol:"Live price unavailable";
+  const logoEl = document.getElementById("selected-crypto-logo");
+  if(logoEl) logoEl.src=asset.logo;
+  const nameEl = document.getElementById("selected-crypto-name");
+  if(nameEl) nameEl.innerText=asset.symbol+" — "+asset.name;
+  const networkEl = document.getElementById("crypto-network");
+  if(!networkEl) return;
+  const network=networkEl.value;
+  const netNameEl = document.getElementById("selected-crypto-network");
+  if(netNameEl) netNameEl.innerText="Network: "+(NETWORK_NAMES[network]||network);
+  const priceEl = document.getElementById("selected-crypto-price");
+  if(priceEl) priceEl.innerText=market?formatNaira(market.priceNGN)+" per "+asset.symbol:"Live price unavailable";
 }
 
 function hidePurchaseSteps(){
-  document.getElementById("crypto-estimate").style.display="none";
-  document.getElementById("crypto-transaction-pin").value="";
+  const estEl = document.getElementById("crypto-estimate");
+  if(estEl) estEl.style.display="none";
+  const pinEl = document.getElementById("crypto-transaction-pin");
+  if(pinEl) pinEl.value="";
   setStatus("crypto-status","");
   setStatus("crypto-authorization-status","");
 }
@@ -495,44 +525,11 @@ function authorizeCryptoPurchase(){
   setStatus("crypto-authorization-status","Secure PIN verification is unavailable until the new backend is connected.","red");
 }
 
-function showAuthPage(screenId){
-  document.querySelectorAll(".page-view").forEach(screen=>{
-    screen.classList.remove("active");
-    screen.style.display="none";
-  });
-  document.getElementById(screenId).style.display="block";
-  document.getElementById(screenId).classList.add("active");
-  document.getElementById("main-app").style.display="none";
-  document.getElementById("bottom-nav").style.display="none";
-}
-
-function showTerms(){termsReturnScreen="register-screen";showAuthPage("terms-screen");}
-
-function showAppLegal(screenId){
-  termsReturnScreen="profile-screen";
-  document.getElementById("main-app").style.display="none";
-  document.getElementById("bottom-nav").style.display="none";
-  document.querySelectorAll(".page-view").forEach(screen=>{screen.classList.remove("active");screen.style.display="none";});
-  const page=document.getElementById(screenId);
-  page.style.display="block";
-  page.classList.add("active");
-}
-
-function returnFromTerms(){
-  if(termsReturnScreen==="profile-screen"){
-    document.getElementById("terms-screen").style.display="none";
-    document.getElementById("privacy-screen").style.display="none";
-    document.getElementById("main-app").style.display="block";
-    document.getElementById("bottom-nav").style.display="grid";
-    showScreen("profile-screen");
-  }else{showAuthPage("register-screen");}
-}
-
 function showScreen(screenId,navButton=null){
   document.querySelectorAll("#main-app .page-view").forEach(screen=>screen.classList.remove("active"));
   const target=document.getElementById(screenId);
   if(!target)return;
-  target.style.display="";
+  target.style.display="block";
   target.classList.add("active");
   document.querySelectorAll(".nav-item").forEach(button=>button.classList.remove("active"));
   if(navButton)navButton.classList.add("active");
@@ -556,7 +553,7 @@ function refreshProfileFields(){
 }
 
 async function fetchWalletBalance() {
-  if (!currentUser) return;
+  if (!currentUser || !supabase) return;
   try {
     const { data, error } = await supabase.from('wallets').select('naira_balance').eq('user_id', currentUser.id).single();
     if (data && !error) {
@@ -566,7 +563,7 @@ async function fetchWalletBalance() {
 }
 
 async function saveProfile() {
-  if (!currentUser) return;
+  if (!currentUser || !supabase) return;
   const firstName = document.getElementById("profile-first-name").value.trim();
   const lastName = document.getElementById("profile-last-name").value.trim();
   if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "red"); }
@@ -619,8 +616,6 @@ function showMainApp(user) {
   fetchWalletBalance(); 
 }
 
-function showAuthScreen(){currentUser=null;showAuthPage("auth-screen");}
-
 async function doSignup() {
   const firstName = document.getElementById("reg-first-name").value.trim();
   const lastName  = document.getElementById("reg-last-name").value.trim();
@@ -644,7 +639,7 @@ async function doSignup() {
   document.getElementById("reg-pin").value = "";
 
   try {
-    if (!supabase) throw new Error("Database not connected. Check internet.");
+    if (!supabase) throw new Error("Database connection missing.");
     const { data, error } = await supabase.auth.signUp({
       email: email, password: password,
       options: { data: { first_name: firstName, last_name: lastName, username: username, pin: pin, referral: referral || null } }
@@ -654,6 +649,7 @@ async function doSignup() {
     setStatus("reg-status", "Account created successfully!", "green");
     setTimeout(() => showMainApp(data.user), 800);
   } catch (err) {
+    alert("SIGNUP ERROR: " + (err.message || err));
     setStatus("reg-status", err.message || "Registration failed", "red");
   }
 }
@@ -664,14 +660,15 @@ async function doLogin() {
   if (!email || !password) return setStatus("login-status", "Please enter your email and password.", "red");
   setStatus("login-status", "Logging in...", "#38bdf8");
   try {
-    if (!supabase) throw new Error("Database not connected. Check internet.");
+    if (!supabase) throw new Error("Database connection missing.");
     const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: password });
     if (error) throw error;
     localStorage.setItem("sp_user", JSON.stringify(data.user));
     setStatus("login-status", "Success!", "green");
     setTimeout(() => showMainApp(data.user), 500);
   } catch (err) {
-    setStatus("login-status", "Invalid email or password", "red");
+    alert("LOGIN ERROR: " + (err.message || err));
+    setStatus("login-status", err.message || "Invalid email or password", "red");
   }
 }
 
@@ -682,28 +679,39 @@ async function handleLogout(){
   showAuthScreen();
 }
 
-renderCryptoCards();
-selectCrypto("usdt");
-
-const urlParams=new URLSearchParams(window.location.search);
-// FORCE REGISTER PAGE IF URL SAYS SO
-if(urlParams.get("mode")==="register") showAuthPage("register-screen");
-else showAuthScreen();
-
-setInterval(()=>{ if(document.getElementById("main-app").style.display!=="none")loadCryptoPrices(); },60000);
-
-// Auto-restore session on refresh (BUT NOT IF TRYING TO REGISTER)
-(function restoreSession() {
-  if (urlParams.get("mode") === "register") return; // Don't auto-login if they clicked Register
-  
-  const saved = localStorage.getItem("sp_user");
-  if (saved) {
-    try {
-      const user = JSON.parse(saved);
-      if(user && user.id) showMainApp(user);
-    } catch (_) { localStorage.removeItem("sp_user"); }
+document.addEventListener("DOMContentLoaded", () => {
+  // 1. Render Crypto Cards safely
+  try {
+    renderCryptoCards();
+    selectCrypto("usdt");
+  } catch(e) {
+    console.error("Crypto UI failed to load:", e);
   }
-})();
+
+  // 2. Handle URL routing safely
+  const urlParams = new URLSearchParams(window.location.search);
+  if(urlParams.get("mode") === "register") {
+    showAuthPage("register-screen");
+  } else {
+    showAuthScreen();
+  }
+
+  // 3. Refresh prices
+  setInterval(()=>{ 
+    if(document.getElementById("main-app").style.display !== "none") loadCryptoPrices(); 
+  }, 60000);
+
+  // 4. Restore session (skip if they explicitly clicked register)
+  if (urlParams.get("mode") !== "register") {
+    const saved = localStorage.getItem("sp_user");
+    if (saved) {
+      try {
+        const user = JSON.parse(saved);
+        if(user && user.id) showMainApp(user);
+      } catch (_) { localStorage.removeItem("sp_user"); }
+    }
+  }
+});
 </script>
 </body>
 </html>
