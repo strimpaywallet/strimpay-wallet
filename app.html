@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -342,13 +341,15 @@ function showAuthPage(screenId){
   document.getElementById("bottom-nav").style.display="none";
 
   // Update URL without reloading the page
-  const url = new URL(window.location);
-  if (screenId === "register-screen") {
-    url.searchParams.set("mode", "register");
-  } else {
-    url.searchParams.delete("mode");
-  }
-  history.replaceState({}, "", url);
+  try {
+    const url = new URL(window.location);
+    if (screenId === "register-screen") {
+      url.searchParams.set("mode", "register");
+    } else {
+      url.searchParams.delete("mode");
+    }
+    history.replaceState({}, "", url);
+  } catch (_) {}
 }
 
 function showAuthScreen(){ currentUser=null; showAuthPage("auth-screen"); }
@@ -406,7 +407,6 @@ function refreshProfileFields(){
 
 function fetchWalletBalance() {
   if (!currentUser) return;
-  // Mocking a balance of 0 for local testing
   document.getElementById("naira-balance").innerText = "0.00";
 }
 
@@ -535,7 +535,6 @@ function doLogin() {
   setStatus("login-status", "Logging in...", "#38bdf8");
 
   setTimeout(() => {
-    // For local testing, we just accept any email/password or pull the saved user
     const saved = localStorage.getItem("sp_user");
     let userToLogin = { id: "user_" + Date.now(), email: email, firstName: "Test", lastName: "User", username: "tester" };
     
@@ -728,29 +727,27 @@ document.addEventListener("DOMContentLoaded", () => {
     console.error("Crypto UI failed to load:", e);
   }
 
-  // Handle URL routing to force correct page
   const urlParams = new URLSearchParams(window.location.search);
-  if(urlParams.get("mode") === "register") {
+  const wantsRegister = urlParams.get("mode") === "register";
+
+  if (wantsRegister) {
     showAuthPage("register-screen");
   } else {
     showAuthScreen();
-  }
-
-  // Refresh prices automatically
-  setInterval(()=>{ 
-    if(document.getElementById("main-app").style.display !== "none") loadCryptoPrices(); 
-  }, 60000);
-
-  // Auto-restore session (skip if they explicitly clicked register)
-  if (urlParams.get("mode") !== "register") {
     const saved = localStorage.getItem("sp_user");
     if (saved) {
       try {
         const user = JSON.parse(saved);
-        if(user && user.id) showMainApp(user);
-      } catch (_) { localStorage.removeItem("sp_user"); }
+        if (user && user.id) showMainApp(user);
+      } catch (_) {
+        localStorage.removeItem("sp_user");
+      }
     }
   }
+
+  setInterval(() => {
+    if (document.getElementById("main-app").style.display !== "none") loadCryptoPrices();
+  }, 60000);
 });
 </script>
 </body>
