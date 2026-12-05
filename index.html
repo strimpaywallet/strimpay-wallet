@@ -33,8 +33,8 @@
         <div class="logo">StrimPay <span>Wallet</span></div>
         <div class="header-buttons">
             <a href="app.html" class="btn-login">Log In</a>
-            <!-- FIX: Added ?mode=register so app.html knows to show the signup form -->
-            <a href="app.html?mode=register" class="btn-register">Register</a>
+            <!-- FIXED: Removed ?mode=register so local testing works perfectly -->
+            <a href="app.html" class="btn-register">Register</a>
         </div>
     </header>
 
@@ -45,7 +45,8 @@
             <p>The fastest way to buy USDT, top up airtime, and get data in Nigeria. Safe, instant, and built for you.</p>
 
             <div class="hero-actions">
-                <a href="app.html?mode=register" class="hero-btn">Create Free Account</a>
+                <!-- FIXED: Removed ?mode=register -->
+                <a href="app.html" class="hero-btn">Create Free Account</a>
 
                 <!-- The Download Button (Hidden by default) -->
                 <button id="download-btn" class="download-btn" style="display: none;">
@@ -145,7 +146,8 @@
             }
 
             try {
-                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,tron,the-open-network,arbitrum&vs_currencies=usd&include_24hr_change=true');
+                // FIXED: Changed vs_currencies from usd to ngn
+                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,tron,the-open-network,arbitrum&vs_currencies=ngn&include_24hr_change=true');
                 const data = await res.json();
 
                 localStorage.setItem(cacheKey, JSON.stringify(data));
@@ -174,9 +176,10 @@
             let html = '';
             coinData.forEach(coin => {
                 const coinInfo = data[coin.id];
-                const hasPrice = coinInfo && typeof coinInfo.usd === 'number';
-                const price = hasPrice ? coinInfo.usd.toFixed(2) : '---';
-                const rawChange = coinInfo && coinInfo.usd_24h_change != null ? coinInfo.usd_24h_change : 0;
+                // FIXED: Changed property from .usd to .ngn
+                const hasPrice = coinInfo && typeof coinInfo.ngn === 'number';
+                const price = hasPrice ? coinInfo.ngn.toLocaleString('en-NG', { maximumFractionDigits: 2 }) : '---';
+                const rawChange = coinInfo && coinInfo.ngn_24h_change != null ? coinInfo.ngn_24h_change : 0;
                 const change = Number(rawChange).toFixed(2);
                 const isUp = Number(change) >= 0;
 
@@ -190,7 +193,8 @@
                             </div>
                         </div>
                         <div class="crypto-right">
-                            <div class="crypto-price">$${price}</div>
+                            <!-- FIXED: Changed $ to ₦ -->
+                            <div class="crypto-price">₦${price}</div>
                             <div class="crypto-change ${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${change}%</div>
                         </div>
                     </div>
@@ -239,7 +243,8 @@
                 }
                 deferredPrompt = null;
             } else {
-                alert("To install StrimPay: Tap the Share button (or three dots) at the top of your browser and select 'Add to Home Screen'.");
+                // FIXED: Shortened the alert message
+                alert("To install StrimPay: Tap your browser menu (⋮ or Share) and select 'Add to Home Screen' or 'Install App'.");
             }
         });
     </script>
