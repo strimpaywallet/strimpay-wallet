@@ -15,7 +15,7 @@
         .page-view.active { display: block !important; }
         
         /* Style the links to look like buttons */
-        .btn-link { display:block; text-align:center; width:100%; margin-top:10px; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; box-sizing:border-box; font-family:inherit; font-size:14px; }
+        .btn-link { display:block; text-align:center; width:100%; margin-top:10px; text-decoration:none; padding:12px; border-radius:8px; font-weight:bold; box-sizing:border-box; font-family:inherit; font-size:14px; cursor:pointer; background:transparent; }
         .btn-link-cyan { color:#38bdf8; border:1px solid #38bdf8; }
         .btn-link-gray { color:#94a3b8; border:1px solid #94a3b8; }
         
@@ -77,8 +77,8 @@
     </div>
     <button class="full-action-btn" style="margin-top:10px;" onclick="doLogin()">LOG IN</button>
     
-    <!-- FORCED RELOAD TO REGISTER PAGE -->
-    <a href="app.html?mode=register" class="btn-link btn-link-cyan">CREATE NEW ACCOUNT</a>
+    <!-- FIXED: Switched from <a> to <button> to prevent file-not-found errors -->
+    <button type="button" class="btn-link btn-link-cyan" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
     
     <p id="login-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
   </div>
@@ -112,8 +112,8 @@
     </div>
     <button class="full-action-btn" onclick="doSignup()">CREATE ACCOUNT</button>
     
-    <!-- FORCED RELOAD TO LOGIN PAGE -->
-    <a href="app.html" class="btn-link btn-link-gray">BACK TO LOGIN</a>
+    <!-- FIXED: Switched from <a> to <button> -->
+    <button type="button" class="btn-link btn-link-gray" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
     
     <p id="reg-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
   </div>
@@ -351,6 +351,15 @@ function showAuthPage(screenId){
   }
   document.getElementById("main-app").style.display="none";
   document.getElementById("bottom-nav").style.display="none";
+
+  // Update URL without reloading the page
+  const url = new URL(window.location);
+  if (screenId === "register-screen") {
+    url.searchParams.set("mode", "register");
+  } else {
+    url.searchParams.delete("mode");
+  }
+  history.replaceState({}, "", url);
 }
 
 function showAuthScreen(){ currentUser=null; showAuthPage("auth-screen"); }
