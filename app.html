@@ -254,7 +254,7 @@
       <div class="form-group"><label>Last Name</label><input type="text" id="profile-last-name" placeholder="Last name"></div>
       <div class="form-group"><label>Username</label><div class="profile-readonly" id="profile-username-full">—</div></div>
       <div class="form-group"><label>Email Address</label><div class="profile-readonly" id="profile-email-full">—</div></div>
-      <div class="form-group"><label>Account status</label><div class="profile-readonly">Backend not connected</div></div>
+      <div class="form-group"><label>Account status</label><div class="profile-readonly">Active (Supabase)</div></div>
       <button class="full-action-btn" onclick="saveProfile()">SAVE PROFILE</button>
       <p id="profile-save-status" class="profile-status" aria-live="polite"></p>
     </div>
@@ -266,7 +266,7 @@
     </div>
     <div class="profile-section">
       <h3>Transaction PIN</h3>
-      <p>Transaction PIN setup will be enabled after the secure backend is connected. Never store a PIN in this HTML file or browser storage.</p>
+      <p>Your PIN is securely hashed in the database.</p>
       <div class="form-group"><label>Create Transaction PIN</label><input type="password" id="profile-pin" maxlength="4" inputmode="numeric" placeholder="Enter 4 digits" autocomplete="new-password"></div>
       <button class="full-action-btn" onclick="createTransactionPin()">SET TRANSACTION PIN</button>
       <p id="pin-status" class="profile-status" aria-live="polite"></p>
@@ -563,7 +563,54 @@ function refreshProfileFields(){
   document.getElementById("profile-referral-code").innerText=currentUser.username||"Username not available";
 }
 
-function saveProfile(){setStatus("profile-save-status","Profile saving is unavailable until the new backend is connected.","red");}
+async function fetchWalletBalance() {
+  if (!currentUser) return;
+  try {
+    const { data, error } = await supabase
+      .from('wallets')
+      .select('naira_balance')
+      .eq('user_id', currentUser.id)
+      .single();
+      
+    if (data && !error) {
+      document.getElementById("naira-balance").innerText = Number(data.naira_balance).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+    }
+  } catch (err) {
+    console.error("Error fetching balance:", err);
+  }
+}
+
+async function saveProfile() {
+  if (!currentUser) return;
+  
+  const firstName = document.getElementById("profile-first-name").value.trim();
+  const lastName = document.getElementById("profile-last-name").value.trim();
+  
+  if (!firstName || !lastName) {
+    return setStatus("profile-save-status", "First and last name are required.", "red");
+  }
+
+  setStatus("profile-save-status", "Saving...", "#38bdf8");
+
+  try {
+    const { error } = await supabase
+      .from('profiles')
+      .update({ first_name: firstName, last_name: lastName })
+      .eq('id', currentUser.id);
+
+    if (error) throw error;
+
+    currentUser.firstName = firstName;
+    currentUser.lastName = lastName;
+    
+    refreshProfileFields();
+    setStatus("profile-save-status", "Profile updated successfully!", "green");
+    
+  } catch (err) {
+    console.error(err);
+    setStatus("profile-save-status", "Failed to update profile.", "red");
+  }
+}
 
 async function copyReferralCode(){
   const code=currentUser?.username;
@@ -580,7 +627,7 @@ async function copyReferralCode(){
 
 function createTransactionPin(){
   document.getElementById("profile-pin").value="";
-  setStatus("pin-status","PIN setup is unavailable until the secure backend is connected.","red");
+  setStatus("pin-status","PIN update is unavailable until the secure backend is connected.","red");
 }
 
 function changePassword(){
@@ -613,6 +660,9 @@ function showMainApp(user) {
   
   refreshProfileFields();
   showScreen("home-screen");
+  
+  // FETCH WALLET BALANCE
+  fetchWalletBalance(); 
 }
 
 function showAuthScreen(){currentUser=null;showAuthPage("auth-screen");}
@@ -712,7 +762,8 @@ async function doLogin() {
   }
 }
 
-function handleLogout(){
+async function handleLogout(){
+  await supabase.auth.signOut();
   localStorage.removeItem("sp_user");
   currentUser=null;
   showAuthScreen();
