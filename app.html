@@ -1,1 +1,643 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#05080c">
+<title>StrimPay Wallet App</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.crypto-intro,.crypto-small{color:#94a3b8;font-size:12px;line-height:1.6}
+.crypto-price-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px}
+.crypto-price-header h3{font-size:15px;margin:0}
+.crypto-refresh{font-size:11px;color:#38bdf8}
+.crypto-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.crypto-card{background:#0a1018;border:1px solid #1b2636;border-radius:13px;padding:13px 10px;color:#f1f5f9;text-align:left;min-width:0;cursor:pointer}
+.crypto-card.selected{border:1px solid #38bdf8;background:rgba(56,189,248,.09)}
+.crypto-card-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.crypto-logo{width:32px;height:32px;border-radius:50%;object-fit:contain;background:#111a26;flex-shrink:0}
+.crypto-symbol{font-size:14px;font-weight:900}
+.crypto-name{color:#94a3b8;font-size:10px;margin-top:2px}
+.crypto-price{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+.crypto-price-label{font-size:10px;color:#94a3b8;margin-top:4px}
+.crypto-selected-panel,.crypto-estimate{background:#0a1018;border:1px solid #1b2636;border-radius:15px;padding:16px;margin:15px 0}
+.crypto-selected-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.crypto-selected-top img{width:43px;height:43px;border-radius:50%;object-fit:contain;background:#111a26}
+.crypto-selected-name{font-size:16px;font-weight:900}
+.crypto-selected-network{color:#94a3b8;font-size:12px;margin-top:3px}
+.crypto-market-price{color:#38bdf8;font-size:14px;font-weight:800}
+.crypto-note{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);border-radius:11px;padding:12px;color:#cbd5e1;font-size:12px;line-height:1.6;margin:14px 0}
+.crypto-warning{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);border-radius:11px;padding:12px;color:#fde68a;font-size:12px;line-height:1.6;margin:14px 0}
+.crypto-estimate{display:none;border-color:#38bdf8}
+.crypto-estimate-row{display:flex;justify-content:space-between;gap:12px;margin:9px 0;font-size:13px}
+.crypto-estimate-row strong{text-align:right;overflow-wrap:anywhere}
+.crypto-estimate-total{color:#38bdf8;font-size:18px;font-weight:900}
+.crypto-address{word-break:break-all}
+.profile-section{background:#0a1018;border:1px solid #1b2636;border-radius:14px;padding:17px;margin-top:14px}
+.profile-section h3{margin:0 0 12px}
+.profile-section p{font-size:12px;color:#94a3b8;line-height:1.6}
+.profile-status{font-size:12px;margin-top:10px;line-height:1.5}
+.profile-readonly{background:#080d14;border:1px solid #1b2636;border-radius:9px;padding:12px;color:#94a3b8;overflow-wrap:anywhere}
+.profile-copy-row{display:flex;gap:8px;align-items:center}
+.profile-copy-row .profile-readonly{flex:1}
+.profile-mini-btn{background:#0d1c29;color:#38bdf8;border:1px solid #24506b;border-radius:9px;padding:10px}
+.profile-link{display:block;color:#38bdf8;padding:12px 0;border-bottom:1px solid #1b2636;text-decoration:none;font-size:13px}
+.profile-link:last-child{border-bottom:0}
+.pin-entry{letter-spacing:7px;text-align:center;font-size:20px}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="auth-screen" class="page-view active" style="padding-top:50px;">
+  <div class="header-text">
+    <h1 style="font-size:32px;">Welcome to StrimPay</h1>
+    <p>Log in to your crypto &amp; digital wallet.</p>
+  </div>
+  <div class="task-card" style="padding:20px;">
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="login-email" placeholder="Enter your email" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
+    </div>
+    <button class="full-action-btn" style="margin-top:10px;" onclick="doLogin()">LOG IN</button>
+    <button class="prompt-btn-cancel" style="width:100%;margin-top:10px;color:var(--cyan);border-color:var(--cyan);" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
+    <p id="login-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- REGISTRATION -->
+<div id="register-screen" class="page-view" style="padding-top:50px;">
+  <div class="header-text">
+    <h1 style="font-size:32px;">Create Account</h1>
+    <p>Join StrimPay and manage crypto, airtime &amp; data.</p>
+  </div>
+  <div class="task-card" style="padding:20px;">
+    <div class="form-group"><label>First Name</label><input type="text" id="reg-first-name" placeholder="First name" autocomplete="given-name"></div>
+    <div class="form-group"><label>Last Name</label><input type="text" id="reg-last-name" placeholder="Last name" autocomplete="family-name"></div>
+    <div class="form-group">
+      <label>Username (Your Referral Code)</label>
+      <input type="text" id="reg-username" placeholder="Choose a unique username" autocomplete="username" minlength="3" maxlength="20" autocapitalize="none">
+      <div class="crypto-small">Choose a unique username. It will become your personal referral code.</div>
+    </div>
+    <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="Email address" autocomplete="email"></div>
+    <div class="form-group">
+      <label>Referral Code (Optional)</label>
+      <input type="text" id="reg-referral" placeholder="Enter the username of who invited you" autocapitalize="none">
+    </div>
+    <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="reg-pin" maxlength="4" inputmode="numeric" placeholder="Create 4-digit PIN" autocomplete="new-password"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Create password" autocomplete="new-password"></div>
+    <div class="form-group"><label>Confirm Password</label><input type="password" id="reg-confirm-password" placeholder="Confirm password" autocomplete="new-password"></div>
+    <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;">
+      <input type="checkbox" id="reg-terms" style="width:18px;height:18px;min-width:18px;margin-top:3px;">
+      <label for="reg-terms" style="font-size:13px;line-height:1.5;">I agree to StrimPay's <a href="#" onclick="showTerms();return false;" style="color:var(--cyan);">Terms &amp; Conditions</a> and Privacy Policy.</label>
+    </div>
+    <button class="full-action-btn" onclick="doSignup()">CREATE ACCOUNT</button>
+    <button class="prompt-btn-cancel" style="width:100%;margin-top:10px;" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
+    <p id="reg-status" style="text-align:center;font-size:14px;font-weight:bold;color:yellow;margin-top:15px;" aria-live="polite"></p>
+  </div>
+</div>
+
+<!-- TERMS -->
+<div id="terms-screen" class="page-view" style="padding-top:50px;">
+  <div class="header-text"><h1>Terms &amp; Conditions</h1><p>StrimPay Wallet</p></div>
+  <div class="task-card" style="padding:20px;">
+    <h3>Account Registration</h3>
+    <p>Users must provide accurate registration information and protect their account credentials.</p>
+    <h3>Account Security</h3>
+    <p>Keep your password and Transaction PIN confidential. Never share them with another person.</p>
+    <h3>Transactions</h3>
+    <p>Always verify transaction details and external wallet addresses before confirming a transaction.</p>
+    <h3>Privacy</h3>
+    <p>Personal information is handled according to StrimPay's Privacy Policy.</p>
+    <p style="color:var(--muted);font-size:12px;margin-top:15px;">These are introductory terms. Complete legal terms and a full Privacy Policy must be published before public launch.</p>
+    <button class="full-action-btn" onclick="returnFromTerms()">BACK</button>
+  </div>
+</div>
+
+<!-- PRIVACY -->
+<div id="privacy-screen" class="page-view" style="padding-top:50px;">
+  <div class="header-text"><h1>Privacy Policy</h1><p>StrimPay Wallet</p></div>
+  <div class="task-card" style="padding:20px;">
+    <h3>Information</h3>
+    <p>StrimPay may process account information such as your name and email to provide wallet services.</p>
+    <h3>Account Security</h3>
+    <p>Your password and Transaction PIN should remain private. Transaction PIN verification must be handled by a secure backend service.</p>
+    <h3>External Wallets</h3>
+    <p>When you request a crypto purchase, the destination wallet address you provide is needed to arrange delivery.</p>
+    <h3>Important notice</h3>
+    <p>This is an introductory privacy summary, not a complete legal policy. A full policy must be published before public launch.</p>
+    <button class="full-action-btn" onclick="returnFromTerms()">BACK</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app" id="main-app" style="display:none;">
+  <!-- HOME -->
+  <main class="page-view active" id="home-screen">
+    <div class="header-text">
+      <h1>StrimPay Wallet</h1>
+      <p id="user-email-display">Welcome back!</p>
+    </div>
+    <div class="balance-card">
+      <div class="balance-dot"></div>
+      <div class="balance-label">TOTAL BALANCE</div>
+      <div class="balance-row"><div class="balance-value" id="naira-balance">0.00</div><div class="balance-token">NGN</div></div>
+      <button class="start-mining-btn" style="margin-top:15px;" onclick="showScreen('deposit-screen')">+ ADD MONEY</button>
+    </div>
+    <div class="full-page-header" style="margin-top:25px;">⚡ SERVICES</div>
+    <div class="interactive-grid">
+      <button class="action-tile" onclick="showScreen('buy-screen')"><div class="action-tile-icon">₿</div><div><div class="action-tile-title">Buy Crypto</div><div class="action-tile-sub">7 crypto options</div></div></button>
+      <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon">📱</div><div><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo</div></div></button>
+      <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon">🌐</div><div><div class="action-tile-title">Data</div><div class="action-tile-sub">SME &amp; Corporate</div></div></button>
+      <button class="action-tile" onclick="showScreen('history-screen')"><div class="action-tile-icon">🧾</div><div><div class="action-tile-title">History</div><div class="action-tile-sub">View receipts</div></div></button>
+    </div>
+  </main>
+
+  <!-- BUY CRYPTO -->
+  <main class="page-view" id="buy-screen">
+    <div class="full-page-header">₿ BUY CRYPTO</div>
+    <p class="crypto-intro">Buy small amounts of cryptocurrency with Naira and receive them at your external wallet. Minimum purchase: ₦1,500.</p>
+    <div class="crypto-price-header"><h3>Select Cryptocurrency</h3><span class="crypto-refresh" id="crypto-refresh-status">Loading prices...</span></div>
+    <div class="crypto-grid" id="crypto-grid"></div>
+    <div class="crypto-selected-panel">
+      <div class="crypto-selected-top">
+        <img id="selected-crypto-logo" alt="Selected coin">
+        <div><div class="crypto-selected-name" id="selected-crypto-name">USDT — Tether</div><div class="crypto-selected-network" id="selected-crypto-network">Network: TRON (TRC20)</div></div>
+      </div>
+      <div style="font-size:12px;color:#94a3b8;">Current market price</div>
+      <div class="crypto-market-price" id="selected-crypto-price">Loading price...</div>
+    </div>
+    <div class="form-group"><label>Network</label><select id="crypto-network" onchange="updateCryptoNetwork()"></select></div>
+    <div class="form-group">
+      <label>Amount in Naira (₦)</label>
+      <input type="number" id="crypto-naira-amount" placeholder="Minimum ₦1,500" min="1500" step="100" inputmode="decimal" oninput="hidePurchaseSteps()">
+      <div class="crypto-small">Minimum purchase is ₦1,500. Estimate uses the displayed market price.</div>
+    </div>
+    <div class="form-group"><label>External Wallet Address</label><input type="text" id="crypto-wallet-address" class="crypto-address" placeholder="Paste your receiving wallet address" autocomplete="off" spellcheck="false" oninput="hidePurchaseSteps()"></div>
+    <div class="crypto-warning"><strong>Important:</strong> Confirm that your receiving wallet supports the selected network. Sending through the wrong network can result in permanent loss.</div>
+    <button type="button" class="full-action-btn" onclick="previewCryptoPurchase()">PREVIEW PURCHASE</button>
+    <div class="crypto-estimate" id="crypto-estimate">
+      <h3 style="margin:0 0 12px;">Purchase Estimate</h3>
+      <div class="crypto-estimate-row"><span>Asset</span><strong id="estimate-asset">USDT</strong></div>
+      <div class="crypto-estimate-row"><span>Network</span><strong id="estimate-network">TRC20</strong></div>
+      <div class="crypto-estimate-row"><span>Naira amount</span><strong id="estimate-naira">₦0.00</strong></div>
+      <div class="crypto-estimate-row"><span>Estimated crypto</span><strong class="crypto-estimate-total" id="estimate-crypto">0</strong></div>
+      <div class="crypto-estimate-row"><span>Receiving address</span><strong id="estimate-address" style="max-width:60%;"></strong></div>
+      <p class="crypto-small">This is an indicative market estimate. Provider rates, fees and network charges may change the final amount.</p>
+      <div class="crypto-warning"><strong>Review carefully.</strong> Purchase authorization is unavailable until a secure backend and payment provider are connected.</div>
+      <div class="form-group">
+        <label>StrimPay Transaction PIN</label>
+        <input type="password" id="crypto-transaction-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off">
+        <div class="crypto-small">Do not enter a real PIN while the secure backend is disconnected.</div>
+      </div>
+      <button type="button" class="full-action-btn" id="crypto-authorize-btn" onclick="authorizeCryptoPurchase()">VERIFY PIN &amp; REQUEST APPROVAL</button>
+      <p id="crypto-authorization-status" class="profile-status" aria-live="polite"></p>
+      <div class="crypto-note"><strong>Provider status:</strong> Payment and crypto delivery provider integration is not connected yet. No payment will be taken and no cryptocurrency will be sent.</div>
+    </div>
+    <p id="crypto-status" style="text-align:center;font-size:13px;margin-top:12px;" aria-live="polite"></p>
+    <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+  </main>
+
+  <!-- AIRTIME -->
+  <main class="page-view" id="airtime-screen">
+    <div class="full-page-header">📱 BUY AIRTIME</div>
+    <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option></select></div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
+    <div class="form-group"><label>Amount (₦)</label><input type="number" placeholder="e.g. 500"></div>
+    <button class="full-action-btn" onclick="showBackendNotice('Airtime purchase')">BUY AIRTIME</button>
+    <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+  </main>
+
+  <!-- DATA -->
+  <main class="page-view" id="data-screen">
+    <div class="full-page-header">🌐 BUY DATA</div>
+    <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option></select></div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
+    <div class="form-group"><label>Plan</label><select><option>1GB - ₦300</option><option>2GB - ₦600</option></select></div>
+    <button class="full-action-btn" onclick="showBackendNotice('Data purchase')">BUY DATA</button>
+    <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+  </main>
+
+  <!-- DEPOSIT -->
+  <main class="page-view" id="deposit-screen">
+    <div class="full-page-header">💰 FUND WALLET</div>
+    <div class="task-card" style="padding:20px;"><p style="color:var(--muted);font-size:12px;">Deposit account details</p><p style="font-weight:900;font-size:16px;color:var(--cyan);">Not connected yet</p><p class="crypto-small">Connect a payment provider before accepting deposits.</p></div>
+    <button onclick="showScreen('home-screen')" class="full-action-btn">BACK TO HOME</button>
+  </main>
+
+  <!-- HISTORY -->
+  <main class="page-view" id="history-screen">
+    <div class="full-page-header">🕒 HISTORY</div>
+    <div class="task-card" style="padding:30px;text-align:center;"><div style="font-weight:900;">No Transactions Yet</div></div>
+  </main>
+
+  <!-- PROFILE -->
+  <main class="page-view" id="profile-screen">
+    <div class="full-page-header">👤 MY PROFILE</div>
+    <div class="profile-header-card">
+      <div class="profile-avatar">👤</div>
+      <div class="profile-name" id="profile-name">User</div>
+      <div class="profile-username" id="profile-email">@username</div>
+    </div>
+    <div class="profile-section">
+      <h3>Personal Information</h3>
+      <div class="form-group"><label>First Name</label><input type="text" id="profile-first-name" placeholder="First name"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="profile-last-name" placeholder="Last name"></div>
+      <div class="form-group"><label>Username</label><div class="profile-readonly" id="profile-username-full">—</div></div>
+      <div class="form-group"><label>Email Address</label><div class="profile-readonly" id="profile-email-full">—</div></div>
+      <div class="form-group"><label>Account status</label><div class="profile-readonly">Backend not connected</div></div>
+      <button class="full-action-btn" onclick="saveProfile()">SAVE PROFILE</button>
+      <p id="profile-save-status" class="profile-status" aria-live="polite"></p>
+    </div>
+    <div class="profile-section">
+      <h3>My Referral Code</h3>
+      <p>Your username is your personal referral code. Share it with people you invite.</p>
+      <div class="profile-copy-row"><div class="profile-readonly" id="profile-referral-code">Username not available</div><button class="profile-mini-btn" onclick="copyReferralCode()">COPY</button></div>
+      <p id="referral-status" class="profile-status" aria-live="polite"></p>
+    </div>
+    <div class="profile-section">
+      <h3>Transaction PIN</h3>
+      <p>Transaction PIN setup will be enabled after the secure backend is connected. Never store a PIN in this HTML file or browser storage.</p>
+      <div class="form-group"><label>Create Transaction PIN</label><input type="password" id="profile-pin" maxlength="4" inputmode="numeric" placeholder="Enter 4 digits" autocomplete="new-password"></div>
+      <button class="full-action-btn" onclick="createTransactionPin()">SET TRANSACTION PIN</button>
+      <p id="pin-status" class="profile-status" aria-live="polite"></p>
+    </div>
+    <div class="profile-section">
+      <h3>Change Password</h3>
+      <div class="form-group"><label>New Password</label><input type="password" id="profile-new-password" placeholder="At least 8 characters" autocomplete="new-password"></div>
+      <div class="form-group"><label>Confirm New Password</label><input type="password" id="profile-confirm-password" placeholder="Enter password again" autocomplete="new-password"></div>
+      <button class="full-action-btn" onclick="changePassword()">UPDATE PASSWORD</button>
+      <p id="password-status" class="profile-status" aria-live="polite"></p>
+    </div>
+    <div class="profile-section">
+      <h3>Help &amp; Information</h3>
+      <a href="#" class="profile-link" onclick="showAppLegal('terms-screen');return false;">Terms &amp; Conditions</a>
+      <a href="#" class="profile-link" onclick="showAppLegal('privacy-screen');return false;">Privacy Policy</a>
+      <div class="profile-link" style="color:#94a3b8;">Customer Support — Contact details will be added before launch.</div>
+    </div>
+    <div class="profile-menu-item" onclick="handleLogout()" style="border-color:rgba(248,113,113,.3);margin-top:15px;">
+      <div class="profile-menu-left"><span class="profile-menu-icon">🚪</span><span class="profile-menu-title" style="color:var(--red);">Log Out</span></div>
+    </div>
+  </main>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottom-nav" style="display:none;">
+  <button class="nav-item active" onclick="showScreen('home-screen',this)"><span class="nav-icon">🏠</span>Home</button>
+  <button class="nav-item" onclick="showScreen('airtime-screen',this)"><span class="nav-icon">📱</span>Airtime</button>
+  <button class="nav-item" onclick="showScreen('history-screen',this)"><span class="nav-icon">🕒</span>History</button>
+  <button class="nav-item" onclick="showScreen('profile-screen',this)"><span class="nav-icon">👤</span>Profile</button>
+</nav>
+
+<script>
+let currentUser = null;
+let termsReturnScreen = "register-screen";
+let selectedCrypto = "usdt";
+let cryptoPrices = {};
+let cryptoPricesUpdatedAt = null;
+
+/* This front-end preview intentionally has no authentication/backend connection. */
+const CRYPTO_ASSETS = {
+  usdt:{id:"tether",symbol:"USDT",name:"Tether",logo:"https://assets.coingecko.com/coins/images/325/large/Tether.png",networks:["TRC20","BEP20","TON","ARBITRUM"],defaultNetwork:"TRC20"},
+  bnb:{id:"binancecoin",symbol:"BNB",name:"BNB",logo:"https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png",networks:["BEP20"],defaultNetwork:"BEP20"},
+  trx:{id:"tron",symbol:"TRX",name:"TRON",logo:"https://assets.coingecko.com/coins/images/1094/large/tron-logo.png",networks:["TRC20"],defaultNetwork:"TRC20"},
+  ton:{id:"the-open-network",symbol:"TON",name:"Toncoin",logo:"https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png",networks:["TON"],defaultNetwork:"TON"},
+  arb:{id:"arbitrum",symbol:"ARB",name:"Arbitrum",logo:"https://assets.coingecko.com/coins/images/16547/large/arb.jpg",networks:["ARBITRUM"],defaultNetwork:"ARBITRUM"},
+  eth:{id:"ethereum",symbol:"ETH",name:"Ethereum",logo:"https://assets.coingecko.com/coins/images/279/large/ethereum.png",networks:["ARBITRUM"],defaultNetwork:"ARBITRUM"},
+  pi:{id:"pi-network",symbol:"PI",name:"Pi Network",logo:"https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg",networks:["PI"],defaultNetwork:"PI"}
+};
+
+const NETWORK_NAMES = {
+  TRC20:"TRON (TRC20)", BEP20:"BNB Smart Chain (BEP20)",
+  TON:"TON Network", ARBITRUM:"Arbitrum One", PI:"Pi Mainnet"
+};
+
+const ADDRESS_PATTERNS = {
+  TRC20:/^T[a-zA-Z0-9]{33}$/,
+  BEP20:/^0x[a-fA-F0-9]{40}$/,
+  ARBITRUM:/^0x[a-fA-F0-9]{40}$/,
+  TON:/^(EQ|UQ)[a-zA-Z0-9_-]{46}$/,
+  PI:/^G[a-zA-Z0-9]{55}$/
+};
+
+function setStatus(id,message,color="yellow"){
+  const el=document.getElementById(id);
+  if(el){el.style.color=color;el.innerText=message;}
+}
+function formatNaira(value){
+  if(!Number.isFinite(value))return "Price unavailable";
+  return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:value<100?2:0}).format(value);
+}
+function formatCrypto(value){
+  if(!Number.isFinite(value))return "—";
+  return new Intl.NumberFormat("en-US",{maximumFractionDigits:8}).format(value);
+}
+function showBackendNotice(feature){
+  alert(feature+" is not available yet. Connect the new StrimPay backend and service provider first.");
+}
+
+/* CRYPTO MARKET PRICES */
+function renderCryptoCards(){
+  const grid=document.getElementById("crypto-grid");
+  grid.innerHTML="";
+  Object.entries(CRYPTO_ASSETS).forEach(([key,asset])=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="crypto-card"+(key===selectedCrypto?" selected":"");
+    button.id="coin-card-"+key;
+    button.onclick=()=>selectCrypto(key);
+    const top=document.createElement("div");
+    top.className="crypto-card-top";
+    const img=document.createElement("img");
+    img.className="crypto-logo";
+    img.src=asset.logo;
+    img.alt=asset.symbol+" logo";
+    const details=document.createElement("div");
+    const symbol=document.createElement("div");
+    symbol.className="crypto-symbol";
+    symbol.innerText=asset.symbol;
+    const name=document.createElement("div");
+    name.className="crypto-name";
+    name.innerText=asset.name;
+    details.append(symbol,name);
+    top.append(img,details);
+    const price=document.createElement("div");
+    price.className="crypto-price";
+    price.id="coin-price-"+key;
+    price.innerText="Loading...";
+    const label=document.createElement("div");
+    label.className="crypto-price-label";
+    label.innerText="Market price in NGN";
+    button.append(top,price,label);
+    grid.appendChild(button);
+  });
+}
+
+async function loadCryptoPrices(){
+  const status=document.getElementById("crypto-refresh-status");
+  if(status)status.innerText="Updating prices...";
+  const ids=[...new Set(Object.values(CRYPTO_ASSETS).map(a=>a.id))].join(",");
+  const url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=ngn&ids="+encodeURIComponent(ids)+"&order=market_cap_desc&per_page=100&page=1&sparkline=false";
+  try{
+    const response=await fetch(url,{headers:{accept:"application/json"}});
+    if(!response.ok)throw new Error("Market service HTTP "+response.status);
+    const results=await response.json();
+    if(!Array.isArray(results))throw new Error("Invalid market response");
+    const fresh={};
+    results.forEach(coin=>{
+      const price=Number(coin.current_price);
+      if(Number.isFinite(price)&&price>0)fresh[coin.id]={priceNGN:price,image:coin.image||null,lastUpdated:coin.last_updated||null};
+    });
+    cryptoPrices=fresh;
+    Object.entries(CRYPTO_ASSETS).forEach(([key,asset])=>{
+      const market=cryptoPrices[asset.id];
+      const priceEl=document.getElementById("coin-price-"+key);
+      if(priceEl)priceEl.innerText=market?formatNaira(market.priceNGN):"Unavailable";
+      if(market?.image)asset.logo=market.image;
+    });
+    cryptoPricesUpdatedAt=new Date();
+    if(status)status.innerText="Updated "+cryptoPricesUpdatedAt.toLocaleTimeString();
+    updateSelectedCryptoDisplay();
+  }catch(error){
+    console.error("Market data error:",error);
+    if(status)status.innerText="Live prices unavailable";
+    Object.entries(CRYPTO_ASSETS).forEach(([key,asset])=>{
+      if(!cryptoPrices[asset.id]){
+        const el=document.getElementById("coin-price-"+key);
+        if(el)el.innerText="Unavailable";
+      }
+    });
+    updateSelectedCryptoDisplay();
+  }
+}
+
+function selectCrypto(key){
+  if(!CRYPTO_ASSETS[key])return;
+  selectedCrypto=key;
+  document.querySelectorAll(".crypto-card").forEach(card=>card.classList.remove("selected"));
+  const selectedCard=document.getElementById("coin-card-"+key);
+  if(selectedCard)selectedCard.classList.add("selected");
+  const asset=CRYPTO_ASSETS[key];
+  const select=document.getElementById("crypto-network");
+  select.innerHTML="";
+  asset.networks.forEach(network=>{
+    const option=document.createElement("option");
+    option.value=network;
+    option.textContent=NETWORK_NAMES[network];
+    select.appendChild(option);
+  });
+  select.value=asset.defaultNetwork;
+  hidePurchaseSteps();
+  updateSelectedCryptoDisplay();
+}
+function updateCryptoNetwork(){hidePurchaseSteps();updateSelectedCryptoDisplay();}
+function updateSelectedCryptoDisplay(){
+  const asset=CRYPTO_ASSETS[selectedCrypto];
+  const market=cryptoPrices[asset.id];
+  document.getElementById("selected-crypto-logo").src=asset.logo;
+  document.getElementById("selected-crypto-name").innerText=asset.symbol+" — "+asset.name;
+  const network=document.getElementById("crypto-network").value;
+  document.getElementById("selected-crypto-network").innerText="Network: "+(NETWORK_NAMES[network]||network);
+  document.getElementById("selected-crypto-price").innerText=market?formatNaira(market.priceNGN)+" per "+asset.symbol:"Live price unavailable";
+}
+function hidePurchaseSteps(){
+  document.getElementById("crypto-estimate").style.display="none";
+  document.getElementById("crypto-transaction-pin").value="";
+  setStatus("crypto-status","");
+  setStatus("crypto-authorization-status","");
+}
+function getCryptoPurchaseDetails(){
+  const amount=Number(document.getElementById("crypto-naira-amount").value);
+  const address=document.getElementById("crypto-wallet-address").value.trim();
+  const asset=CRYPTO_ASSETS[selectedCrypto];
+  const network=document.getElementById("crypto-network").value;
+  const market=cryptoPrices[asset.id];
+  if(!Number.isFinite(amount)||amount<1500)throw new Error("Minimum purchase amount is ₦1,500.");
+  if(!address)throw new Error("Please enter your destination wallet address.");
+  const pattern=ADDRESS_PATTERNS[network];
+  if(pattern&&!pattern.test(address))throw new Error("Invalid address format for "+NETWORK_NAMES[network]+". Please double-check the address.");
+  if(!market||!Number.isFinite(market.priceNGN)||market.priceNGN<=0)throw new Error("Live market price is unavailable. Please try again.");
+  if(!asset.networks.includes(network))throw new Error("Please select a valid network for this coin.");
+  return {amount,address,asset,network,market,estimatedCrypto:amount/market.priceNGN};
+}
+function previewCryptoPurchase(){
+  try{
+    const d=getCryptoPurchaseDetails();
+    document.getElementById("estimate-asset").innerText=d.asset.symbol;
+    document.getElementById("estimate-network").innerText=NETWORK_NAMES[d.network];
+    document.getElementById("estimate-naira").innerText=formatNaira(d.amount);
+    document.getElementById("estimate-crypto").innerText=formatCrypto(d.estimatedCrypto)+" "+d.asset.symbol;
+    document.getElementById("estimate-address").innerText=d.address;
+    document.getElementById("crypto-estimate").style.display="block";
+    document.getElementById("crypto-transaction-pin").value="";
+    setStatus("crypto-status","Review the details. Purchase authorization is not connected yet.","#38bdf8");
+    setStatus("crypto-authorization-status","");
+    document.getElementById("crypto-estimate").scrollIntoView({behavior:"smooth",block:"nearest"});
+  }catch(error){setStatus("crypto-status",error.message,"red");}
+}
+function authorizeCryptoPurchase(){
+  document.getElementById("crypto-transaction-pin").value="";
+  setStatus("crypto-authorization-status","Secure PIN verification is unavailable until the new backend is connected.","red");
+}
+
+/* AUTH NAVIGATION */
+function showAuthPage(screenId){
+  document.querySelectorAll(".page-view").forEach(screen=>{
+    screen.classList.remove("active");
+    screen.style.display="none";
+  });
+  document.getElementById(screenId).style.display="block";
+  document.getElementById(screenId).classList.add("active");
+  document.getElementById("main-app").style.display="none";
+  document.getElementById("bottom-nav").style.display="none";
+}
+function showTerms(){termsReturnScreen="register-screen";showAuthPage("terms-screen");}
+function showAppLegal(screenId){
+  termsReturnScreen="profile-screen";
+  document.getElementById("main-app").style.display="none";
+  document.getElementById("bottom-nav").style.display="none";
+  document.querySelectorAll(".page-view").forEach(screen=>{screen.classList.remove("active");screen.style.display="none";});
+  const page=document.getElementById(screenId);
+  page.style.display="block";
+  page.classList.add("active");
+}
+function returnFromTerms(){
+  if(termsReturnScreen==="profile-screen"){
+    document.getElementById("terms-screen").style.display="none";
+    document.getElementById("privacy-screen").style.display="none";
+    document.getElementById("main-app").style.display="block";
+    document.getElementById("bottom-nav").style.display="grid";
+    showScreen("profile-screen");
+  }else{showAuthPage("register-screen");}
+}
+
+/* MAIN NAVIGATION */
+function showScreen(screenId,navButton=null){
+  document.querySelectorAll("#main-app .page-view").forEach(screen=>screen.classList.remove("active"));
+  const target=document.getElementById(screenId);
+  if(!target)return;
+  target.classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(button=>button.classList.remove("active"));
+  if(navButton)navButton.classList.add("active");
+  else{
+    const match=Array.from(document.querySelectorAll(".nav-item")).find(button=>button.getAttribute("onclick")?.includes(screenId));
+    if(match)match.classList.add("active");
+  }
+  if(screenId==="buy-screen"&&!cryptoPricesUpdatedAt)loadCryptoPrices();
+  if(screenId==="profile-screen")refreshProfileFields();
+}
+
+/* TEMPORARY FRONT-END PROFILE PREVIEW */
+function refreshProfileFields(){
+  if(!currentUser)return;
+  document.getElementById("profile-name").innerText=((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
+  document.getElementById("profile-email").innerText="@"+(currentUser.username||"");
+  document.getElementById("profile-first-name").value=currentUser.firstName||"";
+  document.getElementById("profile-last-name").value=currentUser.lastName||"";
+  document.getElementById("profile-username-full").innerText=currentUser.username||"—";
+  document.getElementById("profile-email-full").innerText=currentUser.email||"—";
+  document.getElementById("profile-referral-code").innerText=currentUser.username||"Username not available";
+}
+function saveProfile(){setStatus("profile-save-status","Profile saving is unavailable until the new backend is connected.","red");}
+async function copyReferralCode(){
+  const code=currentUser?.username;
+  if(!code){setStatus("referral-status","Your username/referral code is not available.","red");return;}
+  try{
+    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(code);}
+    else{
+      const field=document.createElement("textarea");field.value=code;document.body.appendChild(field);field.select();
+      document.execCommand("copy");field.remove();
+    }
+    setStatus("referral-status","Referral code copied: "+code,"green");
+  }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","red");}
+}
+function createTransactionPin(){
+  document.getElementById("profile-pin").value="";
+  setStatus("pin-status","PIN setup is unavailable until the secure backend is connected.","red");
+}
+function changePassword(){
+  document.getElementById("profile-new-password").value="";
+  document.getElementById("profile-confirm-password").value="";
+  setStatus("password-status","Password changes are unavailable until the new authentication backend is connected.","red");
+}
+
+/* ACCOUNT FLOW - BACKEND NOT CONNECTED */
+function showMainApp(user){
+  currentUser=user;
+  document.getElementById("auth-screen").style.display="none";
+  document.getElementById("register-screen").style.display="none";
+  document.getElementById("terms-screen").style.display="none";
+  document.getElementById("privacy-screen").style.display="none";
+  document.getElementById("main-app").style.display="block";
+  document.getElementById("bottom-nav").style.display="grid";
+  document.getElementById("user-email-display").innerText=user.email||"Welcome back!";
+  refreshProfileFields();
+  showScreen("home-screen");
+}
+function showAuthScreen(){currentUser=null;showAuthPage("auth-screen");}
+
+function doSignup(){
+  const firstName=document.getElementById("reg-first-name").value.trim();
+  const lastName=document.getElementById("reg-last-name").value.trim();
+  const username=document.getElementById("reg-username").value.trim().toLowerCase();
+  const email=document.getElementById("reg-email").value.trim().toLowerCase();
+  const referral=document.getElementById("reg-referral").value.trim().toLowerCase();
+  const pin=document.getElementById("reg-pin").value;
+  const password=document.getElementById("reg-password").value;
+  const confirm=document.getElementById("reg-confirm-password").value;
+
+  if(!firstName||!lastName||!username||!email||!password||!confirm||!pin){
+    setStatus("reg-status","Please complete all required fields.","red");return;
+  }
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){
+    setStatus("reg-status","Username must be 3–20 characters and use only lowercase letters, numbers or underscores.","red");return;
+  }
+  if(referral&&referral===username){
+    setStatus("reg-status","You cannot use your own username as your referral code.","red");return;
+  }
+  if(!/^\S+@\S+\.\S+$/.test(email)){
+    setStatus("reg-status","Enter a valid email address.","red");return;
+  }
+  if(!/^\d{4}$/.test(pin)){
+    setStatus("reg-status","Transaction PIN must contain exactly 4 digits.","red");return;
+  }
+  if(password.length<8){
+    setStatus("reg-status","Password must contain at least 8 characters.","red");return;
+  }
+  if(password!==confirm){
+    setStatus("reg-status","Passwords do not match.","red");return;
+  }
+  if(!document.getElementById("reg-terms").checked){
+    setStatus("reg-status","Please accept the Terms & Conditions.","red");return;
+  }
+  document.getElementById("reg-pin").value="";
+  setStatus("reg-status","Your details are valid, but account creation is not enabled yet. Connect the new StrimPay backend to register securely. Your username will be your referral code.","orange");
+}
+function doLogin(){
+  const email=document.getElementById("login-email").value.trim();
+  const password=document.getElementById("login-password").value;
+  if(!email||!password){setStatus("login-status","Please enter your email and password.","red");return;}
+  setStatus("login-status","Login is unavailable until the new StrimPay authentication backend is connected.","red");
+}
+function handleLogout(){currentUser=null;showAuthScreen();}
+
+/* INITIALIZE */
+renderCryptoCards();
+selectCrypto("usdt");
+const urlParams=new URLSearchParams(window.location.search);
+if(urlParams.get("mode")==="register")showAuthPage("register-screen");
+else showAuthScreen();
+
+/* REFRESH MARKET DATA EVERY 60 SECONDS */
+setInterval(()=>{
+  if(document.getElementById("main-app").style.display!=="none")loadCryptoPrices();
+},60000);
+</script>
+</body>
+</html>
