@@ -1,51 +1,55 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#05080c">
-<title>StrimPay Wallet App</title>
-<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#05080c">
+    <title>StrimPay Wallet App</title>
+    
+    <!-- SUPABASE LIBRARY -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <link rel="stylesheet" href="style.css">
 
-<style>
-.crypto-intro,.crypto-small{color:#94a3b8;font-size:12px;line-height:1.6}
-.crypto-price-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px}
-.crypto-price-header h3{font-size:15px;margin:0}
-.crypto-refresh{font-size:11px;color:#38bdf8}
-.crypto-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
-.crypto-card{background:#0a1018;border:1px solid #1b2636;border-radius:13px;padding:13px 10px;color:#f1f5f9;text-align:left;min-width:0;cursor:pointer}
-.crypto-card.selected{border:1px solid #38bdf8;background:rgba(56,189,248,.09)}
-.crypto-card-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
-.crypto-logo{width:32px;height:32px;border-radius:50%;object-fit:contain;background:#111a26;flex-shrink:0}
-.crypto-symbol{font-size:14px;font-weight:900}
-.crypto-name{color:#94a3b8;font-size:10px;margin-top:2px}
-.crypto-price{font-size:13px;font-weight:800;overflow-wrap:anywhere}
-.crypto-price-label{font-size:10px;color:#94a3b8;margin-top:4px}
-.crypto-selected-panel,.crypto-estimate{background:#0a1018;border:1px solid #1b2636;border-radius:15px;padding:16px;margin:15px 0}
-.crypto-selected-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-.crypto-selected-top img{width:43px;height:43px;border-radius:50%;object-fit:contain;background:#111a26}
-.crypto-selected-name{font-size:16px;font-weight:900}
-.crypto-selected-network{color:#94a3b8;font-size:12px;margin-top:3px}
-.crypto-market-price{color:#38bdf8;font-size:14px;font-weight:800}
-.crypto-note{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);border-radius:11px;padding:12px;color:#cbd5e1;font-size:12px;line-height:1.6;margin:14px 0}
-.crypto-warning{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);border-radius:11px;padding:12px;color:#fde68a;font-size:12px;line-height:1.6;margin:14px 0}
-.crypto-estimate{display:none;border-color:#38bdf8}
-.crypto-estimate-row{display:flex;justify-content:space-between;gap:12px;margin:9px 0;font-size:13px}
-.crypto-estimate-row strong{text-align:right;overflow-wrap:anywhere}
-.crypto-estimate-total{color:#38bdf8;font-size:18px;font-weight:900}
-.crypto-address{word-break:break-all}
-.profile-section{background:#0a1018;border:1px solid #1b2636;border-radius:14px;padding:17px;margin-top:14px}
-.profile-section h3{margin:0 0 12px}
-.profile-section p{font-size:12px;color:#94a3b8;line-height:1.6}
-.profile-status{font-size:12px;margin-top:10px;line-height:1.5}
-.profile-readonly{background:#080d14;border:1px solid #1b2636;border-radius:9px;padding:12px;color:#94a3b8;overflow-wrap:anywhere}
-.profile-copy-row{display:flex;gap:8px;align-items:center}
-.profile-copy-row .profile-readonly{flex:1}
-.profile-mini-btn{background:#0d1c29;color:#38bdf8;border:1px solid #24506b;border-radius:9px;padding:10px}
-.profile-link{display:block;color:#38bdf8;padding:12px 0;border-bottom:1px solid #1b2636;text-decoration:none;font-size:13px}
-.profile-link:last-child{border-bottom:0}
-.pin-entry{letter-spacing:7px;text-align:center;font-size:20px}
-</style>
+    <style>
+        .crypto-intro,.crypto-small{color:#94a3b8;font-size:12px;line-height:1.6}
+        .crypto-price-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px}
+        .crypto-price-header h3{font-size:15px;margin:0}
+        .crypto-refresh{font-size:11px;color:#38bdf8}
+        .crypto-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px}
+        .crypto-card{background:#0a1018;border:1px solid #1b2636;border-radius:13px;padding:13px 10px;color:#f1f5f9;text-align:left;min-width:0;cursor:pointer}
+        .crypto-card.selected{border:1px solid #38bdf8;background:rgba(56,189,248,.09)}
+        .crypto-card-top{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+        .crypto-logo{width:32px;height:32px;border-radius:50%;object-fit:contain;background:#111a26;flex-shrink:0}
+        .crypto-symbol{font-size:14px;font-weight:900}
+        .crypto-name{color:#94a3b8;font-size:10px;margin-top:2px}
+        .crypto-price{font-size:13px;font-weight:800;overflow-wrap:anywhere}
+        .crypto-price-label{font-size:10px;color:#94a3b8;margin-top:4px}
+        .crypto-selected-panel,.crypto-estimate{background:#0a1018;border:1px solid #1b2636;border-radius:15px;padding:16px;margin:15px 0}
+        .crypto-selected-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+        .crypto-selected-top img{width:43px;height:43px;border-radius:50%;object-fit:contain;background:#111a26}
+        .crypto-selected-name{font-size:16px;font-weight:900}
+        .crypto-selected-network{color:#94a3b8;font-size:12px;margin-top:3px}
+        .crypto-market-price{color:#38bdf8;font-size:14px;font-weight:800}
+        .crypto-note{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);border-radius:11px;padding:12px;color:#cbd5e1;font-size:12px;line-height:1.6;margin:14px 0}
+        .crypto-warning{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);border-radius:11px;padding:12px;color:#fde68a;font-size:12px;line-height:1.6;margin:14px 0}
+        .crypto-estimate{display:none;border-color:#38bdf8}
+        .crypto-estimate-row{display:flex;justify-content:space-between;gap:12px;margin:9px 0;font-size:13px}
+        .crypto-estimate-row strong{text-align:right;overflow-wrap:anywhere}
+        .crypto-estimate-total{color:#38bdf8;font-size:18px;font-weight:900}
+        .crypto-address{word-break:break-all}
+        .profile-section{background:#0a1018;border:1px solid #1b2636;border-radius:14px;padding:17px;margin-top:14px}
+        .profile-section h3{margin:0 0 12px}
+        .profile-section p{font-size:12px;color:#94a3b8;line-height:1.6}
+        .profile-status{font-size:12px;margin-top:10px;line-height:1.5}
+        .profile-readonly{background:#080d14;border:1px solid #1b2636;border-radius:9px;padding:12px;color:#94a3b8;overflow-wrap:anywhere}
+        .profile-copy-row{display:flex;gap:8px;align-items:center}
+        .profile-copy-row .profile-readonly{flex:1}
+        .profile-mini-btn{background:#0d1c29;color:#38bdf8;border:1px solid #24506b;border-radius:9px;padding:10px}
+        .profile-link{display:block;color:#38bdf8;padding:12px 0;border-bottom:1px solid #1b2636;text-decoration:none;font-size:13px}
+        .profile-link:last-child{border-bottom:0}
+        .pin-entry{letter-spacing:7px;text-align:center;font-size:20px}
+    </style>
 </head>
 <body>
 
@@ -295,13 +299,19 @@
 </nav>
 
 <script>
+// ==========================================
+// INITIALIZE SUPABASE
+// ==========================================
+const SUPABASE_URL = "https://vduzsjywuhdwcpyytekq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wc6cG7C86M_ZN91VdgljIg_VpgpX47h";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 let currentUser = null;
 let termsReturnScreen = "register-screen";
 let selectedCrypto = "usdt";
 let cryptoPrices = {};
 let cryptoPricesUpdatedAt = null;
 
-/* This front-end preview intentionally has no authentication/backend connection. */
 const CRYPTO_ASSETS = {
   usdt:{id:"tether",symbol:"USDT",name:"Tether",logo:"https://assets.coingecko.com/coins/images/325/large/Tether.png",networks:["TRC20","BEP20","TON","ARBITRUM"],defaultNetwork:"TRC20"},
   bnb:{id:"binancecoin",symbol:"BNB",name:"BNB",logo:"https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png",networks:["BEP20"],defaultNetwork:"BEP20"},
@@ -329,19 +339,21 @@ function setStatus(id,message,color="yellow"){
   const el=document.getElementById(id);
   if(el){el.style.color=color;el.innerText=message;}
 }
+
 function formatNaira(value){
   if(!Number.isFinite(value))return "Price unavailable";
   return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:value<100?2:0}).format(value);
 }
+
 function formatCrypto(value){
   if(!Number.isFinite(value))return "—";
   return new Intl.NumberFormat("en-US",{maximumFractionDigits:8}).format(value);
 }
+
 function showBackendNotice(feature){
   alert(feature+" is not available yet. Connect the new StrimPay backend and service provider first.");
 }
 
-/* CRYPTO MARKET PRICES */
 function renderCryptoCards(){
   const grid=document.getElementById("crypto-grid");
   grid.innerHTML="";
@@ -435,7 +447,9 @@ function selectCrypto(key){
   hidePurchaseSteps();
   updateSelectedCryptoDisplay();
 }
+
 function updateCryptoNetwork(){hidePurchaseSteps();updateSelectedCryptoDisplay();}
+
 function updateSelectedCryptoDisplay(){
   const asset=CRYPTO_ASSETS[selectedCrypto];
   const market=cryptoPrices[asset.id];
@@ -445,12 +459,14 @@ function updateSelectedCryptoDisplay(){
   document.getElementById("selected-crypto-network").innerText="Network: "+(NETWORK_NAMES[network]||network);
   document.getElementById("selected-crypto-price").innerText=market?formatNaira(market.priceNGN)+" per "+asset.symbol:"Live price unavailable";
 }
+
 function hidePurchaseSteps(){
   document.getElementById("crypto-estimate").style.display="none";
   document.getElementById("crypto-transaction-pin").value="";
   setStatus("crypto-status","");
   setStatus("crypto-authorization-status","");
 }
+
 function getCryptoPurchaseDetails(){
   const amount=Number(document.getElementById("crypto-naira-amount").value);
   const address=document.getElementById("crypto-wallet-address").value.trim();
@@ -465,6 +481,7 @@ function getCryptoPurchaseDetails(){
   if(!asset.networks.includes(network))throw new Error("Please select a valid network for this coin.");
   return {amount,address,asset,network,market,estimatedCrypto:amount/market.priceNGN};
 }
+
 function previewCryptoPurchase(){
   try{
     const d=getCryptoPurchaseDetails();
@@ -480,12 +497,12 @@ function previewCryptoPurchase(){
     document.getElementById("crypto-estimate").scrollIntoView({behavior:"smooth",block:"nearest"});
   }catch(error){setStatus("crypto-status",error.message,"red");}
 }
+
 function authorizeCryptoPurchase(){
   document.getElementById("crypto-transaction-pin").value="";
   setStatus("crypto-authorization-status","Secure PIN verification is unavailable until the new backend is connected.","red");
 }
 
-/* AUTH NAVIGATION */
 function showAuthPage(screenId){
   document.querySelectorAll(".page-view").forEach(screen=>{
     screen.classList.remove("active");
@@ -496,7 +513,9 @@ function showAuthPage(screenId){
   document.getElementById("main-app").style.display="none";
   document.getElementById("bottom-nav").style.display="none";
 }
+
 function showTerms(){termsReturnScreen="register-screen";showAuthPage("terms-screen");}
+
 function showAppLegal(screenId){
   termsReturnScreen="profile-screen";
   document.getElementById("main-app").style.display="none";
@@ -506,6 +525,7 @@ function showAppLegal(screenId){
   page.style.display="block";
   page.classList.add("active");
 }
+
 function returnFromTerms(){
   if(termsReturnScreen==="profile-screen"){
     document.getElementById("terms-screen").style.display="none";
@@ -516,7 +536,6 @@ function returnFromTerms(){
   }else{showAuthPage("register-screen");}
 }
 
-/* MAIN NAVIGATION */
 function showScreen(screenId,navButton=null){
   document.querySelectorAll("#main-app .page-view").forEach(screen=>screen.classList.remove("active"));
   const target=document.getElementById(screenId);
@@ -533,7 +552,6 @@ function showScreen(screenId,navButton=null){
   if(screenId==="profile-screen")refreshProfileFields();
 }
 
-/* TEMPORARY FRONT-END PROFILE PREVIEW */
 function refreshProfileFields(){
   if(!currentUser)return;
   document.getElementById("profile-name").innerText=((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
@@ -544,7 +562,9 @@ function refreshProfileFields(){
   document.getElementById("profile-email-full").innerText=currentUser.email||"—";
   document.getElementById("profile-referral-code").innerText=currentUser.username||"Username not available";
 }
+
 function saveProfile(){setStatus("profile-save-status","Profile saving is unavailable until the new backend is connected.","red");}
+
 async function copyReferralCode(){
   const code=currentUser?.username;
   if(!code){setStatus("referral-status","Your username/referral code is not available.","red");return;}
@@ -557,87 +577,169 @@ async function copyReferralCode(){
     setStatus("referral-status","Referral code copied: "+code,"green");
   }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","red");}
 }
+
 function createTransactionPin(){
   document.getElementById("profile-pin").value="";
   setStatus("pin-status","PIN setup is unavailable until the secure backend is connected.","red");
 }
+
 function changePassword(){
   document.getElementById("profile-new-password").value="";
   document.getElementById("profile-confirm-password").value="";
   setStatus("password-status","Password changes are unavailable until the new authentication backend is connected.","red");
 }
 
-/* ACCOUNT FLOW - BACKEND NOT CONNECTED */
-function showMainApp(user){
-  currentUser=user;
-  document.getElementById("auth-screen").style.display="none";
-  document.getElementById("register-screen").style.display="none";
-  document.getElementById("terms-screen").style.display="none";
-  document.getElementById("privacy-screen").style.display="none";
-  document.getElementById("main-app").style.display="block";
-  document.getElementById("bottom-nav").style.display="grid";
-  document.getElementById("user-email-display").innerText=user.email||"Welcome back!";
+// ==========================================
+// SUPABASE AUTHENTICATION LOGIC
+// ==========================================
+
+function showMainApp(user) {
+  currentUser = {
+    id: user.id,
+    email: user.email,
+    firstName: user.user_metadata?.first_name || "",
+    lastName: user.user_metadata?.last_name || "",
+    username: user.user_metadata?.username || ""
+  };
+
+  document.getElementById("auth-screen").style.display = "none";
+  document.getElementById("register-screen").style.display = "none";
+  document.getElementById("terms-screen").style.display = "none";
+  document.getElementById("privacy-screen").style.display = "none";
+  document.getElementById("main-app").style.display = "block";
+  document.getElementById("bottom-nav").style.display = "grid";
+  
+  document.getElementById("user-email-display").innerText = currentUser.email || "Welcome back!";
+  
   refreshProfileFields();
   showScreen("home-screen");
 }
+
 function showAuthScreen(){currentUser=null;showAuthPage("auth-screen");}
 
-function doSignup(){
-  const firstName=document.getElementById("reg-first-name").value.trim();
-  const lastName=document.getElementById("reg-last-name").value.trim();
-  const username=document.getElementById("reg-username").value.trim().toLowerCase();
-  const email=document.getElementById("reg-email").value.trim().toLowerCase();
-  const referral=document.getElementById("reg-referral").value.trim().toLowerCase();
-  const pin=document.getElementById("reg-pin").value;
-  const password=document.getElementById("reg-password").value;
-  const confirm=document.getElementById("reg-confirm-password").value;
+async function doSignup() {
+  const firstName = document.getElementById("reg-first-name").value.trim();
+  const lastName  = document.getElementById("reg-last-name").value.trim();
+  const username  = document.getElementById("reg-username").value.trim().toLowerCase();
+  const email     = document.getElementById("reg-email").value.trim().toLowerCase();
+  const referral  = document.getElementById("reg-referral").value.trim().toLowerCase();
+  const pin       = document.getElementById("reg-pin").value;
+  const password  = document.getElementById("reg-password").value;
+  const confirm   = document.getElementById("reg-confirm-password").value;
 
-  if(!firstName||!lastName||!username||!email||!password||!confirm||!pin){
-    setStatus("reg-status","Please complete all required fields.","red");return;
+  if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) {
+    return setStatus("reg-status", "Please complete all required fields.", "red");
   }
-  if(!/^[a-z0-9_]{3,20}$/.test(username)){
-    setStatus("reg-status","Username must be 3–20 characters and use only lowercase letters, numbers or underscores.","red");return;
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "red");
   }
-  if(referral&&referral===username){
-    setStatus("reg-status","You cannot use your own username as your referral code.","red");return;
+  if (referral && referral === username) {
+    return setStatus("reg-status", "You cannot use your own username as referral code.", "red");
   }
-  if(!/^\S+@\S+\.\S+$/.test(email)){
-    setStatus("reg-status","Enter a valid email address.","red");return;
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return setStatus("reg-status", "Enter a valid email address.", "red");
   }
-  if(!/^\d{4}$/.test(pin)){
-    setStatus("reg-status","Transaction PIN must contain exactly 4 digits.","red");return;
+  if (!/^\d{4}$/.test(pin)) {
+    return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "red");
   }
-  if(password.length<8){
-    setStatus("reg-status","Password must contain at least 8 characters.","red");return;
+  if (password.length < 8) {
+    return setStatus("reg-status", "Password must be at least 8 characters.", "red");
   }
-  if(password!==confirm){
-    setStatus("reg-status","Passwords do not match.","red");return;
+  if (password !== confirm) {
+    return setStatus("reg-status", "Passwords do not match.", "red");
   }
-  if(!document.getElementById("reg-terms").checked){
-    setStatus("reg-status","Please accept the Terms & Conditions.","red");return;
+  if (!document.getElementById("reg-terms").checked) {
+    return setStatus("reg-status", "Please accept the Terms & Conditions.", "red");
   }
-  document.getElementById("reg-pin").value="";
-  setStatus("reg-status","Your details are valid, but account creation is not enabled yet. Connect the new StrimPay backend to register securely. Your username will be your referral code.","orange");
-}
-function doLogin(){
-  const email=document.getElementById("login-email").value.trim();
-  const password=document.getElementById("login-password").value;
-  if(!email||!password){setStatus("login-status","Please enter your email and password.","red");return;}
-  setStatus("login-status","Login is unavailable until the new StrimPay authentication backend is connected.","red");
-}
-function handleLogout(){currentUser=null;showAuthScreen();}
 
-/* INITIALIZE */
+  setStatus("reg-status", "Creating your account...", "#38bdf8");
+  document.getElementById("reg-pin").value = "";
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          first_name: firstName,
+          last_name: lastName,
+          username: username,
+          pin: pin,
+          referral: referral || null
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    localStorage.setItem("sp_user", JSON.stringify(data.user));
+    
+    setStatus("reg-status", "Account created successfully!", "green");
+    setTimeout(() => showMainApp(data.user), 800);
+
+  } catch (err) {
+    console.error(err);
+    setStatus("reg-status", err.message || "Registration failed", "red");
+  }
+}
+
+async function doLogin() {
+  const email    = document.getElementById("login-email").value.trim().toLowerCase();
+  const password = document.getElementById("login-password").value;
+
+  if (!email || !password) {
+    return setStatus("login-status", "Please enter your email and password.", "red");
+  }
+
+  setStatus("login-status", "Logging in...", "#38bdf8");
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) throw error;
+
+    localStorage.setItem("sp_user", JSON.stringify(data.user));
+    
+    setStatus("login-status", "Success!", "green");
+    setTimeout(() => showMainApp(data.user), 500);
+
+  } catch (err) {
+    console.error(err);
+    setStatus("login-status", "Invalid email or password", "red");
+  }
+}
+
+function handleLogout(){
+  localStorage.removeItem("sp_user");
+  currentUser=null;
+  showAuthScreen();
+}
+
 renderCryptoCards();
 selectCrypto("usdt");
+
 const urlParams=new URLSearchParams(window.location.search);
 if(urlParams.get("mode")==="register")showAuthPage("register-screen");
 else showAuthScreen();
 
-/* REFRESH MARKET DATA EVERY 60 SECONDS */
 setInterval(()=>{
   if(document.getElementById("main-app").style.display!=="none")loadCryptoPrices();
 },60000);
+
+// Auto-restore session on refresh
+(function restoreSession() {
+  const saved = localStorage.getItem("sp_user");
+  if (saved) {
+    try {
+      const user = JSON.parse(saved);
+      if(user && user.id) showMainApp(user);
+    } catch (_) { localStorage.removeItem("sp_user"); }
+  }
+})();
+
 </script>
 </body>
 </html>
