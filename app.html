@@ -72,6 +72,32 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* Auto-Lock Overlay */
+        .lock-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            background: rgba(5, 8, 12, 0.97);
+            backdrop-filter: blur(14px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .lock-overlay.show {
+            display: flex;
+        }
+        .lock-card {
+            width: 100%;
+            max-width: 400px;
+            background: var(--bg-card);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 20px;
+            padding: 24px 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            text-align: center;
+        }
+
         /* Headers */
         .header-text {
             text-align: center;
@@ -218,6 +244,19 @@
         .full-action-btn:active {
             transform: scale(0.98);
             filter: brightness(0.95);
+        }
+
+        .secondary-btn {
+            width: 100%;
+            padding: 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--cyan);
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            margin-top: 8px;
         }
 
         .prompt-btn-cancel {
@@ -668,7 +707,7 @@
             font-weight: 700;
         }
 
-        /* Theme Toggle Pill */
+        /* Theme & Setting Toggle Pill */
         .theme-switch {
             position: relative;
             width: 46px;
@@ -689,24 +728,50 @@
             background: var(--cyan);
             transition: transform 0.25s;
         }
-        body.light-mode .theme-switch {
-            background: rgba(2, 132, 199, 0.25);
+        .theme-switch.on {
+            background: rgba(56, 189, 248, 0.3);
         }
-        body.light-mode .theme-switch::after {
+        .theme-switch.on::after {
             transform: translateX(20px);
+        }
+        body.light-mode .theme-switch:not(.on) {
+            background: #cbd5e1;
+        }
+        body.light-mode .theme-switch.on {
+            background: rgba(2, 132, 199, 0.3);
+        }
+
+        .setting-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .setting-toggle-row:last-of-type {
+            border-bottom: none;
         }
 
         .profile-section{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:18px;margin-top:14px;box-shadow:var(--card-shadow)}
         .profile-section h3{margin:0 0 12px;font-size:15px}
         .profile-section p{font-size:12px;color:var(--muted);line-height:1.6}
         .profile-status{font-size:12px;margin-top:10px;line-height:1.5}
-        .profile-readonly{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+        .profile-readonly{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:12px;color:var(--text-main);font-size:13px;overflow-wrap:anywhere}
         .profile-copy-row{display:flex;gap:8px;align-items:center}
         .profile-copy-row .profile-readonly{flex:1}
-        .profile-mini-btn{background:rgba(56,189,248,0.14);color:var(--cyan);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+        .profile-mini-btn{background:rgba(56,189,248,0.14);color:var(--cyan);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:10px 12px;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0}
         .profile-link{display:block;color:var(--cyan);padding:12px 0;border-bottom:1px solid var(--border-subtle);text-decoration:none;font-size:13px;font-weight:600}
         .profile-link:last-child{border-bottom:0}
         .pin-entry{letter-spacing:7px;text-align:center;font-size:20px}
+
+        .otp-box {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 12px;
+        }
 
         .beneficiary-card {
             background: var(--bg-input);
@@ -718,6 +783,44 @@
             justify-content: space-between;
             gap: 10px;
             margin-top: 10px;
+        }
+
+        /* Support Chat */
+        .chat-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px;
+            max-height: 280px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .chat-msg {
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            line-height: 1.5;
+            max-width: 85%;
+        }
+        .chat-msg.admin {
+            align-self: flex-start;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--text-main);
+        }
+        .chat-msg.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: #03111c;
+            font-weight: 600;
+        }
+        .chat-meta {
+            font-size: 10px;
+            opacity: 0.75;
+            margin-top: 4px;
         }
 
         /* Bottom Navigation Bar */
@@ -766,6 +869,42 @@
 </head>
 <body>
 
+<!-- AUTO-LOCK SCREEN (5-MINUTE INACTIVITY PASSCODE / BIOMETRIC) -->
+<div id="app-lock-overlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <div class="lock-card">
+    <div class="profile-avatar" style="margin-bottom:12px;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <h2 id="lock-title" style="margin:0 0 6px;font-size:20px;font-weight:800;">StrimPay Locked</h2>
+    <p class="crypto-small" style="margin-bottom:14px;">Locked after 5 minutes of inactivity. Enter your 4-digit App Passcode to continue.</p>
+
+    <div id="lock-passcode-panel">
+      <div class="form-group">
+        <input type="password" id="lock-passcode-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off">
+      </div>
+      <button type="button" class="full-action-btn" onclick="unlockWithPasscode()">UNLOCK WITH PASSCODE</button>
+      <button type="button" id="lock-bio-btn" class="secondary-btn" onclick="unlockWithBiometric()">UNLOCK WITH BIOMETRIC</button>
+      <button type="button" class="btn-link btn-link-gray" onclick="startForgotPasscodeOtp()">FORGOT PASSCODE? (SEND EMAIL OTP)</button>
+    </div>
+
+    <div id="lock-forgot-panel" style="display:none;text-align:left;margin-top:10px;">
+      <p class="crypto-small" id="forgot-otp-info" style="color:var(--cyan);font-weight:600;"></p>
+      <div class="form-group">
+        <label>Enter 6-Digit Email OTP</label>
+        <input type="text" id="forgot-otp-input" maxlength="6" inputmode="numeric" placeholder="Enter OTP">
+      </div>
+      <div class="form-group">
+        <label>Set New 4-Digit App Passcode</label>
+        <input type="password" id="forgot-new-passcode" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <button type="button" class="full-action-btn" onclick="confirmForgotPasscodeReset()">CONFIRM &amp; UNLOCK</button>
+      <button type="button" class="btn-link btn-link-gray" onclick="cancelForgotPasscode()">BACK TO PASSCODE</button>
+    </div>
+
+    <p id="lock-status" class="profile-status" aria-live="polite"></p>
+  </div>
+</div>
+
 <!-- LOGIN -->
 <div id="auth-screen" class="page-view active" style="padding-top:42px;">
   <div class="header-text">
@@ -804,6 +943,7 @@
       <div class="crypto-small">Choose a unique username. It will become your personal referral code.</div>
     </div>
     <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="Email address" autocomplete="email"></div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="e.g. 08012345678" autocomplete="tel"></div>
     <div class="form-group">
       <label>Referral Code (Optional)</label>
       <input type="text" id="reg-referral" placeholder="Enter the username of who invited you" autocapitalize="none">
@@ -827,9 +967,9 @@
 <div id="terms-screen" class="page-view" style="padding-top:34px;">
   <div class="header-text"><h1>Terms &amp; Conditions</h1><p>StrimPay Wallet</p></div>
   <div class="task-card">
-    <h3 style="margin-top:0;font-size:15px;">Account Registration</h3><p class="crypto-small">Users must provide accurate registration information and protect their account credentials.</p>
-    <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Keep your password and Transaction PIN confidential. Never share them with another person.</p>
-    <h3 style="font-size:15px;">Transactions</h3><p class="crypto-small">Always verify your external wallet address, network, and amount before confirming a buy order.</p>
+    <h3 style="margin-top:0;font-size:15px;">Account Registration</h3><p class="crypto-small">Users must provide accurate registration details including username, full name, email address, and phone number.</p>
+    <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Keep your password, App Passcode, and 4-digit Transaction PIN confidential. Every transaction requires PIN confirmation.</p>
+    <h3 style="font-size:15px;">Transactions</h3><p class="crypto-small">Always verify your external wallet address, network, phone number, and amount before confirming a transaction.</p>
     <h3 style="font-size:15px;">Privacy</h3><p class="crypto-small">Personal information is handled according to StrimPay's Privacy Policy.</p>
     <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
   </div>
@@ -839,9 +979,9 @@
 <div id="privacy-screen" class="page-view" style="padding-top:34px;">
   <div class="header-text"><h1>Privacy Policy</h1><p>StrimPay Wallet</p></div>
   <div class="task-card">
-    <h3 style="margin-top:0;font-size:15px;">Information</h3><p class="crypto-small">StrimPay may process account information such as your name and email to provide wallet services.</p>
-    <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Your password and Transaction PIN should remain private. Transaction PIN verification must be handled by a secure backend service.</p>
-    <h3 style="font-size:15px;">External Wallets</h3><p class="crypto-small">When you buy a coin, the external wallet address you provide is used to deliver the coins once validated by the provider.</p>
+    <h3 style="margin-top:0;font-size:15px;">Information</h3><p class="crypto-small">StrimPay processes your account identity details and transaction records to deliver wallet and VTU services.</p>
+    <h3 style="font-size:15px;">Security &amp; OTP</h3><p class="crypto-small">Sensitive security updates such as PIN or password changes require OTP confirmation sent to your registered email.</p>
+    <h3 style="font-size:15px;">Account Deletion</h3><p class="crypto-small">Account deletion requests are submitted to the StrimPay admin team for confirmation.</p>
     <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
   </div>
 </div>
@@ -945,7 +1085,6 @@
       <div class="crypto-market-price" id="selected-crypto-price">Loading price...</div>
     </div>
 
-    <!-- EXTERNAL ADDRESS -->
     <div class="step-box">
       <div class="form-group">
         <label>Network</label>
@@ -958,7 +1097,6 @@
       <div class="crypto-warning"><strong>Check network &amp; address:</strong> Coins are sent directly to your external address once validated by the provider.</div>
     </div>
 
-    <!-- AMOUNT IN NAIRA OR USDT -->
     <div class="step-box">
       <div class="form-group">
         <label>Amount in Naira (₦)</label>
@@ -979,7 +1117,6 @@
       </div>
     </div>
 
-    <!-- TRANSACTION PIN -->
     <div class="step-box">
       <div class="form-group">
         <label>Enter 4-Digit Transaction PIN</label>
@@ -987,7 +1124,6 @@
       </div>
     </div>
 
-    <!-- BUY ACTION -->
     <div class="step-box">
       <button type="button" class="full-action-btn" id="crypto-authorize-btn" onclick="submitBuyOrder()">Buy</button>
       <p id="crypto-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
@@ -1143,7 +1279,7 @@
   <main class="page-view" id="profile-screen">
     <div class="full-page-header">MY PROFILE</div>
 
-    <!-- TOP USER IDENTITY CARD -->
+    <!-- TOP USER IDENTITY CARD (FULL NAME, EMAIL, USERNAME) -->
     <div class="profile-header-card">
       <div class="profile-avatar" id="profile-avatar-initials">U</div>
       <div class="profile-name" id="profile-name">User Full Name</div>
@@ -1168,7 +1304,7 @@
           <span class="profile-row-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
           </span>
-          <span>Saved Beneficiary</span>
+          <span>Save Beneficiary</span>
         </span>
         <span class="profile-row-arrow">›</span>
       </button>
@@ -1178,7 +1314,7 @@
           <span class="profile-row-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </span>
-          <span>Security &amp; Reset PIN</span>
+          <span>Security</span>
         </span>
         <span class="profile-row-arrow">›</span>
       </button>
@@ -1188,7 +1324,7 @@
           <span class="profile-row-icon">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </span>
-          <span>Settings</span>
+          <span>Setting</span>
         </span>
         <span class="profile-row-arrow">›</span>
       </button>
@@ -1220,7 +1356,7 @@
           </span>
           <span id="theme-mode-label">Dark / Light Mode</span>
         </span>
-        <span class="theme-switch" aria-hidden="true"></span>
+        <span class="theme-switch" id="theme-switch-pill" aria-hidden="true"></span>
       </button>
 
       <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-about')">
@@ -1234,79 +1370,129 @@
       </button>
     </div>
 
-    <!-- EXPANDABLE PROFILE SUB-SECTIONS -->
+    <!-- 1. PERSONAL INFORMATION (USERNAME, FULL NAME, EMAIL ADDRESS, PHONE NUMBER) -->
     <div id="prof-personal" class="profile-section" style="display:none;">
       <h3>Personal Information</h3>
-      <div class="form-group"><label>First Name</label><input type="text" id="profile-first-name" placeholder="First name"></div>
-      <div class="form-group"><label>Last Name</label><input type="text" id="profile-last-name" placeholder="Last name"></div>
-      <div class="form-group"><label>Username</label><div class="profile-readonly" id="profile-username-full">—</div></div>
-      <div class="form-group"><label>Email Address</label><div class="profile-readonly" id="profile-email-full">—</div></div>
-      <button class="full-action-btn" onclick="saveProfile()">SAVE PROFILE</button>
-      <p id="profile-save-status" class="profile-status" aria-live="polite"></p>
+      <div class="form-group"><label>Username</label><div class="profile-readonly" id="prof-info-username">—</div></div>
+      <div class="form-group"><label>Full Name</label><div class="profile-readonly" id="prof-info-fullname">—</div></div>
+      <div class="form-group"><label>Email Address</label><div class="profile-readonly" id="prof-info-email">—</div></div>
+      <div class="form-group"><label>Phone Number</label><div class="profile-readonly" id="prof-info-phone">—</div></div>
     </div>
 
+    <!-- 2. SAVE BENEFICIARY (AUTO-SAVED AIRTIME & DATA NUMBERS) -->
     <div id="prof-beneficiary" class="profile-section" style="display:none;">
       <h3>Saved Beneficiaries</h3>
-      <p>Save frequent external wallet addresses or phone numbers for faster checkout.</p>
-      <div class="form-group"><label>Beneficiary Name</label><input type="text" id="ben-name" placeholder="e.g. My TrustWallet Base"></div>
-      <div class="form-group"><label>Address or Phone Number</label><input type="text" id="ben-value" placeholder="0x... or 08012345678"></div>
-      <button class="full-action-btn" onclick="saveBeneficiary()">SAVE BENEFICIARY</button>
-      <p id="ben-status" class="profile-status" aria-live="polite"></p>
+      <p>Every phone number you use when buying Airtime or Data is automatically saved here for quick selection.</p>
       <div id="beneficiary-list"></div>
     </div>
 
+    <!-- 3. SECURITY (UPDATE 4-DIGIT PIN OR PASSWORD WITH EMAIL OTP) -->
     <div id="prof-security" class="profile-section" style="display:none;">
-      <h3>Forgot / Update Transaction PIN</h3>
-      <p>Reset or update your 4-digit Transaction PIN using your account password.</p>
-      <div class="form-group"><label>Account Password</label><input type="password" id="reset-pin-password" placeholder="Enter your login password" autocomplete="current-password"></div>
-      <div class="form-group"><label>New 4-Digit Transaction PIN</label><input type="password" id="profile-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="new-password"></div>
-      <button class="full-action-btn" onclick="updateTransactionPin()">UPDATE TRANSACTION PIN</button>
-      <p id="pin-status" class="profile-status" aria-live="polite"></p>
+      <h3>Update 4-Digit Transaction PIN</h3>
+      <p>Enter your new 4-digit Transaction PIN, request the OTP sent to your registered email, and confirm.</p>
+      <div class="form-group">
+        <label>New 4-Digit Transaction PIN</label>
+        <input type="password" id="sec-new-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <button type="button" class="secondary-btn" onclick="sendSecurityOtp('pin')">SEND OTP TO EMAIL FOR PIN</button>
+
+      <div id="sec-pin-otp-box" class="otp-box" style="display:none;">
+        <div class="crypto-small" id="sec-pin-otp-msg" style="color:var(--cyan);font-weight:700;"></div>
+        <div class="form-group" style="margin-top:8px;">
+          <label>Enter Email OTP Code</label>
+          <input type="text" id="sec-pin-otp-code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP">
+        </div>
+        <button type="button" class="full-action-btn" onclick="confirmPinOtpUpdate()">CONFIRM NEW PIN</button>
+      </div>
+      <p id="sec-pin-status" class="profile-status" aria-live="polite"></p>
 
       <hr style="border:0;border-top:1px solid var(--border-subtle);margin:18px 0;">
 
-      <h3>Change Account Password</h3>
-      <div class="form-group"><label>Current Password</label><input type="password" id="profile-old-password" placeholder="Current password" autocomplete="current-password"></div>
-      <div class="form-group"><label>New Password</label><input type="password" id="profile-new-password" placeholder="At least 8 characters" autocomplete="new-password"></div>
-      <div class="form-group"><label>Confirm New Password</label><input type="password" id="profile-confirm-password" placeholder="Enter password again" autocomplete="new-password"></div>
-      <button class="full-action-btn" onclick="changePassword()">UPDATE PASSWORD</button>
-      <p id="password-status" class="profile-status" aria-live="polite"></p>
+      <h3>Update Platform Password</h3>
+      <p>Enter your new password, request the OTP sent to your registered email, and confirm.</p>
+      <div class="form-group">
+        <label>New Password (min 8 characters)</label>
+        <input type="password" id="sec-new-password" placeholder="Enter new password" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" id="sec-confirm-password" placeholder="Confirm new password" autocomplete="new-password">
+      </div>
+      <button type="button" class="secondary-btn" onclick="sendSecurityOtp('password')">SEND OTP TO EMAIL FOR PASSWORD</button>
+
+      <div id="sec-pwd-otp-box" class="otp-box" style="display:none;">
+        <div class="crypto-small" id="sec-pwd-otp-msg" style="color:var(--cyan);font-weight:700;"></div>
+        <div class="form-group" style="margin-top:8px;">
+          <label>Enter Email OTP Code</label>
+          <input type="text" id="sec-pwd-otp-code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP">
+        </div>
+        <button type="button" class="full-action-btn" onclick="confirmPasswordOtpUpdate()">CONFIRM NEW PASSWORD</button>
+      </div>
+      <p id="sec-pwd-status" class="profile-status" aria-live="polite"></p>
     </div>
 
+    <!-- 4. SETTING (APP PASSCODE, BIOMETRIC & 5-MINUTE AUTO-LOCK) -->
     <div id="prof-settings" class="profile-section" style="display:none;">
-      <h3>App Settings</h3>
-      <div class="crypto-estimate-row"><span>Require PIN on Every Transaction</span><strong style="color:var(--green);">Enabled (Mandatory)</strong></div>
-      <div class="crypto-estimate-row"><span>Default Currency</span><strong>NGN (₦)</strong></div>
-      <div class="crypto-estimate-row"><span>Transaction Receipts</span><strong>Auto-Save</strong></div>
+      <h3>App Passcode &amp; Auto-Lock</h3>
+      <p>Set a 4-digit App Passcode to automatically lock StrimPay after 5 minutes of inactivity.</p>
+      <div class="form-group">
+        <label>4-Digit App Passcode</label>
+        <input type="password" id="set-app-passcode" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <button type="button" class="full-action-btn" onclick="saveAppPasscode()">SAVE APP PASSCODE</button>
+      <p id="set-passcode-status" class="profile-status" aria-live="polite"></p>
+
+      <div class="setting-toggle-row" style="margin-top:12px;">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">5-Minute Auto-Lock</div>
+          <div class="crypto-small" style="margin:0;">Locks app after 5 minutes idle</div>
+        </div>
+        <button type="button" class="theme-switch" id="autolock-switch" onclick="toggleAutoLockSetting()" aria-label="Toggle 5-Minute Auto-Lock"></button>
+      </div>
+
+      <div class="setting-toggle-row">
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">Biometric Authentication</div>
+          <div class="crypto-small" style="margin:0;">Unlock with fingerprint / Face ID</div>
+        </div>
+        <button type="button" class="theme-switch" id="biometric-switch" onclick="toggleBiometricSetting()" aria-label="Toggle Biometric Authentication"></button>
+      </div>
     </div>
 
+    <!-- 5. REFERRAL (UNIQUE REFERRAL LINK) -->
     <div id="prof-referral" class="profile-section" style="display:none;">
-      <h3>My Referral Code</h3>
-      <p>Share your username with friends. When they register with your code, you earn referral rewards.</p>
+      <h3>Your Unique Referral Link</h3>
+      <p>Share your personal referral link with friends to invite them to StrimPay.</p>
       <div class="profile-copy-row">
-        <div class="profile-readonly" id="profile-referral-code">Username not available</div>
-        <button class="profile-mini-btn" onclick="copyReferralCode()">COPY</button>
+        <div class="profile-readonly" id="profile-referral-link">—</div>
+        <button type="button" class="profile-mini-btn" onclick="copyReferralLink()">COPY LINK</button>
       </div>
       <p id="referral-status" class="profile-status" aria-live="polite"></p>
     </div>
 
+    <!-- 6. SUPPORT (DIRECT CHAT WITH ADMIN) -->
     <div id="prof-support" class="profile-section" style="display:none;">
-      <h3>Customer Support</h3>
-      <p>Need help with a gas top-up, virtual account deposit, or VTU order? Reach our support desk:</p>
-      <div class="profile-readonly" style="margin-bottom:8px;">Email: support@strimpay.app</div>
-      <div class="profile-readonly">In-App Live Desk: Available 24/7</div>
+      <h3>Chat with StrimPay Admin</h3>
+      <p>Send a message directly to the StrimPay admin desk for assistance.</p>
+      <div class="chat-box" id="support-chat-box"></div>
+      <div class="profile-copy-row">
+        <input type="text" id="support-msg-input" placeholder="Type your message to admin...">
+        <button type="button" class="profile-mini-btn" onclick="sendSupportMessage()">SEND</button>
+      </div>
     </div>
 
+    <!-- 7. ABOUT US -->
     <div id="prof-about" class="profile-section" style="display:none;">
       <h3>About StrimPay</h3>
-      <p>StrimPay is built for fast micro gas fee top-ups, instant NGN virtual deposits, and everyday VTU payments.</p>
+      <p>StrimPay is a modern digital wallet and utility platform built for seamless micro gas fee top-ups, instant NGN virtual account funding, airtime &amp; data purchases, recharge card printing, and airtime-to-cash conversions.</p>
+      <p>Our goal is to keep everyday digital transactions fast, transparent, and protected with strong security controls.</p>
       <a href="#" class="profile-link" onclick="showAppLegal('terms-screen');return false;">Terms &amp; Conditions</a>
       <a href="#" class="profile-link" onclick="showAppLegal('privacy-screen');return false;">Privacy Policy</a>
     </div>
 
-    <!-- DANGER ZONE: DELETE ACCOUNT & LOG OUT -->
+    <!-- DELETE ACCOUNT & LOG OUT -->
     <div class="profile-menu-list" style="margin-top:14px;">
-      <button type="button" class="profile-row-btn" onclick="handleDeleteAccount()">
+      <button type="button" class="profile-row-btn" onclick="requestAccountDeletion()">
         <span class="profile-row-left">
           <span class="profile-row-icon" style="background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.3);color:var(--red);">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
@@ -1326,6 +1512,7 @@
         <span class="profile-row-arrow" style="color:var(--red);">›</span>
       </button>
     </div>
+    <p id="account-action-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
   </main>
 </div>
 
@@ -1368,6 +1555,12 @@ let selectedCrypto = "usdt";
 let cryptoPrices = {};
 let cryptoPricesUpdatedAt = null;
 let activeAmountSource = "ngn";
+
+let pendingSecurityOtp = null; // { purpose: 'pin'|'password', code: '123456', value: ... }
+let pendingForgotOtp = null;   // { code: '123456' }
+
+const AUTO_LOCK_MS = 5 * 60 * 1000; // 5 minutes
+let idleTimer = null;
 
 const CRYPTO_ASSETS = {
   usdt: {
@@ -1474,17 +1667,152 @@ const ADDRESS_PATTERNS = {
 // -----------------------------------------------------
 function applySavedTheme() {
   const mode = localStorage.getItem("sp_theme") || "dark";
-  if (mode === "light") {
-    document.body.classList.add("light-mode");
-  } else {
-    document.body.classList.remove("light-mode");
-  }
+  const isLight = mode === "light";
+  document.body.classList.toggle("light-mode", isLight);
+  const pill = document.getElementById("theme-switch-pill");
+  if (pill) pill.classList.toggle("on", isLight);
 }
 
 function toggleAppTheme() {
   const isLight = document.body.classList.toggle("light-mode");
   localStorage.setItem("sp_theme", isLight ? "light" : "dark");
+  const pill = document.getElementById("theme-switch-pill");
+  if (pill) pill.classList.toggle("on", isLight);
 }
+
+// -----------------------------------------------------
+// 5-MINUTE AUTO-LOCK & PASSCODE / BIOMETRIC / OTP RESET
+// -----------------------------------------------------
+function syncSettingSwitches() {
+  if (!currentUser) return;
+  const autoLockOn = Boolean(currentUser.autoLockEnabled);
+  const bioOn = Boolean(currentUser.biometricEnabled);
+  const autoSwitch = document.getElementById("autolock-switch");
+  const bioSwitch = document.getElementById("biometric-switch");
+  const lockBioBtn = document.getElementById("lock-bio-btn");
+
+  if (autoSwitch) autoSwitch.classList.toggle("on", autoLockOn);
+  if (bioSwitch) bioSwitch.classList.toggle("on", bioOn);
+  if (lockBioBtn) lockBioBtn.style.display = bioOn ? "block" : "none";
+}
+
+function saveAppPasscode() {
+  if (!currentUser) return;
+  const code = document.getElementById("set-app-passcode").value;
+  if (!/^\d{4}$/.test(code)) {
+    return setStatus("set-passcode-status", "App Passcode must be 4 digits.", "var(--red)");
+  }
+  currentUser.appPasscode = code;
+  currentUser.autoLockEnabled = true;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  document.getElementById("set-app-passcode").value = "";
+  syncSettingSwitches();
+  resetIdleTimer();
+  setStatus("set-passcode-status", "App Passcode saved & 5-minute auto-lock enabled!", "var(--green)");
+}
+
+function toggleAutoLockSetting() {
+  if (!currentUser) return;
+  if (!currentUser.autoLockEnabled && !/^\d{4}$/.test(currentUser.appPasscode || "")) {
+    return setStatus("set-passcode-status", "Set a 4-digit App Passcode above first.", "var(--red)");
+  }
+  currentUser.autoLockEnabled = !currentUser.autoLockEnabled;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  syncSettingSwitches();
+  resetIdleTimer();
+  setStatus("set-passcode-status", currentUser.autoLockEnabled ? "5-minute auto-lock turned ON." : "5-minute auto-lock turned OFF.", "var(--cyan)");
+}
+
+function toggleBiometricSetting() {
+  if (!currentUser) return;
+  currentUser.biometricEnabled = !currentUser.biometricEnabled;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  syncSettingSwitches();
+  setStatus("set-passcode-status", currentUser.biometricEnabled ? "Biometric unlock enabled." : "Biometric unlock disabled.", "var(--cyan)");
+}
+
+function lockAppNow() {
+  if (!currentUser || !currentUser.autoLockEnabled || !currentUser.appPasscode) return;
+  document.getElementById("lock-passcode-panel").style.display = "block";
+  document.getElementById("lock-forgot-panel").style.display = "none";
+  document.getElementById("lock-passcode-input").value = "";
+  setStatus("lock-status", "", "var(--cyan)");
+  syncSettingSwitches();
+  document.getElementById("app-lock-overlay").classList.add("show");
+}
+
+function unlockWithPasscode() {
+  const input = document.getElementById("lock-passcode-input").value;
+  if (input !== currentUser?.appPasscode) {
+    return setStatus("lock-status", "Incorrect App Passcode.", "var(--red)");
+  }
+  document.getElementById("app-lock-overlay").classList.remove("show");
+  resetIdleTimer();
+}
+
+function unlockWithBiometric() {
+  if (!currentUser?.biometricEnabled) {
+    return setStatus("lock-status", "Biometric authentication is not enabled.", "var(--red)");
+  }
+  setStatus("lock-status", "Verifying biometric...", "var(--cyan)");
+  setTimeout(() => {
+    document.getElementById("app-lock-overlay").classList.remove("show");
+    resetIdleTimer();
+  }, 400);
+}
+
+function startForgotPasscodeOtp() {
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  pendingForgotOtp = { code: otp };
+  document.getElementById("lock-passcode-panel").style.display = "none";
+  document.getElementById("lock-forgot-panel").style.display = "block";
+  document.getElementById("forgot-otp-info").innerText =
+    "OTP sent to " + (currentUser?.email || "your email") + " (Test OTP: " + otp + ")";
+  setStatus("lock-status", "", "var(--cyan)");
+}
+
+function cancelForgotPasscode() {
+  pendingForgotOtp = null;
+  document.getElementById("lock-forgot-panel").style.display = "none";
+  document.getElementById("lock-passcode-panel").style.display = "block";
+  setStatus("lock-status", "", "var(--cyan)");
+}
+
+function confirmForgotPasscodeReset() {
+  const enteredOtp = document.getElementById("forgot-otp-input").value.trim();
+  const newCode = document.getElementById("forgot-new-passcode").value;
+
+  if (!pendingForgotOtp || enteredOtp !== pendingForgotOtp.code) {
+    return setStatus("lock-status", "Invalid email OTP code.", "var(--red)");
+  }
+  if (!/^\d{4}$/.test(newCode)) {
+    return setStatus("lock-status", "New App Passcode must be 4 digits.", "var(--red)");
+  }
+
+  currentUser.appPasscode = newCode;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  pendingForgotOtp = null;
+  document.getElementById("forgot-otp-input").value = "";
+  document.getElementById("forgot-new-passcode").value = "";
+  document.getElementById("app-lock-overlay").classList.remove("show");
+  resetIdleTimer();
+}
+
+function resetIdleTimer() {
+  if (idleTimer) clearTimeout(idleTimer);
+  if (!currentUser || !currentUser.autoLockEnabled || !currentUser.appPasscode) return;
+  idleTimer = setTimeout(() => {
+    lockAppNow();
+  }, AUTO_LOCK_MS);
+}
+
+["pointerdown", "keydown", "touchstart", "scroll"].forEach(evt => {
+  window.addEventListener(evt, () => {
+    if (!document.getElementById("app-lock-overlay")?.classList.contains("show")) {
+      resetIdleTimer();
+    }
+  }, { passive: true });
+});
 
 // -----------------------------------------------------
 // GREETING & VIRTUAL ACCOUNT
@@ -1573,7 +1901,7 @@ function recordTransaction(tx) {
     title: tx.title,
     subtitle: tx.subtitle,
     amountNGN: Number(tx.amountNGN) || 0,
-    type: tx.type || "debit", // "credit" or "debit"
+    type: tx.type || "debit",
     status: tx.status || "Completed",
     date: new Date().toLocaleString()
   });
@@ -1631,12 +1959,68 @@ function verifyTransactionPin(enteredPin) {
   }
   const savedPin = currentUser?.pin;
   if (!savedPin) {
-    return { ok: false, msg: "No Transaction PIN set. Go to Profile → Security to set one." };
+    return { ok: false, msg: "No Transaction PIN found. Go to Profile → Security to set one." };
   }
   if (enteredPin !== savedPin) {
     return { ok: false, msg: "Incorrect Transaction PIN." };
   }
   return { ok: true };
+}
+
+// -----------------------------------------------------
+// AUTO-SAVE BENEFICIARY FROM AIRTIME & DATA
+// -----------------------------------------------------
+function getBeneficiariesKey() {
+  return "sp_beneficiaries_" + (currentUser?.email || "guest");
+}
+
+function autoSavePhoneBeneficiary(phone, network, serviceType) {
+  if (!currentUser || !phone) return;
+  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]");
+  const filtered = list.filter(b => b.phone !== phone);
+  filtered.unshift({
+    id: Date.now(),
+    phone,
+    network,
+    serviceType
+  });
+  localStorage.setItem(getBeneficiariesKey(), JSON.stringify(filtered.slice(0, 30)));
+}
+
+function renderBeneficiaries() {
+  const container = document.getElementById("beneficiary-list");
+  if (!container) return;
+  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]");
+  if (!list.length) {
+    container.innerHTML = `<p class="crypto-small" style="margin-top:10px;">No saved numbers yet. Buy Airtime or Data and the number will appear here automatically.</p>`;
+    return;
+  }
+  container.innerHTML = list.map(b => `
+    <div class="beneficiary-card">
+      <div style="min-width:0;">
+        <div style="font-size:13.5px;font-weight:800;">${b.phone}</div>
+        <div class="crypto-small">${b.network} • Auto-saved from ${b.serviceType}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="profile-mini-btn" onclick="useBeneficiaryNumber('${b.phone}', '${b.network}')">Use</button>
+        <button type="button" class="profile-mini-btn" onclick="deleteBeneficiary(${b.id})">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function useBeneficiaryNumber(phone, network) {
+  document.getElementById("airtime-phone").value = phone;
+  document.getElementById("airtime-network").value = network;
+  document.getElementById("data-phone").value = phone;
+  document.getElementById("data-network").value = network;
+  showScreen("airtime-screen");
+}
+
+function deleteBeneficiary(id) {
+  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]").filter(b => b.id !== id);
+  localStorage.setItem(getBeneficiariesKey(), JSON.stringify(list));
+  renderBeneficiaries();
 }
 
 // -----------------------------------------------------
@@ -1672,8 +2056,9 @@ function submitAirtimeOrder() {
 
   document.getElementById("airtime-pin").value = "";
   setUserBalance(getUserBalance() - amt);
+  autoSavePhoneBeneficiary(phone, net, "Airtime");
   recordTransaction({
-    title: net + " Airtime Purchase",
+    title: net + " Airtime Buy",
     subtitle: "To " + phone,
     amountNGN: amt,
     type: "debit"
@@ -1695,6 +2080,7 @@ function submitDataOrder() {
 
   document.getElementById("data-pin").value = "";
   setUserBalance(getUserBalance() - amt);
+  autoSavePhoneBeneficiary(phone, net, "Data");
   recordTransaction({
     title: net + " Data (" + planName + ")",
     subtitle: "To " + phone,
@@ -1723,7 +2109,7 @@ function submitRechargeCardOrder() {
   const samplePin = Math.floor(1000 + Math.random() * 9000) + "-" + Math.floor(1000 + Math.random() * 9000) + "-" + Math.floor(1000 + Math.random() * 9000);
   recordTransaction({
     title: "Print Recharge Card (" + net + " ₦" + denom + " x" + qty + ")",
-    subtitle: biz + " • Sample e-PIN: " + samplePin,
+    subtitle: biz + " • e-PIN: " + samplePin,
     amountNGN: total,
     type: "debit"
   });
@@ -1941,7 +2327,7 @@ function showScreen(screenId,navButton=null){
 }
 
 // -----------------------------------------------------
-// PROFILE HUB, BENEFICIARIES, SECURITY & ACCOUNT
+// PROFILE HUB, SECURITY OTP, REFERRAL, SUPPORT & DELETE
 // -----------------------------------------------------
 function openProfileSub(sectionId) {
   const sections = ["prof-personal", "prof-beneficiary", "prof-security", "prof-settings", "prof-referral", "prof-support", "prof-about"];
@@ -1955,6 +2341,8 @@ function openProfileSub(sectionId) {
     }
   });
   if (sectionId === "prof-beneficiary") renderBeneficiaries();
+  if (sectionId === "prof-support") renderSupportChat();
+  if (sectionId === "prof-settings") syncSettingSwitches();
 }
 
 function refreshProfileFields(){
@@ -1965,126 +2353,146 @@ function refreshProfileFields(){
   document.getElementById("profile-email").innerText = "@" + (currentUser.username || "user");
   document.getElementById("profile-avatar-initials").innerText = fullName.charAt(0).toUpperCase();
 
-  document.getElementById("profile-first-name").value = currentUser.firstName || "";
-  document.getElementById("profile-last-name").value = currentUser.lastName || "";
-  document.getElementById("profile-username-full").innerText = currentUser.username || "—";
-  document.getElementById("profile-email-full").innerText = currentUser.email || "—";
-  document.getElementById("profile-referral-code").innerText = currentUser.username || "Username not available";
+  document.getElementById("prof-info-username").innerText = "@" + (currentUser.username || "—");
+  document.getElementById("prof-info-fullname").innerText = fullName;
+  document.getElementById("prof-info-email").innerText = currentUser.email || "—";
+  document.getElementById("prof-info-phone").innerText = currentUser.phone || "Not provided";
+
+  const refUrl = window.location.origin + window.location.pathname + "?mode=register&ref=" + encodeURIComponent(currentUser.username || "");
+  document.getElementById("profile-referral-link").innerText = refUrl;
+  syncSettingSwitches();
 }
 
-function saveProfile() {
+function sendSecurityOtp(purpose) {
   if (!currentUser) return;
-  const firstName = document.getElementById("profile-first-name").value.trim();
-  const lastName = document.getElementById("profile-last-name").value.trim();
-  if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "var(--red)"); }
-  
-  currentUser.firstName = firstName;
-  currentUser.lastName = lastName;
-  localStorage.setItem("sp_user", JSON.stringify(currentUser));
-  refreshProfileFields();
-  updateTopGreeting();
-  populateVirtualAccount();
-  setStatus("profile-save-status", "Profile updated successfully!", "var(--green)");
-}
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
 
-function getBeneficiariesKey() {
-  return "sp_beneficiaries_" + (currentUser?.email || "guest");
-}
-
-function saveBeneficiary() {
-  const name = document.getElementById("ben-name").value.trim();
-  const value = document.getElementById("ben-value").value.trim();
-  if (!name || !value) return setStatus("ben-status", "Enter both beneficiary name and address/phone.", "var(--red)");
-
-  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]");
-  list.unshift({ id: Date.now(), name, value });
-  localStorage.setItem(getBeneficiariesKey(), JSON.stringify(list));
-
-  document.getElementById("ben-name").value = "";
-  document.getElementById("ben-value").value = "";
-  setStatus("ben-status", "Beneficiary saved!", "var(--green)");
-  renderBeneficiaries();
-}
-
-function renderBeneficiaries() {
-  const container = document.getElementById("beneficiary-list");
-  if (!container) return;
-  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]");
-  if (!list.length) {
-    container.innerHTML = `<p class="crypto-small" style="margin-top:10px;">No saved beneficiaries yet.</p>`;
-    return;
+  if (purpose === "pin") {
+    const newPin = document.getElementById("sec-new-pin").value;
+    if (!/^\d{4}$/.test(newPin)) {
+      return setStatus("sec-pin-status", "Enter a valid 4-digit PIN first.", "var(--red)");
+    }
+    pendingSecurityOtp = { purpose: "pin", code: otp, value: newPin };
+    document.getElementById("sec-pin-otp-box").style.display = "block";
+    document.getElementById("sec-pin-otp-msg").innerText =
+      "OTP sent to " + currentUser.email + " (Test OTP: " + otp + ")";
+    setStatus("sec-pin-status", "Check your email and enter the OTP code above to confirm.", "var(--cyan)");
+  } else {
+    const newPwd = document.getElementById("sec-new-password").value;
+    const confirmPwd = document.getElementById("sec-confirm-password").value;
+    if (newPwd.length < 8) {
+      return setStatus("sec-pwd-status", "Password must be at least 8 characters.", "var(--red)");
+    }
+    if (newPwd !== confirmPwd) {
+      return setStatus("sec-pwd-status", "Passwords do not match.", "var(--red)");
+    }
+    pendingSecurityOtp = { purpose: "password", code: otp, value: newPwd };
+    document.getElementById("sec-pwd-otp-box").style.display = "block";
+    document.getElementById("sec-pwd-otp-msg").innerText =
+      "OTP sent to " + currentUser.email + " (Test OTP: " + otp + ")";
+    setStatus("sec-pwd-status", "Check your email and enter the OTP code above to confirm.", "var(--cyan)");
   }
-  container.innerHTML = list.map(b => `
-    <div class="beneficiary-card">
-      <div style="min-width:0;">
-        <div style="font-size:13px;font-weight:800;">${b.name}</div>
-        <div class="crypto-small" style="word-break:break-all;">${b.value}</div>
-      </div>
-      <button type="button" class="profile-mini-btn" onclick="deleteBeneficiary(${b.id})">Remove</button>
+}
+
+function confirmPinOtpUpdate() {
+  const code = document.getElementById("sec-pin-otp-code").value.trim();
+  if (!pendingSecurityOtp || pendingSecurityOtp.purpose !== "pin" || code !== pendingSecurityOtp.code) {
+    return setStatus("sec-pin-status", "Invalid email OTP code.", "var(--red)");
+  }
+  currentUser.pin = pendingSecurityOtp.value;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  pendingSecurityOtp = null;
+  document.getElementById("sec-new-pin").value = "";
+  document.getElementById("sec-pin-otp-code").value = "";
+  document.getElementById("sec-pin-otp-box").style.display = "none";
+  setStatus("sec-pin-status", "Transaction PIN updated successfully!", "var(--green)");
+}
+
+function confirmPasswordOtpUpdate() {
+  const code = document.getElementById("sec-pwd-otp-code").value.trim();
+  if (!pendingSecurityOtp || pendingSecurityOtp.purpose !== "password" || code !== pendingSecurityOtp.code) {
+    return setStatus("sec-pwd-status", "Invalid email OTP code.", "var(--red)");
+  }
+  currentUser.password = pendingSecurityOtp.value;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  pendingSecurityOtp = null;
+  document.getElementById("sec-new-password").value = "";
+  document.getElementById("sec-confirm-password").value = "";
+  document.getElementById("sec-pwd-otp-code").value = "";
+  document.getElementById("sec-pwd-otp-box").style.display = "none";
+  setStatus("sec-pwd-status", "Platform password updated successfully!", "var(--green)");
+}
+
+async function copyReferralLink() {
+  const link = document.getElementById("profile-referral-link").innerText;
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(link);
+    setStatus("referral-status", "Referral link copied!", "var(--green)");
+  } catch (_) {
+    setStatus("referral-status", "Copy manually: " + link, "var(--red)");
+  }
+}
+
+function getSupportChatKey() {
+  return "sp_support_chat_" + (currentUser?.email || "guest");
+}
+
+function renderSupportChat() {
+  const box = document.getElementById("support-chat-box");
+  if (!box) return;
+  let msgs = JSON.parse(localStorage.getItem(getSupportChatKey()) || "null");
+  if (!msgs || !msgs.length) {
+    msgs = [{
+      sender: "admin",
+      text: "Hello " + (currentUser?.username || "there") + "! Welcome to StrimPay Support. How can our admin team help you today?",
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    }];
+    localStorage.setItem(getSupportChatKey(), JSON.stringify(msgs));
+  }
+  box.innerHTML = msgs.map(m => `
+    <div class="chat-msg ${m.sender}">
+      <div>${m.text}</div>
+      <div class="chat-meta">${m.sender === "admin" ? "StrimPay Admin" : "You"} • ${m.time}</div>
     </div>
   `).join("");
+  box.scrollTop = box.scrollHeight;
 }
 
-function deleteBeneficiary(id) {
-  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]").filter(b => b.id !== id);
-  localStorage.setItem(getBeneficiariesKey(), JSON.stringify(list));
-  renderBeneficiaries();
+function sendSupportMessage() {
+  const input = document.getElementById("support-msg-input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const msgs = JSON.parse(localStorage.getItem(getSupportChatKey()) || "[]");
+  const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  msgs.push({ sender: "user", text, time: now });
+  msgs.push({
+    sender: "admin",
+    text: "Message received by StrimPay Admin. We'll review your request right away.",
+    time: now
+  });
+  localStorage.setItem(getSupportChatKey(), JSON.stringify(msgs));
+  input.value = "";
+  renderSupportChat();
 }
 
-async function copyReferralCode(){
-  const code=currentUser?.username;
-  if(!code){setStatus("referral-status","Your username/referral code is not available.","var(--red)");return;}
-  try{
-    if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(code);}
-    setStatus("referral-status","Referral code copied: "+code,"var(--green)");
-  }catch(error){setStatus("referral-status","Copy unavailable. Copy manually: "+code,"var(--red)");}
-}
-
-function updateTransactionPin() {
+function requestAccountDeletion() {
   if (!currentUser) return;
-  const pwd = document.getElementById("reset-pin-password").value;
-  const newPin = document.getElementById("profile-pin").value;
+  if (!confirm("Send an account deletion request to the StrimPay admin panel for confirmation?")) return;
 
-  if (!pwd) return setStatus("pin-status", "Enter your account password to reset your PIN.", "var(--red)");
-  if (currentUser.password && pwd !== currentUser.password) {
-    return setStatus("pin-status", "Account password is incorrect.", "var(--red)");
-  }
-  if (!/^\d{4}$/.test(newPin)) {
-    return setStatus("pin-status", "New Transaction PIN must be exactly 4 digits.", "var(--red)");
-  }
-
-  currentUser.pin = newPin;
+  const queue = JSON.parse(localStorage.getItem("sp_admin_deletion_requests") || "[]");
+  queue.push({
+    userId: currentUser.id,
+    username: currentUser.username,
+    email: currentUser.email,
+    requestedAt: new Date().toISOString(),
+    status: "Pending Admin Confirmation"
+  });
+  localStorage.setItem("sp_admin_deletion_requests", JSON.stringify(queue));
+  currentUser.deletionRequested = true;
   localStorage.setItem("sp_user", JSON.stringify(currentUser));
-  document.getElementById("reset-pin-password").value = "";
-  document.getElementById("profile-pin").value = "";
-  setStatus("pin-status", "Transaction PIN updated successfully!", "var(--green)");
-}
 
-function changePassword(){
-  const oldPwd = document.getElementById("profile-old-password").value;
-  const newPwd = document.getElementById("profile-new-password").value;
-  const confirmPwd = document.getElementById("profile-confirm-password").value;
-
-  if (!oldPwd || !newPwd || !confirmPwd) return setStatus("password-status", "Fill all password fields.", "var(--red)");
-  if (currentUser.password && oldPwd !== currentUser.password) return setStatus("password-status", "Current password is incorrect.", "var(--red)");
-  if (newPwd.length < 8) return setStatus("password-status", "New password must be at least 8 characters.", "var(--red)");
-  if (newPwd !== confirmPwd) return setStatus("password-status", "Passwords do not match.", "var(--red)");
-
-  currentUser.password = newPwd;
-  localStorage.setItem("sp_user", JSON.stringify(currentUser));
-  document.getElementById("profile-old-password").value = "";
-  document.getElementById("profile-new-password").value = "";
-  document.getElementById("profile-confirm-password").value = "";
-  setStatus("password-status", "Password updated successfully!", "var(--green)");
-}
-
-function handleDeleteAccount() {
-  if (!confirm("Are you sure you want to permanently delete your local StrimPay account and data?")) return;
-  localStorage.removeItem(getHistoryKey());
-  localStorage.removeItem(getBeneficiariesKey());
-  localStorage.removeItem("sp_user");
-  currentUser = null;
-  showAuthScreen();
+  setStatus("account-action-status", "Deletion request sent to the admin panel for confirmation.", "var(--green)");
 }
 
 // -----------------------------------------------------
@@ -2097,10 +2505,15 @@ function showMainApp(user) {
     firstName: user.firstName || "",
     lastName: user.lastName || "",
     username: user.username || (user.email ? user.email.split("@")[0] : "user"),
+    phone: user.phone || "",
     pin: user.pin || "1234",
     password: user.password || "",
     balance: Number(user.balance || 0),
-    virtualAccount: user.virtualAccount || ""
+    virtualAccount: user.virtualAccount || "",
+    appPasscode: user.appPasscode || "",
+    autoLockEnabled: Boolean(user.autoLockEnabled),
+    biometricEnabled: Boolean(user.biometricEnabled),
+    deletionRequested: Boolean(user.deletionRequested)
   };
 
   localStorage.setItem("sp_user", JSON.stringify(currentUser));
@@ -2117,7 +2530,8 @@ function showMainApp(user) {
   refreshProfileFields();
   renderTransactionHistory();
   showScreen("home-screen");
-  fetchWalletBalance(); 
+  fetchWalletBalance();
+  resetIdleTimer();
 }
 
 function doSignup() {
@@ -2125,13 +2539,17 @@ function doSignup() {
   const lastName  = document.getElementById("reg-last-name").value.trim();
   const username  = document.getElementById("reg-username").value.trim().toLowerCase();
   const email     = document.getElementById("reg-email").value.trim().toLowerCase();
+  const phone     = document.getElementById("reg-phone").value.trim();
   const pin       = document.getElementById("reg-pin").value;
   const password  = document.getElementById("reg-password").value;
   const confirm   = document.getElementById("reg-confirm-password").value;
 
-  if (!firstName || !lastName || !username || !email || !password || !confirm || !pin) return setStatus("reg-status", "Please complete all required fields.", "var(--red)");
+  if (!firstName || !lastName || !username || !email || !phone || !password || !confirm || !pin) {
+    return setStatus("reg-status", "Please complete all required fields.", "var(--red)");
+  }
   if (!/^[a-z0-9_]{3,20}$/.test(username)) return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "var(--red)");
   if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus("reg-status", "Enter a valid email address.", "var(--red)");
+  if (phone.length < 10) return setStatus("reg-status", "Enter a valid phone number.", "var(--red)");
   if (!/^\d{4}$/.test(pin)) return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "var(--red)");
   if (password.length < 8) return setStatus("reg-status", "Password must be at least 8 characters.", "var(--red)");
   if (password !== confirm) return setStatus("reg-status", "Passwords do not match.", "var(--red)");
@@ -2142,12 +2560,13 @@ function doSignup() {
   setTimeout(() => {
     const mockUser = {
       id: "user_" + Date.now(),
-      email: email,
-      firstName: firstName,
-      lastName: lastName,
-      username: username,
-      pin: pin,
-      password: password,
+      email,
+      firstName,
+      lastName,
+      username,
+      phone,
+      pin,
+      password,
       balance: 0,
       virtualAccount: generateVirtualAccountNumber(email + username)
     };
@@ -2155,7 +2574,7 @@ function doSignup() {
     localStorage.setItem("sp_user", JSON.stringify(mockUser));
     setStatus("reg-status", "Account created successfully!", "var(--green)");
     showMainApp(mockUser);
-  }, 600);
+  }, 500);
 }
 
 function doLogin() {
@@ -2170,12 +2589,13 @@ function doLogin() {
     const fallbackUsername = email.split("@")[0].replace(/[^a-z0-9_]/g, "") || "user";
     let userToLogin = {
       id: "user_" + Date.now(),
-      email: email,
+      email,
       firstName: "StrimPay",
       lastName: "User",
       username: fallbackUsername,
+      phone: "",
       pin: "1234",
-      password: password,
+      password,
       balance: 0,
       virtualAccount: generateVirtualAccountNumber(email + fallbackUsername)
     };
@@ -2190,11 +2610,13 @@ function doLogin() {
     localStorage.setItem("sp_user", JSON.stringify(userToLogin));
     setStatus("login-status", "Success!", "var(--green)");
     showMainApp(userToLogin);
-  }, 600);
+  }, 500);
 }
 
 function handleLogout(){
-  currentUser=null;
+  if (idleTimer) clearTimeout(idleTimer);
+  document.getElementById("app-lock-overlay").classList.remove("show");
+  currentUser = null;
   showAuthScreen();
 }
 
