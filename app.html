@@ -63,9 +63,14 @@
             transition: background 0.25s, color 0.25s;
         }
 
-        /* Force pages to show/hide properly */
-        .page-view { display: none !important; animation: fadeIn 0.22s ease-out; }
-        .page-view.active { display: block !important; }
+        /* Strictly control visible screens */
+        .page-view {
+            display: none !important;
+        }
+        .page-view.active {
+            display: block !important;
+            animation: fadeIn 0.2s ease-out;
+        }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(6px); }
@@ -167,6 +172,26 @@
             display: flex;
             align-items: center;
             gap: 8px;
+        }
+
+        .subpage-topbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 0 12px;
+        }
+        .back-icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--cyan);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
 
         /* Cards & Containers */
@@ -753,7 +778,7 @@
             border-bottom: none;
         }
 
-        .profile-section{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:18px;margin-top:14px;box-shadow:var(--card-shadow)}
+        .profile-section{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:18px;box-shadow:var(--card-shadow)}
         .profile-section h3{margin:0 0 12px;font-size:15px}
         .profile-section p{font-size:12px;color:var(--muted);line-height:1.6}
         .profile-status{font-size:12px;margin-top:10px;line-height:1.5}
@@ -905,84 +930,87 @@
   </div>
 </div>
 
-<!-- LOGIN -->
-<div id="auth-screen" class="page-view active" style="padding-top:42px;">
-  <div class="header-text">
-    <h1>Welcome to StrimPay</h1>
-    <p>Log in to your StrimPay wallet.</p>
-  </div>
-  <div class="task-card">
-    <div class="form-group">
-      <label>Email Address</label>
-      <input type="email" id="login-email" placeholder="Enter your email" autocomplete="email">
+<!-- AUTH WRAPPER (LOGIN / REGISTER / LEGAL) -->
+<div id="auth-wrapper" style="display:block;">
+  <!-- LOGIN -->
+  <div id="auth-screen" class="page-view active" style="padding-top:42px;">
+    <div class="header-text">
+      <h1>Welcome to StrimPay</h1>
+      <p>Log in to your StrimPay wallet.</p>
     </div>
-    <div class="form-group">
-      <label>Password</label>
-      <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
+    <div class="task-card">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" placeholder="Enter your email" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+      <button class="full-action-btn" style="margin-top:8px;" onclick="doLogin()">LOG IN</button>
+      
+      <button type="button" class="btn-link btn-link-cyan" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
+      
+      <p id="login-status" style="text-align:center;font-size:13px;font-weight:bold;color:yellow;margin-top:14px;" aria-live="polite"></p>
     </div>
-    <button class="full-action-btn" style="margin-top:8px;" onclick="doLogin()">LOG IN</button>
-    
-    <button type="button" class="btn-link btn-link-cyan" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
-    
-    <p id="login-status" style="text-align:center;font-size:13px;font-weight:bold;color:yellow;margin-top:14px;" aria-live="polite"></p>
   </div>
-</div>
 
-<!-- REGISTRATION -->
-<div id="register-screen" class="page-view" style="padding-top:34px;">
-  <div class="header-text">
-    <h1>Create Account</h1>
-    <p>Join StrimPay and manage your wallet.</p>
+  <!-- REGISTRATION -->
+  <div id="register-screen" class="page-view" style="padding-top:34px;">
+    <div class="header-text">
+      <h1>Create Account</h1>
+      <p>Join StrimPay and manage your wallet.</p>
+    </div>
+    <div class="task-card">
+      <div class="form-group"><label>First Name</label><input type="text" id="reg-first-name" placeholder="First name" autocomplete="given-name"></div>
+      <div class="form-group"><label>Last Name</label><input type="text" id="reg-last-name" placeholder="Last name" autocomplete="family-name"></div>
+      <div class="form-group">
+        <label>Username (Your Referral Code)</label>
+        <input type="text" id="reg-username" placeholder="Choose a unique username" autocomplete="username" minlength="3" maxlength="20" autocapitalize="none">
+        <div class="crypto-small">Choose a unique username. It will become your personal referral code.</div>
+      </div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="Email address" autocomplete="email"></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="e.g. 08012345678" autocomplete="tel"></div>
+      <div class="form-group">
+        <label>Referral Code (Optional)</label>
+        <input type="text" id="reg-referral" placeholder="Enter the username of who invited you" autocapitalize="none">
+      </div>
+      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="reg-pin" maxlength="4" inputmode="numeric" placeholder="Create 4-digit PIN" autocomplete="new-password"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Create password" autocomplete="new-password"></div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="reg-confirm-password" placeholder="Confirm password" autocomplete="new-password"></div>
+      <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;margin-top:6px;">
+        <input type="checkbox" id="reg-terms" style="width:18px;height:18px;min-width:18px;margin-top:2px;accent-color:#38bdf8;">
+        <label for="reg-terms" style="font-size:12.5px;line-height:1.5;font-weight:400;margin:0;">I agree to StrimPay's <a href="#" onclick="showAppLegal('terms-screen');return false;" style="color:var(--cyan);">Terms &amp; Conditions</a> and Privacy Policy.</label>
+      </div>
+      <button class="full-action-btn" onclick="doSignup()">CREATE ACCOUNT</button>
+      
+      <button type="button" class="btn-link btn-link-gray" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
+      
+      <p id="reg-status" style="text-align:center;font-size:13px;font-weight:bold;color:yellow;margin-top:14px;" aria-live="polite"></p>
+    </div>
   </div>
-  <div class="task-card">
-    <div class="form-group"><label>First Name</label><input type="text" id="reg-first-name" placeholder="First name" autocomplete="given-name"></div>
-    <div class="form-group"><label>Last Name</label><input type="text" id="reg-last-name" placeholder="Last name" autocomplete="family-name"></div>
-    <div class="form-group">
-      <label>Username (Your Referral Code)</label>
-      <input type="text" id="reg-username" placeholder="Choose a unique username" autocomplete="username" minlength="3" maxlength="20" autocapitalize="none">
-      <div class="crypto-small">Choose a unique username. It will become your personal referral code.</div>
-    </div>
-    <div class="form-group"><label>Email Address</label><input type="email" id="reg-email" placeholder="Email address" autocomplete="email"></div>
-    <div class="form-group"><label>Phone Number</label><input type="tel" id="reg-phone" placeholder="e.g. 08012345678" autocomplete="tel"></div>
-    <div class="form-group">
-      <label>Referral Code (Optional)</label>
-      <input type="text" id="reg-referral" placeholder="Enter the username of who invited you" autocapitalize="none">
-    </div>
-    <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="reg-pin" maxlength="4" inputmode="numeric" placeholder="Create 4-digit PIN" autocomplete="new-password"></div>
-    <div class="form-group"><label>Password</label><input type="password" id="reg-password" placeholder="Create password" autocomplete="new-password"></div>
-    <div class="form-group"><label>Confirm Password</label><input type="password" id="reg-confirm-password" placeholder="Confirm password" autocomplete="new-password"></div>
-    <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;margin-top:6px;">
-      <input type="checkbox" id="reg-terms" style="width:18px;height:18px;min-width:18px;margin-top:2px;accent-color:#38bdf8;">
-      <label for="reg-terms" style="font-size:12.5px;line-height:1.5;font-weight:400;margin:0;">I agree to StrimPay's <a href="#" onclick="showAppLegal('terms-screen');return false;" style="color:var(--cyan);">Terms &amp; Conditions</a> and Privacy Policy.</label>
-    </div>
-    <button class="full-action-btn" onclick="doSignup()">CREATE ACCOUNT</button>
-    
-    <button type="button" class="btn-link btn-link-gray" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
-    
-    <p id="reg-status" style="text-align:center;font-size:13px;font-weight:bold;color:yellow;margin-top:14px;" aria-live="polite"></p>
-  </div>
-</div>
 
-<!-- TERMS -->
-<div id="terms-screen" class="page-view" style="padding-top:34px;">
-  <div class="header-text"><h1>Terms &amp; Conditions</h1><p>StrimPay Wallet</p></div>
-  <div class="task-card">
-    <h3 style="margin-top:0;font-size:15px;">Account Registration</h3><p class="crypto-small">Users must provide accurate registration details including username, full name, email address, and phone number.</p>
-    <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Keep your password, App Passcode, and 4-digit Transaction PIN confidential. Every transaction requires PIN confirmation.</p>
-    <h3 style="font-size:15px;">Transactions</h3><p class="crypto-small">Always verify your external wallet address, network, phone number, and amount before confirming a transaction.</p>
-    <h3 style="font-size:15px;">Privacy</h3><p class="crypto-small">Personal information is handled according to StrimPay's Privacy Policy.</p>
-    <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
+  <!-- TERMS -->
+  <div id="terms-screen" class="page-view" style="padding-top:34px;">
+    <div class="header-text"><h1>Terms &amp; Conditions</h1><p>StrimPay Wallet</p></div>
+    <div class="task-card">
+      <h3 style="margin-top:0;font-size:15px;">Account Registration</h3><p class="crypto-small">Users must provide accurate registration details including username, full name, email address, and phone number.</p>
+      <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Keep your password, App Passcode, and 4-digit Transaction PIN confidential. Every transaction requires PIN confirmation.</p>
+      <h3 style="font-size:15px;">Transactions</h3><p class="crypto-small">Always verify your external wallet address, network, phone number, and amount before confirming a transaction.</p>
+      <h3 style="font-size:15px;">Privacy</h3><p class="crypto-small">Personal information is handled according to StrimPay's Privacy Policy.</p>
+      <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
+    </div>
   </div>
-</div>
 
-<!-- PRIVACY -->
-<div id="privacy-screen" class="page-view" style="padding-top:34px;">
-  <div class="header-text"><h1>Privacy Policy</h1><p>StrimPay Wallet</p></div>
-  <div class="task-card">
-    <h3 style="margin-top:0;font-size:15px;">Information</h3><p class="crypto-small">StrimPay processes your account identity details and transaction records to deliver wallet and VTU services.</p>
-    <h3 style="font-size:15px;">Security &amp; OTP</h3><p class="crypto-small">Sensitive security updates such as PIN or password changes require OTP confirmation sent to your registered email.</p>
-    <h3 style="font-size:15px;">Account Deletion</h3><p class="crypto-small">Account deletion requests are submitted to the StrimPay admin team for confirmation.</p>
-    <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
+  <!-- PRIVACY -->
+  <div id="privacy-screen" class="page-view" style="padding-top:34px;">
+    <div class="header-text"><h1>Privacy Policy</h1><p>StrimPay Wallet</p></div>
+    <div class="task-card">
+      <h3 style="margin-top:0;font-size:15px;">Information</h3><p class="crypto-small">StrimPay processes your account identity details and transaction records to deliver wallet and VTU services.</p>
+      <h3 style="font-size:15px;">Security &amp; OTP</h3><p class="crypto-small">Sensitive security updates such as PIN or password changes require OTP confirmation sent to your registered email.</p>
+      <h3 style="font-size:15px;">Account Deletion</h3><p class="crypto-small">Account deletion requests are submitted to the StrimPay admin team for confirmation.</p>
+      <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
+    </div>
   </div>
 </div>
 
@@ -1275,11 +1303,10 @@
     <div id="history-container"></div>
   </main>
 
-  <!-- BANKING / VTU PROFILE HUB -->
+  <!-- BANKING / VTU PROFILE MAIN MENU SCREEN -->
   <main class="page-view" id="profile-screen">
     <div class="full-page-header">MY PROFILE</div>
 
-    <!-- TOP USER IDENTITY CARD (FULL NAME, EMAIL, USERNAME) -->
     <div class="profile-header-card">
       <div class="profile-avatar" id="profile-avatar-initials">U</div>
       <div class="profile-name" id="profile-name">User Full Name</div>
@@ -1287,7 +1314,6 @@
       <div class="profile-username-badge" id="profile-email">@username</div>
     </div>
 
-    <!-- BANKING-STYLE MENU LIST -->
     <div class="profile-menu-list">
       <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-personal')">
         <span class="profile-row-left">
@@ -1370,24 +1396,61 @@
       </button>
     </div>
 
-    <!-- 1. PERSONAL INFORMATION (USERNAME, FULL NAME, EMAIL ADDRESS, PHONE NUMBER) -->
-    <div id="prof-personal" class="profile-section" style="display:none;">
-      <h3>Personal Information</h3>
+    <div class="profile-menu-list" style="margin-top:14px;">
+      <button type="button" class="profile-row-btn" onclick="requestAccountDeletion()">
+        <span class="profile-row-left">
+          <span class="profile-row-icon" style="background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.3);color:var(--red);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </span>
+          <span style="color:var(--red);">Delete Account</span>
+        </span>
+        <span class="profile-row-arrow" style="color:var(--red);">›</span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="handleLogout()">
+        <span class="profile-row-left">
+          <span class="profile-row-icon" style="background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.3);color:var(--red);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </span>
+          <span style="color:var(--red);">Log Out</span>
+        </span>
+        <span class="profile-row-arrow" style="color:var(--red);">›</span>
+      </button>
+    </div>
+    <p id="account-action-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+  </main>
+
+  <!-- DEDICATED PROFILE SUB-PAGES (OPEN CLEANLY ON THEIR OWN SCREEN) -->
+  <main class="page-view" id="prof-personal">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('profile-screen')">← Back</button>
+      <div class="full-page-header" style="padding:0;">PERSONAL INFORMATION</div>
+    </div>
+    <div class="profile-section" style="margin-top:0;">
       <div class="form-group"><label>Username</label><div class="profile-readonly" id="prof-info-username">—</div></div>
       <div class="form-group"><label>Full Name</label><div class="profile-readonly" id="prof-info-fullname">—</div></div>
       <div class="form-group"><label>Email Address</label><div class="profile-readonly" id="prof-info-email">—</div></div>
       <div class="form-group"><label>Phone Number</label><div class="profile-readonly" id="prof-info-phone">—</div></div>
     </div>
+  </main>
 
-    <!-- 2. SAVE BENEFICIARY (AUTO-SAVED AIRTIME & DATA NUMBERS) -->
-    <div id="prof-beneficiary" class="profile-section" style="display:none;">
-      <h3>Saved Beneficiaries</h3>
+  <main class="page-view" id="prof-beneficiary">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('profile-screen')">← Back</button>
+      <div class="full-page-header" style="padding:0;">SAVED BENEFICIARY</div>
+    </div>
+    <div class="profile-section" style="margin-top:0;">
       <p>Every phone number you use when buying Airtime or Data is automatically saved here for quick selection.</p>
       <div id="beneficiary-list"></div>
     </div>
+  </main>
 
-    <!-- 3. SECURITY (UPDATE 4-DIGIT PIN OR PASSWORD WITH EMAIL OTP) -->
-    <div id="prof-security" class="profile-section" style="display:none;">
+  <main class="page-view" id="prof-security">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('profile-screen')">← Back</button>
+      <div class="full-page-header" style="padding:0;">SECURITY</div>
+    </div>
+    <div class="profile-section" style="margin-top:0;">
       <h3>Update 4-Digit Transaction PIN</h3>
       <p>Enter your new 4-digit Transaction PIN, request the OTP sent to your registered email, and confirm.</p>
       <div class="form-group">
@@ -1430,9 +1493,14 @@
       </div>
       <p id="sec-pwd-status" class="profile-status" aria-live="polite"></p>
     </div>
+  </main>
 
-    <!-- 4. SETTING (APP PASSCODE, BIOMETRIC & 5-MINUTE AUTO-LOCK) -->
-    <div id="prof-settings" class="profile-section" style="display:none;">
+  <main class="page-view" id="prof-settings">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('profile-screen')">← Back</button>
+      <div class="full-page-header" style="padding:0;">SETTING</div>
+    </div>
+    <div class="profile-section" style="margin-top:0;">
       <h3>App Passcode &amp; Auto-Lock</h3>
       <p>Set a 4-digit App Passcode to automatically lock StrimPay after 5 minutes of inactivity.</p>
       <div class="form-group">
@@ -1458,9 +1526,14 @@
         <button type="button" class="theme-switch" id="biometric-switch" onclick="toggleBiometricSetting()" aria-label="Toggle Biometric Authentication"></button>
       </div>
     </div>
+  </main>
 
-    <!-- 5. REFERRAL (UNIQUE REFERRAL LINK) -->
-    <div id="prof-referral" class="profile-section" style="display:none;">
+  <main class="page-view" id="prof-referral">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('profile-screen')">← Back</button>
+      <div class="full-page-header" style="padding:0;">REFERRAL</div>
+    </div>
+    <div class="profile-section" style="margin-top:0;">
       <h3>Your Unique Referral Link</h3>
       <p>Share your personal referral link with friends to invite them to StrimPay.</p>
       <div class="profile-copy-row">
@@ -1469,9 +1542,14 @@
       </div>
       <p id="referral-status" class="profile-status" aria-live="polite"></p>
     </div>
+  </main>
 
-    <!-- 6. SUPPORT (DIRECT CHAT WITH ADMIN) -->
-    <div id="prof-support" class="profile-section" style="display:none;">
+  <main class="page-view" id="prof-support">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('profile-screen')">← Back</button>
+      <div class="full-page-header" style="padding:0;">SUPPORT</div>
+    </div>
+    <div class="profile-section" style="margin-top:0;">
       <h3>Chat with StrimPay Admin</h3>
       <p>Send a message directly to the StrimPay admin desk for assistance.</p>
       <div class="chat-box" id="support-chat-box"></div>
@@ -1480,39 +1558,20 @@
         <button type="button" class="profile-mini-btn" onclick="sendSupportMessage()">SEND</button>
       </div>
     </div>
+  </main>
 
-    <!-- 7. ABOUT US -->
-    <div id="prof-about" class="profile-section" style="display:none;">
+  <main class="page-view" id="prof-about">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('profile-screen')">← Back</button>
+      <div class="full-page-header" style="padding:0;">ABOUT US</div>
+    </div>
+    <div class="profile-section" style="margin-top:0;">
       <h3>About StrimPay</h3>
       <p>StrimPay is a modern digital wallet and utility platform built for seamless micro gas fee top-ups, instant NGN virtual account funding, airtime &amp; data purchases, recharge card printing, and airtime-to-cash conversions.</p>
       <p>Our goal is to keep everyday digital transactions fast, transparent, and protected with strong security controls.</p>
       <a href="#" class="profile-link" onclick="showAppLegal('terms-screen');return false;">Terms &amp; Conditions</a>
       <a href="#" class="profile-link" onclick="showAppLegal('privacy-screen');return false;">Privacy Policy</a>
     </div>
-
-    <!-- DELETE ACCOUNT & LOG OUT -->
-    <div class="profile-menu-list" style="margin-top:14px;">
-      <button type="button" class="profile-row-btn" onclick="requestAccountDeletion()">
-        <span class="profile-row-left">
-          <span class="profile-row-icon" style="background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.3);color:var(--red);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-          </span>
-          <span style="color:var(--red);">Delete Account</span>
-        </span>
-        <span class="profile-row-arrow" style="color:var(--red);">›</span>
-      </button>
-
-      <button type="button" class="profile-row-btn" onclick="handleLogout()">
-        <span class="profile-row-left">
-          <span class="profile-row-icon" style="background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.3);color:var(--red);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-          </span>
-          <span style="color:var(--red);">Log Out</span>
-        </span>
-        <span class="profile-row-arrow" style="color:var(--red);">›</span>
-      </button>
-    </div>
-    <p id="account-action-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
   </main>
 </div>
 
@@ -1556,11 +1615,13 @@ let cryptoPrices = {};
 let cryptoPricesUpdatedAt = null;
 let activeAmountSource = "ngn";
 
-let pendingSecurityOtp = null; // { purpose: 'pin'|'password', code: '123456', value: ... }
-let pendingForgotOtp = null;   // { code: '123456' }
+let pendingSecurityOtp = null;
+let pendingForgotOtp = null;
 
-const AUTO_LOCK_MS = 5 * 60 * 1000; // 5 minutes
+const AUTO_LOCK_MS = 5 * 60 * 1000;
 let idleTimer = null;
+
+const PROFILE_SUBS = ["prof-personal", "prof-beneficiary", "prof-security", "prof-settings", "prof-referral", "prof-support", "prof-about"];
 
 const CRYPTO_ASSETS = {
   usdt: {
@@ -2255,20 +2316,23 @@ function formatCrypto(value){
 }
 
 // -----------------------------------------------------
-// NAVIGATION & AUTH PAGES
+// NAVIGATION & AUTH PAGES (STRICT SINGLE-VIEW SWITCHING)
 // -----------------------------------------------------
-function showAuthPage(screenId){
-  document.querySelectorAll(".page-view").forEach(screen=>{
+function activateSingleView(targetId) {
+  document.querySelectorAll(".page-view").forEach(screen => {
     screen.classList.remove("active");
-    screen.style.display="none";
   });
-  const target = document.getElementById(screenId);
-  if(target) {
-    target.style.display="block";
+  const target = document.getElementById(targetId);
+  if (target) {
     target.classList.add("active");
   }
-  document.getElementById("main-app").style.display="none";
-  document.getElementById("bottom-nav").style.display="none";
+}
+
+function showAuthPage(screenId) {
+  document.getElementById("main-app").style.display = "none";
+  document.getElementById("bottom-nav").style.display = "none";
+  document.getElementById("auth-wrapper").style.display = "block";
+  activateSingleView(screenId);
 
   try {
     const url = new URL(window.location);
@@ -2281,70 +2345,70 @@ function showAuthPage(screenId){
   } catch (_) {}
 }
 
-function showAuthScreen(){ currentUser=null; showAuthPage("auth-screen"); }
+function showAuthScreen() {
+  currentUser = null;
+  showAuthPage("auth-screen");
+}
 
-function showAppLegal(screenId){
+function showAppLegal(screenId) {
   termsReturnScreen = currentUser ? "profile-screen" : "register-screen";
-  document.getElementById("main-app").style.display="none";
-  document.getElementById("bottom-nav").style.display="none";
-  document.querySelectorAll(".page-view").forEach(screen=>{screen.classList.remove("active");screen.style.display="none";});
-  const page=document.getElementById(screenId);
-  if(page){ page.style.display="block"; page.classList.add("active"); }
+  document.getElementById("main-app").style.display = "none";
+  document.getElementById("bottom-nav").style.display = "none";
+  document.getElementById("auth-wrapper").style.display = "block";
+  activateSingleView(screenId);
 }
 
-function returnFromTerms(){
-  if(termsReturnScreen==="profile-screen"){
-    document.getElementById("terms-screen").style.display="none";
-    document.getElementById("privacy-screen").style.display="none";
-    document.getElementById("main-app").style.display="block";
-    document.getElementById("bottom-nav").style.display="grid";
+function returnFromTerms() {
+  if (termsReturnScreen === "profile-screen" && currentUser) {
     showScreen("profile-screen");
-  }else{showAuthPage("register-screen");}
+  } else {
+    showAuthPage("register-screen");
+  }
 }
 
-function showScreen(screenId,navButton=null){
-  document.querySelectorAll("#main-app .page-view").forEach(screen=>{
-    screen.classList.remove("active");
-    screen.style.display="none";
-  });
-  const target=document.getElementById(screenId);
-  if(!target)return;
-  target.style.display="block";
-  target.classList.add("active");
-  document.querySelectorAll(".nav-item").forEach(button=>button.classList.remove("active"));
-  if(navButton)navButton.classList.add("active");
-  else{
-    const navTarget = screenId === "buy-screen" ? "wallet-screen" : screenId;
-    const match=Array.from(document.querySelectorAll(".nav-item")).find(button=>button.getAttribute("onclick")?.includes(navTarget));
-    if(match)match.classList.add("active");
+function showScreen(screenId, navButton = null) {
+  if (!currentUser) return showAuthScreen();
+
+  document.getElementById("auth-wrapper").style.display = "none";
+  document.getElementById("main-app").style.display = "block";
+  document.getElementById("bottom-nav").style.display = "grid";
+
+  activateSingleView(screenId);
+  window.scrollTo({ top: 0, behavior: "instant" });
+
+  document.querySelectorAll(".nav-item").forEach(button => button.classList.remove("active"));
+  if (navButton) {
+    navButton.classList.add("active");
+  } else {
+    let navTarget = screenId;
+    if (screenId === "buy-screen") navTarget = "wallet-screen";
+    if (PROFILE_SUBS.includes(screenId)) navTarget = "profile-screen";
+    const match = Array.from(document.querySelectorAll(".nav-item")).find(
+      button => button.getAttribute("onclick")?.includes(navTarget)
+    );
+    if (match) match.classList.add("active");
   }
-  if(screenId==="home-screen")updateTopGreeting();
-  if(screenId==="deposit-screen")populateVirtualAccount();
-  if(screenId==="history-screen")renderTransactionHistory();
-  if((screenId==="buy-screen"||screenId==="wallet-screen")&&!cryptoPricesUpdatedAt)loadCryptoPrices();
-  if(screenId==="wallet-screen")renderWalletAssets();
-  if(screenId==="profile-screen")refreshProfileFields();
+
+  if (screenId === "home-screen") updateTopGreeting();
+  if (screenId === "deposit-screen") populateVirtualAccount();
+  if (screenId === "history-screen") renderTransactionHistory();
+  if ((screenId === "buy-screen" || screenId === "wallet-screen") && !cryptoPricesUpdatedAt) loadCryptoPrices();
+  if (screenId === "wallet-screen") renderWalletAssets();
+  if (screenId === "profile-screen") refreshProfileFields();
+  if (screenId === "prof-beneficiary") renderBeneficiaries();
+  if (screenId === "prof-support") renderSupportChat();
+  if (screenId === "prof-settings") syncSettingSwitches();
+}
+
+function openProfileSub(sectionId) {
+  if (!PROFILE_SUBS.includes(sectionId)) return;
+  refreshProfileFields();
+  showScreen(sectionId);
 }
 
 // -----------------------------------------------------
 // PROFILE HUB, SECURITY OTP, REFERRAL, SUPPORT & DELETE
 // -----------------------------------------------------
-function openProfileSub(sectionId) {
-  const sections = ["prof-personal", "prof-beneficiary", "prof-security", "prof-settings", "prof-referral", "prof-support", "prof-about"];
-  sections.forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (id === sectionId) {
-      el.style.display = el.style.display === "block" ? "none" : "block";
-    } else {
-      el.style.display = "none";
-    }
-  });
-  if (sectionId === "prof-beneficiary") renderBeneficiaries();
-  if (sectionId === "prof-support") renderSupportChat();
-  if (sectionId === "prof-settings") syncSettingSwitches();
-}
-
 function refreshProfileFields(){
   if(!currentUser)return;
   const fullName = ((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
@@ -2518,20 +2582,14 @@ function showMainApp(user) {
 
   localStorage.setItem("sp_user", JSON.stringify(currentUser));
 
-  document.getElementById("auth-screen").style.display = "none";
-  document.getElementById("register-screen").style.display = "none";
-  document.getElementById("terms-screen").style.display = "none";
-  document.getElementById("privacy-screen").style.display = "none";
-  document.getElementById("main-app").style.display = "block";
-  document.getElementById("bottom-nav").style.display = "grid";
-  
   updateTopGreeting();
   populateVirtualAccount();
   refreshProfileFields();
   renderTransactionHistory();
-  showScreen("home-screen");
   fetchWalletBalance();
   resetIdleTimer();
+
+  showScreen("home-screen", document.querySelector("#bottom-nav .nav-item"));
 }
 
 function doSignup() {
@@ -2574,7 +2632,7 @@ function doSignup() {
     localStorage.setItem("sp_user", JSON.stringify(mockUser));
     setStatus("reg-status", "Account created successfully!", "var(--green)");
     showMainApp(mockUser);
-  }, 500);
+  }, 400);
 }
 
 function doLogin() {
@@ -2610,7 +2668,7 @@ function doLogin() {
     localStorage.setItem("sp_user", JSON.stringify(userToLogin));
     setStatus("login-status", "Success!", "var(--green)");
     showMainApp(userToLogin);
-  }, 500);
+  }, 400);
 }
 
 function handleLogout(){
@@ -2859,15 +2917,21 @@ document.addEventListener("DOMContentLoaded", () => {
   if (wantsRegister) {
     showAuthPage("register-screen");
   } else {
-    showAuthScreen();
     const saved = localStorage.getItem("sp_user");
+    let loggedIn = false;
     if (saved) {
       try {
         const user = JSON.parse(saved);
-        if (user && user.id) showMainApp(user);
+        if (user && user.id) {
+          showMainApp(user);
+          loggedIn = true;
+        }
       } catch (_) {
         localStorage.removeItem("sp_user");
       }
+    }
+    if (!loggedIn) {
+      showAuthScreen();
     }
   }
 
