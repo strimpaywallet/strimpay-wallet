@@ -11,15 +11,38 @@
     <style>
         :root {
             --bg-main: #05080c;
+            --bg-gradient-top: #0c1929;
             --bg-card: #0b121c;
             --bg-input: #070c13;
+            --bg-nav: rgba(8, 13, 21, 0.94);
             --border-subtle: #1b2636;
             --cyan: #38bdf8;
+            --cyan-deep: #0284c7;
             --cyan-glow: rgba(56, 189, 248, 0.22);
             --text-main: #f1f5f9;
+            --text-label: #cbd5e1;
             --muted: #94a3b8;
             --red: #f87171;
             --green: #4ade80;
+            --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+        }
+
+        body.light-mode {
+            --bg-main: #f1f5f9;
+            --bg-gradient-top: #e0f2fe;
+            --bg-card: #ffffff;
+            --bg-input: #f8fafc;
+            --bg-nav: rgba(255, 255, 255, 0.95);
+            --border-subtle: #cbd5e1;
+            --cyan: #0284c7;
+            --cyan-deep: #0369a1;
+            --cyan-glow: rgba(2, 132, 199, 0.18);
+            --text-main: #0f172a;
+            --text-label: #334155;
+            --muted: #64748b;
+            --red: #dc2626;
+            --green: #16a34a;
+            --card-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
         }
 
         * {
@@ -30,13 +53,14 @@
         body {
             margin: 0;
             padding: 0 16px 96px;
-            background: radial-gradient(circle at top center, #0c1929 0%, var(--bg-main) 55%);
+            background: radial-gradient(circle at top center, var(--bg-gradient-top) 0%, var(--bg-main) 55%);
             color: var(--text-main);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
             min-height: 100vh;
             max-width: 480px;
             margin-left: auto;
             margin-right: auto;
+            transition: background 0.25s, color 0.25s;
         }
 
         /* Force pages to show/hide properly */
@@ -58,7 +82,7 @@
             font-size: 28px;
             font-weight: 800;
             letter-spacing: -0.5px;
-            background: linear-gradient(135deg, #ffffff 30%, var(--cyan) 100%);
+            background: linear-gradient(135deg, var(--text-main) 25%, var(--cyan) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -90,7 +114,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 800;
             color: var(--cyan);
             flex-shrink: 0;
@@ -104,11 +128,8 @@
         .greeting-user {
             font-size: 17px;
             font-weight: 800;
-            color: var(--text-main);
-            letter-spacing: -0.2px;
-        }
-        .greeting-user span {
             color: var(--cyan);
+            letter-spacing: -0.2px;
         }
 
         .full-page-header {
@@ -127,8 +148,8 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 18px;
-            padding: 22px !important;
-            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+            padding: 20px !important;
+            box-shadow: var(--card-shadow);
         }
 
         .step-box {
@@ -137,6 +158,7 @@
             border-radius: 16px;
             padding: 16px;
             margin-bottom: 14px;
+            box-shadow: var(--card-shadow);
         }
 
         /* Form Elements */
@@ -150,7 +172,7 @@
             display: block;
             font-size: 12px;
             font-weight: 600;
-            color: #cbd5e1;
+            color: var(--text-label);
             margin-bottom: 6px;
         }
         input[type="text"],
@@ -175,7 +197,7 @@
             box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
         }
         input::placeholder {
-            color: #475569;
+            color: #64748b;
         }
 
         /* Buttons */
@@ -202,7 +224,7 @@
             padding: 13px;
             border-radius: 12px;
             border: 1px solid var(--border-subtle);
-            background: rgba(15, 23, 42, 0.7);
+            background: var(--bg-input);
             color: var(--muted);
             font-weight: 700;
             font-size: 13px;
@@ -232,10 +254,10 @@
         .balance-card {
             position: relative;
             background: linear-gradient(145deg, #0f2338 0%, #091320 65%, #070d16 100%);
-            border: 1px solid rgba(56, 189, 248, 0.3);
+            border: 1px solid rgba(56, 189, 248, 0.35);
             border-radius: 20px;
             padding: 22px;
-            box-shadow: 0 16px 36px rgba(2, 132, 199, 0.16);
+            box-shadow: 0 16px 36px rgba(2, 132, 199, 0.18);
             overflow: hidden;
         }
         .balance-dot {
@@ -245,14 +267,14 @@
             width: 9px;
             height: 9px;
             border-radius: 50%;
-            background: var(--green);
-            box-shadow: 0 0 10px var(--green);
+            background: #4ade80;
+            box-shadow: 0 0 10px #4ade80;
         }
         .balance-label {
             font-size: 11px;
             font-weight: 700;
             letter-spacing: 1px;
-            color: var(--cyan);
+            color: #38bdf8;
             margin-bottom: 8px;
         }
         .balance-row {
@@ -269,7 +291,7 @@
         .balance-token {
             font-size: 13px;
             font-weight: 700;
-            color: var(--muted);
+            color: #94a3b8;
         }
         .start-mining-btn {
             width: 100%;
@@ -277,7 +299,7 @@
             border-radius: 11px;
             border: 1px solid rgba(56, 189, 248, 0.45);
             background: rgba(56, 189, 248, 0.14);
-            color: var(--cyan);
+            color: #38bdf8;
             font-weight: 800;
             font-size: 13px;
             letter-spacing: 0.4px;
@@ -301,22 +323,23 @@
             color: var(--text-main);
             text-align: left;
             cursor: pointer;
+            box-shadow: var(--card-shadow);
             transition: border-color 0.2s, transform 0.15s;
         }
         .action-tile:hover {
-            border-color: rgba(56, 189, 248, 0.5);
+            border-color: rgba(56, 189, 248, 0.55);
             transform: translateY(-2px);
         }
         .action-tile-icon {
-            width: 40px;
-            height: 40px;
+            width: 42px;
+            height: 42px;
             border-radius: 12px;
             background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.25);
+            border: 1px solid rgba(56, 189, 248, 0.28);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            color: var(--cyan);
             flex-shrink: 0;
         }
         .action-tile-title {
@@ -327,6 +350,55 @@
             font-size: 11px;
             color: var(--muted);
             margin-top: 2px;
+        }
+
+        /* Virtual Account Card */
+        .va-card {
+            background: linear-gradient(145deg, #0d1f33 0%, #08111d 100%);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 18px;
+            color: #f1f5f9;
+            margin-bottom: 14px;
+        }
+        .va-bank-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 800;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 999px;
+            padding: 3px 10px;
+            margin-bottom: 10px;
+        }
+        .va-number-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 6px 0;
+        }
+        .va-number {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #ffffff;
+        }
+        .va-copy-btn {
+            background: rgba(56, 189, 248, 0.18);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .va-meta {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
         }
 
         /* Wallet Asset List */
@@ -349,11 +421,11 @@
             text-align: left;
             width: 100%;
             cursor: pointer;
+            box-shadow: var(--card-shadow);
             transition: border-color 0.2s, transform 0.15s, background 0.2s;
         }
         .wallet-asset-row:hover {
             border-color: rgba(56, 189, 248, 0.55);
-            background: rgba(56, 189, 248, 0.05);
             transform: translateY(-1px);
         }
         .wallet-asset-left {
@@ -423,58 +495,230 @@
             margin-top: 2px;
         }
 
-        /* Crypto & Profile Styles */
+        /* Crypto & Estimate Styles */
         .crypto-intro,.crypto-small{color:var(--muted);font-size:12px;line-height:1.6;margin-top:4px}
         .crypto-price-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:15px 0 10px}
         .crypto-price-header h3{font-size:15px;margin:0}
-        .crypto-refresh{font-size:11px;color:var(--cyan);cursor:pointer;background:none;border:none;font-family:inherit;padding:0}
-        .crypto-selected-panel,.crypto-estimate{background:#070d16;border:1px solid var(--border-subtle);border-radius:14px;padding:14px;margin-top:12px}
+        .crypto-refresh{font-size:11px;color:var(--cyan);cursor:pointer;background:none;border:none;font-family:inherit;padding:0;font-weight:700}
+        .crypto-selected-panel,.crypto-estimate{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:14px;padding:14px;margin-top:12px}
         .crypto-selected-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
         .crypto-selected-top img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#111a26}
         .crypto-selected-name{font-size:15px;font-weight:900}
         .crypto-selected-network{color:var(--muted);font-size:12px;margin-top:2px}
         .crypto-market-price{color:var(--cyan);font-size:13px;font-weight:800;margin-top:4px}
-        .crypto-warning{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);border-radius:11px;padding:11px 12px;color:#fde68a;font-size:12px;line-height:1.55;margin-top:12px}
+        .crypto-warning{background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.28);border-radius:11px;padding:11px 12px;color:#eab308;font-size:12px;line-height:1.55;margin-top:12px}
         .crypto-estimate-row{display:flex;justify-content:space-between;gap:12px;margin:8px 0;font-size:13px}
         .crypto-estimate-row strong{text-align:right;overflow-wrap:anywhere}
         .crypto-estimate-total{color:var(--cyan);font-size:16px;font-weight:900}
         .crypto-address{word-break:break-all}
 
-        /* Profile */
-        .profile-header-card {
-            background: linear-gradient(145deg, #0d1a2a, var(--bg-card));
-            border: 1px solid var(--border-subtle);
-            border-radius: 18px;
-            padding: 22px;
-            text-align: center;
+        /* History List */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
         }
-        .profile-avatar {
-            width: 64px;
-            height: 64px;
-            margin: 0 auto 10px;
-            border-radius: 50%;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.4);
+        .history-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 15px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--card-shadow);
+        }
+        .history-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+        .history-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--cyan);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
+            flex-shrink: 0;
         }
-        .profile-name { font-size: 18px; font-weight: 800; }
-        .profile-username { font-size: 13px; color: var(--cyan); margin-top: 3px; }
-        .profile-section{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:18px;margin-top:14px}
+        .history-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .history-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+            overflow-wrap: anywhere;
+        }
+        .history-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+        .history-amt {
+            font-size: 13.5px;
+            font-weight: 800;
+        }
+        .history-amt.credit { color: var(--green); }
+        .history-amt.debit { color: var(--text-main); }
+        .history-status {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(74, 222, 128, 0.14);
+            color: var(--green);
+            margin-top: 3px;
+        }
+
+        /* Banking / VTU Profile Hub */
+        .profile-header-card {
+            background: linear-gradient(145deg, #0f2338 0%, #091320 100%);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 20px;
+            padding: 22px 18px;
+            text-align: center;
+            color: #f1f5f9;
+            margin-bottom: 16px;
+            box-shadow: 0 14px 30px rgba(2, 132, 199, 0.16);
+        }
+        .profile-avatar {
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 10px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1.5px solid #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #38bdf8;
+            font-size: 24px;
+            font-weight: 900;
+        }
+        .profile-name { font-size: 18px; font-weight: 800; color: #ffffff; }
+        .profile-email-top { font-size: 12.5px; color: #94a3b8; margin-top: 3px; }
+        .profile-username-badge {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: #38bdf8;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .profile-menu-list {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 14px;
+        }
+        .profile-row-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 15px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.15s;
+        }
+        .profile-row-btn:last-child { border-bottom: none; }
+        .profile-row-btn:hover { background: rgba(56, 189, 248, 0.06); }
+        .profile-row-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .profile-row-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .profile-row-arrow {
+            color: var(--muted);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        /* Theme Toggle Pill */
+        .theme-switch {
+            position: relative;
+            width: 46px;
+            height: 26px;
+            background: var(--border-subtle);
+            border-radius: 999px;
+            transition: background 0.25s;
+            flex-shrink: 0;
+        }
+        .theme-switch::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--cyan);
+            transition: transform 0.25s;
+        }
+        body.light-mode .theme-switch {
+            background: rgba(2, 132, 199, 0.25);
+        }
+        body.light-mode .theme-switch::after {
+            transform: translateX(20px);
+        }
+
+        .profile-section{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:16px;padding:18px;margin-top:14px;box-shadow:var(--card-shadow)}
         .profile-section h3{margin:0 0 12px;font-size:15px}
         .profile-section p{font-size:12px;color:var(--muted);line-height:1.6}
         .profile-status{font-size:12px;margin-top:10px;line-height:1.5}
         .profile-readonly{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
         .profile-copy-row{display:flex;gap:8px;align-items:center}
         .profile-copy-row .profile-readonly{flex:1}
-        .profile-mini-btn{background:#0d1c29;color:var(--cyan);border:1px solid #24506b;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
-        .profile-link{display:block;color:var(--cyan);padding:12px 0;border-bottom:1px solid var(--border-subtle);text-decoration:none;font-size:13px}
+        .profile-mini-btn{background:rgba(56,189,248,0.14);color:var(--cyan);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+        .profile-link{display:block;color:var(--cyan);padding:12px 0;border-bottom:1px solid var(--border-subtle);text-decoration:none;font-size:13px;font-weight:600}
         .profile-link:last-child{border-bottom:0}
-        .profile-menu-item{background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.3);border-radius:14px;padding:14px 16px;cursor:pointer}
-        .profile-menu-left{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
         .pin-entry{letter-spacing:7px;text-align:center;font-size:20px}
+
+        .beneficiary-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 10px;
+        }
 
         /* Bottom Navigation Bar */
         .bottom-nav {
@@ -485,10 +729,10 @@
             width: 100%;
             max-width: 480px;
             grid-template-columns: repeat(4, 1fr);
-            background: rgba(8, 13, 21, 0.94);
+            background: var(--bg-nav);
             backdrop-filter: blur(12px);
             border-top: 1px solid var(--border-subtle);
-            padding: 8px 6px 12px;
+            padding: 9px 6px 12px;
             z-index: 100;
         }
         .nav-item {
@@ -500,16 +744,23 @@
             align-items: center;
             gap: 4px;
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             padding: 4px 0;
-            transition: color 0.2s;
+            transition: color 0.2s, transform 0.15s;
         }
-        .nav-item .nav-icon {
-            font-size: 18px;
+        .nav-item .nav-svg {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .nav-item.active {
             color: var(--cyan);
+        }
+        .nav-item.active .nav-svg svg {
+            filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45));
         }
     </style>
 </head>
@@ -598,13 +849,13 @@
 <!-- MAIN APP -->
 <div class="app" id="main-app" style="display:none;padding-top:18px;">
   <main class="page-view active" id="home-screen">
-    <!-- TOP-LEFT TIME-BASED GREETING & USERNAME -->
+    <!-- TOP-LEFT TIME GREETING + USERNAME ONLY -->
     <div class="top-greeting-bar">
       <div class="greeting-left">
         <div class="greeting-avatar" id="greeting-avatar">U</div>
         <div>
           <div class="greeting-sub" id="time-greeting">Good Morning</div>
-          <div class="greeting-user">Welcome, <span id="user-username-display">@username</span></div>
+          <div class="greeting-user" id="user-username-display">@username</div>
         </div>
       </div>
     </div>
@@ -616,21 +867,59 @@
       <button class="start-mining-btn" style="margin-top:16px;" onclick="showScreen('deposit-screen')">+ ADD MONEY</button>
     </div>
 
-    <div class="full-page-header" style="margin-top:14px;">⚡ SERVICES</div>
+    <div class="full-page-header" style="margin-top:14px;">SERVICES</div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('wallet-screen')"><div class="action-tile-icon">💼</div><div><div class="action-tile-title">Wallet</div><div class="action-tile-sub">7 coins available</div></div></button>
-      <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon">📱</div><div><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo</div></div></button>
-      <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon">🌐</div><div><div class="action-tile-title">Data</div><div class="action-tile-sub">SME &amp; Corporate</div></div></button>
-      <button class="action-tile" onclick="showScreen('recharge-card-screen')"><div class="action-tile-icon">🖨️</div><div><div class="action-tile-title">Print Recharge Card</div><div class="action-tile-sub">Generate e-PINs</div></div></button>
-      <button class="action-tile" onclick="showScreen('airtime-cash-screen')"><div class="action-tile-icon">💱</div><div><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to NGN</div></div></button>
-      <button class="action-tile" onclick="showScreen('history-screen')"><div class="action-tile-icon">🧾</div><div><div class="action-tile-title">History</div><div class="action-tile-sub">View receipts</div></div></button>
+      <button class="action-tile" onclick="showScreen('wallet-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        </div>
+        <div><div class="action-tile-title">Wallet</div><div class="action-tile-sub">7 coins available</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('airtime-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </div>
+        <div><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('data-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        </div>
+        <div><div class="action-tile-title">Data</div><div class="action-tile-sub">SME &amp; Corporate</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('recharge-card-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </div>
+        <div><div class="action-tile-title">Print Recharge Card</div><div class="action-tile-sub">Generate e-PINs</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('airtime-cash-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </div>
+        <div><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to NGN</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('history-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div><div class="action-tile-title">History</div><div class="action-tile-sub">View receipts</div></div>
+      </button>
     </div>
   </main>
 
-  <!-- WALLET ASSETS SCREEN (Tap any coin -> direct to Buy flow) -->
+  <!-- WALLET ASSETS SCREEN -->
   <main class="page-view" id="wallet-screen">
     <div class="crypto-price-header" style="margin-top:6px;">
-      <div class="full-page-header" style="padding:0;">💼 WALLET</div>
+      <div class="full-page-header" style="padding:0;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        WALLET
+      </div>
       <button type="button" class="crypto-refresh" id="wallet-refresh-status" onclick="loadCryptoPrices()">Refresh rates</button>
     </div>
     <p class="crypto-intro">Tap any coin below to go straight to buy and send directly to your external address.</p>
@@ -652,7 +941,7 @@
           <div class="crypto-selected-network" id="selected-crypto-network">Network: TRON (TRC20)</div>
         </div>
       </div>
-      <div style="font-size:11px;color:#94a3b8;">Live rate</div>
+      <div style="font-size:11px;color:var(--muted);">Live rate</div>
       <div class="crypto-market-price" id="selected-crypto-price">Loading price...</div>
     </div>
 
@@ -669,7 +958,7 @@
       <div class="crypto-warning"><strong>Check network &amp; address:</strong> Coins are sent directly to your external address once validated by the provider.</div>
     </div>
 
-    <!-- AMOUNT IN NAIRA OR USDT + AUTO NETWORK FEE -->
+    <!-- AMOUNT IN NAIRA OR USDT -->
     <div class="step-box">
       <div class="form-group">
         <label>Amount in Naira (₦)</label>
@@ -707,31 +996,45 @@
     <button type="button" onclick="showScreen('wallet-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:4px;">BACK TO WALLET</button>
   </main>
 
+  <!-- AIRTIME SCREEN -->
   <main class="page-view" id="airtime-screen">
-    <div class="full-page-header">📱 BUY AIRTIME</div>
+    <div class="full-page-header">BUY AIRTIME</div>
     <div class="task-card">
-      <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
-      <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
-      <div class="form-group"><label>Amount (₦)</label><input type="number" placeholder="Enter amount"></div>
-      <button class="full-action-btn" onclick="showBackendNotice('Airtime buy')">BUY AIRTIME</button>
+      <div class="form-group"><label>Network</label><select id="airtime-network"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="airtime-phone" placeholder="08012345678"></div>
+      <div class="form-group"><label>Amount (₦)</label><input type="number" id="airtime-amount" placeholder="Enter amount"></div>
+      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="airtime-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
+      <button class="full-action-btn" onclick="submitAirtimeOrder()">BUY AIRTIME</button>
+      <p id="airtime-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
       <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
     </div>
   </main>
 
+  <!-- DATA SCREEN -->
   <main class="page-view" id="data-screen">
-    <div class="full-page-header">🌐 BUY DATA</div>
+    <div class="full-page-header">BUY DATA</div>
     <div class="task-card">
-      <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
-      <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
-      <div class="form-group"><label>Plan</label><select><option>1GB</option><option>2GB</option><option>5GB</option></select></div>
-      <button class="full-action-btn" onclick="showBackendNotice('Data buy')">BUY DATA</button>
+      <div class="form-group"><label>Network</label><select id="data-network"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="data-phone" placeholder="08012345678"></div>
+      <div class="form-group">
+        <label>Plan</label>
+        <select id="data-plan">
+          <option value="1GB|300">1GB SME — ₦300</option>
+          <option value="2GB|600">2GB SME — ₦600</option>
+          <option value="5GB|1500">5GB Corporate — ₦1,500</option>
+          <option value="10GB|2900">10GB Corporate — ₦2,900</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="data-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
+      <button class="full-action-btn" onclick="submitDataOrder()">BUY DATA</button>
+      <p id="data-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
       <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
     </div>
   </main>
 
   <!-- PRINT RECHARGE CARD SCREEN -->
   <main class="page-view" id="recharge-card-screen">
-    <div class="full-page-header">🖨️ PRINT RECHARGE CARD</div>
+    <div class="full-page-header">PRINT RECHARGE CARD</div>
     <div class="task-card">
       <div class="form-group">
         <label>Network</label>
@@ -759,18 +1062,20 @@
         <label>Card Business Name (Optional)</label>
         <input type="text" id="rc-business" placeholder="e.g. StrimPay Telecoms">
       </div>
-      <button class="full-action-btn" onclick="showBackendNotice('Print Recharge Card')">GENERATE PINS</button>
+      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="rc-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
+      <button class="full-action-btn" onclick="submitRechargeCardOrder()">GENERATE PINS</button>
+      <p id="rc-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
       <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
     </div>
   </main>
 
   <!-- AIRTIME 2 CASH SCREEN -->
   <main class="page-view" id="airtime-cash-screen">
-    <div class="full-page-header">💱 AIRTIME 2 CASH</div>
+    <div class="full-page-header">AIRTIME 2 CASH</div>
     <div class="task-card">
       <div class="form-group">
         <label>Network</label>
-        <select id="a2c-network">
+        <select id="a2c-network" onchange="calculateA2C()">
           <option value="MTN">MTN (80% payout)</option>
           <option value="Airtel">Airtel (75% payout)</option>
           <option value="Glo">Glo (70% payout)</option>
@@ -788,96 +1093,282 @@
       <div class="crypto-estimate" style="margin-bottom:14px;">
         <div class="crypto-estimate-row"><span>You Will Receive</span><strong class="crypto-estimate-total" id="a2c-receive">₦0</strong></div>
       </div>
-      <button class="full-action-btn" onclick="showBackendNotice('Airtime 2 Cash')">CONVERT TO CASH</button>
+      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="a2c-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
+      <button class="full-action-btn" onclick="submitAirtimeCashOrder()">CONVERT TO CASH</button>
+      <p id="a2c-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
       <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
     </div>
   </main>
 
+  <!-- FUND WALLET (VIRTUAL ACCOUNT) SCREEN -->
   <main class="page-view" id="deposit-screen">
-    <div class="full-page-header">💰 FUND WALLET</div>
+    <div class="full-page-header">FUND WALLET</div>
+    
+    <div class="va-card">
+      <div class="va-bank-badge">DEDICATED VIRTUAL ACCOUNT</div>
+      <div class="va-meta">Bank Name</div>
+      <div style="font-size:15px;font-weight:800;margin-bottom:8px;" id="va-bank-name">StrimPay Microfinance / Wema Bank</div>
+      <div class="va-meta">Account Number (Transfer any amount)</div>
+      <div class="va-number-row">
+        <div class="va-number" id="va-account-number">9000000000</div>
+        <button type="button" class="va-copy-btn" onclick="copyVirtualAccount()">COPY</button>
+      </div>
+      <div class="va-meta" style="margin-top:8px;">Account Name: <strong style="color:#f1f5f9;" id="va-account-name">StrimPay - User</strong></div>
+      <p id="va-copy-status" style="font-size:11.5px;color:#4ade80;margin:8px 0 0;" aria-live="polite"></p>
+    </div>
+
     <div class="task-card">
-      <p style="color:var(--muted);font-size:12px;margin-top:0;">Deposit account details</p>
-      <p style="font-weight:900;font-size:16px;color:var(--cyan);">Not connected yet</p>
-      <p class="crypto-small">Connect a payment provider before accepting deposits.</p>
-      <button onclick="showScreen('home-screen')" class="full-action-btn" style="margin-top:14px;">BACK TO HOME</button>
+      <h3 style="margin:0 0 6px;font-size:14px;">Simulate Bank Transfer Deposit</h3>
+      <p class="crypto-small" style="margin-top:0;">Enter any amount you wish to deposit into your virtual account to test instant wallet funding and receipt logging.</p>
+      <div class="form-group">
+        <label>Deposit Amount (₦)</label>
+        <input type="number" id="deposit-sim-amount" placeholder="e.g. 2000" min="1" step="any" inputmode="decimal">
+      </div>
+      <button type="button" class="full-action-btn" onclick="simulateVirtualDeposit()">CONFIRM DEPOSIT</button>
+      <p id="deposit-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+      <button type="button" onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">BACK TO HOME</button>
     </div>
   </main>
 
+  <!-- HISTORY SCREEN -->
   <main class="page-view" id="history-screen">
-    <div class="full-page-header">🕒 HISTORY</div>
-    <div class="task-card" style="padding:36px 20px !important;text-align:center;">
-      <div style="font-size:28px;margin-bottom:8px;">🧾</div>
-      <div style="font-weight:800;font-size:15px;">No Transactions Yet</div>
-      <p class="crypto-small">Your transaction receipts will appear here once connected.</p>
+    <div class="crypto-price-header" style="margin-top:6px;">
+      <div class="full-page-header" style="padding:0;">TRANSACTION HISTORY</div>
+      <button type="button" class="crypto-refresh" onclick="clearUserHistory()">Clear</button>
     </div>
+    <div id="history-container"></div>
   </main>
 
+  <!-- BANKING / VTU PROFILE HUB -->
   <main class="page-view" id="profile-screen">
-    <div class="full-page-header">👤 MY PROFILE</div>
+    <div class="full-page-header">MY PROFILE</div>
+
+    <!-- TOP USER IDENTITY CARD -->
     <div class="profile-header-card">
-      <div class="profile-avatar">👤</div>
-      <div class="profile-name" id="profile-name">User</div>
-      <div class="profile-username" id="profile-email">@username</div>
+      <div class="profile-avatar" id="profile-avatar-initials">U</div>
+      <div class="profile-name" id="profile-name">User Full Name</div>
+      <div class="profile-email-top" id="profile-email-top">user@example.com</div>
+      <div class="profile-username-badge" id="profile-email">@username</div>
     </div>
-    <div class="profile-section">
+
+    <!-- BANKING-STYLE MENU LIST -->
+    <div class="profile-menu-list">
+      <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-personal')">
+        <span class="profile-row-left">
+          <span class="profile-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <span>Personal Information</span>
+        </span>
+        <span class="profile-row-arrow">›</span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-beneficiary')">
+        <span class="profile-row-left">
+          <span class="profile-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+          </span>
+          <span>Saved Beneficiary</span>
+        </span>
+        <span class="profile-row-arrow">›</span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-security')">
+        <span class="profile-row-left">
+          <span class="profile-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </span>
+          <span>Security &amp; Reset PIN</span>
+        </span>
+        <span class="profile-row-arrow">›</span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-settings')">
+        <span class="profile-row-left">
+          <span class="profile-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </span>
+          <span>Settings</span>
+        </span>
+        <span class="profile-row-arrow">›</span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-referral')">
+        <span class="profile-row-left">
+          <span class="profile-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          </span>
+          <span>Referral</span>
+        </span>
+        <span class="profile-row-arrow">›</span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-support')">
+        <span class="profile-row-left">
+          <span class="profile-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+          </span>
+          <span>Support</span>
+        </span>
+        <span class="profile-row-arrow">›</span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="toggleAppTheme()">
+        <span class="profile-row-left">
+          <span class="profile-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </span>
+          <span id="theme-mode-label">Dark / Light Mode</span>
+        </span>
+        <span class="theme-switch" aria-hidden="true"></span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="openProfileSub('prof-about')">
+        <span class="profile-row-left">
+          <span class="profile-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </span>
+          <span>About Us</span>
+        </span>
+        <span class="profile-row-arrow">›</span>
+      </button>
+    </div>
+
+    <!-- EXPANDABLE PROFILE SUB-SECTIONS -->
+    <div id="prof-personal" class="profile-section" style="display:none;">
       <h3>Personal Information</h3>
       <div class="form-group"><label>First Name</label><input type="text" id="profile-first-name" placeholder="First name"></div>
       <div class="form-group"><label>Last Name</label><input type="text" id="profile-last-name" placeholder="Last name"></div>
       <div class="form-group"><label>Username</label><div class="profile-readonly" id="profile-username-full">—</div></div>
       <div class="form-group"><label>Email Address</label><div class="profile-readonly" id="profile-email-full">—</div></div>
-      <div class="form-group"><label>Account status</label><div class="profile-readonly">Active (Local Testing)</div></div>
       <button class="full-action-btn" onclick="saveProfile()">SAVE PROFILE</button>
       <p id="profile-save-status" class="profile-status" aria-live="polite"></p>
     </div>
-    <div class="profile-section">
-      <h3>My Referral Code</h3>
-      <p>Your username is your personal referral code. Share it with people you invite.</p>
-      <div class="profile-copy-row"><div class="profile-readonly" id="profile-referral-code">Username not available</div><button class="profile-mini-btn" onclick="copyReferralCode()">COPY</button></div>
-      <p id="referral-status" class="profile-status" aria-live="polite"></p>
+
+    <div id="prof-beneficiary" class="profile-section" style="display:none;">
+      <h3>Saved Beneficiaries</h3>
+      <p>Save frequent external wallet addresses or phone numbers for faster checkout.</p>
+      <div class="form-group"><label>Beneficiary Name</label><input type="text" id="ben-name" placeholder="e.g. My TrustWallet Base"></div>
+      <div class="form-group"><label>Address or Phone Number</label><input type="text" id="ben-value" placeholder="0x... or 08012345678"></div>
+      <button class="full-action-btn" onclick="saveBeneficiary()">SAVE BENEFICIARY</button>
+      <p id="ben-status" class="profile-status" aria-live="polite"></p>
+      <div id="beneficiary-list"></div>
     </div>
-    <div class="profile-section">
-      <h3>Transaction PIN</h3>
-      <p>Your PIN is stored locally for testing purposes.</p>
-      <div class="form-group"><label>Create Transaction PIN</label><input type="password" id="profile-pin" maxlength="4" inputmode="numeric" placeholder="Enter 4 digits" autocomplete="new-password"></div>
-      <button class="full-action-btn" onclick="createTransactionPin()">SET TRANSACTION PIN</button>
+
+    <div id="prof-security" class="profile-section" style="display:none;">
+      <h3>Forgot / Update Transaction PIN</h3>
+      <p>Reset or update your 4-digit Transaction PIN using your account password.</p>
+      <div class="form-group"><label>Account Password</label><input type="password" id="reset-pin-password" placeholder="Enter your login password" autocomplete="current-password"></div>
+      <div class="form-group"><label>New 4-Digit Transaction PIN</label><input type="password" id="profile-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="new-password"></div>
+      <button class="full-action-btn" onclick="updateTransactionPin()">UPDATE TRANSACTION PIN</button>
       <p id="pin-status" class="profile-status" aria-live="polite"></p>
-    </div>
-    <div class="profile-section">
-      <h3>Change Password</h3>
+
+      <hr style="border:0;border-top:1px solid var(--border-subtle);margin:18px 0;">
+
+      <h3>Change Account Password</h3>
+      <div class="form-group"><label>Current Password</label><input type="password" id="profile-old-password" placeholder="Current password" autocomplete="current-password"></div>
       <div class="form-group"><label>New Password</label><input type="password" id="profile-new-password" placeholder="At least 8 characters" autocomplete="new-password"></div>
       <div class="form-group"><label>Confirm New Password</label><input type="password" id="profile-confirm-password" placeholder="Enter password again" autocomplete="new-password"></div>
       <button class="full-action-btn" onclick="changePassword()">UPDATE PASSWORD</button>
       <p id="password-status" class="profile-status" aria-live="polite"></p>
     </div>
-    <div class="profile-section">
-      <h3>Help &amp; Information</h3>
+
+    <div id="prof-settings" class="profile-section" style="display:none;">
+      <h3>App Settings</h3>
+      <div class="crypto-estimate-row"><span>Require PIN on Every Transaction</span><strong style="color:var(--green);">Enabled (Mandatory)</strong></div>
+      <div class="crypto-estimate-row"><span>Default Currency</span><strong>NGN (₦)</strong></div>
+      <div class="crypto-estimate-row"><span>Transaction Receipts</span><strong>Auto-Save</strong></div>
+    </div>
+
+    <div id="prof-referral" class="profile-section" style="display:none;">
+      <h3>My Referral Code</h3>
+      <p>Share your username with friends. When they register with your code, you earn referral rewards.</p>
+      <div class="profile-copy-row">
+        <div class="profile-readonly" id="profile-referral-code">Username not available</div>
+        <button class="profile-mini-btn" onclick="copyReferralCode()">COPY</button>
+      </div>
+      <p id="referral-status" class="profile-status" aria-live="polite"></p>
+    </div>
+
+    <div id="prof-support" class="profile-section" style="display:none;">
+      <h3>Customer Support</h3>
+      <p>Need help with a gas top-up, virtual account deposit, or VTU order? Reach our support desk:</p>
+      <div class="profile-readonly" style="margin-bottom:8px;">Email: support@strimpay.app</div>
+      <div class="profile-readonly">In-App Live Desk: Available 24/7</div>
+    </div>
+
+    <div id="prof-about" class="profile-section" style="display:none;">
+      <h3>About StrimPay</h3>
+      <p>StrimPay is built for fast micro gas fee top-ups, instant NGN virtual deposits, and everyday VTU payments.</p>
       <a href="#" class="profile-link" onclick="showAppLegal('terms-screen');return false;">Terms &amp; Conditions</a>
       <a href="#" class="profile-link" onclick="showAppLegal('privacy-screen');return false;">Privacy Policy</a>
-      <div class="profile-link" style="color:#94a3b8;">Customer Support — Contact details will be added before launch.</div>
     </div>
-    <div class="profile-menu-item" onclick="handleLogout()" style="margin-top:15px;">
-      <div class="profile-menu-left"><span class="profile-menu-icon">🚪</span><span class="profile-menu-title" style="color:var(--red);">Log Out</span></div>
+
+    <!-- DANGER ZONE: DELETE ACCOUNT & LOG OUT -->
+    <div class="profile-menu-list" style="margin-top:14px;">
+      <button type="button" class="profile-row-btn" onclick="handleDeleteAccount()">
+        <span class="profile-row-left">
+          <span class="profile-row-icon" style="background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.3);color:var(--red);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </span>
+          <span style="color:var(--red);">Delete Account</span>
+        </span>
+        <span class="profile-row-arrow" style="color:var(--red);">›</span>
+      </button>
+
+      <button type="button" class="profile-row-btn" onclick="handleLogout()">
+        <span class="profile-row-left">
+          <span class="profile-row-icon" style="background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.3);color:var(--red);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </span>
+          <span style="color:var(--red);">Log Out</span>
+        </span>
+        <span class="profile-row-arrow" style="color:var(--red);">›</span>
+      </button>
     </div>
   </main>
 </div>
 
+<!-- CLEAN CYAN-STYLED BOTTOM NAVIGATION -->
 <nav class="bottom-nav" id="bottom-nav" style="display:none;">
-  <button class="nav-item active" onclick="showScreen('home-screen',this)"><span class="nav-icon">🏠</span>Home</button>
-  <button class="nav-item" onclick="showScreen('wallet-screen',this)"><span class="nav-icon">💼</span>Wallet</button>
-  <button class="nav-item" onclick="showScreen('history-screen',this)"><span class="nav-icon">🕒</span>History</button>
-  <button class="nav-item" onclick="showScreen('profile-screen',this)"><span class="nav-icon">👤</span>Profile</button>
+  <button class="nav-item active" onclick="showScreen('home-screen',this)">
+    <span class="nav-svg">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+    </span>
+    Home
+  </button>
+
+  <button class="nav-item" onclick="showScreen('wallet-screen',this)">
+    <span class="nav-svg">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+    </span>
+    Wallet
+  </button>
+
+  <button class="nav-item" onclick="showScreen('history-screen',this)">
+    <span class="nav-svg">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+    </span>
+    History
+  </button>
+
+  <button class="nav-item" onclick="showScreen('profile-screen',this)">
+    <span class="nav-svg">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    </span>
+    Profile
+  </button>
 </nav>
 
 <script>
-// NO SUPABASE - MOCK DATABASE LOGIC
+// LOCAL STATE & PERSISTENCE
 let currentUser = null;
 let termsReturnScreen = "register-screen";
 let selectedCrypto = "usdt";
 let cryptoPrices = {};
 let cryptoPricesUpdatedAt = null;
-let activeAmountSource = "ngn"; // "ngn" or "usdt"
+let activeAmountSource = "ngn";
 
-// Supported Coins: USDT, ETH BASE, BNB, TRX, TON, SOL, PI
 const CRYPTO_ASSETS = {
   usdt: {
     id: "tether",
@@ -979,13 +1470,30 @@ const ADDRESS_PATTERNS = {
 };
 
 // -----------------------------------------------------
-// TIME-BASED GREETING & USER HEADER
+// THEME (DARK / LIGHT MODE)
+// -----------------------------------------------------
+function applySavedTheme() {
+  const mode = localStorage.getItem("sp_theme") || "dark";
+  if (mode === "light") {
+    document.body.classList.add("light-mode");
+  } else {
+    document.body.classList.remove("light-mode");
+  }
+}
+
+function toggleAppTheme() {
+  const isLight = document.body.classList.toggle("light-mode");
+  localStorage.setItem("sp_theme", isLight ? "light" : "dark");
+}
+
+// -----------------------------------------------------
+// GREETING & VIRTUAL ACCOUNT
 // -----------------------------------------------------
 function getTimeBasedGreeting() {
   const hour = new Date().getHours();
-  if (hour >= 5 && hour < 12) return "Good Morning ☀️";
-  if (hour >= 12 && hour < 17) return "Good Afternoon 🌤️";
-  return "Good Evening 🌙";
+  if (hour >= 5 && hour < 12) return "Good Morning";
+  if (hour >= 12 && hour < 17) return "Good Afternoon";
+  return "Good Evening";
 }
 
 function updateTopGreeting() {
@@ -1000,6 +1508,228 @@ function updateTopGreeting() {
   if (avatarEl) avatarEl.innerText = uname.charAt(0).toUpperCase();
 }
 
+function generateVirtualAccountNumber(seedStr) {
+  let hash = 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+    hash |= 0;
+  }
+  const suffix = String(Math.abs(hash)).padStart(8, "4").slice(0, 8);
+  return "90" + suffix;
+}
+
+function populateVirtualAccount() {
+  if (!currentUser) return;
+  if (!currentUser.virtualAccount) {
+    currentUser.virtualAccount = generateVirtualAccountNumber(currentUser.email + currentUser.username);
+    localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  }
+  const fullName = ((currentUser.firstName || "") + " " + (currentUser.lastName || "")).trim() || currentUser.username;
+  document.getElementById("va-account-number").innerText = currentUser.virtualAccount;
+  document.getElementById("va-account-name").innerText = "StrimPay - " + fullName;
+}
+
+async function copyVirtualAccount() {
+  const acct = document.getElementById("va-account-number").innerText;
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(acct);
+    setStatus("va-copy-status", "Account number copied: " + acct, "#4ade80");
+  } catch (_) {
+    setStatus("va-copy-status", "Copy failed. Copy manually: " + acct, "#f87171");
+  }
+}
+
+// -----------------------------------------------------
+// BALANCE & TRANSACTION HISTORY ENGINE
+// -----------------------------------------------------
+function getUserBalance() {
+  if (!currentUser) return 0;
+  return Number(currentUser.balance || 0);
+}
+
+function setUserBalance(newAmount) {
+  if (!currentUser) return;
+  currentUser.balance = Math.max(0, Number(newAmount) || 0);
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  fetchWalletBalance();
+}
+
+function fetchWalletBalance() {
+  const bal = getUserBalance();
+  document.getElementById("naira-balance").innerText = bal.toLocaleString("en-NG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function getHistoryKey() {
+  return "sp_history_" + (currentUser?.email || "guest");
+}
+
+function recordTransaction(tx) {
+  const list = JSON.parse(localStorage.getItem(getHistoryKey()) || "[]");
+  list.unshift({
+    id: "TX-" + Date.now(),
+    title: tx.title,
+    subtitle: tx.subtitle,
+    amountNGN: Number(tx.amountNGN) || 0,
+    type: tx.type || "debit", // "credit" or "debit"
+    status: tx.status || "Completed",
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem(getHistoryKey(), JSON.stringify(list));
+  renderTransactionHistory();
+}
+
+function renderTransactionHistory() {
+  const container = document.getElementById("history-container");
+  if (!container) return;
+  const list = JSON.parse(localStorage.getItem(getHistoryKey()) || "[]");
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="task-card" style="padding:36px 20px !important;text-align:center;">
+        <div style="font-weight:800;font-size:15px;">No Transactions Yet</div>
+        <p class="crypto-small">Every deposit, coin buy, airtime, data, or recharge card transaction will appear here automatically.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="history-list">` + list.map(item => `
+    <div class="history-item">
+      <div class="history-left">
+        <div class="history-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            ${item.type === "credit"
+              ? '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>'
+              : '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>'}
+          </svg>
+        </div>
+        <div>
+          <div class="history-title">${item.title}</div>
+          <div class="history-sub">${item.subtitle}</div>
+          <div class="history-sub">${item.date}</div>
+        </div>
+      </div>
+      <div class="history-right">
+        <div class="history-amt ${item.type}">${item.type === "credit" ? "+" : "-"}${formatNaira(item.amountNGN)}</div>
+        <div class="history-status">${item.status}</div>
+      </div>
+    </div>
+  `).join("") + `</div>`;
+}
+
+function clearUserHistory() {
+  if (!confirm("Clear all local transaction receipts?")) return;
+  localStorage.removeItem(getHistoryKey());
+  renderTransactionHistory();
+}
+
+function verifyTransactionPin(enteredPin) {
+  if (!/^\d{4}$/.test(enteredPin)) {
+    return { ok: false, msg: "Enter your 4-digit Transaction PIN." };
+  }
+  const savedPin = currentUser?.pin;
+  if (!savedPin) {
+    return { ok: false, msg: "No Transaction PIN set. Go to Profile → Security to set one." };
+  }
+  if (enteredPin !== savedPin) {
+    return { ok: false, msg: "Incorrect Transaction PIN." };
+  }
+  return { ok: true };
+}
+
+// -----------------------------------------------------
+// DEPOSIT & VTU SERVICES (WITH MANDATORY PIN)
+// -----------------------------------------------------
+function simulateVirtualDeposit() {
+  const amt = Number(document.getElementById("deposit-sim-amount").value);
+  if (!Number.isFinite(amt) || amt <= 0) {
+    return setStatus("deposit-status", "Enter a valid deposit amount in Naira.", "var(--red)");
+  }
+  setUserBalance(getUserBalance() + amt);
+  recordTransaction({
+    title: "Wallet Deposit (Virtual Account)",
+    subtitle: "Account: " + (currentUser.virtualAccount || "Virtual Account"),
+    amountNGN: amt,
+    type: "credit"
+  });
+  document.getElementById("deposit-sim-amount").value = "";
+  setStatus("deposit-status", formatNaira(amt) + " credited to your wallet!", "var(--green)");
+}
+
+function submitAirtimeOrder() {
+  const net = document.getElementById("airtime-network").value;
+  const phone = document.getElementById("airtime-phone").value.trim();
+  const amt = Number(document.getElementById("airtime-amount").value);
+  const pin = document.getElementById("airtime-pin").value;
+
+  if (!phone || phone.length < 10) return setStatus("airtime-status", "Enter a valid phone number.", "var(--red)");
+  if (!Number.isFinite(amt) || amt < 50) return setStatus("airtime-status", "Enter an airtime amount (minimum ₦50).", "var(--red)");
+  const pinCheck = verifyTransactionPin(pin);
+  if (!pinCheck.ok) return setStatus("airtime-status", pinCheck.msg, "var(--red)");
+  if (getUserBalance() < amt) return setStatus("airtime-status", "Insufficient NGN balance. Fund your wallet first.", "var(--red)");
+
+  document.getElementById("airtime-pin").value = "";
+  setUserBalance(getUserBalance() - amt);
+  recordTransaction({
+    title: net + " Airtime Purchase",
+    subtitle: "To " + phone,
+    amountNGN: amt,
+    type: "debit"
+  });
+  setStatus("airtime-status", net + " ₦" + amt + " airtime sent to " + phone + "!", "var(--green)");
+}
+
+function submitDataOrder() {
+  const net = document.getElementById("data-network").value;
+  const phone = document.getElementById("data-phone").value.trim();
+  const [planName, priceStr] = document.getElementById("data-plan").value.split("|");
+  const amt = Number(priceStr);
+  const pin = document.getElementById("data-pin").value;
+
+  if (!phone || phone.length < 10) return setStatus("data-status", "Enter a valid phone number.", "var(--red)");
+  const pinCheck = verifyTransactionPin(pin);
+  if (!pinCheck.ok) return setStatus("data-status", pinCheck.msg, "var(--red)");
+  if (getUserBalance() < amt) return setStatus("data-status", "Insufficient NGN balance. Fund your wallet first.", "var(--red)");
+
+  document.getElementById("data-pin").value = "";
+  setUserBalance(getUserBalance() - amt);
+  recordTransaction({
+    title: net + " Data (" + planName + ")",
+    subtitle: "To " + phone,
+    amountNGN: amt,
+    type: "debit"
+  });
+  setStatus("data-status", net + " " + planName + " activated for " + phone + "!", "var(--green)");
+}
+
+function submitRechargeCardOrder() {
+  const net = document.getElementById("rc-network").value;
+  const denom = Number(document.getElementById("rc-amount").value);
+  const qty = Number(document.getElementById("rc-qty").value);
+  const biz = document.getElementById("rc-business").value.trim() || "StrimPay";
+  const pin = document.getElementById("rc-pin").value;
+
+  if (!Number.isFinite(qty) || qty < 1) return setStatus("rc-status", "Enter a valid quantity.", "var(--red)");
+  const pinCheck = verifyTransactionPin(pin);
+  if (!pinCheck.ok) return setStatus("rc-status", pinCheck.msg, "var(--red)");
+
+  const total = denom * qty;
+  if (getUserBalance() < total) return setStatus("rc-status", "Insufficient NGN balance (" + formatNaira(total) + " needed).", "var(--red)");
+
+  document.getElementById("rc-pin").value = "";
+  setUserBalance(getUserBalance() - total);
+  const samplePin = Math.floor(1000 + Math.random() * 9000) + "-" + Math.floor(1000 + Math.random() * 9000) + "-" + Math.floor(1000 + Math.random() * 9000);
+  recordTransaction({
+    title: "Print Recharge Card (" + net + " ₦" + denom + " x" + qty + ")",
+    subtitle: biz + " • Sample e-PIN: " + samplePin,
+    amountNGN: total,
+    type: "debit"
+  });
+  setStatus("rc-status", "Generated " + qty + "x " + net + " ₦" + denom + " PIN(s). Saved in History!", "var(--green)");
+}
+
 function calculateA2C() {
   const amount = Number(document.getElementById("a2c-amount")?.value) || 0;
   const net = document.getElementById("a2c-network")?.value || "MTN";
@@ -1007,8 +1737,35 @@ function calculateA2C() {
   const payout = amount * (rates[net] || 0.75);
   const el = document.getElementById("a2c-receive");
   if (el) el.innerText = payout > 0 ? formatNaira(payout) : "₦0";
+  return payout;
 }
 
+function submitAirtimeCashOrder() {
+  const net = document.getElementById("a2c-network").value;
+  const phone = document.getElementById("a2c-phone").value.trim();
+  const amt = Number(document.getElementById("a2c-amount").value);
+  const pin = document.getElementById("a2c-pin").value;
+
+  if (!phone || phone.length < 10) return setStatus("a2c-status", "Enter sender phone number.", "var(--red)");
+  if (!Number.isFinite(amt) || amt < 100) return setStatus("a2c-status", "Minimum Airtime 2 Cash amount is ₦100.", "var(--red)");
+  const pinCheck = verifyTransactionPin(pin);
+  if (!pinCheck.ok) return setStatus("a2c-status", pinCheck.msg, "var(--red)");
+
+  const payout = calculateA2C();
+  document.getElementById("a2c-pin").value = "";
+  setUserBalance(getUserBalance() + payout);
+  recordTransaction({
+    title: "Airtime 2 Cash (" + net + ")",
+    subtitle: "Converted ₦" + amt + " from " + phone,
+    amountNGN: payout,
+    type: "credit"
+  });
+  setStatus("a2c-status", formatNaira(payout) + " credited to your NGN wallet!", "var(--green)");
+}
+
+// -----------------------------------------------------
+// WALLET ASSETS & CRYPTO BUY
+// -----------------------------------------------------
 function createAssetLogoElement(asset, className = "wallet-logo-img") {
   const wrap = document.createElement("div");
   wrap.className = "wallet-logo-wrap";
@@ -1111,10 +1868,9 @@ function formatCrypto(value){
   return new Intl.NumberFormat("en-US",{maximumFractionDigits:8}).format(value);
 }
 
-function showBackendNotice(feature){
-  alert(feature+" is not available yet. Connect the StrimPay backend and service provider first.");
-}
-
+// -----------------------------------------------------
+// NAVIGATION & AUTH PAGES
+// -----------------------------------------------------
 function showAuthPage(screenId){
   document.querySelectorAll(".page-view").forEach(screen=>{
     screen.classList.remove("active");
@@ -1141,10 +1897,8 @@ function showAuthPage(screenId){
 
 function showAuthScreen(){ currentUser=null; showAuthPage("auth-screen"); }
 
-function showTerms(){ termsReturnScreen="register-screen"; showAuthPage("terms-screen"); }
-
 function showAppLegal(screenId){
-  termsReturnScreen="profile-screen";
+  termsReturnScreen = currentUser ? "profile-screen" : "register-screen";
   document.getElementById("main-app").style.display="none";
   document.getElementById("bottom-nav").style.display="none";
   document.querySelectorAll(".page-view").forEach(screen=>{screen.classList.remove("active");screen.style.display="none";});
@@ -1179,28 +1933,43 @@ function showScreen(screenId,navButton=null){
     if(match)match.classList.add("active");
   }
   if(screenId==="home-screen")updateTopGreeting();
+  if(screenId==="deposit-screen")populateVirtualAccount();
+  if(screenId==="history-screen")renderTransactionHistory();
   if((screenId==="buy-screen"||screenId==="wallet-screen")&&!cryptoPricesUpdatedAt)loadCryptoPrices();
   if(screenId==="wallet-screen")renderWalletAssets();
   if(screenId==="profile-screen")refreshProfileFields();
 }
 
 // -----------------------------------------------------
-// WALLET & PROFILE LOGIC (LOCAL)
+// PROFILE HUB, BENEFICIARIES, SECURITY & ACCOUNT
 // -----------------------------------------------------
-function refreshProfileFields(){
-  if(!currentUser)return;
-  document.getElementById("profile-name").innerText=((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
-  document.getElementById("profile-email").innerText="@"+(currentUser.username||"");
-  document.getElementById("profile-first-name").value=currentUser.firstName||"";
-  document.getElementById("profile-last-name").value=currentUser.lastName||"";
-  document.getElementById("profile-username-full").innerText=currentUser.username||"—";
-  document.getElementById("profile-email-full").innerText=currentUser.email||"—";
-  document.getElementById("profile-referral-code").innerText=currentUser.username||"Username not available";
+function openProfileSub(sectionId) {
+  const sections = ["prof-personal", "prof-beneficiary", "prof-security", "prof-settings", "prof-referral", "prof-support", "prof-about"];
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id === sectionId) {
+      el.style.display = el.style.display === "block" ? "none" : "block";
+    } else {
+      el.style.display = "none";
+    }
+  });
+  if (sectionId === "prof-beneficiary") renderBeneficiaries();
 }
 
-function fetchWalletBalance() {
-  if (!currentUser) return;
-  document.getElementById("naira-balance").innerText = "0.00";
+function refreshProfileFields(){
+  if(!currentUser)return;
+  const fullName = ((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
+  document.getElementById("profile-name").innerText = fullName;
+  document.getElementById("profile-email-top").innerText = currentUser.email || "—";
+  document.getElementById("profile-email").innerText = "@" + (currentUser.username || "user");
+  document.getElementById("profile-avatar-initials").innerText = fullName.charAt(0).toUpperCase();
+
+  document.getElementById("profile-first-name").value = currentUser.firstName || "";
+  document.getElementById("profile-last-name").value = currentUser.lastName || "";
+  document.getElementById("profile-username-full").innerText = currentUser.username || "—";
+  document.getElementById("profile-email-full").innerText = currentUser.email || "—";
+  document.getElementById("profile-referral-code").innerText = currentUser.username || "Username not available";
 }
 
 function saveProfile() {
@@ -1209,16 +1978,57 @@ function saveProfile() {
   const lastName = document.getElementById("profile-last-name").value.trim();
   if (!firstName || !lastName) { return setStatus("profile-save-status", "First and last name are required.", "var(--red)"); }
   
-  setStatus("profile-save-status", "Saving...", "var(--cyan)");
-  
-  setTimeout(() => {
-    currentUser.firstName = firstName;
-    currentUser.lastName = lastName;
-    localStorage.setItem("sp_user", JSON.stringify(currentUser));
-    refreshProfileFields();
-    updateTopGreeting();
-    setStatus("profile-save-status", "Profile updated successfully!", "var(--green)");
-  }, 500);
+  currentUser.firstName = firstName;
+  currentUser.lastName = lastName;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  refreshProfileFields();
+  updateTopGreeting();
+  populateVirtualAccount();
+  setStatus("profile-save-status", "Profile updated successfully!", "var(--green)");
+}
+
+function getBeneficiariesKey() {
+  return "sp_beneficiaries_" + (currentUser?.email || "guest");
+}
+
+function saveBeneficiary() {
+  const name = document.getElementById("ben-name").value.trim();
+  const value = document.getElementById("ben-value").value.trim();
+  if (!name || !value) return setStatus("ben-status", "Enter both beneficiary name and address/phone.", "var(--red)");
+
+  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]");
+  list.unshift({ id: Date.now(), name, value });
+  localStorage.setItem(getBeneficiariesKey(), JSON.stringify(list));
+
+  document.getElementById("ben-name").value = "";
+  document.getElementById("ben-value").value = "";
+  setStatus("ben-status", "Beneficiary saved!", "var(--green)");
+  renderBeneficiaries();
+}
+
+function renderBeneficiaries() {
+  const container = document.getElementById("beneficiary-list");
+  if (!container) return;
+  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]");
+  if (!list.length) {
+    container.innerHTML = `<p class="crypto-small" style="margin-top:10px;">No saved beneficiaries yet.</p>`;
+    return;
+  }
+  container.innerHTML = list.map(b => `
+    <div class="beneficiary-card">
+      <div style="min-width:0;">
+        <div style="font-size:13px;font-weight:800;">${b.name}</div>
+        <div class="crypto-small" style="word-break:break-all;">${b.value}</div>
+      </div>
+      <button type="button" class="profile-mini-btn" onclick="deleteBeneficiary(${b.id})">Remove</button>
+    </div>
+  `).join("");
+}
+
+function deleteBeneficiary(id) {
+  const list = JSON.parse(localStorage.getItem(getBeneficiariesKey()) || "[]").filter(b => b.id !== id);
+  localStorage.setItem(getBeneficiariesKey(), JSON.stringify(list));
+  renderBeneficiaries();
 }
 
 async function copyReferralCode(){
@@ -1226,40 +2036,55 @@ async function copyReferralCode(){
   if(!code){setStatus("referral-status","Your username/referral code is not available.","var(--red)");return;}
   try{
     if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(code);}
-    else{
-      const field=document.createElement("textarea");field.value=code;document.body.appendChild(field);field.select();
-      document.execCommand("copy");field.remove();
-    }
     setStatus("referral-status","Referral code copied: "+code,"var(--green)");
-  }catch(error){setStatus("referral-status","Copy was unavailable. Please copy the username manually.","var(--red)");}
+  }catch(error){setStatus("referral-status","Copy unavailable. Copy manually: "+code,"var(--red)");}
 }
 
-function createTransactionPin() {
+function updateTransactionPin() {
   if (!currentUser) return;
-  
-  const pin = document.getElementById("profile-pin").value;
-  const statusEl = document.getElementById("pin-status");
+  const pwd = document.getElementById("reset-pin-password").value;
+  const newPin = document.getElementById("profile-pin").value;
 
-  if (!/^\d{4}$/.test(pin)) {
-    statusEl.innerText = "PIN must be exactly 4 digits.";
-    statusEl.style.color = "var(--red)";
-    return;
+  if (!pwd) return setStatus("pin-status", "Enter your account password to reset your PIN.", "var(--red)");
+  if (currentUser.password && pwd !== currentUser.password) {
+    return setStatus("pin-status", "Account password is incorrect.", "var(--red)");
+  }
+  if (!/^\d{4}$/.test(newPin)) {
+    return setStatus("pin-status", "New Transaction PIN must be exactly 4 digits.", "var(--red)");
   }
 
-  statusEl.innerText = "Saving PIN...";
-  statusEl.style.color = "var(--cyan)";
+  currentUser.pin = newPin;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  document.getElementById("reset-pin-password").value = "";
   document.getElementById("profile-pin").value = "";
-
-  setTimeout(() => {
-    statusEl.innerText = "PIN created successfully (Local Mock)";
-    statusEl.style.color = "var(--green)";
-  }, 800);
+  setStatus("pin-status", "Transaction PIN updated successfully!", "var(--green)");
 }
 
 function changePassword(){
-  document.getElementById("profile-new-password").value="";
-  document.getElementById("profile-confirm-password").value="";
-  setStatus("password-status","Password changes are coming soon.","var(--red)");
+  const oldPwd = document.getElementById("profile-old-password").value;
+  const newPwd = document.getElementById("profile-new-password").value;
+  const confirmPwd = document.getElementById("profile-confirm-password").value;
+
+  if (!oldPwd || !newPwd || !confirmPwd) return setStatus("password-status", "Fill all password fields.", "var(--red)");
+  if (currentUser.password && oldPwd !== currentUser.password) return setStatus("password-status", "Current password is incorrect.", "var(--red)");
+  if (newPwd.length < 8) return setStatus("password-status", "New password must be at least 8 characters.", "var(--red)");
+  if (newPwd !== confirmPwd) return setStatus("password-status", "Passwords do not match.", "var(--red)");
+
+  currentUser.password = newPwd;
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
+  document.getElementById("profile-old-password").value = "";
+  document.getElementById("profile-new-password").value = "";
+  document.getElementById("profile-confirm-password").value = "";
+  setStatus("password-status", "Password updated successfully!", "var(--green)");
+}
+
+function handleDeleteAccount() {
+  if (!confirm("Are you sure you want to permanently delete your local StrimPay account and data?")) return;
+  localStorage.removeItem(getHistoryKey());
+  localStorage.removeItem(getBeneficiariesKey());
+  localStorage.removeItem("sp_user");
+  currentUser = null;
+  showAuthScreen();
 }
 
 // -----------------------------------------------------
@@ -1271,8 +2096,14 @@ function showMainApp(user) {
     email: user.email || "user@example.com",
     firstName: user.firstName || "",
     lastName: user.lastName || "",
-    username: user.username || (user.email ? user.email.split("@")[0] : "user")
+    username: user.username || (user.email ? user.email.split("@")[0] : "user"),
+    pin: user.pin || "1234",
+    password: user.password || "",
+    balance: Number(user.balance || 0),
+    virtualAccount: user.virtualAccount || ""
   };
+
+  localStorage.setItem("sp_user", JSON.stringify(currentUser));
 
   document.getElementById("auth-screen").style.display = "none";
   document.getElementById("register-screen").style.display = "none";
@@ -1282,7 +2113,9 @@ function showMainApp(user) {
   document.getElementById("bottom-nav").style.display = "grid";
   
   updateTopGreeting();
+  populateVirtualAccount();
   refreshProfileFields();
+  renderTransactionHistory();
   showScreen("home-screen");
   fetchWalletBalance(); 
 }
@@ -1312,13 +2145,17 @@ function doSignup() {
       email: email,
       firstName: firstName,
       lastName: lastName,
-      username: username
+      username: username,
+      pin: pin,
+      password: password,
+      balance: 0,
+      virtualAccount: generateVirtualAccountNumber(email + username)
     };
     
     localStorage.setItem("sp_user", JSON.stringify(mockUser));
     setStatus("reg-status", "Account created successfully!", "var(--green)");
     showMainApp(mockUser);
-  }, 800);
+  }, 600);
 }
 
 function doLogin() {
@@ -1331,7 +2168,17 @@ function doLogin() {
   setTimeout(() => {
     const saved = localStorage.getItem("sp_user");
     const fallbackUsername = email.split("@")[0].replace(/[^a-z0-9_]/g, "") || "user";
-    let userToLogin = { id: "user_" + Date.now(), email: email, firstName: "Test", lastName: "User", username: fallbackUsername };
+    let userToLogin = {
+      id: "user_" + Date.now(),
+      email: email,
+      firstName: "StrimPay",
+      lastName: "User",
+      username: fallbackUsername,
+      pin: "1234",
+      password: password,
+      balance: 0,
+      virtualAccount: generateVirtualAccountNumber(email + fallbackUsername)
+    };
     
     if (saved) {
       try { 
@@ -1343,11 +2190,10 @@ function doLogin() {
     localStorage.setItem("sp_user", JSON.stringify(userToLogin));
     setStatus("login-status", "Success!", "var(--green)");
     showMainApp(userToLogin);
-  }, 800);
+  }, 600);
 }
 
 function handleLogout(){
-  localStorage.removeItem("sp_user");
   currentUser=null;
   showAuthScreen();
 }
@@ -1548,18 +2394,36 @@ function submitBuyOrder(){
   if((!Number.isFinite(ngnAmount) || ngnAmount <= 0) && (!Number.isFinite(usdtAmount) || usdtAmount <= 0)){
     return setStatus("crypto-status","Enter an amount in Naira or USDT.","var(--red)");
   }
-  if(!/^\d{4}$/.test(pin)){
-    return setStatus("crypto-status","Enter your 4-digit Transaction PIN.","var(--red)");
+
+  const pinCheck = verifyTransactionPin(pin);
+  if(!pinCheck.ok){
+    return setStatus("crypto-status",pinCheck.msg,"var(--red)");
   }
 
+  if(getUserBalance() < ngnAmount){
+    return setStatus("crypto-status","Insufficient NGN wallet balance ("+formatNaira(ngnAmount)+" needed). Fund your wallet first.","var(--red)");
+  }
+
+  const receiveText = document.getElementById("estimate-receive").innerText;
   document.getElementById("crypto-transaction-pin").value="";
-  setStatus("crypto-status","Connect your backend and gas/payment provider to validate PIN and dispatch "+asset.symbol+" to "+address+".","var(--cyan)");
+  setUserBalance(getUserBalance() - ngnAmount);
+
+  recordTransaction({
+    title: "Buy " + asset.symbol + " (" + network + ")",
+    subtitle: receiveText + " → " + address.slice(0, 8) + "..." + address.slice(-6),
+    amountNGN: ngnAmount,
+    type: "debit"
+  });
+
+  setStatus("crypto-status","Order submitted! "+receiveText+" queued for "+address+" (Receipt saved in History).","var(--green)");
 }
 
 // -----------------------------------------------------
 // INITIALIZATION
 // -----------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
+  applySavedTheme();
+
   try {
     renderWalletAssets();
     selectCrypto("usdt");
