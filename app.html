@@ -314,6 +314,25 @@
         .btn-link-cyan:hover { background: rgba(56, 189, 248, 0.12); }
         .btn-link-gray { color: var(--muted); border: 1px solid var(--border-subtle); background: transparent; }
 
+        .forgot-link-row {
+            display: flex;
+            justify-content: flex-end;
+            margin: -6px 0 14px;
+        }
+        .forgot-text-btn {
+            background: none;
+            border: none;
+            color: var(--cyan);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 2px 0;
+            font-family: inherit;
+        }
+        .forgot-text-btn:hover {
+            text-decoration: underline;
+        }
+
         /* Balance Hero Card */
         .balance-card {
             position: relative;
@@ -930,7 +949,7 @@
   </div>
 </div>
 
-<!-- AUTH WRAPPER (LOGIN / REGISTER / LEGAL) -->
+<!-- AUTH WRAPPER (LOGIN / FORGOT PASSWORD / REGISTER / LEGAL) -->
 <div id="auth-wrapper" style="display:block;">
   <!-- LOGIN -->
   <div id="auth-screen" class="page-view active" style="padding-top:42px;">
@@ -947,11 +966,49 @@
         <label>Password</label>
         <input type="password" id="login-password" placeholder="Enter your password" autocomplete="current-password">
       </div>
-      <button class="full-action-btn" style="margin-top:8px;" onclick="doLogin()">LOG IN</button>
+      <div class="forgot-link-row">
+        <button type="button" class="forgot-text-btn" onclick="openLoginForgotPassword()">Forgot Password?</button>
+      </div>
+      <button class="full-action-btn" onclick="doLogin()">LOG IN</button>
       
       <button type="button" class="btn-link btn-link-cyan" onclick="showAuthPage('register-screen')">CREATE NEW ACCOUNT</button>
       
       <p id="login-status" style="text-align:center;font-size:13px;font-weight:bold;color:yellow;margin-top:14px;" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD (FROM LOGIN PAGE) -->
+  <div id="forgot-password-screen" class="page-view" style="padding-top:42px;">
+    <div class="header-text">
+      <h1>Reset Password</h1>
+      <p>Verify your email with an OTP to set a new password.</p>
+    </div>
+    <div class="task-card">
+      <div class="form-group">
+        <label>Registered Email Address</label>
+        <input type="email" id="fp-email" placeholder="Enter your registered email" autocomplete="email">
+      </div>
+      <button type="button" class="secondary-btn" onclick="sendLoginForgotOtp()">SEND OTP TO EMAIL</button>
+
+      <div id="fp-otp-step" class="otp-box" style="display:none;">
+        <div class="crypto-small" id="fp-otp-msg" style="color:var(--cyan);font-weight:700;"></div>
+        <div class="form-group" style="margin-top:10px;">
+          <label>Enter 6-Digit Email OTP</label>
+          <input type="text" id="fp-otp-code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP">
+        </div>
+        <div class="form-group">
+          <label>New Password (min 8 characters)</label>
+          <input type="password" id="fp-new-password" placeholder="Enter new password" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label>Confirm New Password</label>
+          <input type="password" id="fp-confirm-password" placeholder="Confirm new password" autocomplete="new-password">
+        </div>
+        <button type="button" class="full-action-btn" onclick="confirmLoginForgotReset()">RESET PASSWORD</button>
+      </div>
+
+      <button type="button" class="btn-link btn-link-gray" onclick="showAuthPage('auth-screen')">BACK TO LOGIN</button>
+      <p id="fp-status" style="text-align:center;font-size:13px;font-weight:bold;margin-top:14px;" aria-live="polite"></p>
     </div>
   </div>
 
@@ -1032,7 +1089,7 @@
       <div class="balance-dot"></div>
       <div class="balance-label">WALLET BALANCE</div>
       <div class="balance-row"><div class="balance-value" id="naira-balance">0.00</div><div class="balance-token">NGN</div></div>
-      <button class="start-mining-btn" style="margin-top:16px;" onclick="showScreen('deposit-screen')">+ ADD MONEY</button>
+      <button class="start-mining-btn" style="margin-top:16px;" onclick="showScreen('deposit-screen')">+ ADD FUND</button>
     </div>
 
     <div class="full-page-header" style="margin-top:14px;">SERVICES</div>
@@ -1266,7 +1323,7 @@
 
   <!-- FUND WALLET (VIRTUAL ACCOUNT) SCREEN -->
   <main class="page-view" id="deposit-screen">
-    <div class="full-page-header">FUND WALLET</div>
+    <div class="full-page-header">ADD FUND</div>
     
     <div class="va-card">
       <div class="va-bank-badge">DEDICATED VIRTUAL ACCOUNT</div>
@@ -1420,7 +1477,7 @@
     <p id="account-action-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
   </main>
 
-  <!-- DEDICATED PROFILE SUB-PAGES (OPEN CLEANLY ON THEIR OWN SCREEN) -->
+  <!-- DEDICATED PROFILE SUB-PAGES -->
   <main class="page-view" id="prof-personal">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('profile-screen')">← Back</button>
@@ -1617,6 +1674,7 @@ let activeAmountSource = "ngn";
 
 let pendingSecurityOtp = null;
 let pendingForgotOtp = null;
+let pendingLoginResetOtp = null;
 
 const AUTO_LOCK_MS = 5 * 60 * 1000;
 let idleTimer = null;
@@ -1874,6 +1932,77 @@ function resetIdleTimer() {
     }
   }, { passive: true });
 });
+
+// -----------------------------------------------------
+// LOGIN FORGOT PASSWORD FLOW
+// -----------------------------------------------------
+function openLoginForgotPassword() {
+  pendingLoginResetOtp = null;
+  const prefill = document.getElementById("login-email").value.trim().toLowerCase();
+  document.getElementById("fp-email").value = prefill;
+  document.getElementById("fp-otp-code").value = "";
+  document.getElementById("fp-new-password").value = "";
+  document.getElementById("fp-confirm-password").value = "";
+  document.getElementById("fp-otp-step").style.display = "none";
+  setStatus("fp-status", "", "var(--cyan)");
+  showAuthPage("forgot-password-screen");
+}
+
+function sendLoginForgotOtp() {
+  const email = document.getElementById("fp-email").value.trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return setStatus("fp-status", "Enter a valid registered email address.", "var(--red)");
+  }
+
+  const savedRaw = localStorage.getItem("sp_user");
+  if (savedRaw) {
+    try {
+      const parsed = JSON.parse(savedRaw);
+      if (parsed && parsed.email && parsed.email !== email) {
+        return setStatus("fp-status", "No account found with that email address.", "var(--red)");
+      }
+    } catch (_) {}
+  }
+
+  const otp = String(Math.floor(100000 + Math.random() * 900000));
+  pendingLoginResetOtp = { email, code: otp };
+  document.getElementById("fp-otp-step").style.display = "block";
+  document.getElementById("fp-otp-msg").innerText = "OTP sent to " + email + " (Test OTP: " + otp + ")";
+  setStatus("fp-status", "Enter the OTP and your new password above.", "var(--cyan)");
+}
+
+function confirmLoginForgotReset() {
+  const code = document.getElementById("fp-otp-code").value.trim();
+  const newPwd = document.getElementById("fp-new-password").value;
+  const confirmPwd = document.getElementById("fp-confirm-password").value;
+
+  if (!pendingLoginResetOtp || code !== pendingLoginResetOtp.code) {
+    return setStatus("fp-status", "Invalid OTP code.", "var(--red)");
+  }
+  if (newPwd.length < 8) {
+    return setStatus("fp-status", "New password must be at least 8 characters.", "var(--red)");
+  }
+  if (newPwd !== confirmPwd) {
+    return setStatus("fp-status", "Passwords do not match.", "var(--red)");
+  }
+
+  const savedRaw = localStorage.getItem("sp_user");
+  let userObj = null;
+  if (savedRaw) {
+    try { userObj = JSON.parse(savedRaw); } catch (_) {}
+  }
+  if (userObj && userObj.email === pendingLoginResetOtp.email) {
+    userObj.password = newPwd;
+    localStorage.setItem("sp_user", JSON.stringify(userObj));
+  }
+
+  const resetEmail = pendingLoginResetOtp.email;
+  pendingLoginResetOtp = null;
+  document.getElementById("login-email").value = resetEmail;
+  document.getElementById("login-password").value = "";
+  showAuthPage("auth-screen");
+  setStatus("login-status", "Password reset successful! Log in with your new password.", "var(--green)");
+}
 
 // -----------------------------------------------------
 // GREETING & VIRTUAL ACCOUNT
@@ -2333,6 +2462,7 @@ function showAuthPage(screenId) {
   document.getElementById("bottom-nav").style.display = "none";
   document.getElementById("auth-wrapper").style.display = "block";
   activateSingleView(screenId);
+  window.scrollTo({ top: 0, behavior: "instant" });
 
   try {
     const url = new URL(window.location);
@@ -2661,7 +2791,12 @@ function doLogin() {
     if (saved) {
       try { 
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.email === email) userToLogin = parsed;
+        if (parsed && parsed.email === email) {
+          if (parsed.password && parsed.password !== password) {
+            return setStatus("login-status", "Incorrect password. Use Forgot Password if needed.", "var(--red)");
+          }
+          userToLogin = parsed;
+        }
       } catch(e){}
     }
 
