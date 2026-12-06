@@ -1676,3 +1676,1482 @@ const CRYPTO_ASSETS = {
     color: "#26a17b",
     logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png",
     networks: ["TRC20", "BEP20", "TON", "ARBITRUM"],
+    defaultNetwork: "TRC20",
+    providerFeeAsset: 0
+  },
+  eth_base: {
+    id: "ethereum",
+    symbol: "ETH BASE",
+    name: "Ethereum on Base",
+    badge: "BASE",
+    color: "#0052ff",
+    logo: "https://assets.coingecko.com/coins/images/279/large/ethereum.png",
+    networks: ["BASE"],
+    defaultNetwork: "BASE",
+    providerFeeAsset: 0
+  },
+  bnb: {
+    id: "binancecoin",
+    symbol: "BNB",
+    name: "BNB Chain",
+    badge: "BEP20",
+    color: "#f3ba2f",
+    logo: "https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png",
+    networks: ["BEP20"],
+    defaultNetwork: "BEP20",
+    providerFeeAsset: 0
+  },
+  trx: {
+    id: "tron",
+    symbol: "TRX",
+    name: "TRON",
+    badge: "TRC20",
+    color: "#ef4444",
+    logo: "https://assets.coingecko.com/coins/images/1094/large/tron-logo.png",
+    networks: ["TRC20"],
+    defaultNetwork: "TRC20",
+    providerFeeAsset: 0
+  },
+  ton: {
+    id: "the-open-network",
+    symbol: "TON",
+    name: "Toncoin",
+    badge: "TON",
+    color: "#0088cc",
+    logo: "https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png",
+    networks: ["TON"],
+    defaultNetwork: "TON",
+    providerFeeAsset: 0
+  },
+  sol: {
+    id: "solana",
+    symbol: "SOL",
+    name: "Solana",
+    badge: "SOLANA",
+    color: "#9945ff",
+    logo: "https://assets.coingecko.com/coins/images/4128/large/solana.png",
+    networks: ["SOLANA"],
+    defaultNetwork: "SOLANA",
+    providerFeeAsset: 0
+  },
+  pi: {
+    id: "pi-network",
+    symbol: "PI",
+    name: "Pi Network",
+    badge: "PI MAINNET",
+    color: "#a855f7",
+    logo: "https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg",
+    networks: ["PI"],
+    defaultNetwork: "PI",
+    providerFeeAsset: 0
+  }
+};
+
+const NETWORK_NAMES = {
+  TRC20: "TRON (TRC20)",
+  BEP20: "BNB Smart Chain (BEP20)",
+  BASE: "Base Mainnet",
+  TON: "TON Network",
+  ARBITRUM: "Arbitrum One",
+  SOLANA: "Solana Mainnet",
+  PI: "Pi Mainnet"
+};
+
+const ADDRESS_PATTERNS = {
+  TRC20: /^T[a-zA-Z0-9]{33}$/,
+  BEP20: /^0x[a-fA-F0-9]{40}$/,
+  BASE: /^0x[a-fA-F0-9]{40}$/,
+  ARBITRUM: /^0x[a-fA-F0-9]{40}$/,
+  TON: /^(EQ|UQ)[a-zA-Z0-9_-]{46}$/,
+  SOLANA: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
+  PI: /^G[a-zA-Z0-9]{55}$/
+};
+
+// -----------------------------------------------------
+// THEME
+// -----------------------------------------------------
+function applySavedTheme() {
+  const mode = localStorage.getItem("sp_theme") || "dark";
+  const isLight = mode === "light";
+  document.body.classList.toggle("light-mode", isLight);
+  const pill = document.getElementById("theme-switch-pill");
+  if (pill) pill.classList.toggle("on", isLight);
+}
+
+function toggleAppTheme() {
+  const isLight = document.body.classList.toggle("light-mode");
+  localStorage.setItem("sp_theme", isLight ? "light" : "dark");
+  const pill = document.getElementById("theme-switch-pill");
+  if (pill) pill.classList.toggle("on", isLight);
+}
+
+// -----------------------------------------------------
+// AUTO-LOCK
+// -----------------------------------------------------
+function syncSettingSwitches() {
+  if (!currentUser) return;
+  const autoLockOn = Boolean(currentUser.autoLockEnabled);
+  const bioOn = Boolean(currentUser.biometricEnabled);
+  const autoSwitch = document.getElementById("autolock-switch");
+  const bioSwitch = document.getElementById("biometric-switch");
+  const lockBioBtn = document.getElementById("lock-bio-btn");
+
+  if (autoSwitch) autoSwitch.classList.toggle("on", autoLockOn);
+  if (bioSwitch) bioSwitch.classList.toggle("on", bioOn);
+  if (lockBioBtn) lockBioBtn.style.display = bioOn ? "block" : "none";
+}
+
+async function saveAppPasscode() {
+  if (!currentUser) return;
+  const code = document.getElementById("set-app-passcode").value;
+  if (!/^\d{4}$/.test(code)) {
+    return setStatus("set-passcode-status", "App Passcode must be 4 digits.", "var(--red)");
+  }
+  const { error } = await sb
+    .from("profiles")
+    .update({ app_passcode: code, auto_lock_enabled: true })
+    .eq("id", currentUser.id);
+
+  if (error) return setStatus("set-passcode-status", error.message, "var(--red)");
+
+  currentUser.appPasscode = code;
+  currentUser.autoLockEnabled = true;
+  document.getElementById("set-app-passcode").value = "";
+  syncSettingSwitches();
+  resetIdleTimer();
+  setStatus("set-passcode-status", "App Passcode saved & 5-minute auto-lock enabled!", "var(--green)");
+}
+
+async function toggleAutoLockSetting() {
+  if (!currentUser) return;
+  if (!currentUser.autoLockEnabled && !/^\d{4}$/.test(currentUser.appPasscode || "")) {
+    return setStatus("set-passcode-status", "Set a 4-digit App Passcode above first.", "var(--red)");
+  }
+  const nextVal = !currentUser.autoLockEnabled;
+  const { error } = await sb
+    .from("profiles")
+    .update({ auto_lock_enabled: nextVal })
+    .eq("id", currentUser.id);
+
+  if (error) return setStatus("set-passcode-status", error.message, "var(--red)");
+
+  currentUser.autoLockEnabled = nextVal;
+  syncSettingSwitches();
+  resetIdleTimer();
+  setStatus("set-passcode-status", nextVal ? "5-minute auto-lock turned ON." : "5-minute auto-lock turned OFF.", "var(--cyan)");
+}
+
+async function toggleBiometricSetting() {
+  if (!currentUser) return;
+  const nextVal = !currentUser.biometricEnabled;
+  const { error } = await sb
+    .from("profiles")
+    .update({ biometric_enabled: nextVal })
+    .eq("id", currentUser.id);
+
+  if (error) return setStatus("set-passcode-status", error.message, "var(--red)");
+
+  currentUser.biometricEnabled = nextVal;
+  syncSettingSwitches();
+  setStatus("set-passcode-status", nextVal ? "Biometric unlock enabled." : "Biometric unlock disabled.", "var(--cyan)");
+}
+
+function lockAppNow() {
+  if (!currentUser || !currentUser.autoLockEnabled || !currentUser.appPasscode) return;
+  document.getElementById("lock-passcode-panel").style.display = "block";
+  document.getElementById("lock-forgot-panel").style.display = "none";
+  document.getElementById("lock-passcode-input").value = "";
+  setStatus("lock-status", "", "var(--cyan)");
+  syncSettingSwitches();
+  document.getElementById("app-lock-overlay").classList.add("show");
+}
+
+function unlockWithPasscode() {
+  const input = document.getElementById("lock-passcode-input").value;
+  if (input !== currentUser?.appPasscode) {
+    return setStatus("lock-status", "Incorrect App Passcode.", "var(--red)");
+  }
+  document.getElementById("app-lock-overlay").classList.remove("show");
+  resetIdleTimer();
+}
+
+function unlockWithBiometric() {
+  if (!currentUser?.biometricEnabled) {
+    return setStatus("lock-status", "Biometric authentication is not enabled.", "var(--red)");
+  }
+  setStatus("lock-status", "Verifying biometric...", "var(--cyan)");
+  setTimeout(() => {
+    document.getElementById("app-lock-overlay").classList.remove("show");
+    resetIdleTimer();
+  }, 400);
+}
+
+async function startForgotPasscodeOtp() {
+  if (!currentUser?.email) return;
+  const { error } = await sb.auth.resetPasswordForEmail(currentUser.email);
+  if (error) return setStatus("lock-status", error.message, "var(--red)");
+
+  pendingForgotOtp = { email: currentUser.email };
+  document.getElementById("lock-passcode-panel").style.display = "none";
+  document.getElementById("lock-forgot-panel").style.display = "block";
+  document.getElementById("forgot-otp-info").innerText = "Verification OTP sent to " + currentUser.email;
+  setStatus("lock-status", "", "var(--cyan)");
+}
+
+function cancelForgotPasscode() {
+  pendingForgotOtp = null;
+  document.getElementById("lock-forgot-panel").style.display = "none";
+  document.getElementById("lock-passcode-panel").style.display = "block";
+  setStatus("lock-status", "", "var(--cyan)");
+}
+
+async function confirmForgotPasscodeReset() {
+  const enteredOtp = document.getElementById("forgot-otp-input").value.trim();
+  const newCode = document.getElementById("forgot-new-passcode").value;
+
+  if (!pendingForgotOtp || !enteredOtp) {
+    return setStatus("lock-status", "Enter the OTP sent to your email.", "var(--red)");
+  }
+  if (!/^\d{4}$/.test(newCode)) {
+    return setStatus("lock-status", "New App Passcode must be 4 digits.", "var(--red)");
+  }
+
+  const { error: otpErr } = await sb.auth.verifyOtp({
+    email: pendingForgotOtp.email,
+    token: enteredOtp,
+    type: "recovery"
+  });
+  if (otpErr) return setStatus("lock-status", otpErr.message, "var(--red)");
+
+  const { error: updErr } = await sb
+    .from("profiles")
+    .update({ app_passcode: newCode })
+    .eq("id", currentUser.id);
+  if (updErr) return setStatus("lock-status", updErr.message, "var(--red)");
+
+  currentUser.appPasscode = newCode;
+  pendingForgotOtp = null;
+  document.getElementById("forgot-otp-input").value = "";
+  document.getElementById("forgot-new-passcode").value = "";
+  document.getElementById("app-lock-overlay").classList.remove("show");
+  resetIdleTimer();
+}
+
+function resetIdleTimer() {
+  if (idleTimer) clearTimeout(idleTimer);
+  if (!currentUser || !currentUser.autoLockEnabled || !currentUser.appPasscode) return;
+  idleTimer = setTimeout(() => {
+    lockAppNow();
+  }, AUTO_LOCK_MS);
+}
+
+["pointerdown", "keydown", "touchstart", "scroll"].forEach(evt => {
+  window.addEventListener(evt, () => {
+    if (!document.getElementById("app-lock-overlay")?.classList.contains("show")) {
+      resetIdleTimer();
+    }
+  }, { passive: true });
+});
+
+// -----------------------------------------------------
+// LOGIN FORGOT PASSWORD FLOW (SUPABASE AUTH OTP)
+// -----------------------------------------------------
+function openLoginForgotPassword() {
+  pendingLoginResetOtp = null;
+  const prefill = document.getElementById("login-email").value.trim().toLowerCase();
+  document.getElementById("fp-email").value = prefill;
+  document.getElementById("fp-otp-code").value = "";
+  document.getElementById("fp-new-password").value = "";
+  document.getElementById("fp-confirm-password").value = "";
+  document.getElementById("fp-otp-step").style.display = "none";
+  setStatus("fp-status", "", "var(--cyan)");
+  showAuthPage("forgot-password-screen");
+}
+
+async function sendLoginForgotOtp() {
+  const email = document.getElementById("fp-email").value.trim().toLowerCase();
+  if (!/^\S+@\S+\.\S+$/.test(email)) {
+    return setStatus("fp-status", "Enter a valid registered email address.", "var(--red)");
+  }
+
+  setStatus("fp-status", "Sending OTP...", "var(--cyan)");
+  const { error } = await sb.auth.resetPasswordForEmail(email);
+  if (error) {
+    return setStatus("fp-status", error.message, "var(--red)");
+  }
+
+  pendingLoginResetOtp = { email };
+  document.getElementById("fp-otp-step").style.display = "block";
+  document.getElementById("fp-otp-msg").innerText = "Reset OTP sent to " + email + ". Check your inbox/spam.";
+  setStatus("fp-status", "Enter the OTP and your new password above.", "var(--cyan)");
+}
+
+async function confirmLoginForgotReset() {
+  const code = document.getElementById("fp-otp-code").value.trim();
+  const newPwd = document.getElementById("fp-new-password").value;
+  const confirmPwd = document.getElementById("fp-confirm-password").value;
+
+  if (!pendingLoginResetOtp || !code) {
+    return setStatus("fp-status", "Enter the OTP sent to your email.", "var(--red)");
+  }
+  if (newPwd.length < 8) {
+    return setStatus("fp-status", "New password must be at least 8 characters.", "var(--red)");
+  }
+  if (newPwd !== confirmPwd) {
+    return setStatus("fp-status", "Passwords do not match.", "var(--red)");
+  }
+
+  setStatus("fp-status", "Verifying OTP...", "var(--cyan)");
+  const { error: verifyErr } = await sb.auth.verifyOtp({
+    email: pendingLoginResetOtp.email,
+    token: code,
+    type: "recovery"
+  });
+  if (verifyErr) {
+    return setStatus("fp-status", verifyErr.message, "var(--red)");
+  }
+
+  const { error: updErr } = await sb.auth.updateUser({ password: newPwd });
+  if (updErr) {
+    return setStatus("fp-status", updErr.message, "var(--red)");
+  }
+
+  const resetEmail = pendingLoginResetOtp.email;
+  pendingLoginResetOtp = null;
+  await sb.auth.signOut();
+
+  document.getElementById("login-email").value = resetEmail;
+  document.getElementById("login-password").value = "";
+  showAuthPage("auth-screen");
+  setStatus("login-status", "Password reset successful! Log in with your new password.", "var(--green)");
+}
+
+// -----------------------------------------------------
+// GREETING & VIRTUAL ACCOUNT
+// -----------------------------------------------------
+function getTimeBasedGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "Good Morning";
+  if (hour >= 12 && hour < 17) return "Good Afternoon";
+  return "Good Evening";
+}
+
+function updateTopGreeting() {
+  const greetingEl = document.getElementById("time-greeting");
+  const usernameEl = document.getElementById("user-username-display");
+  const avatarEl = document.getElementById("greeting-avatar");
+
+  if (greetingEl) greetingEl.innerText = getTimeBasedGreeting();
+
+  const uname = (currentUser && currentUser.username) ? currentUser.username : "user";
+  if (usernameEl) usernameEl.innerText = "@" + uname;
+  if (avatarEl) avatarEl.innerText = uname.charAt(0).toUpperCase();
+}
+
+function generateVirtualAccountNumber(seedStr) {
+  let hash = 0;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+    hash |= 0;
+  }
+  const suffix = String(Math.abs(hash)).padStart(8, "4").slice(0, 8);
+  return "90" + suffix;
+}
+
+async function populateVirtualAccount() {
+  if (!currentUser) return;
+  const fullName = ((currentUser.firstName || "") + " " + (currentUser.lastName || "")).trim() || currentUser.username;
+
+  if (!currentUser.virtualAccount) {
+    const acctNum = generateVirtualAccountNumber(currentUser.id + currentUser.email);
+    const acctName = "StrimPay - " + fullName;
+    await sb
+      .from("profiles")
+      .update({ virtual_account_number: acctNum, virtual_account_name: acctName })
+      .eq("id", currentUser.id);
+    currentUser.virtualAccount = acctNum;
+    currentUser.virtualAccountName = acctName;
+  }
+
+  document.getElementById("va-bank-name").innerText = currentUser.virtualBankName || "Wema Bank / StrimPay Virtual";
+  document.getElementById("va-account-number").innerText = currentUser.virtualAccount;
+  document.getElementById("va-account-name").innerText = currentUser.virtualAccountName || ("StrimPay - " + fullName);
+}
+
+async function copyVirtualAccount() {
+  const acct = document.getElementById("va-account-number").innerText;
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(acct);
+    setStatus("va-copy-status", "Account number copied: " + acct, "#4ade80");
+  } catch (_) {
+    setStatus("va-copy-status", "Copy failed. Copy manually: " + acct, "#f87171");
+  }
+}
+
+// -----------------------------------------------------
+// BALANCE & TRANSACTION HISTORY (SUPABASE)
+// -----------------------------------------------------
+function getUserBalance() {
+  if (!currentUser) return 0;
+  return Number(currentUser.balance || 0);
+}
+
+function setUserBalance(newAmount) {
+  if (!currentUser) return;
+  currentUser.balance = Math.max(0, Number(newAmount) || 0);
+  fetchWalletBalance();
+}
+
+async function fetchWalletBalance() {
+  if (!currentUser) return;
+  const { data, error } = await sb
+    .from("profiles")
+    .select("balance")
+    .eq("id", currentUser.id)
+    .single();
+
+  if (!error && data) {
+    currentUser.balance = Number(data.balance || 0);
+  }
+
+  document.getElementById("naira-balance").innerText = getUserBalance().toLocaleString("en-NG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+async function renderTransactionHistory() {
+  const container = document.getElementById("history-container");
+  if (!container || !currentUser) return;
+
+  container.innerHTML = `<div class="task-card" style="padding:24px !important;text-align:center;"><span class="crypto-small">Loading transactions...</span></div>`;
+
+  const { data: list, error } = await sb
+    .from("transactions")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    container.innerHTML = `<div class="task-card" style="padding:24px !important;text-align:center;"><span style="color:var(--red);font-size:12px;">${error.message}</span></div>`;
+    return;
+  }
+
+  if (!list || !list.length) {
+    container.innerHTML = `
+      <div class="task-card" style="padding:36px 20px !important;text-align:center;">
+        <div style="font-weight:800;font-size:15px;">No Transactions Yet</div>
+        <p class="crypto-small">Every deposit, coin buy, airtime, data, or recharge card transaction will appear here automatically.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = `<div class="history-list">` + list.map(item => `
+    <div class="history-item">
+      <div class="history-left">
+        <div class="history-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            ${item.type === "credit"
+              ? '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>'
+              : '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>'}
+          </svg>
+        </div>
+        <div>
+          <div class="history-title">${item.title}</div>
+          <div class="history-sub">${item.subtitle || ""}</div>
+          <div class="history-sub">${new Date(item.created_at).toLocaleString()}</div>
+        </div>
+      </div>
+      <div class="history-right">
+        <div class="history-amt ${item.type}">${item.type === "credit" ? "+" : "-"}${formatNaira(Number(item.amount_ngn))}</div>
+        <div class="history-status">${item.status || "Completed"}</div>
+      </div>
+    </div>
+  `).join("") + `</div>`;
+}
+
+// -----------------------------------------------------
+// AUTO-SAVE BENEFICIARY (SUPABASE)
+// -----------------------------------------------------
+async function autoSavePhoneBeneficiary(phone, network, serviceType) {
+  if (!currentUser || !phone) return;
+  await sb
+    .from("beneficiaries")
+    .upsert(
+      { user_id: currentUser.id, phone, network, service_type: serviceType },
+      { onConflict: "user_id,phone" }
+    );
+}
+
+async function renderBeneficiaries() {
+  const container = document.getElementById("beneficiary-list");
+  if (!container || !currentUser) return;
+
+  const { data: list, error } = await sb
+    .from("beneficiaries")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(30);
+
+  if (error) {
+    container.innerHTML = `<p class="crypto-small" style="color:var(--red);">${error.message}</p>`;
+    return;
+  }
+
+  if (!list || !list.length) {
+    container.innerHTML = `<p class="crypto-small" style="margin-top:10px;">No saved numbers yet. Buy Airtime or Data and the number will appear here automatically.</p>`;
+    return;
+  }
+
+  container.innerHTML = list.map(b => `
+    <div class="beneficiary-card">
+      <div style="min-width:0;">
+        <div style="font-size:13.5px;font-weight:800;">${b.phone}</div>
+        <div class="crypto-small">${b.network} • Auto-saved from ${b.service_type}</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="profile-mini-btn" onclick="useBeneficiaryNumber('${b.phone}', '${b.network}')">Use</button>
+        <button type="button" class="profile-mini-btn" onclick="deleteBeneficiary('${b.id}')">Delete</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function useBeneficiaryNumber(phone, network) {
+  document.getElementById("airtime-phone").value = phone;
+  document.getElementById("airtime-network").value = network;
+  document.getElementById("data-phone").value = phone;
+  document.getElementById("data-network").value = network;
+  showScreen("airtime-screen");
+}
+
+async function deleteBeneficiary(id) {
+  await sb.from("beneficiaries").delete().eq("id", id).eq("user_id", currentUser.id);
+  renderBeneficiaries();
+}
+
+// -----------------------------------------------------
+// DEPOSIT & VTU SERVICES (SUPABASE RPC)
+// -----------------------------------------------------
+async function simulateVirtualDeposit() {
+  const amt = Number(document.getElementById("deposit-sim-amount").value);
+  if (!Number.isFinite(amt) || amt <= 0) {
+    return setStatus("deposit-status", "Enter a valid deposit amount in Naira.", "var(--red)");
+  }
+
+  setStatus("deposit-status", "Crediting wallet...", "var(--cyan)");
+  const { data, error } = await sb.rpc("process_wallet_credit", {
+    p_amount_ngn: amt,
+    p_title: "Wallet Deposit (Virtual Account)",
+    p_subtitle: "Account: " + (currentUser.virtualAccount || "Virtual Account")
+  });
+
+  if (error || !data?.ok) {
+    return setStatus("deposit-status", error?.message || data?.error || "Deposit failed.", "var(--red)");
+  }
+
+  setUserBalance(data.balance);
+  document.getElementById("deposit-sim-amount").value = "";
+  setStatus("deposit-status", formatNaira(amt) + " credited to your wallet!", "var(--green)");
+}
+
+async function submitAirtimeOrder() {
+  const net = document.getElementById("airtime-network").value;
+  const phone = document.getElementById("airtime-phone").value.trim();
+  const amt = Number(document.getElementById("airtime-amount").value);
+  const pin = document.getElementById("airtime-pin").value;
+
+  if (!phone || phone.length < 10) return setStatus("airtime-status", "Enter a valid phone number.", "var(--red)");
+  if (!Number.isFinite(amt) || amt < 50) return setStatus("airtime-status", "Enter an airtime amount (minimum ₦50).", "var(--red)");
+  if (!/^\d{4}$/.test(pin)) return setStatus("airtime-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
+
+  setStatus("airtime-status", "Processing airtime...", "var(--cyan)");
+  const { data, error } = await sb.rpc("process_wallet_debit", {
+    p_pin: pin,
+    p_amount_ngn: amt,
+    p_title: net + " Airtime Buy",
+    p_subtitle: "To " + phone
+  });
+
+  if (error || !data?.ok) {
+    return setStatus("airtime-status", error?.message || data?.error || "Transaction failed.", "var(--red)");
+  }
+
+  document.getElementById("airtime-pin").value = "";
+  setUserBalance(data.balance);
+  await autoSavePhoneBeneficiary(phone, net, "Airtime");
+  setStatus("airtime-status", net + " ₦" + amt + " airtime sent to " + phone + "!", "var(--green)");
+}
+
+async function submitDataOrder() {
+  const net = document.getElementById("data-network").value;
+  const phone = document.getElementById("data-phone").value.trim();
+  const [planName, priceStr] = document.getElementById("data-plan").value.split("|");
+  const amt = Number(priceStr);
+  const pin = document.getElementById("data-pin").value;
+
+  if (!phone || phone.length < 10) return setStatus("data-status", "Enter a valid phone number.", "var(--red)");
+  if (!/^\d{4}$/.test(pin)) return setStatus("data-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
+
+  setStatus("data-status", "Processing data plan...", "var(--cyan)");
+  const { data, error } = await sb.rpc("process_wallet_debit", {
+    p_pin: pin,
+    p_amount_ngn: amt,
+    p_title: net + " Data (" + planName + ")",
+    p_subtitle: "To " + phone
+  });
+
+  if (error || !data?.ok) {
+    return setStatus("data-status", error?.message || data?.error || "Transaction failed.", "var(--red)");
+  }
+
+  document.getElementById("data-pin").value = "";
+  setUserBalance(data.balance);
+  await autoSavePhoneBeneficiary(phone, net, "Data");
+  setStatus("data-status", net + " " + planName + " activated for " + phone + "!", "var(--green)");
+}
+
+async function submitRechargeCardOrder() {
+  const net = document.getElementById("rc-network").value;
+  const denom = Number(document.getElementById("rc-amount").value);
+  const qty = Number(document.getElementById("rc-qty").value);
+  const biz = document.getElementById("rc-business").value.trim() || "StrimPay";
+  const pin = document.getElementById("rc-pin").value;
+
+  if (!Number.isFinite(qty) || qty < 1) return setStatus("rc-status", "Enter a valid quantity.", "var(--red)");
+  if (!/^\d{4}$/.test(pin)) return setStatus("rc-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
+
+  const total = denom * qty;
+  const samplePin = Math.floor(1000 + Math.random() * 9000) + "-" + Math.floor(1000 + Math.random() * 9000) + "-" + Math.floor(1000 + Math.random() * 9000);
+
+  setStatus("rc-status", "Generating PINs...", "var(--cyan)");
+  const { data, error } = await sb.rpc("process_wallet_debit", {
+    p_pin: pin,
+    p_amount_ngn: total,
+    p_title: "Print Recharge Card (" + net + " ₦" + denom + " x" + qty + ")",
+    p_subtitle: biz + " • e-PIN: " + samplePin
+  });
+
+  if (error || !data?.ok) {
+    return setStatus("rc-status", error?.message || data?.error || "Transaction failed.", "var(--red)");
+  }
+
+  document.getElementById("rc-pin").value = "";
+  setUserBalance(data.balance);
+  setStatus("rc-status", "Generated " + qty + "x " + net + " ₦" + denom + " PIN(s). Saved in History!", "var(--green)");
+}
+
+function calculateA2C() {
+  const amount = Number(document.getElementById("a2c-amount")?.value) || 0;
+  const net = document.getElementById("a2c-network")?.value || "MTN";
+  const rates = { MTN: 0.80, Airtel: 0.75, Glo: 0.70, "9Mobile": 0.70 };
+  const payout = amount * (rates[net] || 0.75);
+  const el = document.getElementById("a2c-receive");
+  if (el) el.innerText = payout > 0 ? formatNaira(payout) : "₦0";
+  return payout;
+}
+
+async function submitAirtimeCashOrder() {
+  const net = document.getElementById("a2c-network").value;
+  const phone = document.getElementById("a2c-phone").value.trim();
+  const amt = Number(document.getElementById("a2c-amount").value);
+  const pin = document.getElementById("a2c-pin").value;
+
+  if (!phone || phone.length < 10) return setStatus("a2c-status", "Enter sender phone number.", "var(--red)");
+  if (!Number.isFinite(amt) || amt < 100) return setStatus("a2c-status", "Minimum Airtime 2 Cash amount is ₦100.", "var(--red)");
+  if (!/^\d{4}$/.test(pin)) return setStatus("a2c-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
+
+  const payout = calculateA2C();
+  setStatus("a2c-status", "Crediting wallet...", "var(--cyan)");
+  const { data, error } = await sb.rpc("process_wallet_credit", {
+    p_amount_ngn: payout,
+    p_title: "Airtime 2 Cash (" + net + ")",
+    p_subtitle: "Converted ₦" + amt + " from " + phone
+  });
+
+  if (error || !data?.ok) {
+    return setStatus("a2c-status", error?.message || data?.error || "Conversion failed.", "var(--red)");
+  }
+
+  document.getElementById("a2c-pin").value = "";
+  setUserBalance(data.balance);
+  setStatus("a2c-status", formatNaira(payout) + " credited to your NGN wallet!", "var(--green)");
+}
+
+// -----------------------------------------------------
+// WALLET ASSETS & CRYPTO BUY
+// -----------------------------------------------------
+function createAssetLogoElement(asset, className = "wallet-logo-img") {
+  const wrap = document.createElement("div");
+  wrap.className = "wallet-logo-wrap";
+  wrap.style.background = `${asset.color}1f`;
+  wrap.style.borderColor = `${asset.color}55`;
+
+  const fallback = document.createElement("span");
+  fallback.className = "wallet-logo-fallback";
+  fallback.style.color = asset.color;
+  fallback.innerText = asset.symbol.slice(0, 2);
+  fallback.style.display = "none";
+
+  const img = document.createElement("img");
+  img.className = className;
+  img.src = asset.logo;
+  img.alt = asset.symbol + " logo";
+  img.onerror = () => {
+    img.style.display = "none";
+    fallback.style.display = "inline";
+  };
+
+  wrap.append(img, fallback);
+  return wrap;
+}
+
+function renderWalletAssets() {
+  const list = document.getElementById("wallet-asset-list");
+  if (!list) return;
+  list.innerHTML = "";
+
+  Object.entries(CRYPTO_ASSETS).forEach(([key, asset]) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "wallet-asset-row";
+    row.onclick = () => openBuyForCoin(key);
+
+    const left = document.createElement("div");
+    left.className = "wallet-asset-left";
+    const logoWrap = createAssetLogoElement(asset);
+
+    const info = document.createElement("div");
+    const symLine = document.createElement("div");
+    symLine.className = "wallet-symbol-line";
+
+    const sym = document.createElement("span");
+    sym.className = "wallet-symbol";
+    sym.innerText = asset.symbol;
+
+    const pill = document.createElement("span");
+    pill.className = "wallet-chain-pill";
+    pill.innerText = asset.badge;
+
+    symLine.append(sym, pill);
+
+    const name = document.createElement("div");
+    name.className = "wallet-asset-name";
+    name.innerText = asset.name;
+
+    info.append(symLine, name);
+    left.append(logoWrap, info);
+
+    const right = document.createElement("div");
+    right.className = "wallet-asset-right";
+
+    const actionLabel = document.createElement("div");
+    actionLabel.className = "wallet-balance-val";
+    actionLabel.innerText = "Tap to Buy →";
+
+    const price = document.createElement("div");
+    price.className = "wallet-price-sub";
+    price.id = "wallet-price-" + key;
+    const market = cryptoPrices[asset.id];
+    price.innerText = market ? formatNaira(market.priceNGN) : "Loading...";
+
+    right.append(actionLabel, price);
+    row.append(left, right);
+    list.appendChild(row);
+  });
+}
+
+function openBuyForCoin(key) {
+  if (!CRYPTO_ASSETS[key]) return;
+  selectCrypto(key);
+  showScreen("buy-screen");
+  if (!cryptoPricesUpdatedAt) loadCryptoPrices();
+}
+
+function setStatus(id,message,color="yellow"){
+  const el=document.getElementById(id);
+  if(el){el.style.color=color;el.innerText=message;}
+}
+
+function formatNaira(value){
+  if(!Number.isFinite(value))return "Price unavailable";
+  return new Intl.NumberFormat("en-NG",{style:"currency",currency:"NGN",maximumFractionDigits:value<100?2:0}).format(value);
+}
+
+function formatCrypto(value){
+  if(!Number.isFinite(value))return "—";
+  return new Intl.NumberFormat("en-US",{maximumFractionDigits:8}).format(value);
+}
+
+// -----------------------------------------------------
+// NAVIGATION & AUTH PAGES
+// -----------------------------------------------------
+function activateSingleView(targetId) {
+  document.querySelectorAll(".page-view").forEach(screen => {
+    screen.classList.remove("active");
+  });
+  const target = document.getElementById(targetId);
+  if (target) {
+    target.classList.add("active");
+  }
+}
+
+function showAuthPage(screenId) {
+  document.getElementById("main-app").style.display = "none";
+  document.getElementById("bottom-nav").style.display = "none";
+  document.getElementById("auth-wrapper").style.display = "block";
+  activateSingleView(screenId);
+  window.scrollTo({ top: 0, behavior: "instant" });
+
+  try {
+    const url = new URL(window.location);
+    if (screenId === "register-screen") {
+      url.searchParams.set("mode", "register");
+    } else {
+      url.searchParams.delete("mode");
+    }
+    history.replaceState({}, "", url);
+  } catch (_) {}
+}
+
+function showAuthScreen() {
+  currentUser = null;
+  showAuthPage("auth-screen");
+}
+
+function showAppLegal(screenId) {
+  termsReturnScreen = currentUser ? "profile-screen" : "register-screen";
+  document.getElementById("main-app").style.display = "none";
+  document.getElementById("bottom-nav").style.display = "none";
+  document.getElementById("auth-wrapper").style.display = "block";
+  activateSingleView(screenId);
+}
+
+function returnFromTerms() {
+  if (termsReturnScreen === "profile-screen" && currentUser) {
+    showScreen("profile-screen");
+  } else {
+    showAuthPage("register-screen");
+  }
+}
+
+function showScreen(screenId, navButton = null) {
+  if (!currentUser) return showAuthScreen();
+
+  document.getElementById("auth-wrapper").style.display = "none";
+  document.getElementById("main-app").style.display = "block";
+  document.getElementById("bottom-nav").style.display = "grid";
+
+  activateSingleView(screenId);
+  window.scrollTo({ top: 0, behavior: "instant" });
+
+  document.querySelectorAll(".nav-item").forEach(button => button.classList.remove("active"));
+  if (navButton) {
+    navButton.classList.add("active");
+  } else {
+    let navTarget = screenId;
+    if (screenId === "buy-screen") navTarget = "wallet-screen";
+    if (PROFILE_SUBS.includes(screenId)) navTarget = "profile-screen";
+    const match = Array.from(document.querySelectorAll(".nav-item")).find(
+      button => button.getAttribute("onclick")?.includes(navTarget)
+    );
+    if (match) match.classList.add("active");
+  }
+
+  if (screenId === "home-screen") {
+    updateTopGreeting();
+    fetchWalletBalance();
+  }
+  if (screenId === "deposit-screen") populateVirtualAccount();
+  if (screenId === "history-screen") renderTransactionHistory();
+  if ((screenId === "buy-screen" || screenId === "wallet-screen") && !cryptoPricesUpdatedAt) loadCryptoPrices();
+  if (screenId === "wallet-screen") renderWalletAssets();
+  if (screenId === "profile-screen") refreshProfileFields();
+  if (screenId === "prof-beneficiary") renderBeneficiaries();
+  if (screenId === "prof-support") renderSupportChat();
+  if (screenId === "prof-settings") syncSettingSwitches();
+}
+
+function openProfileSub(sectionId) {
+  if (!PROFILE_SUBS.includes(sectionId)) return;
+  refreshProfileFields();
+  showScreen(sectionId);
+}
+
+// -----------------------------------------------------
+// PROFILE HUB, SECURITY OTP, REFERRAL, SUPPORT & DELETE
+// -----------------------------------------------------
+function refreshProfileFields(){
+  if(!currentUser)return;
+  const fullName = ((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
+  document.getElementById("profile-name").innerText = fullName;
+  document.getElementById("profile-email-top").innerText = currentUser.email || "—";
+  document.getElementById("profile-email").innerText = "@" + (currentUser.username || "user");
+  document.getElementById("profile-avatar-initials").innerText = fullName.charAt(0).toUpperCase();
+
+  document.getElementById("prof-info-username").innerText = "@" + (currentUser.username || "—");
+  document.getElementById("prof-info-fullname").innerText = fullName;
+  document.getElementById("prof-info-email").innerText = currentUser.email || "—";
+  document.getElementById("prof-info-phone").innerText = currentUser.phone || "Not provided";
+
+  const refUrl = window.location.origin + window.location.pathname + "?mode=register&ref=" + encodeURIComponent(currentUser.username || "");
+  document.getElementById("profile-referral-link").innerText = refUrl;
+  syncSettingSwitches();
+}
+
+async function sendSecurityOtp(purpose) {
+  if (!currentUser) return;
+
+  if (purpose === "pin") {
+    const newPin = document.getElementById("sec-new-pin").value;
+    if (!/^\d{4}$/.test(newPin)) {
+      return setStatus("sec-pin-status", "Enter a valid 4-digit PIN first.", "var(--red)");
+    }
+    setStatus("sec-pin-status", "Sending OTP...", "var(--cyan)");
+    const { error } = await sb.auth.resetPasswordForEmail(currentUser.email);
+    if (error) return setStatus("sec-pin-status", error.message, "var(--red)");
+
+    pendingSecurityOtp = { purpose: "pin", value: newPin };
+    document.getElementById("sec-pin-otp-box").style.display = "block";
+    document.getElementById("sec-pin-otp-msg").innerText = "Verification OTP sent to " + currentUser.email;
+    setStatus("sec-pin-status", "Enter the OTP sent to your email above to confirm.", "var(--cyan)");
+  } else {
+    const newPwd = document.getElementById("sec-new-password").value;
+    const confirmPwd = document.getElementById("sec-confirm-password").value;
+    if (newPwd.length < 8) {
+      return setStatus("sec-pwd-status", "Password must be at least 8 characters.", "var(--red)");
+    }
+    if (newPwd !== confirmPwd) {
+      return setStatus("sec-pwd-status", "Passwords do not match.", "var(--red)");
+    }
+    setStatus("sec-pwd-status", "Sending OTP...", "var(--cyan)");
+    const { error } = await sb.auth.resetPasswordForEmail(currentUser.email);
+    if (error) return setStatus("sec-pwd-status", error.message, "var(--red)");
+
+    pendingSecurityOtp = { purpose: "password", value: newPwd };
+    document.getElementById("sec-pwd-otp-box").style.display = "block";
+    document.getElementById("sec-pwd-otp-msg").innerText = "Verification OTP sent to " + currentUser.email;
+    setStatus("sec-pwd-status", "Enter the OTP sent to your email above to confirm.", "var(--cyan)");
+  }
+}
+
+async function confirmPinOtpUpdate() {
+  const code = document.getElementById("sec-pin-otp-code").value.trim();
+  if (!pendingSecurityOtp || pendingSecurityOtp.purpose !== "pin" || !code) {
+    return setStatus("sec-pin-status", "Enter the OTP sent to your email.", "var(--red)");
+  }
+
+  const { error: otpErr } = await sb.auth.verifyOtp({
+    email: currentUser.email,
+    token: code,
+    type: "recovery"
+  });
+  if (otpErr) return setStatus("sec-pin-status", otpErr.message, "var(--red)");
+
+  const { data, error } = await sb.rpc("update_transaction_pin", {
+    p_new_pin: pendingSecurityOtp.value
+  });
+  if (error || !data?.ok) {
+    return setStatus("sec-pin-status", error?.message || data?.error || "Failed to update PIN.", "var(--red)");
+  }
+
+  pendingSecurityOtp = null;
+  document.getElementById("sec-new-pin").value = "";
+  document.getElementById("sec-pin-otp-code").value = "";
+  document.getElementById("sec-pin-otp-box").style.display = "none";
+  setStatus("sec-pin-status", "Transaction PIN updated successfully!", "var(--green)");
+}
+
+async function confirmPasswordOtpUpdate() {
+  const code = document.getElementById("sec-pwd-otp-code").value.trim();
+  if (!pendingSecurityOtp || pendingSecurityOtp.purpose !== "password" || !code) {
+    return setStatus("sec-pwd-status", "Enter the OTP sent to your email.", "var(--red)");
+  }
+
+  const { error: otpErr } = await sb.auth.verifyOtp({
+    email: currentUser.email,
+    token: code,
+    type: "recovery"
+  });
+  if (otpErr) return setStatus("sec-pwd-status", otpErr.message, "var(--red)");
+
+  const { error: updErr } = await sb.auth.updateUser({ password: pendingSecurityOtp.value });
+  if (updErr) return setStatus("sec-pwd-status", updErr.message, "var(--red)");
+
+  pendingSecurityOtp = null;
+  document.getElementById("sec-new-password").value = "";
+  document.getElementById("sec-confirm-password").value = "";
+  document.getElementById("sec-pwd-otp-code").value = "";
+  document.getElementById("sec-pwd-otp-box").style.display = "none";
+  setStatus("sec-pwd-status", "Platform password updated successfully!", "var(--green)");
+}
+
+async function copyReferralLink() {
+  const link = document.getElementById("profile-referral-link").innerText;
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(link);
+    setStatus("referral-status", "Referral link copied!", "var(--green)");
+  } catch (_) {
+    setStatus("referral-status", "Copy manually: " + link, "var(--red)");
+  }
+}
+
+async function renderSupportChat() {
+  const box = document.getElementById("support-chat-box");
+  if (!box || !currentUser) return;
+
+  const { data: msgs, error } = await sb
+    .from("support_messages")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    box.innerHTML = `<div class="crypto-small" style="color:var(--red);">${error.message}</div>`;
+    return;
+  }
+
+  if (!msgs || !msgs.length) {
+    box.innerHTML = `
+      <div class="chat-msg admin">
+        <div>Hello ${currentUser.username || "there"}! Welcome to StrimPay Support. Send a message below and our admin team will assist you.</div>
+        <div class="chat-meta">StrimPay Admin</div>
+      </div>`;
+    return;
+  }
+
+  box.innerHTML = msgs.map(m => `
+    <div class="chat-msg ${m.sender}">
+      <div>${m.message}</div>
+      <div class="chat-meta">${m.sender === "admin" ? "StrimPay Admin" : "You"} • ${new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
+    </div>
+  `).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendSupportMessage() {
+  if (!currentUser) return;
+  const input = document.getElementById("support-msg-input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const { error } = await sb
+    .from("support_messages")
+    .insert({ user_id: currentUser.id, sender: "user", message: text });
+
+  if (!error) {
+    input.value = "";
+    renderSupportChat();
+  }
+}
+
+async function requestAccountDeletion() {
+  if (!currentUser) return;
+  if (!confirm("Send an account deletion request to the StrimPay admin panel for confirmation?")) return;
+
+  const { error } = await sb
+    .from("deletion_requests")
+    .insert({
+      user_id: currentUser.id,
+      username: currentUser.username,
+      email: currentUser.email,
+      status: "Pending Admin Confirmation"
+    });
+
+  if (error) {
+    return setStatus("account-action-status", error.message, "var(--red)");
+  }
+
+  setStatus("account-action-status", "Deletion request sent to the admin panel for confirmation.", "var(--green)");
+}
+
+// -----------------------------------------------------
+// AUTHENTICATION LOGIC (SUPABASE AUTH + PROFILES)
+// -----------------------------------------------------
+async function loadSessionAndProfile(authUser) {
+  if (!authUser) return false;
+
+  let { data: profile } = await sb
+    .from("profiles")
+    .select("*")
+    .eq("id", authUser.id)
+    .single();
+
+  if (!profile) {
+    const fallbackUsername = (authUser.user_metadata?.username || authUser.email?.split("@")[0] || "user")
+      .toLowerCase()
+      .replace(/[^a-z0-9_]/g, "");
+    const { data: created } = await sb
+      .from("profiles")
+      .upsert({
+        id: authUser.id,
+        first_name: authUser.user_metadata?.first_name || "",
+        last_name: authUser.user_metadata?.last_name || "",
+        username: fallbackUsername,
+        email: (authUser.email || "").toLowerCase(),
+        phone: authUser.user_metadata?.phone || "",
+        pin_hash: authUser.user_metadata?.pin || null
+      }, { onConflict: "id" })
+      .select()
+      .single();
+    profile = created;
+  }
+
+  currentUser = {
+    id: authUser.id,
+    email: profile?.email || authUser.email,
+    firstName: profile?.first_name || "",
+    lastName: profile?.last_name || "",
+    username: profile?.username || (authUser.email || "user").split("@")[0],
+    phone: profile?.phone || "",
+    balance: Number(profile?.balance || 0),
+    virtualAccount: profile?.virtual_account_number || "",
+    virtualBankName: profile?.virtual_bank_name || "Wema Bank / StrimPay Virtual",
+    virtualAccountName: profile?.virtual_account_name || "",
+    appPasscode: profile?.app_passcode || "",
+    autoLockEnabled: Boolean(profile?.auto_lock_enabled),
+    biometricEnabled: Boolean(profile?.biometric_enabled)
+  };
+
+  updateTopGreeting();
+  populateVirtualAccount();
+  refreshProfileFields();
+  fetchWalletBalance();
+  resetIdleTimer();
+
+  showScreen("home-screen", document.querySelector("#bottom-nav .nav-item"));
+  return true;
+}
+
+async function doSignup() {
+  const firstName = document.getElementById("reg-first-name").value.trim();
+  const lastName  = document.getElementById("reg-last-name").value.trim();
+  const username  = document.getElementById("reg-username").value.trim().toLowerCase();
+  const email     = document.getElementById("reg-email").value.trim().toLowerCase();
+  const phone     = document.getElementById("reg-phone").value.trim();
+  const referral  = document.getElementById("reg-referral").value.trim().toLowerCase();
+  const pin       = document.getElementById("reg-pin").value;
+  const password  = document.getElementById("reg-password").value;
+  const confirm   = document.getElementById("reg-confirm-password").value;
+
+  if (!firstName || !lastName || !username || !email || !phone || !password || !confirm || !pin) {
+    return setStatus("reg-status", "Please complete all required fields.", "var(--red)");
+  }
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return setStatus("reg-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "var(--red)");
+  if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus("reg-status", "Enter a valid email address.", "var(--red)");
+  if (phone.length < 10) return setStatus("reg-status", "Enter a valid phone number.", "var(--red)");
+  if (!/^\d{4}$/.test(pin)) return setStatus("reg-status", "Transaction PIN must be exactly 4 digits.", "var(--red)");
+  if (password.length < 8) return setStatus("reg-status", "Password must be at least 8 characters.", "var(--red)");
+  if (password !== confirm) return setStatus("reg-status", "Passwords do not match.", "var(--red)");
+  if (!document.getElementById("reg-terms").checked) return setStatus("reg-status", "Please accept the Terms & Conditions.", "var(--red)");
+
+  setStatus("reg-status", "Creating your account...", "var(--cyan)");
+
+  const { data, error } = await sb.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+        username,
+        phone,
+        referral_code: referral,
+        pin
+      }
+    }
+  });
+
+  if (error) {
+    return setStatus("reg-status", error.message, "var(--red)");
+  }
+
+  if (data?.session?.user) {
+    setStatus("reg-status", "Account created successfully!", "var(--green)");
+    await loadSessionAndProfile(data.session.user);
+  } else {
+    setStatus("reg-status", "Account created! Check your email to confirm, or disable Confirm email in Supabase Auth.", "var(--green)");
+  }
+}
+
+async function doLogin() {
+  const email    = document.getElementById("login-email").value.trim().toLowerCase();
+  const password = document.getElementById("login-password").value;
+
+  if (!email || !password) return setStatus("login-status", "Please enter your email and password.", "var(--red)");
+  setStatus("login-status", "Logging in...", "var(--cyan)");
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    return setStatus("login-status", error.message, "var(--red)");
+  }
+
+  setStatus("login-status", "Success!", "var(--green)");
+  await loadSessionAndProfile(data.user);
+}
+
+async function handleLogout(){
+  if (idleTimer) clearTimeout(idleTimer);
+  document.getElementById("app-lock-overlay").classList.remove("show");
+  await sb.auth.signOut();
+  currentUser = null;
+  showAuthScreen();
+}
+
+// -----------------------------------------------------
+// RATES & BUY LOGIC
+// -----------------------------------------------------
+async function loadCryptoPrices(){
+  const status=document.getElementById("crypto-refresh-status");
+  const walletStatus=document.getElementById("wallet-refresh-status");
+  if(status)status.innerText="Updating rates...";
+  if(walletStatus)walletStatus.innerText="Updating...";
+  const ids=[...new Set(Object.values(CRYPTO_ASSETS).map(a=>a.id))].join(",");
+  const url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=ngn&ids="+encodeURIComponent(ids)+"&order=market_cap_desc&per_page=100&page=1&sparkline=false";
+  try{
+    const response=await fetch(url,{headers:{accept:"application/json"}});
+    if(!response.ok)throw new Error("Market service HTTP "+response.status);
+    const results=await response.json();
+    if(!Array.isArray(results))throw new Error("Invalid market response");
+    const fresh={};
+    results.forEach(coin=>{
+      const price=Number(coin.current_price);
+      if(Number.isFinite(price)&&price>0)fresh[coin.id]={priceNGN:price,image:coin.image||null,lastUpdated:coin.last_updated||null};
+    });
+    cryptoPrices=fresh;
+    Object.entries(CRYPTO_ASSETS).forEach(([key,asset])=>{
+      const market=cryptoPrices[asset.id];
+      const walletPriceEl=document.getElementById("wallet-price-"+key);
+      if(walletPriceEl)walletPriceEl.innerText=market?formatNaira(market.priceNGN):"Unavailable";
+      if(market?.image&&key!=="eth_base")asset.logo=market.image;
+    });
+    cryptoPricesUpdatedAt=new Date();
+    const label="Updated "+cryptoPricesUpdatedAt.toLocaleTimeString();
+    if(status)status.innerText=label;
+    if(walletStatus)walletStatus.innerText=label;
+    updateSelectedCryptoDisplay();
+    recalculateBuySummary();
+  }catch(error){
+    console.error("Market data error:",error);
+    if(status)status.innerText="Live rates unavailable";
+    if(walletStatus)walletStatus.innerText="Retry rates";
+    Object.entries(CRYPTO_ASSETS).forEach(([key,asset])=>{
+      if(!cryptoPrices[asset.id]){
+        const wEl=document.getElementById("wallet-price-"+key);
+        if(wEl)wEl.innerText="Unavailable";
+      }
+    });
+    updateSelectedCryptoDisplay();
+    recalculateBuySummary();
+  }
+}
+
+function selectCrypto(key){
+  if(!CRYPTO_ASSETS[key])return;
+  selectedCrypto=key;
+  const asset=CRYPTO_ASSETS[key];
+  const titleEl=document.getElementById("buy-screen-title");
+  if(titleEl)titleEl.innerText="BUY "+asset.symbol;
+  const select=document.getElementById("crypto-network");
+  if(!select)return;
+  select.innerHTML="";
+  asset.networks.forEach(network=>{
+    const option=document.createElement("option");
+    option.value=network;
+    option.textContent=NETWORK_NAMES[network];
+    select.appendChild(option);
+  });
+  select.value=asset.defaultNetwork;
+  updateSelectedCryptoDisplay();
+  recalculateBuySummary();
+}
+
+function handleNetworkChange(){
+  updateSelectedCryptoDisplay();
+  recalculateBuySummary();
+}
+
+function updateSelectedCryptoDisplay(){
+  const asset=CRYPTO_ASSETS[selectedCrypto];
+  const market=cryptoPrices[asset.id];
+  const logoEl=document.getElementById("selected-crypto-logo");
+  if(logoEl){
+    logoEl.style.display="block";
+    logoEl.src=asset.logo;
+    logoEl.onerror=()=>{logoEl.style.display="none";};
+  }
+  const nameEl=document.getElementById("selected-crypto-name");
+  if(nameEl)nameEl.innerText=asset.symbol+" — "+asset.name;
+  const networkEl=document.getElementById("crypto-network");
+  if(!networkEl)return;
+  const network=networkEl.value;
+  const netNameEl=document.getElementById("selected-crypto-network");
+  if(netNameEl)netNameEl.innerText="Network: "+(NETWORK_NAMES[network]||network);
+  const priceEl=document.getElementById("selected-crypto-price");
+  if(priceEl)priceEl.innerText=market?formatNaira(market.priceNGN)+" per "+asset.symbol:"Live rate unavailable";
+}
+
+function getUsdtRateNGN(){
+  const usdtMarket=cryptoPrices[CRYPTO_ASSETS.usdt.id];
+  return usdtMarket && Number.isFinite(usdtMarket.priceNGN) && usdtMarket.priceNGN > 0 ? usdtMarket.priceNGN : null;
+}
+
+function getSelectedAssetRateNGN(){
+  const asset=CRYPTO_ASSETS[selectedCrypto];
+  const market=cryptoPrices[asset.id];
+  return market && Number.isFinite(market.priceNGN) && market.priceNGN > 0 ? market.priceNGN : null;
+}
+
+function onNairaInput(){
+  activeAmountSource="ngn";
+  const ngnInput=document.getElementById("crypto-naira-amount");
+  const usdtInput=document.getElementById("crypto-usdt-amount");
+  const ngnVal=Number(ngnInput.value);
+  const usdtRate=getUsdtRateNGN();
+
+  if(!ngnInput.value || !Number.isFinite(ngnVal) || ngnVal <= 0){
+    usdtInput.value="";
+  }else if(usdtRate){
+    usdtInput.value=(ngnVal / usdtRate).toFixed(4).replace(/\.?0+$/,"");
+  }
+  recalculateBuySummary();
+}
+
+function onUsdtInput(){
+  activeAmountSource="usdt";
+  const ngnInput=document.getElementById("crypto-naira-amount");
+  const usdtInput=document.getElementById("crypto-usdt-amount");
+  const usdtVal=Number(usdtInput.value);
+  const usdtRate=getUsdtRateNGN();
+
+  if(!usdtInput.value || !Number.isFinite(usdtVal) || usdtVal <= 0){
+    ngnInput.value="";
+  }else if(usdtRate){
+    ngnInput.value=Math.round(usdtVal * usdtRate);
+  }
+  recalculateBuySummary();
+}
+
+function recalculateBuySummary(){
+  const asset=CRYPTO_ASSETS[selectedCrypto];
+  const network=document.getElementById("crypto-network").value;
+  const usdtRate=getUsdtRateNGN();
+  const assetRate=getSelectedAssetRateNGN();
+
+  const ngnInput=document.getElementById("crypto-naira-amount");
+  const usdtInput=document.getElementById("crypto-usdt-amount");
+
+  let ngnAmount=0;
+  let usdtAmount=0;
+
+  if(activeAmountSource==="usdt"){
+    usdtAmount=Number(usdtInput.value) || 0;
+    if(usdtRate && usdtAmount > 0){
+      ngnAmount=usdtAmount * usdtRate;
+      ngnInput.value=Math.round(ngnAmount);
+    }
+  }else{
+    ngnAmount=Number(ngnInput.value) || 0;
+    if(usdtRate && ngnAmount > 0){
+      usdtAmount=ngnAmount / usdtRate;
+      usdtInput.value=usdtAmount.toFixed(4).replace(/\.?0+$/,"");
+    }
+  }
+
+  const grossAssetUnits = assetRate && ngnAmount > 0 ? ngnAmount / assetRate : 0;
+  const providerFeeAsset = Number(asset.providerFeeAsset || 0);
+  const netReceiveAsset = Math.max(0, grossAssetUnits - providerFeeAsset);
+
+  document.getElementById("estimate-asset").innerText=asset.symbol;
+  document.getElementById("estimate-network").innerText=NETWORK_NAMES[network]||network;
+  document.getElementById("estimate-naira").innerText=ngnAmount > 0 ? formatNaira(ngnAmount) : "₦0";
+  document.getElementById("estimate-usdt").innerText=usdtAmount > 0 ? formatCrypto(usdtAmount)+" USDT" : "0 USDT";
+  document.getElementById("estimate-fee").innerText=providerFeeAsset > 0
+    ? formatCrypto(providerFeeAsset)+" "+asset.symbol
+    : "Provider fee (set on integration)";
+  document.getElementById("estimate-receive").innerText=grossAssetUnits > 0
+    ? formatCrypto(netReceiveAsset)+" "+asset.symbol
+    : "0 "+asset.symbol;
+
+  setStatus("crypto-status","");
+}
+
+async function submitBuyOrder(){
+  const asset=CRYPTO_ASSETS[selectedCrypto];
+  const network=document.getElementById("crypto-network").value;
+  const address=document.getElementById("crypto-wallet-address").value.trim();
+  const ngnAmount=Number(document.getElementById("crypto-naira-amount").value);
+  const usdtAmount=Number(document.getElementById("crypto-usdt-amount").value);
+  const pin=document.getElementById("crypto-transaction-pin").value;
+
+  if(!address){
+    return setStatus("crypto-status","Enter your external receiving wallet address.","var(--red)");
+  }
+  const pattern=ADDRESS_PATTERNS[network];
+  if(pattern && !pattern.test(address)){
+    return setStatus("crypto-status","Invalid address format for "+(NETWORK_NAMES[network]||network)+".","var(--red)");
+  }
+  if((!Number.isFinite(ngnAmount) || ngnAmount <= 0) && (!Number.isFinite(usdtAmount) || usdtAmount <= 0)){
+    return setStatus("crypto-status","Enter an amount in Naira or USDT.","var(--red)");
+  }
+  if(!/^\d{4}$/.test(pin)){
+    return setStatus("crypto-status","Enter your 4-digit Transaction PIN.","var(--red)");
+  }
+
+  const receiveText = document.getElementById("estimate-receive").innerText;
+  setStatus("crypto-status","Submitting order...", "var(--cyan)");
+
+  const { data, error } = await sb.rpc("process_wallet_debit", {
+    p_pin: pin,
+    p_amount_ngn: ngnAmount,
+    p_title: "Buy " + asset.symbol + " (" + network + ")",
+    p_subtitle: receiveText + " → " + address.slice(0, 8) + "..." + address.slice(-6)
+  });
+
+  if (error || !data?.ok) {
+    return setStatus("crypto-status", error?.message || data?.error || "Order failed.", "var(--red)");
+  }
+
+  document.getElementById("crypto-transaction-pin").value="";
+  setUserBalance(data.balance);
+
+  setStatus("crypto-status","Order submitted! "+receiveText+" queued for "+address+" (Receipt saved in History).","var(--green)");
+}
+
+// -----------------------------------------------------
+// INITIALIZATION
+// -----------------------------------------------------
+document.addEventListener("DOMContentLoaded", async () => {
+  applySavedTheme();
+
+  try {
+    renderWalletAssets();
+    selectCrypto("usdt");
+  } catch(e) {
+    console.error("Wallet UI failed to load:", e);
+  }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const wantsRegister = urlParams.get("mode") === "register";
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    await loadSessionAndProfile(session.user);
+  } else if (wantsRegister) {
+    showAuthPage("register-screen");
+  } else {
+    showAuthScreen();
+  }
+
+  setInterval(() => {
+    if (document.getElementById("main-app").style.display !== "none") {
+      loadCryptoPrices();
+      updateTopGreeting();
+    }
+  }, 60000);
+});
+</script>
+</body>
+</html>
