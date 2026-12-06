@@ -674,11 +674,11 @@
             font-size: 24px;
             font-weight: 900;
         }
-        .profile-name { font-size: 18px; font-weight: 800; color: #ffffff; }
-        .profile-email-top { font-size: 12.5px; color: #94a3b8; margin-top: 3px; }
+        .profile-name { font-size: 19px; font-weight: 800; color: #ffffff; letter-spacing: -0.2px; }
+        .profile-email-top { font-size: 12.5px; color: #94a3b8; margin-top: 4px; }
         .profile-username-badge {
             display: inline-block;
-            margin-top: 8px;
+            margin-top: 9px;
             padding: 4px 12px;
             border-radius: 999px;
             background: rgba(56, 189, 248, 0.14);
@@ -787,7 +787,7 @@
         .profile-section h3{margin:0 0 12px;font-size:15px}
         .profile-section p{font-size:12px;color:var(--muted);line-height:1.6}
         .profile-status{font-size:12px;margin-top:10px;line-height:1.5}
-        .profile-readonly{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:12px;color:var(--text-main);font-size:13px;overflow-wrap:anywhere}
+        .profile-readonly{background:var(--bg-input);border:1px solid var(--border-subtle);border-radius:10px;padding:12px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
         .profile-copy-row{display:flex;gap:8px;align-items:center}
         .profile-copy-row .profile-readonly{flex:1}
         .profile-mini-btn{background:rgba(56,189,248,0.14);color:var(--cyan);border:1px solid rgba(56,189,248,0.35);border-radius:10px;padding:10px 12px;font-weight:700;font-size:12px;cursor:pointer;flex-shrink:0}
@@ -1467,10 +1467,29 @@
       <div class="full-page-header" style="padding:0;">PERSONAL INFORMATION</div>
     </div>
     <div class="profile-section" style="margin-top:0;">
-      <div class="form-group"><label>Username</label><div class="profile-readonly" id="prof-info-username">—</div></div>
-      <div class="form-group"><label>Full Name</label><div class="profile-readonly" id="prof-info-fullname">—</div></div>
-      <div class="form-group"><label>Email Address</label><div class="profile-readonly" id="prof-info-email">—</div></div>
-      <div class="form-group"><label>Phone Number</label><div class="profile-readonly" id="prof-info-phone">—</div></div>
+      <p style="margin-top:0;">Your registration details are saved automatically. You can update them anytime below.</p>
+      <div class="form-group">
+        <label for="prof-edit-first-name">First Name</label>
+        <input type="text" id="prof-edit-first-name" placeholder="First name">
+      </div>
+      <div class="form-group">
+        <label for="prof-edit-last-name">Last Name</label>
+        <input type="text" id="prof-edit-last-name" placeholder="Last name">
+      </div>
+      <div class="form-group">
+        <label for="prof-edit-username">Username</label>
+        <input type="text" id="prof-edit-username" placeholder="Username" minlength="3" maxlength="20" autocapitalize="none">
+      </div>
+      <div class="form-group">
+        <label for="prof-edit-phone">Phone Number</label>
+        <input type="tel" id="prof-edit-phone" placeholder="e.g. 08012345678">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <div class="profile-readonly" id="prof-info-email">—</div>
+      </div>
+      <button type="button" class="full-action-btn" id="save-personal-btn" onclick="savePersonalInfo()">SAVE CHANGES</button>
+      <p id="prof-personal-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
     </div>
   </main>
 
@@ -1767,6 +1786,12 @@ const ADDRESS_PATTERNS = {
   PI: /^G[a-zA-Z0-9]{55}$/
 };
 
+function getFullName(user) {
+  if (!user) return "StrimPay User";
+  const combined = ((user.firstName || "").trim() + " " + (user.lastName || "").trim()).trim();
+  return combined || user.username || "StrimPay User";
+}
+
 // -----------------------------------------------------
 // THEME
 // -----------------------------------------------------
@@ -2044,8 +2069,9 @@ function updateTopGreeting() {
   if (greetingEl) greetingEl.innerText = getTimeBasedGreeting();
 
   const uname = (currentUser && currentUser.username) ? currentUser.username : "user";
+  const initialSource = getFullName(currentUser) || uname;
   if (usernameEl) usernameEl.innerText = "@" + uname;
-  if (avatarEl) avatarEl.innerText = uname.charAt(0).toUpperCase();
+  if (avatarEl) avatarEl.innerText = initialSource.charAt(0).toUpperCase();
 }
 
 function generateVirtualAccountNumber(seedStr) {
@@ -2060,7 +2086,7 @@ function generateVirtualAccountNumber(seedStr) {
 
 async function populateVirtualAccount() {
   if (!currentUser) return;
-  const fullName = ((currentUser.firstName || "") + " " + (currentUser.lastName || "")).trim() || currentUser.username;
+  const fullName = getFullName(currentUser);
 
   if (!currentUser.virtualAccount) {
     const acctNum = generateVirtualAccountNumber(currentUser.id + currentUser.email);
@@ -2569,6 +2595,7 @@ function showScreen(screenId, navButton = null) {
   if ((screenId === "buy-screen" || screenId === "wallet-screen") && !cryptoPricesUpdatedAt) loadCryptoPrices();
   if (screenId === "wallet-screen") renderWalletAssets();
   if (screenId === "profile-screen") refreshProfileFields();
+  if (screenId === "prof-personal") refreshProfileFields();
   if (screenId === "prof-beneficiary") renderBeneficiaries();
   if (screenId === "prof-support") renderSupportChat();
   if (screenId === "prof-settings") syncSettingSwitches();
@@ -2581,24 +2608,89 @@ function openProfileSub(sectionId) {
 }
 
 // -----------------------------------------------------
-// PROFILE HUB, SECURITY OTP, REFERRAL, SUPPORT & DELETE
+// PROFILE HUB, EDITABLE PERSONAL INFO, SECURITY, REFERRAL, SUPPORT & DELETE
 // -----------------------------------------------------
-function refreshProfileFields(){
-  if(!currentUser)return;
-  const fullName = ((currentUser.firstName||"")+" "+(currentUser.lastName||"")).trim()||"User";
+function refreshProfileFields() {
+  if (!currentUser) return;
+  const fullName = getFullName(currentUser);
+  const uname = currentUser.username || "user";
+
   document.getElementById("profile-name").innerText = fullName;
   document.getElementById("profile-email-top").innerText = currentUser.email || "—";
-  document.getElementById("profile-email").innerText = "@" + (currentUser.username || "user");
+  document.getElementById("profile-email").innerText = "@" + uname;
   document.getElementById("profile-avatar-initials").innerText = fullName.charAt(0).toUpperCase();
 
-  document.getElementById("prof-info-username").innerText = "@" + (currentUser.username || "—");
-  document.getElementById("prof-info-fullname").innerText = fullName;
+  document.getElementById("prof-edit-first-name").value = currentUser.firstName || "";
+  document.getElementById("prof-edit-last-name").value = currentUser.lastName || "";
+  document.getElementById("prof-edit-username").value = currentUser.username || "";
+  document.getElementById("prof-edit-phone").value = currentUser.phone || "";
   document.getElementById("prof-info-email").innerText = currentUser.email || "—";
-  document.getElementById("prof-info-phone").innerText = currentUser.phone || "Not provided";
 
-  const refUrl = window.location.origin + window.location.pathname + "?mode=register&ref=" + encodeURIComponent(currentUser.username || "");
+  const refUrl = window.location.origin + window.location.pathname + "?mode=register&ref=" + encodeURIComponent(uname);
   document.getElementById("profile-referral-link").innerText = refUrl;
+  updateTopGreeting();
   syncSettingSwitches();
+}
+
+async function savePersonalInfo() {
+  if (!currentUser) return;
+
+  const firstName = document.getElementById("prof-edit-first-name").value.trim();
+  const lastName = document.getElementById("prof-edit-last-name").value.trim();
+  const username = document.getElementById("prof-edit-username").value.trim().toLowerCase();
+  const phone = document.getElementById("prof-edit-phone").value.trim();
+
+  if (!firstName || !lastName) {
+    return setStatus("prof-personal-status", "First name and last name are required.", "var(--red)");
+  }
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    return setStatus("prof-personal-status", "Username must be 3–20 characters (lowercase, numbers, underscore).", "var(--red)");
+  }
+  if (!phone || phone.length < 10) {
+    return setStatus("prof-personal-status", "Enter a valid phone number.", "var(--red)");
+  }
+
+  const btn = document.getElementById("save-personal-btn");
+  if (btn) btn.disabled = true;
+  setStatus("prof-personal-status", "Saving changes...", "var(--cyan)");
+
+  const { data, error } = await sb
+    .from("profiles")
+    .update({
+      first_name: firstName,
+      last_name: lastName,
+      username,
+      phone
+    })
+    .eq("id", currentUser.id)
+    .select()
+    .single();
+
+  if (btn) btn.disabled = false;
+
+  if (error) {
+    const msg = error.code === "23505"
+      ? "That username is already taken. Choose another one."
+      : error.message;
+    return setStatus("prof-personal-status", msg, "var(--red)");
+  }
+
+  currentUser.firstName = data?.first_name ?? firstName;
+  currentUser.lastName = data?.last_name ?? lastName;
+  currentUser.username = data?.username ?? username;
+  currentUser.phone = data?.phone ?? phone;
+
+  await sb.auth.updateUser({
+    data: {
+      first_name: currentUser.firstName,
+      last_name: currentUser.lastName,
+      username: currentUser.username,
+      phone: currentUser.phone
+    }
+  });
+
+  refreshProfileFields();
+  setStatus("prof-personal-status", "Personal information updated!", "var(--green)");
 }
 
 async function sendSecurityOtp(purpose) {
@@ -2770,7 +2862,7 @@ async function requestAccountDeletion() {
 // -----------------------------------------------------
 // AUTHENTICATION LOGIC (SUPABASE AUTH + PROFILES)
 // -----------------------------------------------------
-async function loadSessionAndProfile(authUser) {
+async function loadSessionAndProfile(authUser, signupDraft = null) {
   if (!authUser) return false;
 
   let { data: profile } = await sb
@@ -2779,33 +2871,49 @@ async function loadSessionAndProfile(authUser) {
     .eq("id", authUser.id)
     .single();
 
+  const desiredFirst = signupDraft?.firstName ?? authUser.user_metadata?.first_name ?? profile?.first_name ?? "";
+  const desiredLast = signupDraft?.lastName ?? authUser.user_metadata?.last_name ?? profile?.last_name ?? "";
+  const desiredPhone = signupDraft?.phone ?? authUser.user_metadata?.phone ?? profile?.phone ?? "";
+  const fallbackUsername = (signupDraft?.username || authUser.user_metadata?.username || authUser.email?.split("@")[0] || "user")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "");
+
   if (!profile) {
-    const fallbackUsername = (authUser.user_metadata?.username || authUser.email?.split("@")[0] || "user")
-      .toLowerCase()
-      .replace(/[^a-z0-9_]/g, "");
     const { data: created } = await sb
       .from("profiles")
       .upsert({
         id: authUser.id,
-        first_name: authUser.user_metadata?.first_name || "",
-        last_name: authUser.user_metadata?.last_name || "",
+        first_name: desiredFirst,
+        last_name: desiredLast,
         username: fallbackUsername,
         email: (authUser.email || "").toLowerCase(),
-        phone: authUser.user_metadata?.phone || "",
-        pin_hash: authUser.user_metadata?.pin || null
+        phone: desiredPhone,
+        pin_hash: signupDraft?.pin || authUser.user_metadata?.pin || null
       }, { onConflict: "id" })
       .select()
       .single();
     profile = created;
+  } else if (signupDraft) {
+    const { data: updated } = await sb
+      .from("profiles")
+      .update({
+        first_name: desiredFirst || profile.first_name || "",
+        last_name: desiredLast || profile.last_name || "",
+        phone: desiredPhone || profile.phone || ""
+      })
+      .eq("id", authUser.id)
+      .select()
+      .single();
+    if (updated) profile = updated;
   }
 
   currentUser = {
     id: authUser.id,
     email: profile?.email || authUser.email,
-    firstName: profile?.first_name || "",
-    lastName: profile?.last_name || "",
-    username: profile?.username || (authUser.email || "user").split("@")[0],
-    phone: profile?.phone || "",
+    firstName: profile?.first_name || desiredFirst,
+    lastName: profile?.last_name || desiredLast,
+    username: profile?.username || fallbackUsername,
+    phone: profile?.phone || desiredPhone,
     balance: Number(profile?.balance || 0),
     virtualAccount: profile?.virtual_account_number || "",
     virtualBankName: profile?.virtual_bank_name || "Wema Bank / StrimPay Virtual",
@@ -2870,7 +2978,7 @@ async function doSignup() {
 
   if (data?.session?.user) {
     setStatus("reg-status", "Account created successfully!", "var(--green)");
-    await loadSessionAndProfile(data.session.user);
+    await loadSessionAndProfile(data.session.user, { firstName, lastName, username, phone, pin });
   } else {
     setStatus("reg-status", "Account created! Check your email to confirm, or disable Confirm email in Supabase Auth.", "var(--green)");
   }
