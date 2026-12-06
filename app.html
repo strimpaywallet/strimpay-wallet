@@ -68,6 +68,49 @@
             font-size: 13px;
         }
 
+        /* Top-left Greeting Header on Home */
+        .top-greeting-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .greeting-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+        .greeting-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--cyan);
+            flex-shrink: 0;
+        }
+        .greeting-sub {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .greeting-user {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--text-main);
+            letter-spacing: -0.2px;
+        }
+        .greeting-user span {
+            color: var(--cyan);
+        }
+
         .full-page-header {
             font-size: 15px;
             font-weight: 800;
@@ -94,18 +137,6 @@
             border-radius: 16px;
             padding: 16px;
             margin-bottom: 14px;
-        }
-        .step-badge {
-            display: inline-block;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            color: var(--cyan);
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            border-radius: 999px;
-            padding: 3px 10px;
-            margin-bottom: 10px;
         }
 
         /* Form Elements */
@@ -289,7 +320,7 @@
             flex-shrink: 0;
         }
         .action-tile-title {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 800;
         }
         .action-tile-sub {
@@ -547,7 +578,7 @@
   <div class="task-card">
     <h3 style="margin-top:0;font-size:15px;">Account Registration</h3><p class="crypto-small">Users must provide accurate registration information and protect their account credentials.</p>
     <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Keep your password and Transaction PIN confidential. Never share them with another person.</p>
-    <h3 style="font-size:15px;">Transactions</h3><p class="crypto-small">Always verify your external wallet address, network, and amount before confirming a purchase.</p>
+    <h3 style="font-size:15px;">Transactions</h3><p class="crypto-small">Always verify your external wallet address, network, and amount before confirming a buy order.</p>
     <h3 style="font-size:15px;">Privacy</h3><p class="crypto-small">Personal information is handled according to StrimPay's Privacy Policy.</p>
     <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
   </div>
@@ -559,7 +590,7 @@
   <div class="task-card">
     <h3 style="margin-top:0;font-size:15px;">Information</h3><p class="crypto-small">StrimPay may process account information such as your name and email to provide wallet services.</p>
     <h3 style="font-size:15px;">Account Security</h3><p class="crypto-small">Your password and Transaction PIN should remain private. Transaction PIN verification must be handled by a secure backend service.</p>
-    <h3 style="font-size:15px;">External Wallets</h3><p class="crypto-small">When you purchase a coin, the external wallet address you provide is used to deliver the coins once validated by the provider.</p>
+    <h3 style="font-size:15px;">External Wallets</h3><p class="crypto-small">When you buy a coin, the external wallet address you provide is used to deliver the coins once validated by the provider.</p>
     <button class="full-action-btn" style="margin-top:12px;" onclick="returnFromTerms()">BACK</button>
   </div>
 </div>
@@ -567,21 +598,31 @@
 <!-- MAIN APP -->
 <div class="app" id="main-app" style="display:none;padding-top:18px;">
   <main class="page-view active" id="home-screen">
-    <div class="header-text" style="text-align:left;margin-bottom:16px;">
-      <h1 style="font-size:24px;">StrimPay Wallet</h1>
-      <p id="user-email-display">Welcome back!</p>
+    <!-- TOP-LEFT TIME-BASED GREETING & USERNAME -->
+    <div class="top-greeting-bar">
+      <div class="greeting-left">
+        <div class="greeting-avatar" id="greeting-avatar">U</div>
+        <div>
+          <div class="greeting-sub" id="time-greeting">Good Morning</div>
+          <div class="greeting-user">Welcome, <span id="user-username-display">@username</span></div>
+        </div>
+      </div>
     </div>
+
     <div class="balance-card">
       <div class="balance-dot"></div>
       <div class="balance-label">WALLET BALANCE</div>
       <div class="balance-row"><div class="balance-value" id="naira-balance">0.00</div><div class="balance-token">NGN</div></div>
       <button class="start-mining-btn" style="margin-top:16px;" onclick="showScreen('deposit-screen')">+ ADD MONEY</button>
     </div>
+
     <div class="full-page-header" style="margin-top:14px;">⚡ SERVICES</div>
     <div class="interactive-grid">
       <button class="action-tile" onclick="showScreen('wallet-screen')"><div class="action-tile-icon">💼</div><div><div class="action-tile-title">Wallet</div><div class="action-tile-sub">7 coins available</div></div></button>
       <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon">📱</div><div><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo</div></div></button>
       <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon">🌐</div><div><div class="action-tile-title">Data</div><div class="action-tile-sub">SME &amp; Corporate</div></div></button>
+      <button class="action-tile" onclick="showScreen('recharge-card-screen')"><div class="action-tile-icon">🖨️</div><div><div class="action-tile-title">Print Recharge Card</div><div class="action-tile-sub">Generate e-PINs</div></div></button>
+      <button class="action-tile" onclick="showScreen('airtime-cash-screen')"><div class="action-tile-icon">💱</div><div><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to NGN</div></div></button>
       <button class="action-tile" onclick="showScreen('history-screen')"><div class="action-tile-icon">🧾</div><div><div class="action-tile-title">History</div><div class="action-tile-sub">View receipts</div></div></button>
     </div>
   </main>
@@ -592,11 +633,11 @@
       <div class="full-page-header" style="padding:0;">💼 WALLET</div>
       <button type="button" class="crypto-refresh" id="wallet-refresh-status" onclick="loadCryptoPrices()">Refresh rates</button>
     </div>
-    <p class="crypto-intro">Tap any coin below to go straight to purchase and send directly to your external address.</p>
+    <p class="crypto-intro">Tap any coin below to go straight to buy and send directly to your external address.</p>
     <div class="wallet-asset-list" id="wallet-asset-list"></div>
   </main>
 
-  <!-- 4-STEP DIRECT BUY SCREEN -->
+  <!-- DIRECT BUY SCREEN -->
   <main class="page-view" id="buy-screen">
     <div class="crypto-price-header" style="margin-top:6px;">
       <div class="full-page-header" style="padding:0;" id="buy-screen-title">BUY COIN</div>
@@ -615,23 +656,21 @@
       <div class="crypto-market-price" id="selected-crypto-price">Loading price...</div>
     </div>
 
-    <!-- STEP 1: EXTERNAL ADDRESS -->
+    <!-- EXTERNAL ADDRESS -->
     <div class="step-box">
-      <div class="step-badge">STEP 1 • EXTERNAL ADDRESS</div>
       <div class="form-group">
         <label>Network</label>
         <select id="crypto-network" onchange="handleNetworkChange()"></select>
       </div>
       <div class="form-group">
         <label>External Receiving Address</label>
-        <input type="text" id="crypto-wallet-address" class="crypto-address" placeholder="Enter your external wallet address" autocomplete="off" spellcheck="false" oninput="recalculatePurchaseSummary()">
+        <input type="text" id="crypto-wallet-address" class="crypto-address" placeholder="Enter your external wallet address" autocomplete="off" spellcheck="false" oninput="recalculateBuySummary()">
       </div>
       <div class="crypto-warning"><strong>Check network &amp; address:</strong> Coins are sent directly to your external address once validated by the provider.</div>
     </div>
 
-    <!-- STEP 2: AMOUNT IN NAIRA OR USDT + AUTO NETWORK FEE -->
+    <!-- AMOUNT IN NAIRA OR USDT + AUTO NETWORK FEE -->
     <div class="step-box">
-      <div class="step-badge">STEP 2 • AMOUNT (NGN OR USDT) &amp; NETWORK FEE</div>
       <div class="form-group">
         <label>Amount in Naira (₦)</label>
         <input type="number" id="crypto-naira-amount" placeholder="Enter Naira amount" min="0" step="any" inputmode="decimal" oninput="onNairaInput()">
@@ -651,19 +690,17 @@
       </div>
     </div>
 
-    <!-- STEP 3: TRANSACTION PIN -->
+    <!-- TRANSACTION PIN -->
     <div class="step-box">
-      <div class="step-badge">STEP 3 • TRANSACTION PIN</div>
       <div class="form-group">
         <label>Enter 4-Digit Transaction PIN</label>
         <input type="password" id="crypto-transaction-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off">
       </div>
     </div>
 
-    <!-- STEP 4: PURCHASE / BUY -->
+    <!-- BUY ACTION -->
     <div class="step-box">
-      <div class="step-badge">STEP 4 • CONFIRM &amp; DISPATCH</div>
-      <button type="button" class="full-action-btn" id="crypto-authorize-btn" onclick="submitPurchaseOrder()">Purchase / Buy</button>
+      <button type="button" class="full-action-btn" id="crypto-authorize-btn" onclick="submitBuyOrder()">Buy</button>
       <p id="crypto-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
     </div>
 
@@ -676,7 +713,7 @@
       <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
       <div class="form-group"><label>Amount (₦)</label><input type="number" placeholder="Enter amount"></div>
-      <button class="full-action-btn" onclick="showBackendNotice('Airtime purchase')">BUY AIRTIME</button>
+      <button class="full-action-btn" onclick="showBackendNotice('Airtime buy')">BUY AIRTIME</button>
       <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
     </div>
   </main>
@@ -687,7 +724,71 @@
       <div class="form-group"><label>Network</label><select><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="08012345678"></div>
       <div class="form-group"><label>Plan</label><select><option>1GB</option><option>2GB</option><option>5GB</option></select></div>
-      <button class="full-action-btn" onclick="showBackendNotice('Data purchase')">BUY DATA</button>
+      <button class="full-action-btn" onclick="showBackendNotice('Data buy')">BUY DATA</button>
+      <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    </div>
+  </main>
+
+  <!-- PRINT RECHARGE CARD SCREEN -->
+  <main class="page-view" id="recharge-card-screen">
+    <div class="full-page-header">🖨️ PRINT RECHARGE CARD</div>
+    <div class="task-card">
+      <div class="form-group">
+        <label>Network</label>
+        <select id="rc-network">
+          <option value="MTN">MTN</option>
+          <option value="Airtel">Airtel</option>
+          <option value="Glo">Glo</option>
+          <option value="9Mobile">9Mobile</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Denomination (₦)</label>
+        <select id="rc-amount">
+          <option value="100">₦100</option>
+          <option value="200">₦200</option>
+          <option value="500">₦500</option>
+          <option value="1000">₦1,000</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Quantity</label>
+        <input type="number" id="rc-qty" min="1" max="100" value="1" placeholder="Enter quantity">
+      </div>
+      <div class="form-group">
+        <label>Card Business Name (Optional)</label>
+        <input type="text" id="rc-business" placeholder="e.g. StrimPay Telecoms">
+      </div>
+      <button class="full-action-btn" onclick="showBackendNotice('Print Recharge Card')">GENERATE PINS</button>
+      <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    </div>
+  </main>
+
+  <!-- AIRTIME 2 CASH SCREEN -->
+  <main class="page-view" id="airtime-cash-screen">
+    <div class="full-page-header">💱 AIRTIME 2 CASH</div>
+    <div class="task-card">
+      <div class="form-group">
+        <label>Network</label>
+        <select id="a2c-network">
+          <option value="MTN">MTN (80% payout)</option>
+          <option value="Airtel">Airtel (75% payout)</option>
+          <option value="Glo">Glo (70% payout)</option>
+          <option value="9Mobile">9Mobile (70% payout)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Sender Phone Number</label>
+        <input type="tel" id="a2c-phone" placeholder="08012345678">
+      </div>
+      <div class="form-group">
+        <label>Airtime Amount (₦)</label>
+        <input type="number" id="a2c-amount" placeholder="Enter airtime amount" oninput="calculateA2C()">
+      </div>
+      <div class="crypto-estimate" style="margin-bottom:14px;">
+        <div class="crypto-estimate-row"><span>You Will Receive</span><strong class="crypto-estimate-total" id="a2c-receive">₦0</strong></div>
+      </div>
+      <button class="full-action-btn" onclick="showBackendNotice('Airtime 2 Cash')">CONVERT TO CASH</button>
       <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
     </div>
   </main>
@@ -707,7 +808,7 @@
     <div class="task-card" style="padding:36px 20px !important;text-align:center;">
       <div style="font-size:28px;margin-bottom:8px;">🧾</div>
       <div style="font-weight:800;font-size:15px;">No Transactions Yet</div>
-      <p class="crypto-small">Your purchase receipts will appear here once connected.</p>
+      <p class="crypto-small">Your transaction receipts will appear here once connected.</p>
     </div>
   </main>
 
@@ -777,7 +878,6 @@ let cryptoPricesUpdatedAt = null;
 let activeAmountSource = "ngn"; // "ngn" or "usdt"
 
 // Supported Coins: USDT, ETH BASE, BNB, TRX, TON, SOL, PI
-// providerFeeToken: placeholder network fee in asset units (set to your provider's fee once connected)
 const CRYPTO_ASSETS = {
   usdt: {
     id: "tether",
@@ -877,6 +977,37 @@ const ADDRESS_PATTERNS = {
   SOLANA: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
   PI: /^G[a-zA-Z0-9]{55}$/
 };
+
+// -----------------------------------------------------
+// TIME-BASED GREETING & USER HEADER
+// -----------------------------------------------------
+function getTimeBasedGreeting() {
+  const hour = new Date().getHours();
+  if (hour >= 5 && hour < 12) return "Good Morning ☀️";
+  if (hour >= 12 && hour < 17) return "Good Afternoon 🌤️";
+  return "Good Evening 🌙";
+}
+
+function updateTopGreeting() {
+  const greetingEl = document.getElementById("time-greeting");
+  const usernameEl = document.getElementById("user-username-display");
+  const avatarEl = document.getElementById("greeting-avatar");
+
+  if (greetingEl) greetingEl.innerText = getTimeBasedGreeting();
+
+  const uname = (currentUser && currentUser.username) ? currentUser.username : "user";
+  if (usernameEl) usernameEl.innerText = "@" + uname;
+  if (avatarEl) avatarEl.innerText = uname.charAt(0).toUpperCase();
+}
+
+function calculateA2C() {
+  const amount = Number(document.getElementById("a2c-amount")?.value) || 0;
+  const net = document.getElementById("a2c-network")?.value || "MTN";
+  const rates = { MTN: 0.80, Airtel: 0.75, Glo: 0.70, "9Mobile": 0.70 };
+  const payout = amount * (rates[net] || 0.75);
+  const el = document.getElementById("a2c-receive");
+  if (el) el.innerText = payout > 0 ? formatNaira(payout) : "₦0";
+}
 
 function createAssetLogoElement(asset, className = "wallet-logo-img") {
   const wrap = document.createElement("div");
@@ -1047,6 +1178,7 @@ function showScreen(screenId,navButton=null){
     const match=Array.from(document.querySelectorAll(".nav-item")).find(button=>button.getAttribute("onclick")?.includes(navTarget));
     if(match)match.classList.add("active");
   }
+  if(screenId==="home-screen")updateTopGreeting();
   if((screenId==="buy-screen"||screenId==="wallet-screen")&&!cryptoPricesUpdatedAt)loadCryptoPrices();
   if(screenId==="wallet-screen")renderWalletAssets();
   if(screenId==="profile-screen")refreshProfileFields();
@@ -1084,6 +1216,7 @@ function saveProfile() {
     currentUser.lastName = lastName;
     localStorage.setItem("sp_user", JSON.stringify(currentUser));
     refreshProfileFields();
+    updateTopGreeting();
     setStatus("profile-save-status", "Profile updated successfully!", "var(--green)");
   }, 500);
 }
@@ -1138,7 +1271,7 @@ function showMainApp(user) {
     email: user.email || "user@example.com",
     firstName: user.firstName || "",
     lastName: user.lastName || "",
-    username: user.username || ""
+    username: user.username || (user.email ? user.email.split("@")[0] : "user")
   };
 
   document.getElementById("auth-screen").style.display = "none";
@@ -1147,8 +1280,8 @@ function showMainApp(user) {
   document.getElementById("privacy-screen").style.display = "none";
   document.getElementById("main-app").style.display = "block";
   document.getElementById("bottom-nav").style.display = "grid";
-  document.getElementById("user-email-display").innerText = currentUser.email || "Welcome back!";
   
+  updateTopGreeting();
   refreshProfileFields();
   showScreen("home-screen");
   fetchWalletBalance(); 
@@ -1197,10 +1330,14 @@ function doLogin() {
 
   setTimeout(() => {
     const saved = localStorage.getItem("sp_user");
-    let userToLogin = { id: "user_" + Date.now(), email: email, firstName: "Test", lastName: "User", username: "tester" };
+    const fallbackUsername = email.split("@")[0].replace(/[^a-z0-9_]/g, "") || "user";
+    let userToLogin = { id: "user_" + Date.now(), email: email, firstName: "Test", lastName: "User", username: fallbackUsername };
     
     if (saved) {
-      try { userToLogin = JSON.parse(saved); } catch(e){}
+      try { 
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.email === email) userToLogin = parsed;
+      } catch(e){}
     }
 
     localStorage.setItem("sp_user", JSON.stringify(userToLogin));
@@ -1216,7 +1353,7 @@ function handleLogout(){
 }
 
 // -----------------------------------------------------
-// RATES & 4-STEP PURCHASE LOGIC
+// RATES & BUY LOGIC
 // -----------------------------------------------------
 async function loadCryptoPrices(){
   const status=document.getElementById("crypto-refresh-status");
@@ -1247,7 +1384,7 @@ async function loadCryptoPrices(){
     if(status)status.innerText=label;
     if(walletStatus)walletStatus.innerText=label;
     updateSelectedCryptoDisplay();
-    recalculatePurchaseSummary();
+    recalculateBuySummary();
   }catch(error){
     console.error("Market data error:",error);
     if(status)status.innerText="Live rates unavailable";
@@ -1259,7 +1396,7 @@ async function loadCryptoPrices(){
       }
     });
     updateSelectedCryptoDisplay();
-    recalculatePurchaseSummary();
+    recalculateBuySummary();
   }
 }
 
@@ -1280,12 +1417,12 @@ function selectCrypto(key){
   });
   select.value=asset.defaultNetwork;
   updateSelectedCryptoDisplay();
-  recalculatePurchaseSummary();
+  recalculateBuySummary();
 }
 
 function handleNetworkChange(){
   updateSelectedCryptoDisplay();
-  recalculatePurchaseSummary();
+  recalculateBuySummary();
 }
 
 function updateSelectedCryptoDisplay(){
@@ -1331,7 +1468,7 @@ function onNairaInput(){
   }else if(usdtRate){
     usdtInput.value=(ngnVal / usdtRate).toFixed(4).replace(/\.?0+$/,"");
   }
-  recalculatePurchaseSummary();
+  recalculateBuySummary();
 }
 
 function onUsdtInput(){
@@ -1346,10 +1483,10 @@ function onUsdtInput(){
   }else if(usdtRate){
     ngnInput.value=Math.round(usdtVal * usdtRate);
   }
-  recalculatePurchaseSummary();
+  recalculateBuySummary();
 }
 
-function recalculatePurchaseSummary(){
+function recalculateBuySummary(){
   const asset=CRYPTO_ASSETS[selectedCrypto];
   const network=document.getElementById("crypto-network").value;
   const usdtRate=getUsdtRateNGN();
@@ -1376,7 +1513,6 @@ function recalculatePurchaseSummary(){
   }
 
   const grossAssetUnits = assetRate && ngnAmount > 0 ? ngnAmount / assetRate : 0;
-  // Placeholder provider network fee (update once provider fee rules are configured)
   const providerFeeAsset = Number(asset.providerFeeAsset || 0);
   const netReceiveAsset = Math.max(0, grossAssetUnits - providerFeeAsset);
 
@@ -1394,7 +1530,7 @@ function recalculatePurchaseSummary(){
   setStatus("crypto-status","");
 }
 
-function submitPurchaseOrder(){
+function submitBuyOrder(){
   const asset=CRYPTO_ASSETS[selectedCrypto];
   const network=document.getElementById("crypto-network").value;
   const address=document.getElementById("crypto-wallet-address").value.trim();
@@ -1403,17 +1539,17 @@ function submitPurchaseOrder(){
   const pin=document.getElementById("crypto-transaction-pin").value;
 
   if(!address){
-    return setStatus("crypto-status","Step 1: Enter your external receiving wallet address.","var(--red)");
+    return setStatus("crypto-status","Enter your external receiving wallet address.","var(--red)");
   }
   const pattern=ADDRESS_PATTERNS[network];
   if(pattern && !pattern.test(address)){
-    return setStatus("crypto-status","Step 1: Invalid address format for "+(NETWORK_NAMES[network]||network)+".","var(--red)");
+    return setStatus("crypto-status","Invalid address format for "+(NETWORK_NAMES[network]||network)+".","var(--red)");
   }
   if((!Number.isFinite(ngnAmount) || ngnAmount <= 0) && (!Number.isFinite(usdtAmount) || usdtAmount <= 0)){
-    return setStatus("crypto-status","Step 2: Enter an amount in Naira or USDT.","var(--red)");
+    return setStatus("crypto-status","Enter an amount in Naira or USDT.","var(--red)");
   }
   if(!/^\d{4}$/.test(pin)){
-    return setStatus("crypto-status","Step 3: Enter your 4-digit Transaction PIN.","var(--red)");
+    return setStatus("crypto-status","Enter your 4-digit Transaction PIN.","var(--red)");
   }
 
   document.getElementById("crypto-transaction-pin").value="";
@@ -1450,7 +1586,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   setInterval(() => {
-    if (document.getElementById("main-app").style.display !== "none") loadCryptoPrices();
+    if (document.getElementById("main-app").style.display !== "none") {
+      loadCryptoPrices();
+      updateTopGreeting();
+    }
   }, 60000);
 });
 </script>
