@@ -115,16 +115,18 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        /* LOCK SCREEN (REFERENCE LAYOUT + STRIMPAY THEME) */
         .lock-overlay {
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background: rgba(5, 8, 12, 0.98);
+            background: radial-gradient(circle at top center, rgba(12, 25, 41, 0.98) 0%, rgba(5, 8, 12, 0.99) 65%);
             backdrop-filter: blur(16px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 18px 20px;
+            overflow-y: auto;
         }
         .lock-overlay.show {
             display: flex;
@@ -134,26 +136,162 @@
             max-width: 400px;
             background: var(--bg-card);
             border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 20px;
-            padding: 24px 20px;
+            border-radius: 24px;
+            padding: 20px 20px 22px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
             text-align: center;
         }
+        .lock-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .lock-top-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--cyan);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+        .lock-switch-link {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+        .lock-switch-link:hover {
+            color: var(--cyan);
+        }
         .strimpay-lock-brand {
-            width: 72px;
-            height: 72px;
-            margin: 0 auto 12px;
-            border-radius: 22px;
+            width: 66px;
+            height: 66px;
+            margin: 0 auto 8px;
+            border-radius: 20px;
             background: linear-gradient(145deg, #0f2942 0%, #071322 100%);
             border: 1.5px solid rgba(56, 189, 248, 0.55);
             box-shadow: 0 10px 26px rgba(2, 132, 199, 0.28);
             display: flex;
             align-items: center;
             justify-content: center;
+            overflow: hidden;
             transition: transform 0.25s ease;
+        }
+        .strimpay-lock-brand img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
         .strimpay-lock-brand.rolling {
             animation: logoRoll 1.55s cubic-bezier(0.35, 0.15, 0.25, 1) infinite;
+        }
+        .lock-welcome-title {
+            margin: 2px 0 3px;
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+        .lock-passcode-boxes {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 7px;
+            max-width: 300px;
+            margin: 12px auto 8px;
+        }
+        .lock-pin-slot {
+            height: 44px;
+            border-radius: 10px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            color: var(--cyan);
+            transition: border-color 0.15s, background 0.15s, transform 0.12s;
+        }
+        .lock-pin-slot.filled {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: var(--cyan);
+            transform: translateY(-1px);
+        }
+        .lock-keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 64px);
+            justify-content: center;
+            gap: 11px 22px;
+            margin: 10px auto 12px;
+        }
+        .lock-key-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 1px solid rgba(56, 189, 248, 0.16);
+            background: rgba(56, 189, 248, 0.06);
+            color: var(--text-main);
+            font-size: 23px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, transform 0.1s;
+        }
+        .lock-key-btn:active {
+            transform: scale(0.94);
+            background: rgba(56, 189, 248, 0.22);
+            border-color: var(--cyan);
+        }
+        .lock-key-btn.bio-key {
+            color: var(--cyan);
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+        .lock-key-btn.del-key {
+            color: var(--muted);
+        }
+        .lock-bottom-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 4px;
+        }
+        .lock-submit-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: #03111c;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 18px var(--cyan-glow);
+            flex-shrink: 0;
+        }
+        .lock-forgot-inline {
+            background: none;
+            border: none;
+            color: var(--cyan);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 6px 8px;
+        }
+        .lock-forgot-inline:hover {
+            text-decoration: underline;
         }
 
         .header-text {
@@ -1152,11 +1290,16 @@
   <div style="font-size:13px;font-weight:700;color:var(--muted);">Loading StrimPay...</div>
 </div>
 
-<!-- APP LOCK SCREEN WITH ROLLING STRIMPAY LOGO -->
+<!-- APP LOCK SCREEN (6-DIGIT PASSCODE + BIOMETRIC + ROLLING STRIMPAY LOGO) -->
 <div id="app-lock-overlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
   <div class="lock-card">
+    <div class="lock-top-bar">
+      <button type="button" class="lock-switch-link" onclick="handleLogout()">Switch Account</button>
+      <span class="lock-top-pill" id="lock-masked-phone">***1029</span>
+    </div>
+
     <div id="strimpay-lock-logo" class="strimpay-lock-brand" aria-hidden="true">
-      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="4" y="4" width="40" height="40" rx="12" fill="#0b1d30" stroke="#38bdf8" stroke-width="2"/>
         <path d="M27.5 9L14.5 25.5H23.5L20.5 39L33.5 22.5H24.5L27.5 9Z" fill="url(#strimpayBolt)"/>
         <defs>
@@ -1167,16 +1310,65 @@
         </defs>
       </svg>
     </div>
-    <h2 id="lock-title" style="margin:0 0 6px;font-size:20px;font-weight:800;">StrimPay</h2>
-    <p id="lock-reason-text" class="crypto-small" style="margin-bottom:14px;">Enter your 6-digit App Passcode or use Biometric to continue.</p>
+
+    <h2 id="lock-title" class="lock-welcome-title">Welcome back!</h2>
+    <p id="lock-reason-text" class="crypto-small" style="margin:0 0 6px;">Enter your 6 digit passcode</p>
 
     <div id="lock-passcode-panel">
-      <div class="form-group">
-        <input type="password" id="lock-passcode-input" class="pin-entry" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockWithPasscode();}">
+      <!-- 6 Passcode Slots -->
+      <div class="lock-passcode-boxes" id="lock-pin-slots" aria-label="6-digit passcode">
+        <div class="lock-pin-slot"></div>
+        <div class="lock-pin-slot"></div>
+        <div class="lock-pin-slot"></div>
+        <div class="lock-pin-slot"></div>
+        <div class="lock-pin-slot"></div>
+        <div class="lock-pin-slot"></div>
       </div>
-      <button type="button" id="lock-passcode-btn" class="full-action-btn" onclick="unlockWithPasscode()">UNLOCK WITH 6-DIGIT PASSCODE</button>
-      <button type="button" id="lock-bio-btn" class="secondary-btn" onclick="unlockWithBiometric()">UNLOCK WITH BIOMETRIC</button>
-      <button type="button" id="lock-forgot-btn" class="btn-link btn-link-gray" onclick="startForgotPasscodeOtp()">FORGOT PASSCODE? (SEND EMAIL OTP)</button>
+
+      <!-- Hidden backing input for keyboard/autofill compatibility -->
+      <input type="password" id="lock-passcode-input" maxlength="6" inputmode="numeric" autocomplete="off" style="position:absolute;opacity:0;pointer-events:none;" tabindex="-1">
+
+      <!-- Number Pad (1-9, Biometric, 0, Backspace) -->
+      <div class="lock-keypad-grid" role="group" aria-label="Passcode keypad">
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('1')">1</button>
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('2')">2</button>
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('3')">3</button>
+
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('4')">4</button>
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('5')">5</button>
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('6')">6</button>
+
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('7')">7</button>
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('8')">8</button>
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('9')">9</button>
+
+        <button type="button" id="lock-bio-btn" class="lock-key-btn bio-key" onclick="unlockWithBiometric()" title="Unlock with Biometric" aria-label="Unlock with Biometric">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.174c.75-.822 1.38-1.758 1.86-2.774"/>
+          </svg>
+        </button>
+
+        <button type="button" class="lock-key-btn" onclick="pressLockDigit('0')">0</button>
+
+        <button type="button" id="lock-del-btn" class="lock-key-btn del-key" onclick="pressLockBackspace()" title="Delete digit" aria-label="Delete digit">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
+            <line x1="18" y1="9" x2="12" y2="15"/>
+            <line x1="12" y1="9" x2="18" y2="15"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Submit Arrow + Forgot Passcode -->
+      <div class="lock-bottom-actions">
+        <button type="button" id="lock-forgot-btn" class="lock-forgot-inline" onclick="startForgotPasscodeOtp()">Forgot passcode?</button>
+        <button type="button" id="lock-passcode-btn" class="lock-submit-circle" onclick="unlockWithPasscode()" title="Confirm Passcode" aria-label="Confirm Passcode">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div id="lock-forgot-panel" style="display:none;text-align:left;margin-top:10px;">
@@ -1193,7 +1385,7 @@
       <button type="button" class="btn-link btn-link-gray" onclick="cancelForgotPasscode()">BACK TO PASSCODE</button>
     </div>
 
-    <p id="lock-status" class="profile-status" aria-live="polite"></p>
+    <p id="lock-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
   </div>
 </div>
 
@@ -2214,10 +2406,55 @@ function toggleAppTheme() {
 }
 
 // -----------------------------------------------------
-// 6-DIGIT PASSCODE, BACKGROUND LOCK, REFRESH PERSISTENCE & BIOMETRIC
+// 6-DIGIT PASSCODE, KEYPAD, BACKGROUND LOCK & BIOMETRIC
 // -----------------------------------------------------
 function getLockFlagKey(userId) {
   return "sp_locked_bg_" + userId;
+}
+
+function formatMaskedPhone(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
+  if (digits.length >= 4) {
+    return "***" + digits.slice(-4);
+  }
+  return "***1029";
+}
+
+function renderLockPinSlots() {
+  const input = document.getElementById("lock-passcode-input");
+  const code = input ? input.value : "";
+  const slots = document.querySelectorAll("#lock-pin-slots .lock-pin-slot");
+  slots.forEach((slot, idx) => {
+    const filled = idx < code.length;
+    slot.classList.toggle("filled", filled);
+    slot.textContent = filled ? "•" : "";
+  });
+}
+
+function setLockPinValue(val) {
+  const cleaned = String(val || "").replace(/\D/g, "").slice(0, 6);
+  const input = document.getElementById("lock-passcode-input");
+  if (input) input.value = cleaned;
+  renderLockPinSlots();
+}
+
+function pressLockDigit(digit) {
+  if (isUnlockingWithRoll) return;
+  const input = document.getElementById("lock-passcode-input");
+  if (!input || input.value.length >= 6) return;
+  setLockPinValue(input.value + String(digit));
+  setStatus("lock-status", "", "var(--cyan)");
+  if (input.value.length === 6) {
+    unlockWithPasscode();
+  }
+}
+
+function pressLockBackspace() {
+  if (isUnlockingWithRoll) return;
+  const input = document.getElementById("lock-passcode-input");
+  if (!input) return;
+  setLockPinValue(input.value.slice(0, -1));
+  setStatus("lock-status", "", "var(--cyan)");
 }
 
 function markBackgroundLockPending() {
@@ -2235,9 +2472,19 @@ function clearLockPending() {
 }
 
 function setLockControlsDisabled(disabled) {
-  ["lock-passcode-input", "lock-passcode-btn", "lock-bio-btn", "lock-forgot-btn", "lock-reset-confirm-btn"].forEach(id => {
+  [
+    "lock-passcode-input",
+    "lock-passcode-btn",
+    "lock-bio-btn",
+    "lock-del-btn",
+    "lock-forgot-btn",
+    "lock-reset-confirm-btn"
+  ].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = disabled;
+  });
+  document.querySelectorAll("#lock-passcode-panel .lock-key-btn").forEach(btn => {
+    btn.disabled = disabled;
   });
 }
 
@@ -2257,6 +2504,7 @@ function completeUnlockWithRollingLogo(statusMessage = "Opening StrimPay...") {
     document.getElementById("app-lock-overlay").classList.remove("show");
     if (logoEl) logoEl.classList.remove("rolling");
     setLockControlsDisabled(false);
+    setLockPinValue("");
     isUnlockingWithRoll = false;
     setStatus("lock-status", "", "var(--cyan)");
     resetIdleTimer();
@@ -2273,7 +2521,7 @@ function syncSettingSwitches() {
 
   if (autoSwitch) autoSwitch.classList.toggle("on", autoLockOn);
   if (bioSwitch) bioSwitch.classList.toggle("on", bioOn);
-  if (lockBioBtn) lockBioBtn.style.display = bioOn ? "block" : "none";
+  if (lockBioBtn) lockBioBtn.style.opacity = bioOn ? "1" : "0.55";
 }
 
 async function saveAppPasscode() {
@@ -2336,7 +2584,7 @@ function uint8ArrayToBase64Url(buf) {
 
 async function enrollWebAuthnBiometric() {
   if (!window.PublicKeyCredential || !navigator.credentials?.create) {
-    throw new Error("Biometric prompts are not supported in this browser/WebView. You can still unlock with your 6-digit passcode.");
+    throw new Error("Biometric prompts are not supported in this browser. You can still unlock with your 6-digit passcode.");
   }
   const challenge = crypto.getRandomValues(new Uint8Array(32));
   const userIdBytes = new TextEncoder().encode(currentUser.id).slice(0, 32);
@@ -2398,17 +2646,21 @@ async function toggleBiometricSetting() {
   }
 }
 
-function lockAppNow(reasonText = "Enter your 6-digit App Passcode or use Biometric to continue.") {
+function lockAppNow(reasonText = "Enter your 6 digit passcode") {
   if (!currentUser || !currentUser.autoLockEnabled || !/^\d{6}$/.test(currentUser.appPasscode || "")) return;
   if (isUnlockingWithRoll) return;
   markBackgroundLockPending();
+
   const logoEl = document.getElementById("strimpay-lock-logo");
+  const phoneEl = document.getElementById("lock-masked-phone");
   if (logoEl) logoEl.classList.remove("rolling");
+  if (phoneEl) phoneEl.innerText = formatMaskedPhone(currentUser.phone);
+
   setLockControlsDisabled(false);
   document.getElementById("lock-reason-text").innerText = reasonText;
   document.getElementById("lock-passcode-panel").style.display = "block";
   document.getElementById("lock-forgot-panel").style.display = "none";
-  document.getElementById("lock-passcode-input").value = "";
+  setLockPinValue("");
   setStatus("lock-status", "", "var(--cyan)");
   syncSettingSwitches();
   document.getElementById("app-lock-overlay").classList.add("show");
@@ -2417,7 +2669,11 @@ function lockAppNow(reasonText = "Enter your 6-digit App Passcode or use Biometr
 function unlockWithPasscode() {
   if (isUnlockingWithRoll) return;
   const input = document.getElementById("lock-passcode-input").value.trim();
+  if (input.length < 6) {
+    return setStatus("lock-status", "Enter all 6 digits of your passcode.", "var(--red)");
+  }
   if (input !== currentUser?.appPasscode) {
+    setLockPinValue("");
     return setStatus("lock-status", "Incorrect 6-digit App Passcode.", "var(--red)");
   }
   completeUnlockWithRollingLogo("Opening StrimPay...");
@@ -2426,12 +2682,12 @@ function unlockWithPasscode() {
 async function unlockWithBiometric() {
   if (isUnlockingWithRoll) return;
   if (!currentUser?.biometricEnabled) {
-    return setStatus("lock-status", "Biometric authentication is not enabled.", "var(--red)");
+    return setStatus("lock-status", "Biometric not enabled in Setting. Use your 6 digit passcode.", "var(--red)");
   }
 
   const credId = currentUser.biometricCredentialId || localStorage.getItem("sp_bio_cred_" + currentUser.id);
   if (!window.PublicKeyCredential || !navigator.credentials?.get || !credId) {
-    return setStatus("lock-status", "Biometric prompt unavailable here. Please enter your 6-digit passcode.", "var(--red)");
+    return setStatus("lock-status", "Biometric prompt unavailable here. Please enter your 6 digit passcode.", "var(--red)");
   }
 
   setStatus("lock-status", "Verifying biometric...", "var(--cyan)");
@@ -2448,7 +2704,7 @@ async function unlockWithBiometric() {
     if (!assertion) throw new Error("Biometric check failed.");
     completeUnlockWithRollingLogo("Biometric verified • Opening StrimPay...");
   } catch (err) {
-    setStatus("lock-status", err.message || "Biometric verification cancelled. Enter your 6-digit passcode.", "var(--red)");
+    setStatus("lock-status", err.message || "Biometric verification cancelled. Enter your 6 digit passcode.", "var(--red)");
   }
 }
 
@@ -2507,7 +2763,7 @@ function resetIdleTimer() {
   if (idleTimer) clearTimeout(idleTimer);
   if (!currentUser || !currentUser.autoLockEnabled || !/^\d{6}$/.test(currentUser.appPasscode || "")) return;
   idleTimer = setTimeout(() => {
-    lockAppNow("Locked after 5 minutes of inactivity. Enter your 6-digit App Passcode.");
+    lockAppNow("Locked after 5 minutes of inactivity. Enter your 6 digit passcode");
   }, AUTO_LOCK_MS);
 }
 
@@ -2521,7 +2777,7 @@ document.addEventListener("visibilitychange", () => {
     const awayDuration = hiddenSinceTimestamp ? Date.now() - hiddenSinceTimestamp : 0;
     hiddenSinceTimestamp = null;
     if (localStorage.getItem(getLockFlagKey(currentUser.id)) === "1" && awayDuration >= 800) {
-      lockAppNow("Enter your 6-digit App Passcode or Biometric to continue.");
+      lockAppNow("Enter your 6 digit passcode");
     } else {
       clearLockPending();
     }
@@ -3206,6 +3462,9 @@ function refreshProfileFields() {
   document.getElementById("prof-edit-phone").value = currentUser.phone || "";
   document.getElementById("prof-info-email").innerText = currentUser.email || "—";
 
+  const lockPhoneEl = document.getElementById("lock-masked-phone");
+  if (lockPhoneEl) lockPhoneEl.innerText = formatMaskedPhone(currentUser.phone);
+
   const refUrl = window.location.origin + window.location.pathname + "?mode=register&ref=" + encodeURIComponent(uname);
   document.getElementById("profile-referral-link").innerText = refUrl;
   updateTopGreeting();
@@ -3556,7 +3815,7 @@ async function loadSessionAndProfile(authUser, signupDraft = null, navigateHome 
 
   // Only show lock overlay if genuinely flagged from backgrounding—never on page refresh
   if (localStorage.getItem(getLockFlagKey(currentUser.id)) === "1") {
-    lockAppNow("Enter your 6-digit App Passcode or Biometric to continue.");
+    lockAppNow("Enter your 6 digit passcode");
   }
 
   return true;
@@ -3633,6 +3892,7 @@ async function handleLogout(){
   if (idleTimer) clearTimeout(idleTimer);
   clearLockPending();
   isUnlockingWithRoll = false;
+  setLockPinValue("");
   document.getElementById("strimpay-lock-logo")?.classList.remove("rolling");
   document.getElementById("app-lock-overlay").classList.remove("show");
   await sb.auth.signOut();
@@ -3865,6 +4125,7 @@ async function submitBuyOrder(){
 // -----------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
   applySavedTheme();
+  renderLockPinSlots();
 
   try {
     renderWalletAssets();
