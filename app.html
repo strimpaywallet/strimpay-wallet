@@ -87,6 +87,21 @@
             to { transform: rotate(360deg); }
         }
 
+        @keyframes logoRoll {
+            0% {
+                transform: rotate(0deg) scale(1);
+                box-shadow: 0 10px 26px rgba(2, 132, 199, 0.28);
+            }
+            50% {
+                transform: rotate(360deg) scale(1.08);
+                box-shadow: 0 0 32px rgba(56, 189, 248, 0.55);
+            }
+            100% {
+                transform: rotate(720deg) scale(1);
+                box-shadow: 0 10px 26px rgba(2, 132, 199, 0.28);
+            }
+        }
+
         .page-view {
             display: none !important;
         }
@@ -135,6 +150,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            transition: transform 0.25s ease;
+        }
+        .strimpay-lock-brand.rolling {
+            animation: logoRoll 1.55s cubic-bezier(0.35, 0.15, 0.25, 1) infinite;
         }
 
         .header-text {
@@ -307,6 +326,11 @@
         .full-action-btn:active {
             transform: scale(0.98);
             filter: brightness(0.95);
+        }
+        .full-action-btn:disabled,
+        .secondary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
         .secondary-btn {
@@ -861,6 +885,9 @@
             border-radius: 999px;
             transition: background 0.25s;
             flex-shrink: 0;
+            border: none;
+            padding: 0;
+            cursor: pointer;
         }
         .theme-switch::after {
             content: "";
@@ -1125,10 +1152,10 @@
   <div style="font-size:13px;font-weight:700;color:var(--muted);">Loading StrimPay...</div>
 </div>
 
-<!-- APP LOCK SCREEN WITH STRIMPAY LOGO -->
+<!-- APP LOCK SCREEN WITH ROLLING STRIMPAY LOGO -->
 <div id="app-lock-overlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
   <div class="lock-card">
-    <div class="strimpay-lock-brand" aria-hidden="true">
+    <div id="strimpay-lock-logo" class="strimpay-lock-brand" aria-hidden="true">
       <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="4" y="4" width="40" height="40" rx="12" fill="#0b1d30" stroke="#38bdf8" stroke-width="2"/>
         <path d="M27.5 9L14.5 25.5H23.5L20.5 39L33.5 22.5H24.5L27.5 9Z" fill="url(#strimpayBolt)"/>
@@ -1140,16 +1167,16 @@
         </defs>
       </svg>
     </div>
-    <h2 id="lock-title" style="margin:0 0 6px;font-size:20px;font-weight:800;">StrimPay Locked</h2>
+    <h2 id="lock-title" style="margin:0 0 6px;font-size:20px;font-weight:800;">StrimPay</h2>
     <p id="lock-reason-text" class="crypto-small" style="margin-bottom:14px;">Enter your 6-digit App Passcode or use Biometric to continue.</p>
 
     <div id="lock-passcode-panel">
       <div class="form-group">
-        <input type="password" id="lock-passcode-input" class="pin-entry" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off">
+        <input type="password" id="lock-passcode-input" class="pin-entry" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockWithPasscode();}">
       </div>
-      <button type="button" class="full-action-btn" onclick="unlockWithPasscode()">UNLOCK WITH 6-DIGIT PASSCODE</button>
+      <button type="button" id="lock-passcode-btn" class="full-action-btn" onclick="unlockWithPasscode()">UNLOCK WITH 6-DIGIT PASSCODE</button>
       <button type="button" id="lock-bio-btn" class="secondary-btn" onclick="unlockWithBiometric()">UNLOCK WITH BIOMETRIC</button>
-      <button type="button" class="btn-link btn-link-gray" onclick="startForgotPasscodeOtp()">FORGOT PASSCODE? (SEND EMAIL OTP)</button>
+      <button type="button" id="lock-forgot-btn" class="btn-link btn-link-gray" onclick="startForgotPasscodeOtp()">FORGOT PASSCODE? (SEND EMAIL OTP)</button>
     </div>
 
     <div id="lock-forgot-panel" style="display:none;text-align:left;margin-top:10px;">
@@ -1162,7 +1189,7 @@
         <label>Set New 6-Digit App Passcode</label>
         <input type="password" id="forgot-new-passcode" class="pin-entry" maxlength="6" inputmode="numeric" placeholder="••••••">
       </div>
-      <button type="button" class="full-action-btn" onclick="confirmForgotPasscodeReset()">CONFIRM &amp; UNLOCK</button>
+      <button type="button" id="lock-reset-confirm-btn" class="full-action-btn" onclick="confirmForgotPasscodeReset()">CONFIRM &amp; UNLOCK</button>
       <button type="button" class="btn-link btn-link-gray" onclick="cancelForgotPasscode()">BACK TO PASSCODE</button>
     </div>
 
@@ -1822,8 +1849,8 @@
       <div class="full-page-header" style="padding:0;">SETTING</div>
     </div>
     <div class="profile-section" style="margin-top:0;">
-      <h3>6-Digit App Passcode &amp; Exit Lock</h3>
-      <p>Set a 6-digit App Passcode. StrimPay locks whenever you exit/background the app (or after 5 minutes idle) so you must enter your 6-digit passcode or biometric when returning.</p>
+      <h3>6-Digit App Passcode &amp; Background Lock</h3>
+      <p>Set a 6-digit App Passcode. StrimPay stays open on refresh, and locks when you switch away from the app in the background or after 5 minutes idle.</p>
       <div class="form-group">
         <label>6-Digit App Passcode</label>
         <input type="password" id="set-app-passcode" class="pin-entry" maxlength="6" inputmode="numeric" placeholder="••••••">
@@ -1833,10 +1860,10 @@
 
       <div class="setting-toggle-row" style="margin-top:12px;">
         <div>
-          <div style="font-size:13.5px;font-weight:700;">Lock on App Exit &amp; 5-Min Idle</div>
+          <div style="font-size:13.5px;font-weight:700;">Background &amp; 5-Min Idle Lock</div>
           <div class="crypto-small" style="margin:0;">Requires 6-digit passcode on return</div>
         </div>
-        <button type="button" class="theme-switch" id="autolock-switch" onclick="toggleAutoLockSetting()" aria-label="Toggle Lock on Exit and Auto-Lock"></button>
+        <button type="button" class="theme-switch" id="autolock-switch" onclick="toggleAutoLockSetting()" aria-label="Toggle Background and Auto-Lock"></button>
       </div>
 
       <div class="setting-toggle-row">
@@ -1982,7 +2009,10 @@ let pendingForgotOtp = null;
 let pendingLoginResetOtp = null;
 
 const AUTO_LOCK_MS = 5 * 60 * 1000;
+const UNLOCK_ROLL_DURATION_MS = 1650;
 let idleTimer = null;
+let isUnlockingWithRoll = false;
+let hiddenSinceTimestamp = null;
 
 const PROFILE_SUBS = ["prof-personal", "prof-beneficiary", "prof-security", "prof-settings", "prof-referral", "prof-support", "prof-about"];
 
@@ -2184,13 +2214,13 @@ function toggleAppTheme() {
 }
 
 // -----------------------------------------------------
-// 6-DIGIT PASSCODE, EXIT/RETURN LOCK & BIOMETRIC
+// 6-DIGIT PASSCODE, BACKGROUND LOCK, REFRESH PERSISTENCE & BIOMETRIC
 // -----------------------------------------------------
 function getLockFlagKey(userId) {
-  return "sp_locked_exit_" + userId;
+  return "sp_locked_bg_" + userId;
 }
 
-function markExitLockPending() {
+function markBackgroundLockPending() {
   if (!currentUser) return;
   const hasPasscode = /^\d{6}$/.test(currentUser.appPasscode || "");
   if (currentUser.autoLockEnabled && hasPasscode) {
@@ -2198,9 +2228,39 @@ function markExitLockPending() {
   }
 }
 
-function clearExitLockPending() {
+function clearLockPending() {
   if (!currentUser) return;
   localStorage.removeItem(getLockFlagKey(currentUser.id));
+  hiddenSinceTimestamp = null;
+}
+
+function setLockControlsDisabled(disabled) {
+  ["lock-passcode-input", "lock-passcode-btn", "lock-bio-btn", "lock-forgot-btn", "lock-reset-confirm-btn"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = disabled;
+  });
+}
+
+function completeUnlockWithRollingLogo(statusMessage = "Opening StrimPay...") {
+  if (isUnlockingWithRoll) return;
+  isUnlockingWithRoll = true;
+  clearLockPending();
+
+  const logoEl = document.getElementById("strimpay-lock-logo");
+  const reasonEl = document.getElementById("lock-reason-text");
+  setLockControlsDisabled(true);
+  if (logoEl) logoEl.classList.add("rolling");
+  if (reasonEl) reasonEl.innerText = statusMessage;
+  setStatus("lock-status", statusMessage, "var(--cyan)");
+
+  setTimeout(() => {
+    document.getElementById("app-lock-overlay").classList.remove("show");
+    if (logoEl) logoEl.classList.remove("rolling");
+    setLockControlsDisabled(false);
+    isUnlockingWithRoll = false;
+    setStatus("lock-status", "", "var(--cyan)");
+    resetIdleTimer();
+  }, UNLOCK_ROLL_DURATION_MS);
 }
 
 function syncSettingSwitches() {
@@ -2231,10 +2291,11 @@ async function saveAppPasscode() {
 
   currentUser.appPasscode = code;
   currentUser.autoLockEnabled = true;
+  clearLockPending();
   document.getElementById("set-app-passcode").value = "";
   syncSettingSwitches();
   resetIdleTimer();
-  setStatus("set-passcode-status", "6-digit App Passcode saved! App will lock on exit & after 5 mins idle.", "var(--green)");
+  setStatus("set-passcode-status", "6-digit App Passcode saved! App stays open on refresh and locks when backgrounded or idle for 5 mins.", "var(--green)");
 }
 
 async function toggleAutoLockSetting() {
@@ -2251,10 +2312,10 @@ async function toggleAutoLockSetting() {
   if (error) return setStatus("set-passcode-status", error.message, "var(--red)");
 
   currentUser.autoLockEnabled = nextVal;
-  if (!nextVal) clearExitLockPending();
+  if (!nextVal) clearLockPending();
   syncSettingSwitches();
   resetIdleTimer();
-  setStatus("set-passcode-status", nextVal ? "Exit & idle lock turned ON." : "Exit & idle lock turned OFF.", "var(--cyan)");
+  setStatus("set-passcode-status", nextVal ? "Background & idle lock turned ON." : "Background & idle lock turned OFF.", "var(--cyan)");
 }
 
 function base64UrlToUint8Array(b64url) {
@@ -2339,7 +2400,11 @@ async function toggleBiometricSetting() {
 
 function lockAppNow(reasonText = "Enter your 6-digit App Passcode or use Biometric to continue.") {
   if (!currentUser || !currentUser.autoLockEnabled || !/^\d{6}$/.test(currentUser.appPasscode || "")) return;
-  markExitLockPending();
+  if (isUnlockingWithRoll) return;
+  markBackgroundLockPending();
+  const logoEl = document.getElementById("strimpay-lock-logo");
+  if (logoEl) logoEl.classList.remove("rolling");
+  setLockControlsDisabled(false);
   document.getElementById("lock-reason-text").innerText = reasonText;
   document.getElementById("lock-passcode-panel").style.display = "block";
   document.getElementById("lock-forgot-panel").style.display = "none";
@@ -2350,16 +2415,16 @@ function lockAppNow(reasonText = "Enter your 6-digit App Passcode or use Biometr
 }
 
 function unlockWithPasscode() {
+  if (isUnlockingWithRoll) return;
   const input = document.getElementById("lock-passcode-input").value.trim();
   if (input !== currentUser?.appPasscode) {
     return setStatus("lock-status", "Incorrect 6-digit App Passcode.", "var(--red)");
   }
-  clearExitLockPending();
-  document.getElementById("app-lock-overlay").classList.remove("show");
-  resetIdleTimer();
+  completeUnlockWithRollingLogo("Opening StrimPay...");
 }
 
 async function unlockWithBiometric() {
+  if (isUnlockingWithRoll) return;
   if (!currentUser?.biometricEnabled) {
     return setStatus("lock-status", "Biometric authentication is not enabled.", "var(--red)");
   }
@@ -2381,9 +2446,7 @@ async function unlockWithBiometric() {
       }
     });
     if (!assertion) throw new Error("Biometric check failed.");
-    clearExitLockPending();
-    document.getElementById("app-lock-overlay").classList.remove("show");
-    resetIdleTimer();
+    completeUnlockWithRollingLogo("Biometric verified • Opening StrimPay...");
   } catch (err) {
     setStatus("lock-status", err.message || "Biometric verification cancelled. Enter your 6-digit passcode.", "var(--red)");
   }
@@ -2409,6 +2472,7 @@ function cancelForgotPasscode() {
 }
 
 async function confirmForgotPasscodeReset() {
+  if (isUnlockingWithRoll) return;
   const enteredOtp = document.getElementById("forgot-otp-input").value.trim();
   const newCode = document.getElementById("forgot-new-passcode").value.trim();
 
@@ -2434,11 +2498,9 @@ async function confirmForgotPasscodeReset() {
 
   currentUser.appPasscode = newCode;
   pendingForgotOtp = null;
-  clearExitLockPending();
   document.getElementById("forgot-otp-input").value = "";
   document.getElementById("forgot-new-passcode").value = "";
-  document.getElementById("app-lock-overlay").classList.remove("show");
-  resetIdleTimer();
+  completeUnlockWithRollingLogo("Passcode updated • Opening StrimPay...");
 }
 
 function resetIdleTimer() {
@@ -2449,29 +2511,26 @@ function resetIdleTimer() {
   }, AUTO_LOCK_MS);
 }
 
+// Lock only when the app is genuinely hidden in the background (not on page refresh)
 document.addEventListener("visibilitychange", () => {
   if (!currentUser) return;
   if (document.hidden) {
-    markExitLockPending();
-  } else if (localStorage.getItem(getLockFlagKey(currentUser.id)) === "1") {
-    lockAppNow("You exited StrimPay. Enter your 6-digit App Passcode or Biometric to unlock.");
+    hiddenSinceTimestamp = Date.now();
+    markBackgroundLockPending();
+  } else {
+    const awayDuration = hiddenSinceTimestamp ? Date.now() - hiddenSinceTimestamp : 0;
+    hiddenSinceTimestamp = null;
+    if (localStorage.getItem(getLockFlagKey(currentUser.id)) === "1" && awayDuration >= 800) {
+      lockAppNow("Enter your 6-digit App Passcode or Biometric to continue.");
+    } else {
+      clearLockPending();
+    }
   }
 });
 
-window.addEventListener("pagehide", () => {
-  markExitLockPending();
-});
-
-window.addEventListener("blur", () => {
-  if (currentUser && currentUser.autoLockEnabled && /^\d{6}$/.test(currentUser.appPasscode || "")) {
-    markExitLockPending();
-  }
-});
-
-window.addEventListener("focus", () => {
-  if (currentUser && localStorage.getItem(getLockFlagKey(currentUser.id)) === "1") {
-    lockAppNow("You exited StrimPay. Enter your 6-digit App Passcode or Biometric to unlock.");
-  }
+// Clear any stale lock flag when the user intentionally refreshes or unloads the page
+window.addEventListener("beforeunload", () => {
+  clearLockPending();
 });
 
 ["pointerdown", "keydown", "touchstart", "scroll"].forEach(evt => {
@@ -3495,8 +3554,9 @@ async function loadSessionAndProfile(authUser, signupDraft = null, navigateHome 
     showScreen("home-screen", document.querySelector("#bottom-nav .nav-item"));
   }
 
+  // Only show lock overlay if genuinely flagged from backgrounding—never on page refresh
   if (localStorage.getItem(getLockFlagKey(currentUser.id)) === "1") {
-    lockAppNow("Enter your 6-digit App Passcode or Biometric before using StrimPay.");
+    lockAppNow("Enter your 6-digit App Passcode or Biometric to continue.");
   }
 
   return true;
@@ -3571,7 +3631,9 @@ async function doLogin() {
 
 async function handleLogout(){
   if (idleTimer) clearTimeout(idleTimer);
-  if (currentUser) clearExitLockPending();
+  clearLockPending();
+  isUnlockingWithRoll = false;
+  document.getElementById("strimpay-lock-logo")?.classList.remove("rolling");
   document.getElementById("app-lock-overlay").classList.remove("show");
   await sb.auth.signOut();
   currentUser = null;
