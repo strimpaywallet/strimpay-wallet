@@ -71,6 +71,55 @@ body {
   overflow-x: hidden;
 }
 
+/* Auth Gate Screen */
+.auth-screen {
+  display: none;
+  padding: 28px 18px 40px;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-screen.active {
+  display: flex;
+}
+
+.auth-card {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 20px;
+  box-shadow: var(--shadow);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--card-2);
+  padding: 5px;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--card);
+  color: var(--cyan);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
 /* Top Bar */
 .topbar {
   display: flex;
@@ -699,7 +748,60 @@ body {
 </head>
 <body>
 
-<div class="app-shell" id="main-app">
+<!-- LOGIN / CREATE ACCOUNT SCREEN -->
+<section class="auth-screen active" id="auth-screen">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:18px;">
+      <div class="avatar-circle" style="margin:0 auto 10px;width:48px;height:48px;font-size:16px;">SP</div>
+      <h1 style="font-size:20px;font-weight:900;">StrimPay</h1>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:3px;">Gas &amp; VTU Wallet</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+      <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create Account</button>
+    </div>
+
+    <!-- SIGN IN FORM -->
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="login-email" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" required placeholder="Enter password">
+      </div>
+      <button type="submit" class="full-action-btn">SIGN IN TO WALLET</button>
+      <p id="login-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+    </form>
+
+    <!-- CREATE ACCOUNT FORM -->
+    <form id="signup-form" style="display:none;" onsubmit="handleSignup(event)">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="signup-name" required placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="signup-email" required placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Password (min 6 chars)</label>
+        <input type="password" id="signup-password" minlength="6" required placeholder="Create a password">
+      </div>
+      <div class="form-group">
+        <label>4-Digit Transaction PIN</label>
+        <input type="password" id="signup-pin" class="pin-entry" maxlength="4" pattern="\d{4}" inputmode="numeric" required placeholder="••••">
+      </div>
+      <button type="submit" class="full-action-btn">CREATE NEW ACCOUNT</button>
+      <p id="signup-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<!-- MAIN WALLET APP -->
+<div class="app-shell" id="main-app" style="display:none;">
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="greeting-wrap">
@@ -1307,7 +1409,8 @@ body {
 <script>
 const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
 const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const HAS_REAL_SUPABASE = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+const sb = HAS_REAL_SUPABASE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
 let currentUser = null;
 let currentProfile = null;
@@ -1399,6 +1502,10 @@ function setQuickAmount(inputId, val, cb) {
 function setUserBalance(bal) {
   walletBalance = Number(bal || 0);
   renderBalance();
+  if (currentProfile) {
+    currentProfile.balance = walletBalance;
+    localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+  }
 }
 
 function renderBalance() {
@@ -1428,6 +1535,132 @@ function setDynamicGreeting(name) {
   document.getElementById("lock-avatar").innerText = initials;
 }
 
+/* AUTHENTICATION & SESSION MANAGEMENT */
+function switchAuthTab(mode) {
+  const isLogin = mode === "login";
+  document.getElementById("tab-login").classList.toggle("active", isLogin);
+  document.getElementById("tab-signup").classList.toggle("active", !isLogin);
+  document.getElementById("login-form").style.display = isLogin ? "block" : "none";
+  document.getElementById("signup-form").style.display = isLogin ? "none" : "block";
+  setStatus("login-status", "");
+  setStatus("signup-status", "");
+}
+
+function showAuthenticatedApp(user, profileData) {
+  currentUser = user;
+  currentProfile = profileData || {
+    id: user.id,
+    full_name: user.email?.split("@")[0] || "StrimPay User",
+    balance: 0,
+    transaction_pin: "1234"
+  };
+  localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+  document.getElementById("auth-screen").classList.remove("active");
+  document.getElementById("main-app").style.display = "block";
+  setDynamicGreeting(currentProfile.full_name);
+  setUserBalance(currentProfile.balance || 0);
+  if (currentProfile.virtual_account_number) {
+    document.getElementById("virtual-acct-no").innerText = currentProfile.virtual_account_number;
+  }
+  if (currentProfile.full_name) {
+    document.getElementById("virtual-acct-name").innerText = currentProfile.full_name;
+  }
+  const refCode = currentProfile.referral_code || String(user.id || "STRIM").slice(0, 8).toUpperCase();
+  document.getElementById("referral-link-text").innerText = `${window.location.origin}/?ref=${refCode}`;
+  resetInactivityTimer();
+}
+
+function showLoggedOutScreen() {
+  currentUser = null;
+  isAppLocked = false;
+  document.body.style.overflow = "";
+  document.getElementById("lock-overlay").classList.remove("active");
+  document.getElementById("main-app").style.display = "none";
+  document.getElementById("auth-screen").classList.add("active");
+}
+
+async function loadUserProfile(user) {
+  if (!sb) {
+    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+    showAuthenticatedApp(user, saved);
+    return;
+  }
+  const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  showAuthenticatedApp(user, profile);
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  const email = document.getElementById("login-email").value.trim();
+  const password = document.getElementById("login-password").value;
+  setStatus("login-status", "Signing in...", "var(--cyan)");
+
+  if (!sb) {
+    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+    const userObj = { id: saved?.id || "local-" + Date.now(), email };
+    showAuthenticatedApp(userObj, saved || { id: userObj.id, full_name: email.split("@")[0], balance: 2500, transaction_pin: "1234" });
+    return;
+  }
+
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    return setStatus("login-status", error.message || "Sign in failed.", "var(--red)");
+  }
+  if (data?.user) {
+    await loadUserProfile(data.user);
+  }
+}
+
+async function handleSignup(event) {
+  event.preventDefault();
+  const fullName = document.getElementById("signup-name").value.trim();
+  const email = document.getElementById("signup-email").value.trim();
+  const password = document.getElementById("signup-password").value;
+  const pin = document.getElementById("signup-pin").value;
+
+  if (!/^\d{4}$/.test(pin)) {
+    return setStatus("signup-status", "Transaction PIN must be 4 digits.", "var(--red)");
+  }
+
+  setStatus("signup-status", "Creating account...", "var(--cyan)");
+
+  if (!sb) {
+    const newProfile = {
+      id: "local-" + Date.now(),
+      full_name: fullName,
+      email,
+      balance: 0,
+      transaction_pin: pin
+    };
+    showAuthenticatedApp({ id: newProfile.id, email }, newProfile);
+    return;
+  }
+
+  const { data, error } = await sb.auth.signUp({
+    email,
+    password,
+    options: { data: { full_name: fullName, transaction_pin: pin } }
+  });
+
+  if (error) {
+    return setStatus("signup-status", error.message || "Could not create account.", "var(--red)");
+  }
+
+  if (data?.user && data?.session) {
+    await sb.from("profiles").upsert({
+      id: data.user.id,
+      full_name: fullName,
+      email,
+      transaction_pin: pin,
+      balance: 0
+    });
+    await loadUserProfile(data.user);
+  } else {
+    setStatus("signup-status", "Account created! Check your email to confirm, then sign in.", "var(--green)");
+  }
+}
+
+/* SCREEN NAVIGATION */
 function showScreen(screenId, navBtn) {
   if (isAppLocked) return;
   document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
@@ -1475,6 +1708,49 @@ function selectGasCoin(val) {
   updateGasEstimate();
 }
 
+/* WALLET DEBIT / CREDIT HELPER */
+async function recordLocalTx(title, subtitle, amount, type = "debit") {
+  const txList = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
+  txList.unshift({
+    id: Date.now(),
+    title,
+    subtitle,
+    amount,
+    type,
+    created_at: new Date().toISOString()
+  });
+  localStorage.setItem("strimpay_local_tx", JSON.stringify(txList.slice(0, 50)));
+}
+
+async function performWalletDebit(pin, amountNgn, title, subtitle) {
+  const expectedPin = currentProfile?.transaction_pin || "1234";
+  if (pin !== expectedPin) {
+    return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
+  }
+  if (walletBalance < amountNgn) {
+    return { ok: false, error: "Insufficient wallet balance." };
+  }
+
+  if (!sb) {
+    const nextBal = walletBalance - amountNgn;
+    setUserBalance(nextBal);
+    await recordLocalTx(title, subtitle, amountNgn, "debit");
+    return { ok: true, balance: nextBal };
+  }
+
+  const { data, error } = await sb.rpc("process_wallet_debit", {
+    p_pin: pin,
+    p_amount_ngn: amountNgn,
+    p_title: title,
+    p_subtitle: subtitle
+  });
+
+  if (error || !data?.ok) {
+    return { ok: false, error: error?.message || data?.error || "Transaction failed." };
+  }
+  return { ok: true, balance: data.balance };
+}
+
 /* GAS ORDER */
 function updateGasEstimate() {
   const amt = Number(document.getElementById("gas-amount")?.value || 0);
@@ -1494,16 +1770,16 @@ async function submitGasOrder() {
 
   const totalDebit = amt + 50;
   setStatus("gas-status", "Dispatching gas transaction...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: totalDebit,
-    p_title: "Gas Fee (" + coin.split("|")[0] + ")",
-    p_subtitle: "₦" + amt + " to " + address.slice(0, 8) + "..." + address.slice(-5)
-  });
+  const res = await performWalletDebit(
+    pin,
+    totalDebit,
+    "Gas Fee (" + coin.split("|")[0] + ")",
+    "₦" + amt + " to " + address.slice(0, 8) + "..." + address.slice(-5)
+  );
 
-  if (error || !data?.ok) return setStatus("gas-status", error?.message || data?.error || "Gas order failed.", "var(--red)");
+  if (!res.ok) return setStatus("gas-status", res.error, "var(--red)");
   document.getElementById("gas-pin").value = "";
-  setUserBalance(data.balance);
+  setUserBalance(res.balance);
   setStatus("gas-status", "Gas sent successfully!", "var(--green)");
 }
 
@@ -1519,16 +1795,11 @@ async function submitAirtimeOrder() {
   if (!/^\d{4}$/.test(pin)) return setStatus("airtime-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("airtime-status", "Sending airtime...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: amt,
-    p_title: network + " Airtime",
-    p_subtitle: phone
-  });
+  const res = await performWalletDebit(pin, amt, network + " Airtime", phone);
 
-  if (error || !data?.ok) return setStatus("airtime-status", error?.message || data?.error || "Airtime failed.", "var(--red)");
+  if (!res.ok) return setStatus("airtime-status", res.error, "var(--red)");
   document.getElementById("airtime-pin").value = "";
-  setUserBalance(data.balance);
+  setUserBalance(res.balance);
   setStatus("airtime-status", network + " ₦" + amt + " sent to " + phone + "!", "var(--green)");
 }
 
@@ -1552,16 +1823,11 @@ async function submitDataOrder() {
   if (!/^\d{4}$/.test(pin)) return setStatus("data-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("data-status", "Activating data bundle...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: amt,
-    p_title: net + " Data",
-    p_subtitle: planLabel + " • " + phone
-  });
+  const res = await performWalletDebit(pin, amt, net + " Data", planLabel + " • " + phone);
 
-  if (error || !data?.ok) return setStatus("data-status", error?.message || data?.error || "Data purchase failed.", "var(--red)");
+  if (!res.ok) return setStatus("data-status", res.error, "var(--red)");
   document.getElementById("data-pin").value = "";
-  setUserBalance(data.balance);
+  setUserBalance(res.balance);
   setStatus("data-status", "Data bundle activated for " + phone + "!", "var(--green)");
 }
 
@@ -1582,16 +1848,11 @@ async function submitEpinOrder() {
   if (!/^\d{4}$/.test(pin)) return setStatus("epin-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("epin-status", "Generating ePINs...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: total,
-    p_title: net + " Recharge ePIN (x" + qty + ")",
-    p_subtitle: "₦" + denom + " denomination"
-  });
+  const res = await performWalletDebit(pin, total, net + " Recharge ePIN (x" + qty + ")", "₦" + denom + " denomination");
 
-  if (error || !data?.ok) return setStatus("epin-status", error?.message || data?.error || "Failed to generate ePIN.", "var(--red)");
+  if (!res.ok) return setStatus("epin-status", res.error, "var(--red)");
   document.getElementById("epin-pin").value = "";
-  setUserBalance(data.balance);
+  setUserBalance(res.balance);
   setStatus("epin-status", qty + " ePIN(s) generated!", "var(--green)");
 
   const pins = Array.from({ length: qty }, () => {
@@ -1631,7 +1892,7 @@ async function submitAirtime2Cash() {
   if (!amt || amt < 500) return setStatus("a2c-status", "Minimum conversion is ₦500.", "var(--red)");
 
   setStatus("a2c-status", "Submitting request...", "var(--cyan)");
-  if (currentUser) {
+  if (sb && currentUser) {
     await sb.from("transactions").insert({
       user_id: currentUser.id,
       title: "Airtime 2 Cash (" + net + ")",
@@ -1640,6 +1901,8 @@ async function submitAirtime2Cash() {
       type: "credit",
       status: "pending"
     });
+  } else {
+    await recordLocalTx("Airtime 2 Cash (" + net + ")", "From " + phone + " • Pending", amt * rate, "credit");
   }
   setStatus("a2c-status", "Request logged! Send airtime to our receiver line and your wallet will be credited automatically.", "var(--green)");
 }
@@ -1664,16 +1927,11 @@ async function submitCableTvOrder() {
   if (!/^\d{4}$/.test(pin)) return setStatus("cable-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("cable-status", "Processing Cable TV subscription...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: amt,
-    p_title: "Cable TV (" + provider + ")",
-    p_subtitle: planLabel + " • IUC: " + iuc
-  });
+  const res = await performWalletDebit(pin, amt, "Cable TV (" + provider + ")", planLabel + " • IUC: " + iuc);
 
-  if (error || !data?.ok) return setStatus("cable-status", error?.message || data?.error || "Subscription failed.", "var(--red)");
+  if (!res.ok) return setStatus("cable-status", res.error, "var(--red)");
   document.getElementById("cable-pin").value = "";
-  setUserBalance(data.balance);
+  setUserBalance(res.balance);
   setStatus("cable-status", provider + " renewed for IUC " + iuc + "!", "var(--green)");
 }
 
@@ -1690,16 +1948,11 @@ async function submitElectricityOrder() {
   if (!/^\d{4}$/.test(pin)) return setStatus("elec-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("elec-status", "Generating electricity token...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: amt,
-    p_title: disco + " (" + mType + ")",
-    p_subtitle: "Meter: " + meter
-  });
+  const res = await performWalletDebit(pin, amt, disco + " (" + mType + ")", "Meter: " + meter);
 
-  if (error || !data?.ok) return setStatus("elec-status", error?.message || data?.error || "Payment failed.", "var(--red)");
+  if (!res.ok) return setStatus("elec-status", res.error, "var(--red)");
   document.getElementById("elec-pin").value = "";
-  setUserBalance(data.balance);
+  setUserBalance(res.balance);
   setStatus("elec-status", "Electricity token generated for meter " + meter + "!", "var(--green)");
 }
 
@@ -1724,16 +1977,11 @@ async function submitJambOrder() {
   if (!/^\d{4}$/.test(pin)) return setStatus("jamb-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("jamb-status", "Generating JAMB e-PIN...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: amt,
-    p_title: "JAMB — " + serviceLabel,
-    p_subtitle: "Profile: " + code + " • " + phone
-  });
+  const res = await performWalletDebit(pin, amt, "JAMB — " + serviceLabel, "Profile: " + code + " • " + phone);
 
-  if (error || !data?.ok) return setStatus("jamb-status", error?.message || data?.error || "Purchase failed.", "var(--red)");
+  if (!res.ok) return setStatus("jamb-status", res.error, "var(--red)");
   document.getElementById("jamb-pin").value = "";
-  setUserBalance(data.balance);
+  setUserBalance(res.balance);
   setStatus("jamb-status", serviceLabel + " generated for profile " + code + "!", "var(--green)");
 }
 
@@ -1743,6 +1991,13 @@ async function submitWalletDeposit() {
   if (!amt || amt < 100) return setStatus("fund-status", "Minimum deposit is ₦100.", "var(--red)");
 
   setStatus("fund-status", "Recording deposit...", "var(--cyan)");
+  if (!sb) {
+    const nextBal = walletBalance + amt;
+    setUserBalance(nextBal);
+    await recordLocalTx("Wallet Funding", "Bank Transfer Deposit", amt, "credit");
+    return setStatus("fund-status", "Wallet credited with " + formatNaira(amt) + "!", "var(--green)");
+  }
+
   const { data, error } = await sb.rpc("credit_user_wallet", {
     p_amount_ngn: amt,
     p_title: "Wallet Funding",
@@ -1759,9 +2014,14 @@ async function updateTransactionPin() {
   const newPin = document.getElementById("new-tx-pin").value;
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be 4 digits.", "var(--red)");
 
-  const { error } = await sb.from("profiles").update({ transaction_pin: newPin }).eq("id", currentUser.id);
-  if (error) return setStatus("pin-status", error.message, "var(--red)");
   if (currentProfile) currentProfile.transaction_pin = newPin;
+  localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+
+  if (sb && currentUser) {
+    const { error } = await sb.from("profiles").update({ transaction_pin: newPin }).eq("id", currentUser.id);
+    if (error) return setStatus("pin-status", error.message, "var(--red)");
+  }
+
   document.getElementById("new-tx-pin").value = "";
   setStatus("pin-status", "Transaction PIN updated.", "var(--green)");
 }
@@ -1770,18 +2030,31 @@ async function saveBeneficiary() {
   const label = document.getElementById("ben-label").value.trim();
   const val = document.getElementById("ben-value").value.trim();
   if (!label || !val) return;
-  await sb.from("beneficiaries").insert({ user_id: currentUser.id, label, value: val });
+
+  if (sb && currentUser) {
+    await sb.from("beneficiaries").insert({ user_id: currentUser.id, label, value: val });
+  } else {
+    const list = JSON.parse(localStorage.getItem("strimpay_local_bens") || "[]");
+    list.unshift({ label, value: val });
+    localStorage.setItem("strimpay_local_bens", JSON.stringify(list));
+  }
+
   document.getElementById("ben-label").value = "";
   document.getElementById("ben-value").value = "";
   loadBeneficiaries();
 }
 
 async function loadBeneficiaries() {
-  if (!currentUser) return;
-  const { data } = await sb.from("beneficiaries").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
   const box = document.getElementById("beneficiaries-list");
   if (!box) return;
-  box.innerHTML = (data || []).map(b => `
+  let rows = [];
+  if (sb && currentUser) {
+    const { data } = await sb.from("beneficiaries").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
+    rows = data || [];
+  } else {
+    rows = JSON.parse(localStorage.getItem("strimpay_local_bens") || "[]");
+  }
+  box.innerHTML = rows.map(b => `
     <div class="list-item">
       <div><div class="list-title">${escapeHtml(b.label)}</div><div class="list-sub">${escapeHtml(b.value)}</div></div>
     </div>
@@ -1789,11 +2062,16 @@ async function loadBeneficiaries() {
 }
 
 async function loadTransactions() {
-  if (!currentUser) return;
-  const { data } = await sb.from("transactions").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(40);
   const box = document.getElementById("history-list");
   if (!box) return;
-  box.innerHTML = (data || []).map(tx => {
+  let rows = [];
+  if (sb && currentUser) {
+    const { data } = await sb.from("transactions").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(40);
+    rows = data || [];
+  } else {
+    rows = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
+  }
+  box.innerHTML = rows.map(tx => {
     const isCredit = tx.type === "credit";
     return `
       <div class="list-item">
@@ -1810,11 +2088,16 @@ async function loadTransactions() {
 }
 
 async function loadSupportMessages() {
-  if (!currentUser) return;
-  const { data } = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true });
   const box = document.getElementById("support-chat-box");
   if (!box) return;
-  box.innerHTML = (data || []).map(m => `
+  let msgs = [];
+  if (sb && currentUser) {
+    const { data } = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true });
+    msgs = data || [];
+  } else {
+    msgs = JSON.parse(localStorage.getItem("strimpay_local_chat") || "[]");
+  }
+  box.innerHTML = msgs.map(m => `
     <div class="chat-msg ${m.sender === "admin" ? "chat-admin" : "chat-user"}">${escapeHtml(m.message)}</div>
   `).join("") || `<div class="chat-msg chat-admin">Hi! How can StrimPay support help you today?</div>`;
   box.scrollTop = box.scrollHeight;
@@ -1823,9 +2106,15 @@ async function loadSupportMessages() {
 async function sendSupportMessage() {
   const input = document.getElementById("support-input");
   const text = input.value.trim();
-  if (!text || !currentUser) return;
+  if (!text) return;
   input.value = "";
-  await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: text });
+  if (sb && currentUser) {
+    await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: text });
+  } else {
+    const msgs = JSON.parse(localStorage.getItem("strimpay_local_chat") || "[]");
+    msgs.push({ sender: "user", message: text });
+    localStorage.setItem("strimpay_local_chat", JSON.stringify(msgs));
+  }
   loadSupportMessages();
 }
 
@@ -1845,7 +2134,7 @@ function lockApp() {
 }
 
 function resetInactivityTimer() {
-  if (isAppLocked) return;
+  if (isAppLocked || !currentUser) return;
   clearTimeout(inactivityTimer);
   inactivityTimer = setTimeout(lockApp, 5 * 60 * 1000);
 }
@@ -1866,8 +2155,10 @@ function unlockApp() {
 }
 
 async function logoutUser() {
-  await sb.auth.signOut();
-  window.location.href = "index.html";
+  if (sb) {
+    await sb.auth.signOut();
+  }
+  showLoggedOutScreen();
 }
 
 /* INIT */
@@ -1890,28 +2181,30 @@ async function initApp() {
   ["click", "keydown", "touchstart", "scroll"].forEach(evt => {
     window.addEventListener(evt, resetInactivityTimer, { passive: true });
   });
-  resetInactivityTimer();
 
-  const { data: { session } } = await sb.auth.getSession();
-  if (!session) {
-    window.location.href = "index.html";
+  if (!sb) {
+    const savedProfile = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+    if (savedProfile?.email || savedProfile?.full_name) {
+      showAuthenticatedApp({ id: savedProfile.id || "local-user", email: savedProfile.email || "" }, savedProfile);
+    } else {
+      showLoggedOutScreen();
+    }
     return;
   }
 
-  currentUser = session.user;
-  const { data: profile } = await sb.from("profiles").select("*").eq("id", currentUser.id).single();
-  if (profile) {
-    currentProfile = profile;
-    setDynamicGreeting(profile.full_name || currentUser.email.split("@")[0]);
-    setUserBalance(profile.balance || 0);
-    if (profile.virtual_account_number) {
-      document.getElementById("virtual-acct-no").innerText = profile.virtual_account_number;
+  sb.auth.onAuthStateChange((_event, session) => {
+    if (session?.user) {
+      setTimeout(() => loadUserProfile(session.user), 0);
+    } else {
+      showLoggedOutScreen();
     }
-    if (profile.full_name) {
-      document.getElementById("virtual-acct-name").innerText = profile.full_name;
-    }
-    const refCode = profile.referral_code || currentUser.id.slice(0, 8).toUpperCase();
-    document.getElementById("referral-link-text").innerText = `${window.location.origin}/index.html?ref=${refCode}`;
+  });
+
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.user) {
+    await loadUserProfile(session.user);
+  } else {
+    showLoggedOutScreen();
   }
 }
 
