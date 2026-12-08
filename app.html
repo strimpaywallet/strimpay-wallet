@@ -34,14 +34,14 @@
             --bg-gradient-top: #e0f2fe;
             --bg-card: #ffffff;
             --bg-input: #f8fafc;
-            --bg-nav: rgba(255, 255, 255, 0.95);
+            --bg-nav: rgba(255, 255, 255, 0.96);
             --border-subtle: #cbd5e1;
             --cyan: #0284c7;
             --cyan-deep: #0369a1;
             --cyan-glow: rgba(2, 132, 199, 0.18);
             --text-main: #0f172a;
             --text-label: #334155;
-            --muted: #64748b;
+            --muted: #475569;
             --red: #dc2626;
             --green: #16a34a;
             --opay-green: #00b87c;
@@ -115,7 +115,7 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* LOCK SCREEN (REFERENCE LAYOUT + STRIMPAY THEME) */
+        /* LOCK SCREEN */
         .lock-overlay {
             position: fixed;
             inset: 0;
@@ -137,45 +137,14 @@
             background: var(--bg-card);
             border: 1px solid rgba(56, 189, 248, 0.35);
             border-radius: 24px;
-            padding: 20px 20px 22px;
+            padding: 24px 20px 24px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
             text-align: center;
         }
-        .lock-top-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            margin-bottom: 10px;
-        }
-        .lock-top-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            color: var(--cyan);
-            border-radius: 999px;
-            padding: 4px 10px;
-            font-size: 11.5px;
-            font-weight: 700;
-        }
-        .lock-switch-link {
-            background: none;
-            border: none;
-            color: var(--muted);
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            padding: 4px 6px;
-        }
-        .lock-switch-link:hover {
-            color: var(--cyan);
-        }
         .strimpay-lock-brand {
-            width: 66px;
-            height: 66px;
-            margin: 0 auto 8px;
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 10px;
             border-radius: 20px;
             background: linear-gradient(145deg, #0f2942 0%, #071322 100%);
             border: 1.5px solid rgba(56, 189, 248, 0.55);
@@ -195,7 +164,7 @@
             animation: logoRoll 1.55s cubic-bezier(0.35, 0.15, 0.25, 1) infinite;
         }
         .lock-welcome-title {
-            margin: 2px 0 3px;
+            margin: 4px 0 4px;
             font-size: 21px;
             font-weight: 800;
             color: var(--text-main);
@@ -205,7 +174,7 @@
             grid-template-columns: repeat(6, 1fr);
             gap: 7px;
             max-width: 300px;
-            margin: 12px auto 8px;
+            margin: 14px auto 10px;
         }
         .lock-pin-slot {
             height: 44px;
@@ -230,7 +199,7 @@
             grid-template-columns: repeat(3, 64px);
             justify-content: center;
             gap: 11px 22px;
-            margin: 10px auto 12px;
+            margin: 12px auto 12px;
         }
         .lock-key-btn {
             width: 64px;
@@ -265,7 +234,7 @@
             align-items: center;
             justify-content: center;
             gap: 12px;
-            margin-top: 4px;
+            margin-top: 6px;
         }
         .lock-submit-circle {
             width: 50px;
@@ -533,71 +502,74 @@
             text-decoration: underline;
         }
 
+        /* ENLARGED WALLET BALANCE LAYER */
         .balance-card {
             position: relative;
             background: linear-gradient(145deg, #0f2338 0%, #091320 65%, #070d16 100%);
-            border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 20px;
-            padding: 22px;
-            box-shadow: 0 16px 36px rgba(2, 132, 199, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.38);
+            border-radius: 22px;
+            padding: 26px 24px;
+            box-shadow: 0 18px 40px rgba(2, 132, 199, 0.22);
             overflow: hidden;
         }
         .balance-dot {
             position: absolute;
-            top: 18px;
-            right: 18px;
-            width: 9px;
-            height: 9px;
+            top: 20px;
+            right: 20px;
+            width: 10px;
+            height: 10px;
             border-radius: 50%;
             background: #4ade80;
             box-shadow: 0 0 10px #4ade80;
         }
         .balance-label {
-            font-size: 11px;
-            font-weight: 700;
-            letter-spacing: 1px;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1.1px;
             color: #38bdf8;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
         .balance-row {
             display: flex;
             align-items: baseline;
-            gap: 8px;
+            gap: 9px;
+            margin-bottom: 4px;
         }
         .balance-value {
-            font-size: 34px;
+            font-size: 38px;
             font-weight: 900;
-            letter-spacing: -0.5px;
+            letter-spacing: -0.6px;
             color: #ffffff;
+            line-height: 1.1;
         }
         .balance-token {
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 14px;
+            font-weight: 800;
             color: #94a3b8;
         }
         .start-mining-btn {
             width: 100%;
-            padding: 12px;
-            border-radius: 11px;
+            padding: 13px;
+            border-radius: 12px;
             border: 1px solid rgba(56, 189, 248, 0.45);
-            background: rgba(56, 189, 248, 0.14);
+            background: rgba(56, 189, 248, 0.15);
             color: #38bdf8;
             font-weight: 800;
-            font-size: 13px;
+            font-size: 13.5px;
             letter-spacing: 0.4px;
             cursor: pointer;
         }
 
         .fund-opay-btn {
             width: 100%;
-            margin-top: 10px;
-            padding: 11px 14px;
-            border-radius: 11px;
+            margin-top: 11px;
+            padding: 12px 14px;
+            border-radius: 12px;
             border: 1px solid rgba(29, 207, 159, 0.5);
             background: rgba(29, 207, 159, 0.14);
             color: #ffffff;
             font-weight: 800;
-            font-size: 12.5px;
+            font-size: 13px;
             letter-spacing: 0.4px;
             cursor: pointer;
             display: flex;
@@ -625,6 +597,7 @@
             line-height: 1.2;
         }
 
+        /* VTU & SERVICES TILES — HIGH VISIBILITY & REAL READABILITY */
         .interactive-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -637,37 +610,64 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            padding: 16px 14px;
+            padding: 15px 13px;
             color: var(--text-main);
             text-align: left;
             cursor: pointer;
             box-shadow: var(--card-shadow);
             transition: border-color 0.2s, transform 0.15s;
+            min-width: 0;
         }
         .action-tile:hover {
-            border-color: rgba(56, 189, 248, 0.55);
+            border-color: rgba(56, 189, 248, 0.6);
             transform: translateY(-2px);
         }
         .action-tile-icon {
             width: 42px;
             height: 42px;
             border-radius: 12px;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.28);
+            background: rgba(56, 189, 248, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.34);
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--cyan);
             flex-shrink: 0;
         }
+        .action-tile-body {
+            min-width: 0;
+            flex: 1;
+        }
         .action-tile-title {
-            font-size: 13.5px;
+            font-size: 14px;
             font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .action-tile-sub {
-            font-size: 11px;
+            font-size: 11.5px;
+            font-weight: 600;
             color: var(--muted);
-            margin-top: 2px;
+            margin-top: 3px;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .services-section-label {
+            font-size: 11.5px;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: var(--cyan);
+            text-transform: uppercase;
+            margin: 16px 0 10px;
+        }
+        .services-section-label:first-of-type {
+            margin-top: 4px;
         }
 
         .va-card {
@@ -1238,6 +1238,7 @@
             box-shadow: 0 4px 14px var(--cyan-glow);
         }
 
+        /* 5-ITEM BOTTOM NAVIGATION (HOME, WALLET, SERVICES, HISTORY, PROFILE) */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -1245,11 +1246,11 @@
             transform: translateX(-50%);
             width: 100%;
             max-width: 480px;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(5, 1fr);
             background: var(--bg-nav);
             backdrop-filter: blur(12px);
             border-top: 1px solid var(--border-subtle);
-            padding: 9px 6px 12px;
+            padding: 9px 4px 12px;
             z-index: 100;
         }
         .nav-item {
@@ -1260,15 +1261,15 @@
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 700;
             cursor: pointer;
             padding: 4px 0;
             transition: color 0.2s, transform 0.15s;
         }
         .nav-item .nav-svg {
-            width: 22px;
-            height: 22px;
+            width: 21px;
+            height: 21px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1293,11 +1294,6 @@
 <!-- APP LOCK SCREEN (6-DIGIT PASSCODE + BIOMETRIC + ROLLING STRIMPAY LOGO) -->
 <div id="app-lock-overlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
   <div class="lock-card">
-    <div class="lock-top-bar">
-      <button type="button" class="lock-switch-link" onclick="handleLogout()">Switch Account</button>
-      <span class="lock-top-pill" id="lock-masked-phone">***1029</span>
-    </div>
-
     <div id="strimpay-lock-logo" class="strimpay-lock-brand" aria-hidden="true">
       <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="4" y="4" width="40" height="40" rx="12" fill="#0b1d30" stroke="#38bdf8" stroke-width="2"/>
@@ -1519,7 +1515,7 @@
       <div class="balance-dot"></div>
       <div class="balance-label">WALLET BALANCE</div>
       <div class="balance-row"><div class="balance-value" id="naira-balance">0.00</div><div class="balance-token">NGN</div></div>
-      <button class="start-mining-btn" style="margin-top:16px;" onclick="openDepositScreen('bank')">+ ADD FUND</button>
+      <button class="start-mining-btn" style="margin-top:18px;" onclick="openDepositScreen('bank')">+ ADD FUND</button>
       <button type="button" class="fund-opay-btn" onclick="openDepositScreen('opay')">
         <span class="opay-logo-badge">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
@@ -1529,48 +1525,158 @@
       </button>
     </div>
 
-    <div class="full-page-header" style="margin-top:14px;">SERVICES</div>
+    <div class="full-page-header" style="margin-top:14px;">QUICK VTU &amp; SERVICES</div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('wallet-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
-        </div>
-        <div><div class="action-tile-title">Wallet</div><div class="action-tile-sub">7 coins available</div></div>
-      </button>
-
       <button class="action-tile" onclick="showScreen('airtime-screen')">
         <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         </div>
-        <div><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo</div></div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Airtime</div>
+          <div class="action-tile-sub">MTN, Airtel, Glo</div>
+        </div>
       </button>
 
       <button class="action-tile" onclick="showScreen('data-screen')">
         <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
         </div>
-        <div><div class="action-tile-title">Data</div><div class="action-tile-sub">SME &amp; Corporate</div></div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Buy Data</div>
+          <div class="action-tile-sub">SME &amp; Corporate</div>
+        </div>
       </button>
 
       <button class="action-tile" onclick="showScreen('recharge-card-screen')">
         <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
         </div>
-        <div><div class="action-tile-title">Print Recharge Card</div><div class="action-tile-sub">Generate e-PINs</div></div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Recharge Card ePIN</div>
+          <div class="action-tile-sub">Print VTU PINs</div>
+        </div>
       </button>
 
       <button class="action-tile" onclick="showScreen('airtime-cash-screen')">
         <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
         </div>
-        <div><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to NGN</div></div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Airtime 2 Cash</div>
+          <div class="action-tile-sub">Convert to NGN</div>
+        </div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('cable-tv-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Cable TV</div>
+          <div class="action-tile-sub">DSTV, GOtv, StarTimes</div>
+        </div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('jamb-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">JAMB Registration</div>
+          <div class="action-tile-sub">PIN &amp; e-Facility</div>
+        </div>
+      </button>
+    </div>
+  </main>
+
+  <!-- ALL SERVICES HUB SCREEN -->
+  <main class="page-view" id="services-screen">
+    <div class="full-page-header">ALL SERVICES</div>
+    <p class="crypto-intro" style="margin-top:-4px;margin-bottom:14px;">Select any VTU utility, exam PIN, or wallet service below.</p>
+
+    <div class="services-section-label">VTU &amp; Bills</div>
+    <div class="interactive-grid">
+      <button class="action-tile" onclick="showScreen('airtime-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Airtime</div>
+          <div class="action-tile-sub">Instant top-up</div>
+        </div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('data-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Buy Data</div>
+          <div class="action-tile-sub">SME &amp; Corporate</div>
+        </div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('recharge-card-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Recharge Card ePIN</div>
+          <div class="action-tile-sub">Generate PINs</div>
+        </div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('airtime-cash-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Airtime 2 Cash</div>
+          <div class="action-tile-sub">Convert to NGN</div>
+        </div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('cable-tv-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Cable TV</div>
+          <div class="action-tile-sub">TV subscriptions</div>
+        </div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('jamb-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">JAMB Registration</div>
+          <div class="action-tile-sub">UTME &amp; DE PINs</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="services-section-label">Wallet &amp; Activity</div>
+    <div class="interactive-grid">
+      <button class="action-tile" onclick="showScreen('wallet-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+        </div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">Crypto Gas Wallet</div>
+          <div class="action-tile-sub">7 coins available</div>
+        </div>
       </button>
 
       <button class="action-tile" onclick="showScreen('history-screen')">
         <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </div>
-        <div><div class="action-tile-title">History</div><div class="action-tile-sub">View receipts</div></div>
+        <div class="action-tile-body">
+          <div class="action-tile-title">History</div>
+          <div class="action-tile-sub">View receipts</div>
+        </div>
       </button>
     </div>
   </main>
@@ -1656,7 +1762,10 @@
 
   <!-- AIRTIME SCREEN -->
   <main class="page-view" id="airtime-screen">
-    <div class="full-page-header">BUY AIRTIME</div>
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
+      <div class="full-page-header" style="padding:0;">BUY AIRTIME</div>
+    </div>
     <div class="task-card">
       <div class="form-group"><label>Network</label><select id="airtime-network"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" id="airtime-phone" placeholder="08012345678"></div>
@@ -1670,7 +1779,10 @@
 
   <!-- DATA SCREEN -->
   <main class="page-view" id="data-screen">
-    <div class="full-page-header">BUY DATA</div>
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
+      <div class="full-page-header" style="padding:0;">BUY DATA</div>
+    </div>
     <div class="task-card">
       <div class="form-group"><label>Network</label><select id="data-network"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" id="data-phone" placeholder="08012345678"></div>
@@ -1692,7 +1804,10 @@
 
   <!-- PRINT RECHARGE CARD SCREEN -->
   <main class="page-view" id="recharge-card-screen">
-    <div class="full-page-header">PRINT RECHARGE CARD</div>
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
+      <div class="full-page-header" style="padding:0;">RECHARGE CARD EPIN</div>
+    </div>
     <div class="task-card">
       <div class="form-group">
         <label>Network</label>
@@ -1729,7 +1844,10 @@
 
   <!-- AIRTIME 2 CASH SCREEN -->
   <main class="page-view" id="airtime-cash-screen">
-    <div class="full-page-header">AIRTIME 2 CASH</div>
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
+      <div class="full-page-header" style="padding:0;">AIRTIME 2 CASH</div>
+    </div>
     <div class="task-card">
       <div class="form-group">
         <label>Network</label>
@@ -1754,6 +1872,75 @@
       <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="a2c-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitAirtimeCashOrder()">CONVERT TO CASH</button>
       <p id="a2c-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+      <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    </div>
+  </main>
+
+  <!-- CABLE TV SCREEN -->
+  <main class="page-view" id="cable-tv-screen">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
+      <div class="full-page-header" style="padding:0;">CABLE TV</div>
+    </div>
+    <div class="task-card">
+      <div class="form-group">
+        <label>Provider</label>
+        <select id="cable-provider" onchange="syncCablePlans()">
+          <option value="DSTV">DSTV</option>
+          <option value="GOtv">GOtv</option>
+          <option value="StarTimes">StarTimes</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Smartcard / IUC Number</label>
+        <input type="text" id="cable-iuc" inputmode="numeric" placeholder="Enter IUC / Smartcard number">
+      </div>
+      <div class="form-group">
+        <label>Bouquet / Plan</label>
+        <select id="cable-plan"></select>
+      </div>
+      <div class="form-group">
+        <label>Transaction PIN (4 digits)</label>
+        <input type="password" id="cable-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <button class="full-action-btn" onclick="submitCableTvOrder()">PAY SUBSCRIPTION</button>
+      <p id="cable-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+      <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
+    </div>
+  </main>
+
+  <!-- JAMB REGISTRATION SCREEN -->
+  <main class="page-view" id="jamb-screen">
+    <div class="subpage-topbar">
+      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
+      <div class="full-page-header" style="padding:0;">JAMB REGISTRATION</div>
+    </div>
+    <div class="task-card">
+      <div class="form-group">
+        <label>Service Type</label>
+        <select id="jamb-type" onchange="calculateJambTotal()">
+          <option value="UTME PIN (With Mock)|7700">UTME e-PIN (With Mock) — ₦7,700</option>
+          <option value="UTME PIN (Without Mock)|6200">UTME e-PIN (Without Mock) — ₦6,200</option>
+          <option value="Direct Entry PIN|5700">Direct Entry e-PIN — ₦5,700</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>JAMB Profile Code</label>
+        <input type="text" id="jamb-profile-code" placeholder="Enter 10-character profile code">
+      </div>
+      <div class="form-group">
+        <label>Candidate Phone Number</label>
+        <input type="tel" id="jamb-phone" placeholder="08012345678">
+      </div>
+      <div class="crypto-estimate" style="margin-bottom:14px;">
+        <div class="crypto-estimate-row"><span>Amount Payable</span><strong class="crypto-estimate-total" id="jamb-total">₦7,700</strong></div>
+      </div>
+      <div class="form-group">
+        <label>Transaction PIN (4 digits)</label>
+        <input type="password" id="jamb-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <button class="full-action-btn" onclick="submitJambOrder()">PURCHASE JAMB PIN</button>
+      <p id="jamb-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
       <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
     </div>
   </main>
@@ -2135,7 +2322,7 @@
     </div>
     <div class="profile-section" style="margin-top:0;">
       <h3>About StrimPay</h3>
-      <p>StrimPay is a modern digital wallet and utility platform built for seamless micro gas fee top-ups, instant NGN virtual account funding, airtime &amp; data purchases, recharge card printing, and airtime-to-cash conversions.</p>
+      <p>StrimPay is a modern digital wallet and utility platform built for seamless micro gas fee top-ups, instant NGN virtual account funding, airtime &amp; data purchases, recharge card printing, cable TV, JAMB PINs, and airtime-to-cash conversions.</p>
       <p>Our goal is to keep everyday digital transactions fast, transparent, and protected with strong security controls.</p>
       <a href="#" class="profile-link" onclick="showAppLegal('terms-screen');return false;">Terms &amp; Conditions</a>
       <a href="#" class="profile-link" onclick="showAppLegal('privacy-screen');return false;">Privacy Policy</a>
@@ -2147,28 +2334,35 @@
 <nav class="bottom-nav" id="bottom-nav" style="display:none;">
   <button class="nav-item active" onclick="showScreen('home-screen',this)">
     <span class="nav-svg">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
     </span>
     Home
   </button>
 
   <button class="nav-item" onclick="showScreen('wallet-screen',this)">
     <span class="nav-svg">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
     </span>
     Wallet
   </button>
 
+  <button class="nav-item" onclick="showScreen('services-screen',this)">
+    <span class="nav-svg">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+    </span>
+    Services
+  </button>
+
   <button class="nav-item" onclick="showScreen('history-screen',this)">
     <span class="nav-svg">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
     </span>
     History
   </button>
 
   <button class="nav-item" onclick="showScreen('profile-screen',this)">
     <span class="nav-svg">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </span>
     Profile
   </button>
@@ -2207,6 +2401,27 @@ let isUnlockingWithRoll = false;
 let hiddenSinceTimestamp = null;
 
 const PROFILE_SUBS = ["prof-personal", "prof-beneficiary", "prof-security", "prof-settings", "prof-referral", "prof-support", "prof-about"];
+const SERVICE_SUBS = ["airtime-screen", "data-screen", "recharge-card-screen", "airtime-cash-screen", "cable-tv-screen", "jamb-screen"];
+
+const CABLE_PLANS = {
+  DSTV: [
+    { label: "DStv Padi — ₦3,600", price: 3600 },
+    { label: "DStv Yanga — ₦5,100", price: 5100 },
+    { label: "DStv Confam — ₦9,300", price: 9300 },
+    { label: "DStv Compact — ₦15,700", price: 15700 }
+  ],
+  GOtv: [
+    { label: "GOtv Smallie — ₦1,575", price: 1575 },
+    { label: "GOtv Jinja — ₦3,300", price: 3300 },
+    { label: "GOtv Jolli — ₦4,850", price: 4850 },
+    { label: "GOtv Max — ₦7,200", price: 7200 }
+  ],
+  StarTimes: [
+    { label: "Nova Weekly — ₦1,200", price: 1200 },
+    { label: "Basic Monthly — ₦3,700", price: 3700 },
+    { label: "Smart Monthly — ₦4,700", price: 4700 }
+  ]
+};
 
 const CRYPTO_ASSETS = {
   usdt: { id: "tether", symbol: "USDT", name: "Tether", badge: "TRC20 / BEP20", color: "#26a17b", logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png", networks: ["TRC20", "BEP20", "TON", "ARBITRUM"], defaultNetwork: "TRC20", providerFeeAsset: 0 },
@@ -2410,14 +2625,6 @@ function toggleAppTheme() {
 // -----------------------------------------------------
 function getLockFlagKey(userId) {
   return "sp_locked_bg_" + userId;
-}
-
-function formatMaskedPhone(phone) {
-  const digits = String(phone || "").replace(/\D/g, "");
-  if (digits.length >= 4) {
-    return "***" + digits.slice(-4);
-  }
-  return "***1029";
 }
 
 function renderLockPinSlots() {
@@ -2652,9 +2859,7 @@ function lockAppNow(reasonText = "Enter your 6 digit passcode") {
   markBackgroundLockPending();
 
   const logoEl = document.getElementById("strimpay-lock-logo");
-  const phoneEl = document.getElementById("lock-masked-phone");
   if (logoEl) logoEl.classList.remove("rolling");
-  if (phoneEl) phoneEl.innerText = formatMaskedPhone(currentUser.phone);
 
   setLockControlsDisabled(false);
   document.getElementById("lock-reason-text").innerText = reasonText;
@@ -2985,7 +3190,7 @@ async function renderTransactionHistory() {
     container.innerHTML = `
       <div class="task-card" style="padding:36px 20px !important;text-align:center;">
         <div style="font-weight:800;font-size:15px;">No Transactions Yet</div>
-        <p class="crypto-small">Every deposit, coin buy, airtime, data, or recharge card transaction will appear here automatically.</p>
+        <p class="crypto-small">Every deposit, coin buy, airtime, data, recharge card, cable TV, or JAMB transaction will appear here automatically.</p>
       </div>`;
     return;
   }
@@ -3076,7 +3281,7 @@ async function deleteBeneficiary(id) {
 }
 
 // -----------------------------------------------------
-// DEPOSIT & VTU SERVICES
+// DEPOSIT & VTU / BILL SERVICES
 // -----------------------------------------------------
 async function simulateVirtualDeposit() {
   const amt = Number(document.getElementById("deposit-sim-amount").value);
@@ -3183,7 +3388,7 @@ async function submitRechargeCardOrder() {
   const { data, error } = await sb.rpc("process_wallet_debit", {
     p_pin: pin,
     p_amount_ngn: total,
-    p_title: "Print Recharge Card (" + net + " ₦" + denom + " x" + qty + ")",
+    p_title: "Recharge Card ePIN (" + net + " ₦" + denom + " x" + qty + ")",
     p_subtitle: biz + " • e-PIN: " + samplePin
   });
 
@@ -3231,6 +3436,77 @@ async function submitAirtimeCashOrder() {
   document.getElementById("a2c-pin").value = "";
   setUserBalance(data.balance);
   setStatus("a2c-status", formatNaira(payout) + " credited to your NGN wallet!", "var(--green)");
+}
+
+function syncCablePlans() {
+  const provider = document.getElementById("cable-provider")?.value || "DSTV";
+  const select = document.getElementById("cable-plan");
+  if (!select) return;
+  const plans = CABLE_PLANS[provider] || CABLE_PLANS.DSTV;
+  select.innerHTML = plans.map(p => `<option value="${escapeHtml(p.label)}|${p.price}">${escapeHtml(p.label)}</option>`).join("");
+}
+
+async function submitCableTvOrder() {
+  const provider = document.getElementById("cable-provider").value;
+  const iuc = document.getElementById("cable-iuc").value.trim();
+  const [planLabel, priceStr] = document.getElementById("cable-plan").value.split("|");
+  const amt = Number(priceStr);
+  const pin = document.getElementById("cable-pin").value;
+
+  if (!iuc || iuc.length < 6) return setStatus("cable-status", "Enter a valid Smartcard / IUC number.", "var(--red)");
+  if (!/^\d{4}$/.test(pin)) return setStatus("cable-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
+
+  setStatus("cable-status", "Processing Cable TV subscription...", "var(--cyan)");
+  const { data, error } = await sb.rpc("process_wallet_debit", {
+    p_pin: pin,
+    p_amount_ngn: amt,
+    p_title: "Cable TV (" + provider + ")",
+    p_subtitle: planLabel + " • IUC: " + iuc
+  });
+
+  if (error || !data?.ok) {
+    return setStatus("cable-status", error?.message || data?.error || "Subscription failed.", "var(--red)");
+  }
+
+  document.getElementById("cable-pin").value = "";
+  setUserBalance(data.balance);
+  setStatus("cable-status", provider + " subscription renewed for IUC " + iuc + "!", "var(--green)");
+}
+
+function calculateJambTotal() {
+  const val = document.getElementById("jamb-type")?.value || "UTME PIN (With Mock)|7700";
+  const price = Number(val.split("|")[1]) || 7700;
+  const el = document.getElementById("jamb-total");
+  if (el) el.innerText = formatNaira(price);
+  return price;
+}
+
+async function submitJambOrder() {
+  const [serviceLabel, priceStr] = document.getElementById("jamb-type").value.split("|");
+  const amt = Number(priceStr);
+  const code = document.getElementById("jamb-profile-code").value.trim();
+  const phone = document.getElementById("jamb-phone").value.trim();
+  const pin = document.getElementById("jamb-pin").value;
+
+  if (!code || code.length < 8) return setStatus("jamb-status", "Enter a valid JAMB Profile Code.", "var(--red)");
+  if (!phone || phone.length < 10) return setStatus("jamb-status", "Enter a valid phone number.", "var(--red)");
+  if (!/^\d{4}$/.test(pin)) return setStatus("jamb-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
+
+  setStatus("jamb-status", "Generating JAMB e-PIN...", "var(--cyan)");
+  const { data, error } = await sb.rpc("process_wallet_debit", {
+    p_pin: pin,
+    p_amount_ngn: amt,
+    p_title: "JAMB — " + serviceLabel,
+    p_subtitle: "Profile: " + code + " • " + phone
+  });
+
+  if (error || !data?.ok) {
+    return setStatus("jamb-status", error?.message || data?.error || "Purchase failed.", "var(--red)");
+  }
+
+  document.getElementById("jamb-pin").value = "";
+  setUserBalance(data.balance);
+  setStatus("jamb-status", serviceLabel + " generated for profile " + code + "!", "var(--green)");
 }
 
 // -----------------------------------------------------
@@ -3412,6 +3688,7 @@ function showScreen(screenId, navButton = null) {
   } else {
     let navTarget = screenId;
     if (screenId === "buy-screen") navTarget = "wallet-screen";
+    if (SERVICE_SUBS.includes(screenId)) navTarget = "services-screen";
     if (PROFILE_SUBS.includes(screenId)) navTarget = "profile-screen";
     const match = Array.from(document.querySelectorAll(".nav-item")).find(
       button => button.getAttribute("onclick")?.includes(navTarget)
@@ -3423,6 +3700,8 @@ function showScreen(screenId, navButton = null) {
     updateTopGreeting();
     fetchWalletBalance();
   }
+  if (screenId === "cable-tv-screen") syncCablePlans();
+  if (screenId === "jamb-screen") calculateJambTotal();
   if (screenId === "deposit-screen") populateVirtualAccount();
   if (screenId === "history-screen") renderTransactionHistory();
   if ((screenId === "buy-screen" || screenId === "wallet-screen") && !cryptoPricesUpdatedAt) loadCryptoPrices();
@@ -3461,9 +3740,6 @@ function refreshProfileFields() {
   document.getElementById("prof-edit-username").value = currentUser.username || "";
   document.getElementById("prof-edit-phone").value = currentUser.phone || "";
   document.getElementById("prof-info-email").innerText = currentUser.email || "—";
-
-  const lockPhoneEl = document.getElementById("lock-masked-phone");
-  if (lockPhoneEl) lockPhoneEl.innerText = formatMaskedPhone(currentUser.phone);
 
   const refUrl = window.location.origin + window.location.pathname + "?mode=register&ref=" + encodeURIComponent(uname);
   document.getElementById("profile-referral-link").innerText = refUrl;
@@ -4126,6 +4402,8 @@ async function submitBuyOrder(){
 document.addEventListener("DOMContentLoaded", () => {
   applySavedTheme();
   renderLockPinSlots();
+  syncCablePlans();
+  calculateJambTotal();
 
   try {
     renderWalletAssets();
