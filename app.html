@@ -592,6 +592,33 @@ body {
   font-size: 18px !important;
 }
 
+/* Inline PIN creation box (shown when user has no PIN set yet) */
+.inline-pin-box {
+  display: none;
+  background: var(--card-2);
+  border: 1px solid rgba(0, 210, 255, 0.35);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.inline-pin-box.active {
+  display: block;
+}
+
+.inline-pin-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+
+.inline-pin-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
 .quick-amt-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -870,16 +897,16 @@ body {
     <!-- CREATE ACCOUNT FORM -->
     <form id="signup-form" style="display:none;" onsubmit="handleSignup(event)">
       <div class="form-group">
-        <label>First Name</label>
-        <input type="text" id="signup-firstname" required placeholder="First name">
+        <label>Full Name</label>
+        <input type="text" id="signup-fullname" required placeholder="Your full name">
       </div>
       <div class="form-group">
-        <label>Last Name</label>
-        <input type="text" id="signup-lastname" required placeholder="Last name">
-      </div>
-      <div class="form-group">
-        <label>Username</label>
+        <label>Username (your referral code)</label>
         <input type="text" id="signup-username" required placeholder="Choose a username">
+      </div>
+      <div class="form-group">
+        <label>Referred By (optional)</label>
+        <input type="text" id="signup-referred-by" placeholder="Username of person who invited you">
       </div>
       <div class="form-group">
         <label>Phone Number</label>
@@ -896,10 +923,6 @@ body {
       <div class="form-group">
         <label>Confirm Password</label>
         <input type="password" id="signup-confirm-password" minlength="6" required placeholder="Re-enter password">
-      </div>
-      <div class="form-group">
-        <label>4-Digit Transaction PIN</label>
-        <input type="password" id="signup-pin" class="pin-entry" maxlength="4" pattern="\d{4}" inputmode="numeric" required placeholder="••••">
       </div>
       <button type="submit" class="full-action-btn">CREATE NEW ACCOUNT</button>
       <div class="auth-link-row">
@@ -943,7 +966,7 @@ body {
       <div class="avatar-circle" id="user-avatar">SP</div>
       <div>
         <div class="greeting-sub" id="greeting-time">Welcome back</div>
-        <div class="greeting-name" id="user-display-name">StrimPay User</div>
+        <div class="greeting-name" id="user-display-name">@username</div>
       </div>
     </div>
     <div class="topbar-actions">
@@ -1160,6 +1183,11 @@ body {
         <label>Transaction PIN (4 digits)</label>
         <input type="password" id="gas-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
       </div>
+      <div class="inline-pin-box" id="gas-inline-pin">
+        <div class="inline-pin-title">Set your 4-digit Transaction PIN</div>
+        <div class="inline-pin-sub">You need a PIN to authorize purchases. Create one now to continue.</div>
+        <input type="password" id="gas-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
       <button class="full-action-btn" onclick="submitGasOrder()">SEND GAS NOW</button>
       <p id="gas-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
     </div>
@@ -1199,6 +1227,11 @@ body {
         <label>Transaction PIN (4 digits)</label>
         <input type="password" id="airtime-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
       </div>
+      <div class="inline-pin-box" id="airtime-inline-pin">
+        <div class="inline-pin-title">Set your 4-digit Transaction PIN</div>
+        <div class="inline-pin-sub">You need a PIN to authorize purchases. Create one now to continue.</div>
+        <input type="password" id="airtime-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
       <button class="full-action-btn" onclick="submitAirtimeOrder()">BUY AIRTIME</button>
       <p id="airtime-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
     </div>
@@ -1231,6 +1264,11 @@ body {
       <div class="form-group">
         <label>Transaction PIN (4 digits)</label>
         <input type="password" id="data-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <div class="inline-pin-box" id="data-inline-pin">
+        <div class="inline-pin-title">Set your 4-digit Transaction PIN</div>
+        <div class="inline-pin-sub">You need a PIN to authorize purchases. Create one now to continue.</div>
+        <input type="password" id="data-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
       </div>
       <button class="full-action-btn" onclick="submitDataOrder()">PURCHASE DATA</button>
       <p id="data-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
@@ -1272,6 +1310,11 @@ body {
       <div class="form-group">
         <label>Transaction PIN (4 digits)</label>
         <input type="password" id="epin-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <div class="inline-pin-box" id="epin-inline-pin">
+        <div class="inline-pin-title">Set your 4-digit Transaction PIN</div>
+        <div class="inline-pin-sub">You need a PIN to authorize purchases. Create one now to continue.</div>
+        <input type="password" id="epin-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
       </div>
       <button class="full-action-btn" onclick="submitEpinOrder()">GENERATE ePINs</button>
       <p id="epin-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
@@ -1338,6 +1381,11 @@ body {
         <label>Transaction PIN (4 digits)</label>
         <input type="password" id="cable-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
       </div>
+      <div class="inline-pin-box" id="cable-inline-pin">
+        <div class="inline-pin-title">Set your 4-digit Transaction PIN</div>
+        <div class="inline-pin-sub">You need a PIN to authorize purchases. Create one now to continue.</div>
+        <input type="password" id="cable-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
       <button class="full-action-btn" onclick="submitCableTvOrder()">PAY SUBSCRIPTION</button>
       <p id="cable-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
     </div>
@@ -1380,6 +1428,11 @@ body {
         <label>Transaction PIN (4 digits)</label>
         <input type="password" id="elec-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
       </div>
+      <div class="inline-pin-box" id="elec-inline-pin">
+        <div class="inline-pin-title">Set your 4-digit Transaction PIN</div>
+        <div class="inline-pin-sub">You need a PIN to authorize purchases. Create one now to continue.</div>
+        <input type="password" id="elec-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
       <button class="full-action-btn" onclick="submitElectricityOrder()">PAY ELECTRICITY</button>
       <p id="elec-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
     </div>
@@ -1414,6 +1467,11 @@ body {
       <div class="form-group">
         <label>Transaction PIN (4 digits)</label>
         <input type="password" id="jamb-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
+      </div>
+      <div class="inline-pin-box" id="jamb-inline-pin">
+        <div class="inline-pin-title">Set your 4-digit Transaction PIN</div>
+        <div class="inline-pin-sub">You need a PIN to authorize purchases. Create one now to continue.</div>
+        <input type="password" id="jamb-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
       </div>
       <button class="full-action-btn" onclick="submitJambOrder()">PURCHASE JAMB PIN</button>
       <p id="jamb-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
@@ -1554,6 +1612,7 @@ let balanceHidden = false;
 let inactivityTimer = null;
 let isAppLocked = false;
 let forgotReturnTab = "login";
+let pendingDebit = null; /* stores transaction to retry after PIN creation */
 
 const GAS_COINS = [
   { sym: "USDT", net: "TRC20", color: "#10b981" },
@@ -1661,12 +1720,13 @@ function toggleTheme() {
   localStorage.setItem("strimpay_theme", document.body.classList.contains("light-mode") ? "light" : "dark");
 }
 
-function setDynamicGreeting(name) {
+function setDynamicGreeting(nameOrUsername) {
   const hr = new Date().getHours();
   const greet = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
   document.getElementById("greeting-time").innerText = greet;
-  document.getElementById("user-display-name").innerText = name || "StrimPay User";
-  const initials = (name || "SP").split(" ").filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "SP";
+  const handle = (currentProfile && currentProfile.username) ? currentProfile.username : (nameOrUsername || "user");
+  document.getElementById("user-display-name").innerText = "@" + handle;
+  const initials = String(handle || "SP").slice(0, 2).toUpperCase();
   document.getElementById("user-avatar").innerText = initials;
   document.getElementById("lock-avatar").innerText = initials;
 }
@@ -1706,8 +1766,9 @@ function showAuthenticatedApp(user, profileData) {
   currentProfile = profileData || {
     id: user.id,
     full_name: user.email?.split("@")[0] || "StrimPay User",
+    username: user.email?.split("@")[0] || "user",
     balance: 0,
-    transaction_pin: "1234"
+    transaction_pin: ""
   };
   localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
   document.getElementById("auth-screen").classList.remove("active");
@@ -1720,7 +1781,7 @@ function showAuthenticatedApp(user, profileData) {
   if (currentProfile.full_name) {
     document.getElementById("virtual-acct-name").innerText = currentProfile.full_name;
   }
-  const refCode = currentProfile.referral_code || String(user.id || "STRIM").slice(0, 8).toUpperCase();
+  const refCode = currentProfile.username || currentProfile.referral_code || String(user.id || "STRIM").slice(0, 8).toUpperCase();
   document.getElementById("referral-link-text").innerText = `${window.location.origin}/?ref=${refCode}`;
   resetInactivityTimer();
 }
@@ -1750,16 +1811,6 @@ async function loadUserProfile(user) {
   showAuthenticatedApp(user, profile);
 }
 
-function findLocalUserByIdentifier(identifier) {
-  const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-  if (!saved) return null;
-  const idLower = identifier.toLowerCase();
-  const matchEmail = (saved.email || "").toLowerCase() === idLower;
-  const matchUser = (saved.username || "").toLowerCase() === idLower;
-  const matchPhone = (saved.phone || "") === identifier;
-  return (matchEmail || matchUser || matchPhone) ? saved : null;
-}
-
 async function handleLogin(event) {
   event.preventDefault();
   const identifier = document.getElementById("login-identifier").value.trim();
@@ -1784,7 +1835,7 @@ async function handleLogin(event) {
       return;
     }
     const userObj = { id: "local-" + Date.now(), email: identifier };
-    showAuthenticatedApp(userObj, { id: userObj.id, full_name: identifier.split("@")[0], balance: 2500, transaction_pin: "1234" });
+    showAuthenticatedApp(userObj, { id: userObj.id, full_name: identifier.split("@")[0], username: identifier.split("@")[0], balance: 2500, transaction_pin: "" });
     return;
   }
 
@@ -1815,17 +1866,16 @@ async function handleLogin(event) {
 
 async function handleSignup(event) {
   event.preventDefault();
-  const firstName = document.getElementById("signup-firstname").value.trim();
-  const lastName = document.getElementById("signup-lastname").value.trim();
+  const fullName = document.getElementById("signup-fullname").value.trim();
   const username = document.getElementById("signup-username").value.trim();
+  const referredBy = document.getElementById("signup-referred-by").value.trim();
   const phone = document.getElementById("signup-phone").value.trim();
   const email = document.getElementById("signup-email").value.trim();
   const password = document.getElementById("signup-password").value;
   const confirmPassword = document.getElementById("signup-confirm-password").value;
-  const pin = document.getElementById("signup-pin").value;
 
-  if (!firstName || !lastName) {
-    return setStatus("signup-status", "First name and last name are required.", "var(--red)");
+  if (!fullName) {
+    return setStatus("signup-status", "Full name is required.", "var(--red)");
   }
   if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) {
     return setStatus("signup-status", "Username must be 3–20 characters (letters, numbers, _ or .).", "var(--red)");
@@ -1836,25 +1886,28 @@ async function handleSignup(event) {
   if (password !== confirmPassword) {
     return setStatus("signup-status", "Passwords do not match.", "var(--red)");
   }
-  if (!/^\d{4}$/.test(pin)) {
-    return setStatus("signup-status", "Transaction PIN must be 4 digits.", "var(--red)");
-  }
 
-  const fullName = firstName + " " + lastName;
   setStatus("signup-status", "Creating account...", "var(--cyan)");
 
   if (!sb) {
+    /* Local mode: check if referral username exists in local storage */
+    let referralValid = false;
+    if (referredBy) {
+      const savedRef = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+      if (savedRef && (savedRef.username || "").toLowerCase() === referredBy.toLowerCase()) {
+        referralValid = true;
+      }
+    }
     const newProfile = {
       id: "local-" + Date.now(),
-      first_name: firstName,
-      last_name: lastName,
       full_name: fullName,
       username,
+      referred_by: referralValid ? referredBy : "",
       phone,
       email,
       password,
       balance: 0,
-      transaction_pin: pin
+      transaction_pin: ""
     };
     showAuthenticatedApp({ id: newProfile.id, email }, newProfile);
     return;
@@ -1870,17 +1923,28 @@ async function handleSignup(event) {
     return setStatus("signup-status", "Username or phone number already taken.", "var(--red)");
   }
 
+  /* Check referral username exists (optional) */
+  let referredByValid = "";
+  if (referredBy) {
+    const { data: referrer } = await sb
+      .from("profiles")
+      .select("username")
+      .eq("username", referredBy)
+      .maybeSingle();
+    if (referrer?.username) {
+      referredByValid = referrer.username;
+    }
+  }
+
   const { data, error } = await sb.auth.signUp({
     email,
     password,
     options: {
       data: {
-        first_name: firstName,
-        last_name: lastName,
         full_name: fullName,
         username,
         phone,
-        transaction_pin: pin
+        referred_by: referredByValid
       }
     }
   });
@@ -1892,13 +1956,12 @@ async function handleSignup(event) {
   if (data?.user && data?.session) {
     await sb.from("profiles").upsert({
       id: data.user.id,
-      first_name: firstName,
-      last_name: lastName,
       full_name: fullName,
       username,
       phone,
       email,
-      transaction_pin: pin,
+      referred_by: referredByValid,
+      transaction_pin: "",
       balance: 0
     });
     await loadUserProfile(data.user);
@@ -2031,9 +2094,66 @@ async function recordLocalTx(title, subtitle, amount, type = "debit") {
   localStorage.setItem("strimpay_local_tx", JSON.stringify(txList.slice(0, 50)));
 }
 
-async function performWalletDebit(pin, amountNgn, title, subtitle) {
-  const expectedPin = currentProfile?.transaction_pin || "1234";
-  if (pin !== expectedPin) {
+/* Helper: show/hide inline PIN creation box for a given screen prefix */
+function showInlinePin(prefix, onSaved) {
+  const box = document.getElementById(prefix + "-inline-pin");
+  const input = document.getElementById(prefix + "-inline-pin-input");
+  if (!box || !input) return;
+  box.classList.add("active");
+  input.value = "";
+  input.focus();
+  pendingDebit = { prefix, onSaved };
+
+  /* Attach a one-time listener to auto-continue on 4 digits */
+  const handler = async () => {
+    const val = input.value.trim();
+    if (!/^\d{4}$/.test(val)) return;
+    input.removeEventListener("input", handler);
+    await savePinAndContinue(prefix, val);
+  };
+  input.addEventListener("input", handler);
+}
+
+async function savePinAndContinue(prefix, pin) {
+  if (!currentProfile) return;
+  currentProfile.transaction_pin = pin;
+  localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+
+  if (sb && currentUser) {
+    try {
+      await sb.from("profiles").update({ transaction_pin: pin }).eq("id", currentUser.id);
+    } catch (e) { /* silent */ }
+  }
+
+  const box = document.getElementById(prefix + "-inline-pin");
+  if (box) box.classList.remove("active");
+
+  const cb = pendingDebit && pendingDebit.onSaved;
+  pendingDebit = null;
+  if (typeof cb === "function") await cb(pin);
+}
+
+async function performWalletDebit(pin, amountNgn, title, subtitle, prefix) {
+  const storedPin = currentProfile?.transaction_pin || "";
+
+  /* No PIN set yet → prompt user to create one */
+  if (!storedPin) {
+    if (prefix) {
+      showInlinePin(prefix, async (newPin) => {
+        await runDebit(newPin, amountNgn, title, subtitle, prefix);
+      });
+      return { ok: false, awaitingPin: true };
+    }
+    return { ok: false, error: "Please set your 4-digit Transaction PIN first." };
+  }
+
+  return runDebit(pin, amountNgn, title, subtitle, prefix);
+}
+
+async function runDebit(pin, amountNgn, title, subtitle, prefix) {
+  const storedPin = currentProfile?.transaction_pin || "";
+
+  if (pin !== storedPin) {
     return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
   }
   if (walletBalance < amountNgn) {
@@ -2075,7 +2195,6 @@ async function submitGasOrder() {
 
   if (!address || address.length < 10) return setStatus("gas-status", "Enter a valid wallet address.", "var(--red)");
   if (!amt || amt < 200) return setStatus("gas-status", "Minimum gas purchase is ₦200.", "var(--red)");
-  if (!/^\d{4}$/.test(pin)) return setStatus("gas-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   const totalDebit = amt + 50;
   setStatus("gas-status", "Dispatching gas transaction...", "var(--cyan)");
@@ -2083,9 +2202,14 @@ async function submitGasOrder() {
     pin,
     totalDebit,
     "Gas Fee (" + coin.split("|")[0] + ")",
-    "₦" + amt + " to " + address.slice(0, 8) + "..." + address.slice(-5)
+    "₦" + amt + " to " + address.slice(0, 8) + "..." + address.slice(-5),
+    "gas"
   );
 
+  if (res.awaitingPin) {
+    setStatus("gas-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
+    return;
+  }
   if (!res.ok) return setStatus("gas-status", res.error, "var(--red)");
   document.getElementById("gas-pin").value = "";
   setUserBalance(res.balance);
@@ -2101,11 +2225,14 @@ async function submitAirtimeOrder() {
 
   if (!phone || phone.length < 10) return setStatus("airtime-status", "Enter a valid phone number.", "var(--red)");
   if (!amt || amt < 50) return setStatus("airtime-status", "Minimum airtime is ₦50.", "var(--red)");
-  if (!/^\d{4}$/.test(pin)) return setStatus("airtime-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("airtime-status", "Sending airtime...", "var(--cyan)");
-  const res = await performWalletDebit(pin, amt, network + " Airtime", phone);
+  const res = await performWalletDebit(pin, amt, network + " Airtime", phone, "airtime");
 
+  if (res.awaitingPin) {
+    setStatus("airtime-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
+    return;
+  }
   if (!res.ok) return setStatus("airtime-status", res.error, "var(--red)");
   document.getElementById("airtime-pin").value = "";
   setUserBalance(res.balance);
@@ -2129,11 +2256,14 @@ async function submitDataOrder() {
   const pin = document.getElementById("data-pin").value;
 
   if (!phone || phone.length < 10) return setStatus("data-status", "Enter a valid phone number.", "var(--red)");
-  if (!/^\d{4}$/.test(pin)) return setStatus("data-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("data-status", "Activating data bundle...", "var(--cyan)");
-  const res = await performWalletDebit(pin, amt, net + " Data", planLabel + " • " + phone);
+  const res = await performWalletDebit(pin, amt, net + " Data", planLabel + " • " + phone, "data");
 
+  if (res.awaitingPin) {
+    setStatus("data-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
+    return;
+  }
   if (!res.ok) return setStatus("data-status", res.error, "var(--red)");
   document.getElementById("data-pin").value = "";
   setUserBalance(res.balance);
@@ -2154,11 +2284,13 @@ async function submitEpinOrder() {
   const pin = document.getElementById("epin-pin").value;
   const total = denom * qty;
 
-  if (!/^\d{4}$/.test(pin)) return setStatus("epin-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
-
   setStatus("epin-status", "Generating ePINs...", "var(--cyan)");
-  const res = await performWalletDebit(pin, total, net + " Recharge ePIN (x" + qty + ")", "₦" + denom + " denomination");
+  const res = await performWalletDebit(pin, total, net + " Recharge ePIN (x" + qty + ")", "₦" + denom + " denomination", "epin");
 
+  if (res.awaitingPin) {
+    setStatus("epin-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
+    return;
+  }
   if (!res.ok) return setStatus("epin-status", res.error, "var(--red)");
   document.getElementById("epin-pin").value = "";
   setUserBalance(res.balance);
@@ -2233,11 +2365,14 @@ async function submitCableTvOrder() {
   const pin = document.getElementById("cable-pin").value;
 
   if (!iuc || iuc.length < 6) return setStatus("cable-status", "Enter a valid Smartcard / IUC number.", "var(--red)");
-  if (!/^\d{4}$/.test(pin)) return setStatus("cable-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("cable-status", "Processing Cable TV subscription...", "var(--cyan)");
-  const res = await performWalletDebit(pin, amt, "Cable TV (" + provider + ")", planLabel + " • IUC: " + iuc);
+  const res = await performWalletDebit(pin, amt, "Cable TV (" + provider + ")", planLabel + " • IUC: " + iuc, "cable");
 
+  if (res.awaitingPin) {
+    setStatus("cable-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
+    return;
+  }
   if (!res.ok) return setStatus("cable-status", res.error, "var(--red)");
   document.getElementById("cable-pin").value = "";
   setUserBalance(res.balance);
@@ -2254,11 +2389,14 @@ async function submitElectricityOrder() {
 
   if (!meter || meter.length < 6) return setStatus("elec-status", "Enter a valid meter number.", "var(--red)");
   if (!amt || amt < 1000) return setStatus("elec-status", "Minimum electricity payment is ₦1,000.", "var(--red)");
-  if (!/^\d{4}$/.test(pin)) return setStatus("elec-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("elec-status", "Generating electricity token...", "var(--cyan)");
-  const res = await performWalletDebit(pin, amt, disco + " (" + mType + ")", "Meter: " + meter);
+  const res = await performWalletDebit(pin, amt, disco + " (" + mType + ")", "Meter: " + meter, "elec");
 
+  if (res.awaitingPin) {
+    setStatus("elec-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
+    return;
+  }
   if (!res.ok) return setStatus("elec-status", res.error, "var(--red)");
   document.getElementById("elec-pin").value = "";
   setUserBalance(res.balance);
@@ -2283,11 +2421,14 @@ async function submitJambOrder() {
 
   if (!code || code.length < 8) return setStatus("jamb-status", "Enter a valid JAMB Profile Code.", "var(--red)");
   if (!phone || phone.length < 10) return setStatus("jamb-status", "Enter a valid phone number.", "var(--red)");
-  if (!/^\d{4}$/.test(pin)) return setStatus("jamb-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
 
   setStatus("jamb-status", "Generating JAMB e-PIN...", "var(--cyan)");
-  const res = await performWalletDebit(pin, amt, "JAMB — " + serviceLabel, "Profile: " + code + " • " + phone);
+  const res = await performWalletDebit(pin, amt, "JAMB — " + serviceLabel, "Profile: " + code + " • " + phone, "jamb");
 
+  if (res.awaitingPin) {
+    setStatus("jamb-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
+    return;
+  }
   if (!res.ok) return setStatus("jamb-status", res.error, "var(--red)");
   document.getElementById("jamb-pin").value = "";
   setUserBalance(res.balance);
@@ -2450,8 +2591,10 @@ function resetInactivityTimer() {
 
 function unlockApp() {
   const pin = document.getElementById("unlock-pin").value;
-  const savedPin = currentProfile?.transaction_pin || "1234";
-  if (pin === savedPin) {
+  const savedPin = currentProfile?.transaction_pin || "";
+  /* If user has no PIN set yet, allow unlock with any 4-digit value (they haven't set one) */
+  const ok = savedPin ? pin === savedPin : /^\d{4}$/.test(pin);
+  if (ok) {
     isAppLocked = false;
     document.body.style.overflow = "";
     document.getElementById("unlock-pin").value = "";
@@ -2459,7 +2602,7 @@ function unlockApp() {
     document.getElementById("lock-overlay").classList.remove("active");
     resetInactivityTimer();
   } else {
-    document.getElementById("lock-status").innerText = "Incorrect PIN.";
+    document.getElementById("lock-status").innerText = savedPin ? "Incorrect PIN." : "Enter any 4 digits (no PIN set yet).";
   }
 }
 
