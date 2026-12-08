@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,14 +35,14 @@
             --bg-gradient-top: #e0f2fe;
             --bg-card: #ffffff;
             --bg-input: #f8fafc;
-            --bg-nav: rgba(255, 255, 255, 0.96);
+            --bg-nav: rgba(255, 255, 255, 0.95);
             --border-subtle: #cbd5e1;
             --cyan: #0284c7;
             --cyan-deep: #0369a1;
             --cyan-glow: rgba(2, 132, 199, 0.18);
             --text-main: #0f172a;
             --text-label: #334155;
-            --muted: #475569;
+            --muted: #64748b;
             --red: #dc2626;
             --green: #16a34a;
             --opay-green: #00b87c;
@@ -115,18 +116,16 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* LOCK SCREEN */
         .lock-overlay {
             position: fixed;
             inset: 0;
             z-index: 9999;
-            background: radial-gradient(circle at top center, rgba(12, 25, 41, 0.98) 0%, rgba(5, 8, 12, 0.99) 65%);
+            background: rgba(5, 8, 12, 0.98);
             backdrop-filter: blur(16px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 18px 20px;
-            overflow-y: auto;
+            padding: 20px;
         }
         .lock-overlay.show {
             display: flex;
@@ -136,131 +135,26 @@
             max-width: 400px;
             background: var(--bg-card);
             border: 1px solid rgba(56, 189, 248, 0.35);
-            border-radius: 24px;
-            padding: 24px 20px 24px;
+            border-radius: 20px;
+            padding: 24px 20px;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
             text-align: center;
         }
         .strimpay-lock-brand {
-            width: 68px;
-            height: 68px;
-            margin: 0 auto 10px;
-            border-radius: 20px;
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 12px;
+            border-radius: 22px;
             background: linear-gradient(145deg, #0f2942 0%, #071322 100%);
             border: 1.5px solid rgba(56, 189, 248, 0.55);
             box-shadow: 0 10px 26px rgba(2, 132, 199, 0.28);
             display: flex;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
             transition: transform 0.25s ease;
-        }
-        .strimpay-lock-brand img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
         }
         .strimpay-lock-brand.rolling {
             animation: logoRoll 1.55s cubic-bezier(0.35, 0.15, 0.25, 1) infinite;
-        }
-        .lock-welcome-title {
-            margin: 4px 0 4px;
-            font-size: 21px;
-            font-weight: 800;
-            color: var(--text-main);
-        }
-        .lock-passcode-boxes {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 7px;
-            max-width: 300px;
-            margin: 14px auto 10px;
-        }
-        .lock-pin-slot {
-            height: 44px;
-            border-radius: 10px;
-            background: var(--bg-input);
-            border: 1px solid var(--border-subtle);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-            font-weight: 900;
-            color: var(--cyan);
-            transition: border-color 0.15s, background 0.15s, transform 0.12s;
-        }
-        .lock-pin-slot.filled {
-            background: rgba(56, 189, 248, 0.14);
-            border-color: var(--cyan);
-            transform: translateY(-1px);
-        }
-        .lock-keypad-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 64px);
-            justify-content: center;
-            gap: 11px 22px;
-            margin: 12px auto 12px;
-        }
-        .lock-key-btn {
-            width: 64px;
-            height: 64px;
-            border-radius: 50%;
-            border: 1px solid rgba(56, 189, 248, 0.16);
-            background: rgba(56, 189, 248, 0.06);
-            color: var(--text-main);
-            font-size: 23px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background 0.15s, border-color 0.15s, transform 0.1s;
-        }
-        .lock-key-btn:active {
-            transform: scale(0.94);
-            background: rgba(56, 189, 248, 0.22);
-            border-color: var(--cyan);
-        }
-        .lock-key-btn.bio-key {
-            color: var(--cyan);
-            background: rgba(56, 189, 248, 0.12);
-            border-color: rgba(56, 189, 248, 0.35);
-        }
-        .lock-key-btn.del-key {
-            color: var(--muted);
-        }
-        .lock-bottom-actions {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-top: 6px;
-        }
-        .lock-submit-circle {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            border: none;
-            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
-            color: #03111c;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 6px 18px var(--cyan-glow);
-            flex-shrink: 0;
-        }
-        .lock-forgot-inline {
-            background: none;
-            border: none;
-            color: var(--cyan);
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            padding: 6px 8px;
-        }
-        .lock-forgot-inline:hover {
-            text-decoration: underline;
         }
 
         .header-text {
@@ -502,74 +396,71 @@
             text-decoration: underline;
         }
 
-        /* ENLARGED WALLET BALANCE LAYER */
         .balance-card {
             position: relative;
             background: linear-gradient(145deg, #0f2338 0%, #091320 65%, #070d16 100%);
-            border: 1px solid rgba(56, 189, 248, 0.38);
-            border-radius: 22px;
-            padding: 26px 24px;
-            box-shadow: 0 18px 40px rgba(2, 132, 199, 0.22);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 16px 36px rgba(2, 132, 199, 0.18);
             overflow: hidden;
         }
         .balance-dot {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            width: 10px;
-            height: 10px;
+            top: 18px;
+            right: 18px;
+            width: 9px;
+            height: 9px;
             border-radius: 50%;
             background: #4ade80;
             box-shadow: 0 0 10px #4ade80;
         }
         .balance-label {
-            font-size: 12px;
-            font-weight: 800;
-            letter-spacing: 1.1px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
             color: #38bdf8;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .balance-row {
             display: flex;
             align-items: baseline;
-            gap: 9px;
-            margin-bottom: 4px;
+            gap: 8px;
         }
         .balance-value {
-            font-size: 38px;
+            font-size: 34px;
             font-weight: 900;
-            letter-spacing: -0.6px;
+            letter-spacing: -0.5px;
             color: #ffffff;
-            line-height: 1.1;
         }
         .balance-token {
-            font-size: 14px;
-            font-weight: 800;
+            font-size: 13px;
+            font-weight: 700;
             color: #94a3b8;
         }
         .start-mining-btn {
             width: 100%;
-            padding: 13px;
-            border-radius: 12px;
+            padding: 12px;
+            border-radius: 11px;
             border: 1px solid rgba(56, 189, 248, 0.45);
-            background: rgba(56, 189, 248, 0.15);
+            background: rgba(56, 189, 248, 0.14);
             color: #38bdf8;
             font-weight: 800;
-            font-size: 13.5px;
+            font-size: 13px;
             letter-spacing: 0.4px;
             cursor: pointer;
         }
 
         .fund-opay-btn {
             width: 100%;
-            margin-top: 11px;
-            padding: 12px 14px;
-            border-radius: 12px;
+            margin-top: 10px;
+            padding: 11px 14px;
+            border-radius: 11px;
             border: 1px solid rgba(29, 207, 159, 0.5);
             background: rgba(29, 207, 159, 0.14);
             color: #ffffff;
             font-weight: 800;
-            font-size: 13px;
+            font-size: 12.5px;
             letter-spacing: 0.4px;
             cursor: pointer;
             display: flex;
@@ -597,7 +488,6 @@
             line-height: 1.2;
         }
 
-        /* VTU & SERVICES TILES — HIGH VISIBILITY & REAL READABILITY */
         .interactive-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -610,64 +500,37 @@
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
-            padding: 15px 13px;
+            padding: 16px 14px;
             color: var(--text-main);
             text-align: left;
             cursor: pointer;
             box-shadow: var(--card-shadow);
             transition: border-color 0.2s, transform 0.15s;
-            min-width: 0;
         }
         .action-tile:hover {
-            border-color: rgba(56, 189, 248, 0.6);
+            border-color: rgba(56, 189, 248, 0.55);
             transform: translateY(-2px);
         }
         .action-tile-icon {
             width: 42px;
             height: 42px;
             border-radius: 12px;
-            background: rgba(56, 189, 248, 0.14);
-            border: 1px solid rgba(56, 189, 248, 0.34);
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.28);
             display: flex;
             align-items: center;
             justify-content: center;
             color: var(--cyan);
             flex-shrink: 0;
         }
-        .action-tile-body {
-            min-width: 0;
-            flex: 1;
-        }
         .action-tile-title {
-            font-size: 14px;
+            font-size: 13.5px;
             font-weight: 800;
-            color: var(--text-main);
-            line-height: 1.25;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
         }
         .action-tile-sub {
-            font-size: 11.5px;
-            font-weight: 600;
+            font-size: 11px;
             color: var(--muted);
-            margin-top: 3px;
-            line-height: 1.25;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .services-section-label {
-            font-size: 11.5px;
-            font-weight: 800;
-            letter-spacing: 0.8px;
-            color: var(--cyan);
-            text-transform: uppercase;
-            margin: 16px 0 10px;
-        }
-        .services-section-label:first-of-type {
-            margin-top: 4px;
+            margin-top: 2px;
         }
 
         .va-card {
@@ -1238,7 +1101,6 @@
             box-shadow: 0 4px 14px var(--cyan-glow);
         }
 
-        /* 5-ITEM BOTTOM NAVIGATION (HOME, WALLET, SERVICES, HISTORY, PROFILE) */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -1246,11 +1108,11 @@
             transform: translateX(-50%);
             width: 100%;
             max-width: 480px;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             background: var(--bg-nav);
             backdrop-filter: blur(12px);
             border-top: 1px solid var(--border-subtle);
-            padding: 9px 4px 12px;
+            padding: 9px 6px 12px;
             z-index: 100;
         }
         .nav-item {
@@ -1261,15 +1123,15 @@
             flex-direction: column;
             align-items: center;
             gap: 4px;
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 700;
             cursor: pointer;
             padding: 4px 0;
             transition: color 0.2s, transform 0.15s;
         }
         .nav-item .nav-svg {
-            width: 21px;
-            height: 21px;
+            width: 22px;
+            height: 22px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1291,11 +1153,11 @@
   <div style="font-size:13px;font-weight:700;color:var(--muted);">Loading StrimPay...</div>
 </div>
 
-<!-- APP LOCK SCREEN (6-DIGIT PASSCODE + BIOMETRIC + ROLLING STRIMPAY LOGO) -->
+<!-- APP LOCK SCREEN WITH ROLLING STRIMPAY LOGO -->
 <div id="app-lock-overlay" class="lock-overlay" role="dialog" aria-modal="true" aria-labelledby="lock-title">
   <div class="lock-card">
     <div id="strimpay-lock-logo" class="strimpay-lock-brand" aria-hidden="true">
-      <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect x="4" y="4" width="40" height="40" rx="12" fill="#0b1d30" stroke="#38bdf8" stroke-width="2"/>
         <path d="M27.5 9L14.5 25.5H23.5L20.5 39L33.5 22.5H24.5L27.5 9Z" fill="url(#strimpayBolt)"/>
         <defs>
@@ -1306,65 +1168,16 @@
         </defs>
       </svg>
     </div>
-
-    <h2 id="lock-title" class="lock-welcome-title">Welcome back!</h2>
-    <p id="lock-reason-text" class="crypto-small" style="margin:0 0 6px;">Enter your 6 digit passcode</p>
+    <h2 id="lock-title" style="margin:0 0 6px;font-size:20px;font-weight:800;">StrimPay</h2>
+    <p id="lock-reason-text" class="crypto-small" style="margin-bottom:14px;">Enter your 6-digit App Passcode or use Biometric to continue.</p>
 
     <div id="lock-passcode-panel">
-      <!-- 6 Passcode Slots -->
-      <div class="lock-passcode-boxes" id="lock-pin-slots" aria-label="6-digit passcode">
-        <div class="lock-pin-slot"></div>
-        <div class="lock-pin-slot"></div>
-        <div class="lock-pin-slot"></div>
-        <div class="lock-pin-slot"></div>
-        <div class="lock-pin-slot"></div>
-        <div class="lock-pin-slot"></div>
+      <div class="form-group">
+        <input type="password" id="lock-passcode-input" class="pin-entry" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();unlockWithPasscode();}">
       </div>
-
-      <!-- Hidden backing input for keyboard/autofill compatibility -->
-      <input type="password" id="lock-passcode-input" maxlength="6" inputmode="numeric" autocomplete="off" style="position:absolute;opacity:0;pointer-events:none;" tabindex="-1">
-
-      <!-- Number Pad (1-9, Biometric, 0, Backspace) -->
-      <div class="lock-keypad-grid" role="group" aria-label="Passcode keypad">
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('1')">1</button>
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('2')">2</button>
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('3')">3</button>
-
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('4')">4</button>
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('5')">5</button>
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('6')">6</button>
-
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('7')">7</button>
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('8')">8</button>
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('9')">9</button>
-
-        <button type="button" id="lock-bio-btn" class="lock-key-btn bio-key" onclick="unlockWithBiometric()" title="Unlock with Biometric" aria-label="Unlock with Biometric">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.174c.75-.822 1.38-1.758 1.86-2.774"/>
-          </svg>
-        </button>
-
-        <button type="button" class="lock-key-btn" onclick="pressLockDigit('0')">0</button>
-
-        <button type="button" id="lock-del-btn" class="lock-key-btn del-key" onclick="pressLockBackspace()" title="Delete digit" aria-label="Delete digit">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
-            <line x1="18" y1="9" x2="12" y2="15"/>
-            <line x1="12" y1="9" x2="18" y2="15"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Submit Arrow + Forgot Passcode -->
-      <div class="lock-bottom-actions">
-        <button type="button" id="lock-forgot-btn" class="lock-forgot-inline" onclick="startForgotPasscodeOtp()">Forgot passcode?</button>
-        <button type="button" id="lock-passcode-btn" class="lock-submit-circle" onclick="unlockWithPasscode()" title="Confirm Passcode" aria-label="Confirm Passcode">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="12" x2="19" y2="12"/>
-            <polyline points="12 5 19 12 12 19"/>
-          </svg>
-        </button>
-      </div>
+      <button type="button" id="lock-passcode-btn" class="full-action-btn" onclick="unlockWithPasscode()">UNLOCK WITH 6-DIGIT PASSCODE</button>
+      <button type="button" id="lock-bio-btn" class="secondary-btn" onclick="unlockWithBiometric()">UNLOCK WITH BIOMETRIC</button>
+      <button type="button" id="lock-forgot-btn" class="btn-link btn-link-gray" onclick="startForgotPasscodeOtp()">FORGOT PASSCODE? (SEND EMAIL OTP)</button>
     </div>
 
     <div id="lock-forgot-panel" style="display:none;text-align:left;margin-top:10px;">
@@ -1381,7 +1194,7 @@
       <button type="button" class="btn-link btn-link-gray" onclick="cancelForgotPasscode()">BACK TO PASSCODE</button>
     </div>
 
-    <p id="lock-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+    <p id="lock-status" class="profile-status" aria-live="polite"></p>
   </div>
 </div>
 
@@ -1515,7 +1328,7 @@
       <div class="balance-dot"></div>
       <div class="balance-label">WALLET BALANCE</div>
       <div class="balance-row"><div class="balance-value" id="naira-balance">0.00</div><div class="balance-token">NGN</div></div>
-      <button class="start-mining-btn" style="margin-top:18px;" onclick="openDepositScreen('bank')">+ ADD FUND</button>
+      <button class="start-mining-btn" style="margin-top:16px;" onclick="openDepositScreen('bank')">+ ADD FUND</button>
       <button type="button" class="fund-opay-btn" onclick="openDepositScreen('opay')">
         <span class="opay-logo-badge">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
@@ -1525,158 +1338,48 @@
       </button>
     </div>
 
-    <div class="full-page-header" style="margin-top:14px;">QUICK VTU &amp; SERVICES</div>
-    <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('airtime-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Airtime</div>
-          <div class="action-tile-sub">MTN, Airtel, Glo</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('data-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Buy Data</div>
-          <div class="action-tile-sub">SME &amp; Corporate</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('recharge-card-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Recharge Card ePIN</div>
-          <div class="action-tile-sub">Print VTU PINs</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('airtime-cash-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Airtime 2 Cash</div>
-          <div class="action-tile-sub">Convert to NGN</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('cable-tv-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Cable TV</div>
-          <div class="action-tile-sub">DSTV, GOtv, StarTimes</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('jamb-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">JAMB Registration</div>
-          <div class="action-tile-sub">PIN &amp; e-Facility</div>
-        </div>
-      </button>
-    </div>
-  </main>
-
-  <!-- ALL SERVICES HUB SCREEN -->
-  <main class="page-view" id="services-screen">
-    <div class="full-page-header">ALL SERVICES</div>
-    <p class="crypto-intro" style="margin-top:-4px;margin-bottom:14px;">Select any VTU utility, exam PIN, or wallet service below.</p>
-
-    <div class="services-section-label">VTU &amp; Bills</div>
-    <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('airtime-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Airtime</div>
-          <div class="action-tile-sub">Instant top-up</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('data-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Buy Data</div>
-          <div class="action-tile-sub">SME &amp; Corporate</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('recharge-card-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Recharge Card ePIN</div>
-          <div class="action-tile-sub">Generate PINs</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('airtime-cash-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Airtime 2 Cash</div>
-          <div class="action-tile-sub">Convert to NGN</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('cable-tv-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Cable TV</div>
-          <div class="action-tile-sub">TV subscriptions</div>
-        </div>
-      </button>
-
-      <button class="action-tile" onclick="showScreen('jamb-screen')">
-        <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-        </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">JAMB Registration</div>
-          <div class="action-tile-sub">UTME &amp; DE PINs</div>
-        </div>
-      </button>
-    </div>
-
-    <div class="services-section-label">Wallet &amp; Activity</div>
+    <div class="full-page-header" style="margin-top:14px;">SERVICES</div>
     <div class="interactive-grid">
       <button class="action-tile" onclick="showScreen('wallet-screen')">
         <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
         </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">Crypto Gas Wallet</div>
-          <div class="action-tile-sub">7 coins available</div>
+        <div><div class="action-tile-title">Wallet</div><div class="action-tile-sub">7 coins available</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('airtime-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
         </div>
+        <div><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('data-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        </div>
+        <div><div class="action-tile-title">Data</div><div class="action-tile-sub">SME &amp; Corporate</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('recharge-card-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        </div>
+        <div><div class="action-tile-title">Print Recharge Card</div><div class="action-tile-sub">Generate e-PINs</div></div>
+      </button>
+
+      <button class="action-tile" onclick="showScreen('airtime-cash-screen')">
+        <div class="action-tile-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </div>
+        <div><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to NGN</div></div>
       </button>
 
       <button class="action-tile" onclick="showScreen('history-screen')">
         <div class="action-tile-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         </div>
-        <div class="action-tile-body">
-          <div class="action-tile-title">History</div>
-          <div class="action-tile-sub">View receipts</div>
-        </div>
+        <div><div class="action-tile-title">History</div><div class="action-tile-sub">View receipts</div></div>
       </button>
     </div>
   </main>
@@ -1762,10 +1465,7 @@
 
   <!-- AIRTIME SCREEN -->
   <main class="page-view" id="airtime-screen">
-    <div class="subpage-topbar">
-      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
-      <div class="full-page-header" style="padding:0;">BUY AIRTIME</div>
-    </div>
+    <div class="full-page-header">BUY AIRTIME</div>
     <div class="task-card">
       <div class="form-group"><label>Network</label><select id="airtime-network"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" id="airtime-phone" placeholder="08012345678"></div>
@@ -1779,10 +1479,7 @@
 
   <!-- DATA SCREEN -->
   <main class="page-view" id="data-screen">
-    <div class="subpage-topbar">
-      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
-      <div class="full-page-header" style="padding:0;">BUY DATA</div>
-    </div>
+    <div class="full-page-header">BUY DATA</div>
     <div class="task-card">
       <div class="form-group"><label>Network</label><select id="data-network"><option>MTN</option><option>Airtel</option><option>Glo</option><option>9Mobile</option></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" id="data-phone" placeholder="08012345678"></div>
@@ -1804,10 +1501,7 @@
 
   <!-- PRINT RECHARGE CARD SCREEN -->
   <main class="page-view" id="recharge-card-screen">
-    <div class="subpage-topbar">
-      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
-      <div class="full-page-header" style="padding:0;">RECHARGE CARD EPIN</div>
-    </div>
+    <div class="full-page-header">PRINT RECHARGE CARD</div>
     <div class="task-card">
       <div class="form-group">
         <label>Network</label>
@@ -1844,10 +1538,7 @@
 
   <!-- AIRTIME 2 CASH SCREEN -->
   <main class="page-view" id="airtime-cash-screen">
-    <div class="subpage-topbar">
-      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
-      <div class="full-page-header" style="padding:0;">AIRTIME 2 CASH</div>
-    </div>
+    <div class="full-page-header">AIRTIME 2 CASH</div>
     <div class="task-card">
       <div class="form-group">
         <label>Network</label>
@@ -1872,75 +1563,6 @@
       <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="a2c-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitAirtimeCashOrder()">CONVERT TO CASH</button>
       <p id="a2c-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
-      <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
-    </div>
-  </main>
-
-  <!-- CABLE TV SCREEN -->
-  <main class="page-view" id="cable-tv-screen">
-    <div class="subpage-topbar">
-      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
-      <div class="full-page-header" style="padding:0;">CABLE TV</div>
-    </div>
-    <div class="task-card">
-      <div class="form-group">
-        <label>Provider</label>
-        <select id="cable-provider" onchange="syncCablePlans()">
-          <option value="DSTV">DSTV</option>
-          <option value="GOtv">GOtv</option>
-          <option value="StarTimes">StarTimes</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Smartcard / IUC Number</label>
-        <input type="text" id="cable-iuc" inputmode="numeric" placeholder="Enter IUC / Smartcard number">
-      </div>
-      <div class="form-group">
-        <label>Bouquet / Plan</label>
-        <select id="cable-plan"></select>
-      </div>
-      <div class="form-group">
-        <label>Transaction PIN (4 digits)</label>
-        <input type="password" id="cable-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
-      </div>
-      <button class="full-action-btn" onclick="submitCableTvOrder()">PAY SUBSCRIPTION</button>
-      <p id="cable-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
-      <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
-    </div>
-  </main>
-
-  <!-- JAMB REGISTRATION SCREEN -->
-  <main class="page-view" id="jamb-screen">
-    <div class="subpage-topbar">
-      <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
-      <div class="full-page-header" style="padding:0;">JAMB REGISTRATION</div>
-    </div>
-    <div class="task-card">
-      <div class="form-group">
-        <label>Service Type</label>
-        <select id="jamb-type" onchange="calculateJambTotal()">
-          <option value="UTME PIN (With Mock)|7700">UTME e-PIN (With Mock) — ₦7,700</option>
-          <option value="UTME PIN (Without Mock)|6200">UTME e-PIN (Without Mock) — ₦6,200</option>
-          <option value="Direct Entry PIN|5700">Direct Entry e-PIN — ₦5,700</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>JAMB Profile Code</label>
-        <input type="text" id="jamb-profile-code" placeholder="Enter 10-character profile code">
-      </div>
-      <div class="form-group">
-        <label>Candidate Phone Number</label>
-        <input type="tel" id="jamb-phone" placeholder="08012345678">
-      </div>
-      <div class="crypto-estimate" style="margin-bottom:14px;">
-        <div class="crypto-estimate-row"><span>Amount Payable</span><strong class="crypto-estimate-total" id="jamb-total">₦7,700</strong></div>
-      </div>
-      <div class="form-group">
-        <label>Transaction PIN (4 digits)</label>
-        <input type="password" id="jamb-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
-      </div>
-      <button class="full-action-btn" onclick="submitJambOrder()">PURCHASE JAMB PIN</button>
-      <p id="jamb-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
       <button onclick="showScreen('home-screen')" class="prompt-btn-cancel" style="width:100%;margin-top:10px;">CANCEL</button>
     </div>
   </main>
@@ -2322,7 +1944,7 @@
     </div>
     <div class="profile-section" style="margin-top:0;">
       <h3>About StrimPay</h3>
-      <p>StrimPay is a modern digital wallet and utility platform built for seamless micro gas fee top-ups, instant NGN virtual account funding, airtime &amp; data purchases, recharge card printing, cable TV, JAMB PINs, and airtime-to-cash conversions.</p>
+      <p>StrimPay is a modern digital wallet and utility platform built for seamless micro gas fee top-ups, instant NGN virtual account funding, airtime &amp; data purchases, recharge card printing, and airtime-to-cash conversions.</p>
       <p>Our goal is to keep everyday digital transactions fast, transparent, and protected with strong security controls.</p>
       <a href="#" class="profile-link" onclick="showAppLegal('terms-screen');return false;">Terms &amp; Conditions</a>
       <a href="#" class="profile-link" onclick="showAppLegal('privacy-screen');return false;">Privacy Policy</a>
@@ -2334,35 +1956,28 @@
 <nav class="bottom-nav" id="bottom-nav" style="display:none;">
   <button class="nav-item active" onclick="showScreen('home-screen',this)">
     <span class="nav-svg">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>
     </span>
     Home
   </button>
 
   <button class="nav-item" onclick="showScreen('wallet-screen',this)">
     <span class="nav-svg">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
     </span>
     Wallet
   </button>
 
-  <button class="nav-item" onclick="showScreen('services-screen',this)">
-    <span class="nav-svg">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-    </span>
-    Services
-  </button>
-
   <button class="nav-item" onclick="showScreen('history-screen',this)">
     <span class="nav-svg">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
     </span>
     History
   </button>
 
   <button class="nav-item" onclick="showScreen('profile-screen',this)">
     <span class="nav-svg">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </span>
     Profile
   </button>
@@ -2401,27 +2016,6 @@ let isUnlockingWithRoll = false;
 let hiddenSinceTimestamp = null;
 
 const PROFILE_SUBS = ["prof-personal", "prof-beneficiary", "prof-security", "prof-settings", "prof-referral", "prof-support", "prof-about"];
-const SERVICE_SUBS = ["airtime-screen", "data-screen", "recharge-card-screen", "airtime-cash-screen", "cable-tv-screen", "jamb-screen"];
-
-const CABLE_PLANS = {
-  DSTV: [
-    { label: "DStv Padi — ₦3,600", price: 3600 },
-    { label: "DStv Yanga — ₦5,100", price: 5100 },
-    { label: "DStv Confam — ₦9,300", price: 9300 },
-    { label: "DStv Compact — ₦15,700", price: 15700 }
-  ],
-  GOtv: [
-    { label: "GOtv Smallie — ₦1,575", price: 1575 },
-    { label: "GOtv Jinja — ₦3,300", price: 3300 },
-    { label: "GOtv Jolli — ₦4,850", price: 4850 },
-    { label: "GOtv Max — ₦7,200", price: 7200 }
-  ],
-  StarTimes: [
-    { label: "Nova Weekly — ₦1,200", price: 1200 },
-    { label: "Basic Monthly — ₦3,700", price: 3700 },
-    { label: "Smart Monthly — ₦4,700", price: 4700 }
-  ]
-};
 
 const CRYPTO_ASSETS = {
   usdt: { id: "tether", symbol: "USDT", name: "Tether", badge: "TRC20 / BEP20", color: "#26a17b", logo: "https://assets.coingecko.com/coins/images/325/large/Tether.png", networks: ["TRC20", "BEP20", "TON", "ARBITRUM"], defaultNetwork: "TRC20", providerFeeAsset: 0 },
@@ -2621,47 +2215,10 @@ function toggleAppTheme() {
 }
 
 // -----------------------------------------------------
-// 6-DIGIT PASSCODE, KEYPAD, BACKGROUND LOCK & BIOMETRIC
+// 6-DIGIT PASSCODE, BACKGROUND LOCK, REFRESH PERSISTENCE & BIOMETRIC
 // -----------------------------------------------------
 function getLockFlagKey(userId) {
   return "sp_locked_bg_" + userId;
-}
-
-function renderLockPinSlots() {
-  const input = document.getElementById("lock-passcode-input");
-  const code = input ? input.value : "";
-  const slots = document.querySelectorAll("#lock-pin-slots .lock-pin-slot");
-  slots.forEach((slot, idx) => {
-    const filled = idx < code.length;
-    slot.classList.toggle("filled", filled);
-    slot.textContent = filled ? "•" : "";
-  });
-}
-
-function setLockPinValue(val) {
-  const cleaned = String(val || "").replace(/\D/g, "").slice(0, 6);
-  const input = document.getElementById("lock-passcode-input");
-  if (input) input.value = cleaned;
-  renderLockPinSlots();
-}
-
-function pressLockDigit(digit) {
-  if (isUnlockingWithRoll) return;
-  const input = document.getElementById("lock-passcode-input");
-  if (!input || input.value.length >= 6) return;
-  setLockPinValue(input.value + String(digit));
-  setStatus("lock-status", "", "var(--cyan)");
-  if (input.value.length === 6) {
-    unlockWithPasscode();
-  }
-}
-
-function pressLockBackspace() {
-  if (isUnlockingWithRoll) return;
-  const input = document.getElementById("lock-passcode-input");
-  if (!input) return;
-  setLockPinValue(input.value.slice(0, -1));
-  setStatus("lock-status", "", "var(--cyan)");
 }
 
 function markBackgroundLockPending() {
@@ -2679,19 +2236,9 @@ function clearLockPending() {
 }
 
 function setLockControlsDisabled(disabled) {
-  [
-    "lock-passcode-input",
-    "lock-passcode-btn",
-    "lock-bio-btn",
-    "lock-del-btn",
-    "lock-forgot-btn",
-    "lock-reset-confirm-btn"
-  ].forEach(id => {
+  ["lock-passcode-input", "lock-passcode-btn", "lock-bio-btn", "lock-forgot-btn", "lock-reset-confirm-btn"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.disabled = disabled;
-  });
-  document.querySelectorAll("#lock-passcode-panel .lock-key-btn").forEach(btn => {
-    btn.disabled = disabled;
   });
 }
 
@@ -2711,7 +2258,6 @@ function completeUnlockWithRollingLogo(statusMessage = "Opening StrimPay...") {
     document.getElementById("app-lock-overlay").classList.remove("show");
     if (logoEl) logoEl.classList.remove("rolling");
     setLockControlsDisabled(false);
-    setLockPinValue("");
     isUnlockingWithRoll = false;
     setStatus("lock-status", "", "var(--cyan)");
     resetIdleTimer();
@@ -2728,7 +2274,7 @@ function syncSettingSwitches() {
 
   if (autoSwitch) autoSwitch.classList.toggle("on", autoLockOn);
   if (bioSwitch) bioSwitch.classList.toggle("on", bioOn);
-  if (lockBioBtn) lockBioBtn.style.opacity = bioOn ? "1" : "0.55";
+  if (lockBioBtn) lockBioBtn.style.display = bioOn ? "block" : "none";
 }
 
 async function saveAppPasscode() {
@@ -2791,7 +2337,7 @@ function uint8ArrayToBase64Url(buf) {
 
 async function enrollWebAuthnBiometric() {
   if (!window.PublicKeyCredential || !navigator.credentials?.create) {
-    throw new Error("Biometric prompts are not supported in this browser. You can still unlock with your 6-digit passcode.");
+    throw new Error("Biometric prompts are not supported in this browser/WebView. You can still unlock with your 6-digit passcode.");
   }
   const challenge = crypto.getRandomValues(new Uint8Array(32));
   const userIdBytes = new TextEncoder().encode(currentUser.id).slice(0, 32);
@@ -2853,19 +2399,17 @@ async function toggleBiometricSetting() {
   }
 }
 
-function lockAppNow(reasonText = "Enter your 6 digit passcode") {
+function lockAppNow(reasonText = "Enter your 6-digit App Passcode or use Biometric to continue.") {
   if (!currentUser || !currentUser.autoLockEnabled || !/^\d{6}$/.test(currentUser.appPasscode || "")) return;
   if (isUnlockingWithRoll) return;
   markBackgroundLockPending();
-
   const logoEl = document.getElementById("strimpay-lock-logo");
   if (logoEl) logoEl.classList.remove("rolling");
-
   setLockControlsDisabled(false);
   document.getElementById("lock-reason-text").innerText = reasonText;
   document.getElementById("lock-passcode-panel").style.display = "block";
   document.getElementById("lock-forgot-panel").style.display = "none";
-  setLockPinValue("");
+  document.getElementById("lock-passcode-input").value = "";
   setStatus("lock-status", "", "var(--cyan)");
   syncSettingSwitches();
   document.getElementById("app-lock-overlay").classList.add("show");
@@ -2874,11 +2418,7 @@ function lockAppNow(reasonText = "Enter your 6 digit passcode") {
 function unlockWithPasscode() {
   if (isUnlockingWithRoll) return;
   const input = document.getElementById("lock-passcode-input").value.trim();
-  if (input.length < 6) {
-    return setStatus("lock-status", "Enter all 6 digits of your passcode.", "var(--red)");
-  }
   if (input !== currentUser?.appPasscode) {
-    setLockPinValue("");
     return setStatus("lock-status", "Incorrect 6-digit App Passcode.", "var(--red)");
   }
   completeUnlockWithRollingLogo("Opening StrimPay...");
@@ -2887,12 +2427,12 @@ function unlockWithPasscode() {
 async function unlockWithBiometric() {
   if (isUnlockingWithRoll) return;
   if (!currentUser?.biometricEnabled) {
-    return setStatus("lock-status", "Biometric not enabled in Setting. Use your 6 digit passcode.", "var(--red)");
+    return setStatus("lock-status", "Biometric authentication is not enabled.", "var(--red)");
   }
 
   const credId = currentUser.biometricCredentialId || localStorage.getItem("sp_bio_cred_" + currentUser.id);
   if (!window.PublicKeyCredential || !navigator.credentials?.get || !credId) {
-    return setStatus("lock-status", "Biometric prompt unavailable here. Please enter your 6 digit passcode.", "var(--red)");
+    return setStatus("lock-status", "Biometric prompt unavailable here. Please enter your 6-digit passcode.", "var(--red)");
   }
 
   setStatus("lock-status", "Verifying biometric...", "var(--cyan)");
@@ -2909,7 +2449,7 @@ async function unlockWithBiometric() {
     if (!assertion) throw new Error("Biometric check failed.");
     completeUnlockWithRollingLogo("Biometric verified • Opening StrimPay...");
   } catch (err) {
-    setStatus("lock-status", err.message || "Biometric verification cancelled. Enter your 6 digit passcode.", "var(--red)");
+    setStatus("lock-status", err.message || "Biometric verification cancelled. Enter your 6-digit passcode.", "var(--red)");
   }
 }
 
@@ -2968,7 +2508,7 @@ function resetIdleTimer() {
   if (idleTimer) clearTimeout(idleTimer);
   if (!currentUser || !currentUser.autoLockEnabled || !/^\d{6}$/.test(currentUser.appPasscode || "")) return;
   idleTimer = setTimeout(() => {
-    lockAppNow("Locked after 5 minutes of inactivity. Enter your 6 digit passcode");
+    lockAppNow("Locked after 5 minutes of inactivity. Enter your 6-digit App Passcode.");
   }, AUTO_LOCK_MS);
 }
 
@@ -2982,7 +2522,7 @@ document.addEventListener("visibilitychange", () => {
     const awayDuration = hiddenSinceTimestamp ? Date.now() - hiddenSinceTimestamp : 0;
     hiddenSinceTimestamp = null;
     if (localStorage.getItem(getLockFlagKey(currentUser.id)) === "1" && awayDuration >= 800) {
-      lockAppNow("Enter your 6 digit passcode");
+      lockAppNow("Enter your 6-digit App Passcode or Biometric to continue.");
     } else {
       clearLockPending();
     }
@@ -3190,7 +2730,7 @@ async function renderTransactionHistory() {
     container.innerHTML = `
       <div class="task-card" style="padding:36px 20px !important;text-align:center;">
         <div style="font-weight:800;font-size:15px;">No Transactions Yet</div>
-        <p class="crypto-small">Every deposit, coin buy, airtime, data, recharge card, cable TV, or JAMB transaction will appear here automatically.</p>
+        <p class="crypto-small">Every deposit, coin buy, airtime, data, or recharge card transaction will appear here automatically.</p>
       </div>`;
     return;
   }
@@ -3281,7 +2821,7 @@ async function deleteBeneficiary(id) {
 }
 
 // -----------------------------------------------------
-// DEPOSIT & VTU / BILL SERVICES
+// DEPOSIT & VTU SERVICES
 // -----------------------------------------------------
 async function simulateVirtualDeposit() {
   const amt = Number(document.getElementById("deposit-sim-amount").value);
@@ -3388,7 +2928,7 @@ async function submitRechargeCardOrder() {
   const { data, error } = await sb.rpc("process_wallet_debit", {
     p_pin: pin,
     p_amount_ngn: total,
-    p_title: "Recharge Card ePIN (" + net + " ₦" + denom + " x" + qty + ")",
+    p_title: "Print Recharge Card (" + net + " ₦" + denom + " x" + qty + ")",
     p_subtitle: biz + " • e-PIN: " + samplePin
   });
 
@@ -3436,77 +2976,6 @@ async function submitAirtimeCashOrder() {
   document.getElementById("a2c-pin").value = "";
   setUserBalance(data.balance);
   setStatus("a2c-status", formatNaira(payout) + " credited to your NGN wallet!", "var(--green)");
-}
-
-function syncCablePlans() {
-  const provider = document.getElementById("cable-provider")?.value || "DSTV";
-  const select = document.getElementById("cable-plan");
-  if (!select) return;
-  const plans = CABLE_PLANS[provider] || CABLE_PLANS.DSTV;
-  select.innerHTML = plans.map(p => `<option value="${escapeHtml(p.label)}|${p.price}">${escapeHtml(p.label)}</option>`).join("");
-}
-
-async function submitCableTvOrder() {
-  const provider = document.getElementById("cable-provider").value;
-  const iuc = document.getElementById("cable-iuc").value.trim();
-  const [planLabel, priceStr] = document.getElementById("cable-plan").value.split("|");
-  const amt = Number(priceStr);
-  const pin = document.getElementById("cable-pin").value;
-
-  if (!iuc || iuc.length < 6) return setStatus("cable-status", "Enter a valid Smartcard / IUC number.", "var(--red)");
-  if (!/^\d{4}$/.test(pin)) return setStatus("cable-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
-
-  setStatus("cable-status", "Processing Cable TV subscription...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: amt,
-    p_title: "Cable TV (" + provider + ")",
-    p_subtitle: planLabel + " • IUC: " + iuc
-  });
-
-  if (error || !data?.ok) {
-    return setStatus("cable-status", error?.message || data?.error || "Subscription failed.", "var(--red)");
-  }
-
-  document.getElementById("cable-pin").value = "";
-  setUserBalance(data.balance);
-  setStatus("cable-status", provider + " subscription renewed for IUC " + iuc + "!", "var(--green)");
-}
-
-function calculateJambTotal() {
-  const val = document.getElementById("jamb-type")?.value || "UTME PIN (With Mock)|7700";
-  const price = Number(val.split("|")[1]) || 7700;
-  const el = document.getElementById("jamb-total");
-  if (el) el.innerText = formatNaira(price);
-  return price;
-}
-
-async function submitJambOrder() {
-  const [serviceLabel, priceStr] = document.getElementById("jamb-type").value.split("|");
-  const amt = Number(priceStr);
-  const code = document.getElementById("jamb-profile-code").value.trim();
-  const phone = document.getElementById("jamb-phone").value.trim();
-  const pin = document.getElementById("jamb-pin").value;
-
-  if (!code || code.length < 8) return setStatus("jamb-status", "Enter a valid JAMB Profile Code.", "var(--red)");
-  if (!phone || phone.length < 10) return setStatus("jamb-status", "Enter a valid phone number.", "var(--red)");
-  if (!/^\d{4}$/.test(pin)) return setStatus("jamb-status", "Enter your 4-digit Transaction PIN.", "var(--red)");
-
-  setStatus("jamb-status", "Generating JAMB e-PIN...", "var(--cyan)");
-  const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: amt,
-    p_title: "JAMB — " + serviceLabel,
-    p_subtitle: "Profile: " + code + " • " + phone
-  });
-
-  if (error || !data?.ok) {
-    return setStatus("jamb-status", error?.message || data?.error || "Purchase failed.", "var(--red)");
-  }
-
-  document.getElementById("jamb-pin").value = "";
-  setUserBalance(data.balance);
-  setStatus("jamb-status", serviceLabel + " generated for profile " + code + "!", "var(--green)");
 }
 
 // -----------------------------------------------------
@@ -3688,7 +3157,6 @@ function showScreen(screenId, navButton = null) {
   } else {
     let navTarget = screenId;
     if (screenId === "buy-screen") navTarget = "wallet-screen";
-    if (SERVICE_SUBS.includes(screenId)) navTarget = "services-screen";
     if (PROFILE_SUBS.includes(screenId)) navTarget = "profile-screen";
     const match = Array.from(document.querySelectorAll(".nav-item")).find(
       button => button.getAttribute("onclick")?.includes(navTarget)
@@ -3700,8 +3168,6 @@ function showScreen(screenId, navButton = null) {
     updateTopGreeting();
     fetchWalletBalance();
   }
-  if (screenId === "cable-tv-screen") syncCablePlans();
-  if (screenId === "jamb-screen") calculateJambTotal();
   if (screenId === "deposit-screen") populateVirtualAccount();
   if (screenId === "history-screen") renderTransactionHistory();
   if ((screenId === "buy-screen" || screenId === "wallet-screen") && !cryptoPricesUpdatedAt) loadCryptoPrices();
@@ -4091,7 +3557,7 @@ async function loadSessionAndProfile(authUser, signupDraft = null, navigateHome 
 
   // Only show lock overlay if genuinely flagged from backgrounding—never on page refresh
   if (localStorage.getItem(getLockFlagKey(currentUser.id)) === "1") {
-    lockAppNow("Enter your 6 digit passcode");
+    lockAppNow("Enter your 6-digit App Passcode or Biometric to continue.");
   }
 
   return true;
@@ -4168,7 +3634,6 @@ async function handleLogout(){
   if (idleTimer) clearTimeout(idleTimer);
   clearLockPending();
   isUnlockingWithRoll = false;
-  setLockPinValue("");
   document.getElementById("strimpay-lock-logo")?.classList.remove("rolling");
   document.getElementById("app-lock-overlay").classList.remove("show");
   await sb.auth.signOut();
@@ -4401,9 +3866,6 @@ async function submitBuyOrder(){
 // -----------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
   applySavedTheme();
-  renderLockPinSlots();
-  syncCablePlans();
-  calculateJambTotal();
 
   try {
     renderWalletAssets();
@@ -4454,3 +3916,4 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+
