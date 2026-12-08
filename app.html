@@ -93,6 +93,68 @@ body {
   box-shadow: var(--shadow);
 }
 
+/* Brand / Logo block */
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.brand-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-2) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(0, 149, 255, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -40%;
+  width: 180%;
+  height: 180%;
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45), transparent 55%);
+}
+
+.brand-mark-letter {
+  font-size: 30px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -1px;
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+.brand-wordmark {
+  margin-top: 12px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--text-main);
+}
+
+.brand-wordmark span {
+  color: var(--cyan);
+}
+
+.brand-tagline {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.4px;
+}
+
 .auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -118,6 +180,27 @@ body {
   background: var(--card);
   color: var(--cyan);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Forgot password / link */
+.auth-link-row {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.auth-link {
+  background: none;
+  border: none;
+  color: var(--cyan);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.auth-back-row {
+  text-align: center;
+  margin-top: 10px;
 }
 
 /* Top Bar */
@@ -748,16 +831,21 @@ body {
 </head>
 <body>
 
-<!-- LOGIN / CREATE ACCOUNT SCREEN -->
+<!-- LOGIN / CREATE ACCOUNT / FORGOT PASSWORD SCREEN -->
 <section class="auth-screen active" id="auth-screen">
   <div class="auth-card">
-    <div style="text-align:center;margin-bottom:18px;">
-      <div class="avatar-circle" style="margin:0 auto 10px;width:48px;height:48px;font-size:16px;">SP</div>
-      <h1 style="font-size:20px;font-weight:900;">StrimPay</h1>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:3px;">Gas &amp; VTU Wallet</p>
+
+    <!-- StrimPay Logo Block -->
+    <div class="brand-block">
+      <div class="brand-mark">
+        <span class="brand-mark-letter">S</span>
+      </div>
+      <div class="brand-wordmark">Strim<span>Pay</span></div>
+      <div class="brand-tagline">Gas &amp; VTU Wallet</div>
     </div>
 
-    <div class="auth-tabs">
+    <!-- Tabs (hidden while in forgot-password mode) -->
+    <div class="auth-tabs" id="auth-tabs">
       <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
       <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create Account</button>
     </div>
@@ -765,22 +853,37 @@ body {
     <!-- SIGN IN FORM -->
     <form id="login-form" onsubmit="handleLogin(event)">
       <div class="form-group">
-        <label>Email Address</label>
-        <input type="email" id="login-email" required placeholder="you@example.com">
+        <label>Email or Username</label>
+        <input type="text" id="login-identifier" required placeholder="you@example.com or username">
       </div>
       <div class="form-group">
         <label>Password</label>
         <input type="password" id="login-password" required placeholder="Enter password">
       </div>
       <button type="submit" class="full-action-btn">SIGN IN TO WALLET</button>
+      <div class="auth-link-row">
+        <button type="button" class="auth-link" onclick="showForgotPassword('login')">Forgot Password?</button>
+      </div>
       <p id="login-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
     </form>
 
     <!-- CREATE ACCOUNT FORM -->
     <form id="signup-form" style="display:none;" onsubmit="handleSignup(event)">
       <div class="form-group">
-        <label>Full Name</label>
-        <input type="text" id="signup-name" required placeholder="Your full name">
+        <label>First Name</label>
+        <input type="text" id="signup-firstname" required placeholder="First name">
+      </div>
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" id="signup-lastname" required placeholder="Last name">
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="signup-username" required placeholder="Choose a username">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="signup-phone" required placeholder="08012345678">
       </div>
       <div class="form-group">
         <label>Email Address</label>
@@ -791,12 +894,44 @@ body {
         <input type="password" id="signup-password" minlength="6" required placeholder="Create a password">
       </div>
       <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" id="signup-confirm-password" minlength="6" required placeholder="Re-enter password">
+      </div>
+      <div class="form-group">
         <label>4-Digit Transaction PIN</label>
         <input type="password" id="signup-pin" class="pin-entry" maxlength="4" pattern="\d{4}" inputmode="numeric" required placeholder="••••">
       </div>
       <button type="submit" class="full-action-btn">CREATE NEW ACCOUNT</button>
+      <div class="auth-link-row">
+        <button type="button" class="auth-link" onclick="showForgotPassword('signup')">Forgot Password?</button>
+      </div>
       <p id="signup-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
     </form>
+
+    <!-- FORGOT PASSWORD FORM -->
+    <form id="forgot-form" style="display:none;" onsubmit="handleForgotPassword(event)">
+      <p style="font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:14px;">
+        Enter your email or username and set a new password.
+      </p>
+      <div class="form-group">
+        <label>Email or Username</label>
+        <input type="text" id="forgot-identifier" required placeholder="you@example.com or username">
+      </div>
+      <div class="form-group">
+        <label>New Password (min 6 chars)</label>
+        <input type="password" id="forgot-new-password" minlength="6" required placeholder="New password">
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" id="forgot-confirm-password" minlength="6" required placeholder="Re-enter new password">
+      </div>
+      <button type="submit" class="full-action-btn">RESET PASSWORD</button>
+      <div class="auth-back-row">
+        <button type="button" class="auth-link" onclick="cancelForgotPassword()">← Back to Sign In</button>
+      </div>
+      <p id="forgot-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+    </form>
+
   </div>
 </section>
 
@@ -1418,6 +1553,7 @@ let walletBalance = 0;
 let balanceHidden = false;
 let inactivityTimer = null;
 let isAppLocked = false;
+let forgotReturnTab = "login";
 
 const GAS_COINS = [
   { sym: "USDT", net: "TRC20", color: "#10b981" },
@@ -1538,12 +1674,31 @@ function setDynamicGreeting(name) {
 /* AUTHENTICATION & SESSION MANAGEMENT */
 function switchAuthTab(mode) {
   const isLogin = mode === "login";
+  document.getElementById("auth-tabs").style.display = "grid";
   document.getElementById("tab-login").classList.toggle("active", isLogin);
   document.getElementById("tab-signup").classList.toggle("active", !isLogin);
   document.getElementById("login-form").style.display = isLogin ? "block" : "none";
   document.getElementById("signup-form").style.display = isLogin ? "none" : "block";
+  document.getElementById("forgot-form").style.display = "none";
   setStatus("login-status", "");
   setStatus("signup-status", "");
+  setStatus("forgot-status", "");
+}
+
+function showForgotPassword(fromTab) {
+  forgotReturnTab = fromTab === "signup" ? "signup" : "login";
+  document.getElementById("auth-tabs").style.display = "none";
+  document.getElementById("login-form").style.display = "none";
+  document.getElementById("signup-form").style.display = "none";
+  document.getElementById("forgot-form").style.display = "block";
+  setStatus("forgot-status", "");
+  document.getElementById("forgot-identifier").value = "";
+  document.getElementById("forgot-new-password").value = "";
+  document.getElementById("forgot-confirm-password").value = "";
+}
+
+function cancelForgotPassword() {
+  switchAuthTab(forgotReturnTab);
 }
 
 function showAuthenticatedApp(user, profileData) {
@@ -1577,6 +1732,12 @@ function showLoggedOutScreen() {
   document.getElementById("lock-overlay").classList.remove("active");
   document.getElementById("main-app").style.display = "none";
   document.getElementById("auth-screen").classList.add("active");
+  document.getElementById("auth-tabs").style.display = "grid";
+  document.getElementById("login-form").style.display = "block";
+  document.getElementById("signup-form").style.display = "none";
+  document.getElementById("forgot-form").style.display = "none";
+  document.getElementById("tab-login").classList.add("active");
+  document.getElementById("tab-signup").classList.remove("active");
 }
 
 async function loadUserProfile(user) {
@@ -1589,17 +1750,58 @@ async function loadUserProfile(user) {
   showAuthenticatedApp(user, profile);
 }
 
+function findLocalUserByIdentifier(identifier) {
+  const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+  if (!saved) return null;
+  const idLower = identifier.toLowerCase();
+  const matchEmail = (saved.email || "").toLowerCase() === idLower;
+  const matchUser = (saved.username || "").toLowerCase() === idLower;
+  const matchPhone = (saved.phone || "") === identifier;
+  return (matchEmail || matchUser || matchPhone) ? saved : null;
+}
+
 async function handleLogin(event) {
   event.preventDefault();
-  const email = document.getElementById("login-email").value.trim();
+  const identifier = document.getElementById("login-identifier").value.trim();
   const password = document.getElementById("login-password").value;
   setStatus("login-status", "Signing in...", "var(--cyan)");
 
+  if (!identifier) {
+    return setStatus("login-status", "Enter your email or username.", "var(--red)");
+  }
+
   if (!sb) {
     const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    const userObj = { id: saved?.id || "local-" + Date.now(), email };
-    showAuthenticatedApp(userObj, saved || { id: userObj.id, full_name: email.split("@")[0], balance: 2500, transaction_pin: "1234" });
+    if (saved) {
+      const idLower = identifier.toLowerCase();
+      const matchEmail = (saved.email || "").toLowerCase() === idLower;
+      const matchUser = (saved.username || "").toLowerCase() === idLower;
+      const matchPhone = (saved.phone || "") === identifier;
+      if (!matchEmail && !matchUser && !matchPhone) {
+        return setStatus("login-status", "No account found with that email or username.", "var(--red)");
+      }
+      showAuthenticatedApp({ id: saved.id || "local-user", email: saved.email || "" }, saved);
+      return;
+    }
+    const userObj = { id: "local-" + Date.now(), email: identifier };
+    showAuthenticatedApp(userObj, { id: userObj.id, full_name: identifier.split("@")[0], balance: 2500, transaction_pin: "1234" });
     return;
+  }
+
+  const isEmail = identifier.includes("@");
+  let email = identifier;
+
+  if (!isEmail) {
+    const { data: lookup, error: lookupErr } = await sb
+      .from("profiles")
+      .select("email")
+      .or(`username.eq.${identifier},phone.eq.${identifier}`)
+      .maybeSingle();
+
+    if (lookupErr || !lookup?.email) {
+      return setStatus("login-status", "No account found with that username or phone.", "var(--red)");
+    }
+    email = lookup.email;
   }
 
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -1613,22 +1815,44 @@ async function handleLogin(event) {
 
 async function handleSignup(event) {
   event.preventDefault();
-  const fullName = document.getElementById("signup-name").value.trim();
+  const firstName = document.getElementById("signup-firstname").value.trim();
+  const lastName = document.getElementById("signup-lastname").value.trim();
+  const username = document.getElementById("signup-username").value.trim();
+  const phone = document.getElementById("signup-phone").value.trim();
   const email = document.getElementById("signup-email").value.trim();
   const password = document.getElementById("signup-password").value;
+  const confirmPassword = document.getElementById("signup-confirm-password").value;
   const pin = document.getElementById("signup-pin").value;
 
+  if (!firstName || !lastName) {
+    return setStatus("signup-status", "First name and last name are required.", "var(--red)");
+  }
+  if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) {
+    return setStatus("signup-status", "Username must be 3–20 characters (letters, numbers, _ or .).", "var(--red)");
+  }
+  if (!/^\+?\d{10,15}$/.test(phone)) {
+    return setStatus("signup-status", "Enter a valid phone number.", "var(--red)");
+  }
+  if (password !== confirmPassword) {
+    return setStatus("signup-status", "Passwords do not match.", "var(--red)");
+  }
   if (!/^\d{4}$/.test(pin)) {
     return setStatus("signup-status", "Transaction PIN must be 4 digits.", "var(--red)");
   }
 
+  const fullName = firstName + " " + lastName;
   setStatus("signup-status", "Creating account...", "var(--cyan)");
 
   if (!sb) {
     const newProfile = {
       id: "local-" + Date.now(),
+      first_name: firstName,
+      last_name: lastName,
       full_name: fullName,
+      username,
+      phone,
       email,
+      password,
       balance: 0,
       transaction_pin: pin
     };
@@ -1636,10 +1860,29 @@ async function handleSignup(event) {
     return;
   }
 
+  const { data: existingUser } = await sb
+    .from("profiles")
+    .select("id")
+    .or(`username.eq.${username},phone.eq.${phone}`)
+    .maybeSingle();
+
+  if (existingUser) {
+    return setStatus("signup-status", "Username or phone number already taken.", "var(--red)");
+  }
+
   const { data, error } = await sb.auth.signUp({
     email,
     password,
-    options: { data: { full_name: fullName, transaction_pin: pin } }
+    options: {
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+        full_name: fullName,
+        username,
+        phone,
+        transaction_pin: pin
+      }
+    }
   });
 
   if (error) {
@@ -1649,7 +1892,11 @@ async function handleSignup(event) {
   if (data?.user && data?.session) {
     await sb.from("profiles").upsert({
       id: data.user.id,
+      first_name: firstName,
+      last_name: lastName,
       full_name: fullName,
+      username,
+      phone,
       email,
       transaction_pin: pin,
       balance: 0
@@ -1658,6 +1905,68 @@ async function handleSignup(event) {
   } else {
     setStatus("signup-status", "Account created! Check your email to confirm, then sign in.", "var(--green)");
   }
+}
+
+async function handleForgotPassword(event) {
+  event.preventDefault();
+  const identifier = document.getElementById("forgot-identifier").value.trim();
+  const newPassword = document.getElementById("forgot-new-password").value;
+  const confirmPassword = document.getElementById("forgot-confirm-password").value;
+
+  if (!identifier) {
+    return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
+  }
+  if (newPassword.length < 6) {
+    return setStatus("forgot-status", "Password must be at least 6 characters.", "var(--red)");
+  }
+  if (newPassword !== confirmPassword) {
+    return setStatus("forgot-status", "Passwords do not match.", "var(--red)");
+  }
+
+  setStatus("forgot-status", "Updating password...", "var(--cyan)");
+
+  if (!sb) {
+    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+    if (!saved) {
+      return setStatus("forgot-status", "No account found. Please create an account first.", "var(--red)");
+    }
+    const idLower = identifier.toLowerCase();
+    const matchEmail = (saved.email || "").toLowerCase() === idLower;
+    const matchUser = (saved.username || "").toLowerCase() === idLower;
+    const matchPhone = (saved.phone || "") === identifier;
+    if (!matchEmail && !matchUser && !matchPhone) {
+      return setStatus("forgot-status", "No account found with that email or username.", "var(--red)");
+    }
+    saved.password = newPassword;
+    localStorage.setItem("strimpay_local_profile", JSON.stringify(saved));
+    setStatus("forgot-status", "Password updated! You can now sign in.", "var(--green)");
+    setTimeout(() => switchAuthTab("login"), 1200);
+    return;
+  }
+
+  const { data: profile } = await sb
+    .from("profiles")
+    .select("email")
+    .or(`email.eq.${identifier},username.eq.${identifier},phone.eq.${identifier}`)
+    .maybeSingle();
+
+  if (!profile?.email) {
+    return setStatus("forgot-status", "No account found with that email or username.", "var(--red)");
+  }
+
+  const { error } = await sb.auth.resetPasswordForEmail(profile.email, {
+    redirectTo: window.location.origin
+  });
+
+  if (error) {
+    return setStatus("forgot-status", error.message || "Could not send reset link.", "var(--red)");
+  }
+
+  setStatus(
+    "forgot-status",
+    "A password reset link has been sent to " + profile.email + ". Check your inbox.",
+    "var(--green)"
+  );
 }
 
 /* SCREEN NAVIGATION */
