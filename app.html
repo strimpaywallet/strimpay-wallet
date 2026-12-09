@@ -1111,6 +1111,26 @@ body {
   margin-bottom: 10px;
 }
 
+.tx-item {
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease;
+}
+
+.tx-item:hover {
+  border-color: var(--cyan);
+}
+
+.tx-item:active {
+  transform: scale(0.99);
+}
+
+.tx-meta-hint {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--cyan);
+  margin-top: 3px;
+}
+
 .list-title {
   font-size: 13.5px;
   font-weight: 800;
@@ -1128,6 +1148,7 @@ body {
   font-size: 13.5px;
   font-weight: 800;
   text-align: right;
+  flex-shrink: 0;
 }
 
 .mini-icon-btn {
@@ -1139,6 +1160,128 @@ body {
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+}
+
+/* Transaction Receipt Modal */
+.receipt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 16, 0.72);
+  backdrop-filter: blur(5px);
+  z-index: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.receipt-modal-backdrop.active {
+  display: flex;
+  animation: fadeIn 0.16s ease;
+}
+
+.receipt-modal-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.receipt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.receipt-brand {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.receipt-close-btn {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.receipt-hero {
+  text-align: center;
+  padding: 12px 10px 16px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 14px;
+}
+
+.receipt-amount {
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.receipt-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.receipt-rows {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+
+.receipt-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.receipt-row:first-child {
+  padding-top: 0;
+}
+
+.receipt-row-label {
+  color: var(--muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.receipt-row-val {
+  color: var(--text-main);
+  font-weight: 800;
+  text-align: right;
+  word-break: break-word;
+}
+
+.receipt-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 /* Support Chat */
@@ -2084,8 +2227,50 @@ body {
   <!-- HISTORY SCREEN -->
   <main class="page-view" id="history-screen">
     <div class="full-page-header">TRANSACTION HISTORY</div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Tap any transaction to view receipt details, share, or download PDF.</p>
     <div id="history-list"></div>
   </main>
+
+  <!-- TRANSACTION RECEIPT MODAL -->
+  <div class="receipt-modal-backdrop" id="receipt-modal" role="dialog" aria-modal="true" aria-labelledby="receipt-modal-title">
+    <div class="receipt-modal-card">
+      <div class="receipt-top">
+        <span class="receipt-brand" id="receipt-modal-title">StrimPay Receipt</span>
+        <button type="button" class="receipt-close-btn" onclick="closeTransactionReceipt()">Close ✕</button>
+      </div>
+      <div class="receipt-hero">
+        <div class="receipt-amount" id="receipt-amount">₦0.00</div>
+        <div class="receipt-title" id="receipt-title">Transaction</div>
+      </div>
+      <div class="receipt-rows">
+        <div class="receipt-row">
+          <span class="receipt-row-label">Details / Recipient</span>
+          <span class="receipt-row-val" id="receipt-subtitle">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-row-label">Type</span>
+          <span class="receipt-row-val" id="receipt-type">Debit</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-row-label">Status</span>
+          <span class="receipt-row-val" id="receipt-status">Completed</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-row-label">Reference</span>
+          <span class="receipt-row-val" id="receipt-ref">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="receipt-row-label">Date &amp; Time</span>
+          <span class="receipt-row-val" id="receipt-date">—</span>
+        </div>
+      </div>
+      <div class="receipt-actions">
+        <button type="button" class="secondary-action-btn" onclick="shareTransactionReceipt()">Share</button>
+        <button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="downloadTransactionReceiptPdf()">Download PDF</button>
+      </div>
+      <p id="receipt-status-msg" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+    </div>
+  </div>
 
   <!-- PROFILE & SETTINGS HUB SCREEN -->
   <main class="page-view" id="account-screen">
@@ -2626,6 +2811,8 @@ let forgotReturnTab = "login";
 let pendingDebit = null;
 let localOtpCode = "";
 let gasInputUnit = "NGN";
+let loadedTransactions = [];
+let activeReceiptTx = null;
 
 /* Lock Screen State */
 let lockPasscode = "";
@@ -3331,6 +3518,7 @@ function showLoggedOutScreen() {
   currentUser = null;
   isAppLocked = false;
   leftAppAt = null;
+  closeTransactionReceipt();
   sessionStorage.removeItem(AWAY_STORAGE_KEY);
   sessionStorage.removeItem(LOCKED_STORAGE_KEY);
   clearTimeout(inactivityTimer);
@@ -3689,14 +3877,21 @@ async function autoSaveTransactionBeneficiary(category, label, value) {
 }
 
 /* WALLET DEBIT / CREDIT HELPER */
-async function recordLocalTx(title, subtitle, amount, type = "debit") {
+function generateTxRef() {
+  const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+  return `SP-${Date.now().toString().slice(-6)}-${rand}`;
+}
+
+async function recordLocalTx(title, subtitle, amount, type = "debit", status = "completed", reference = "") {
   const txList = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
   txList.unshift({
     id: Date.now(),
+    reference: reference || generateTxRef(),
     title,
     subtitle,
     amount,
     type,
+    status,
     created_at: new Date().toISOString()
   });
   localStorage.setItem("strimpay_local_tx", JSON.stringify(txList.slice(0, 50)));
@@ -3765,11 +3960,13 @@ async function runDebit(pin, amountNgn, title, subtitle) {
     return { ok: false, error: "Insufficient wallet balance." };
   }
 
+  const txRef = generateTxRef();
+
   if (!sb) {
     const nextBal = walletBalance - amountNgn;
     setUserBalance(nextBal);
-    await recordLocalTx(title, subtitle, amountNgn, "debit");
-    return { ok: true, balance: nextBal };
+    await recordLocalTx(title, subtitle, amountNgn, "debit", "completed", txRef);
+    return { ok: true, balance: nextBal, reference: txRef };
   }
 
   const { data, error } = await sb.rpc("process_wallet_debit", {
@@ -3782,7 +3979,7 @@ async function runDebit(pin, amountNgn, title, subtitle) {
   if (error || !data?.ok) {
     return { ok: false, error: error?.message || data?.error || "Transaction failed." };
   }
-  return { ok: true, balance: data.balance };
+  return { ok: true, balance: data.balance, reference: data.reference || txRef };
 }
 
 /* GAS ORDER (NGN <-> USDT CONVERTER -> EQUIVALENT SELECTED COIN SENT TO WALLET) */
@@ -3912,7 +4109,7 @@ async function submitGasOrder() {
     pin,
     totalDebitNgn,
     `Gas Fee (${formattedCoin} • ${network})`,
-    `${formatNaira(amountNgn)} to ${address.slice(0, 8)}...${address.slice(-5)}`,
+    `${formatNaira(amountNgn)} to ${address.slice(0, 8)}...${address.slice(-5)} • Addr: ${address}`,
     "gas"
   );
 
@@ -3938,7 +4135,7 @@ async function submitAirtimeOrder() {
   if (!amt || amt < 50) return setStatus("airtime-status", "Minimum airtime is ₦50.", "var(--red)");
 
   setStatus("airtime-status", "Sending airtime...", "var(--cyan)");
-  const res = await performWalletDebit(pin, amt, network + " Airtime", phone, "airtime");
+  const res = await performWalletDebit(pin, amt, network + " Airtime", "Phone: " + phone, "airtime");
 
   if (res.awaitingPin) {
     setStatus("airtime-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
@@ -3970,7 +4167,7 @@ async function submitDataOrder() {
   if (!phone || phone.length < 10) return setStatus("data-status", "Enter a valid phone number.", "var(--red)");
 
   setStatus("data-status", "Activating data bundle...", "var(--cyan)");
-  const res = await performWalletDebit(pin, amt, net + " Data", planLabel + " • " + phone, "data");
+  const res = await performWalletDebit(pin, amt, net + " Data", planLabel + " • Phone: " + phone, "data");
 
   if (res.awaitingPin) {
     setStatus("data-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
@@ -3997,8 +4194,19 @@ async function submitEpinOrder() {
   const pin = document.getElementById("epin-pin").value;
   const total = denom * qty;
 
+  const pins = Array.from({ length: qty }, () => {
+    const r = () => Math.floor(1000 + Math.random() * 9000);
+    return `${r()}-${r()}-${r()}-${r()}`;
+  });
+
   setStatus("epin-status", "Generating ePINs...", "var(--cyan)");
-  const res = await performWalletDebit(pin, total, net + " Recharge ePIN (x" + qty + ")", "₦" + denom + " denomination", "epin");
+  const res = await performWalletDebit(
+    pin,
+    total,
+    net + " Recharge ePIN (x" + qty + ")",
+    `₦${denom} voucher • PINs: ${pins.join(", ")}`,
+    "epin"
+  );
 
   if (res.awaitingPin) {
     setStatus("epin-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
@@ -4009,10 +4217,6 @@ async function submitEpinOrder() {
   setUserBalance(res.balance);
   setStatus("epin-status", qty + " ePIN(s) generated!", "var(--green)");
 
-  const pins = Array.from({ length: qty }, () => {
-    const r = () => Math.floor(1000 + Math.random() * 9000);
-    return `${r()}-${r()}-${r()}-${r()}`;
-  });
   document.getElementById("epin-output").innerHTML = pins.map((code, i) => `
     <div class="list-item">
       <div><div class="list-title">${escapeHtml(net)} ₦${denom} (#${i + 1})</div><div class="list-sub">${code}</div></div>
@@ -4045,6 +4249,7 @@ async function submitAirtime2Cash() {
   if (!phone || phone.length < 10) return setStatus("a2c-status", "Enter sender phone number.", "var(--red)");
   if (!amt || amt < 500) return setStatus("a2c-status", "Minimum conversion is ₦500.", "var(--red)");
 
+  const txRef = generateTxRef();
   setStatus("a2c-status", "Submitting request...", "var(--cyan)");
   if (sb && currentUser) {
     await sb.from("transactions").insert({
@@ -4056,7 +4261,7 @@ async function submitAirtime2Cash() {
       status: "pending"
     });
   } else {
-    await recordLocalTx("Airtime 2 Cash (" + net + ")", "From " + phone + " • Pending", amt * rate, "credit");
+    await recordLocalTx("Airtime 2 Cash (" + net + ")", "From " + phone + " • Pending verification", amt * rate, "credit", "pending", txRef);
   }
   await autoSaveTransactionBeneficiary("VTU / Phone", net + " Airtime 2 Cash", phone);
   setStatus("a2c-status", "Request logged & sender saved to beneficiaries!", "var(--green)");
@@ -4139,7 +4344,7 @@ async function submitJambOrder() {
   if (!phone || phone.length < 10) return setStatus("jamb-status", "Enter a valid phone number.", "var(--red)");
 
   setStatus("jamb-status", "Generating JAMB e-PIN...", "var(--cyan)");
-  const res = await performWalletDebit(pin, amt, "JAMB — " + serviceLabel, "Profile: " + code + " • " + phone, "jamb");
+  const res = await performWalletDebit(pin, amt, "JAMB — " + serviceLabel, "Profile: " + code + " • Phone: " + phone, "jamb");
 
   if (res.awaitingPin) {
     setStatus("jamb-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
@@ -4157,11 +4362,12 @@ async function submitWalletDeposit() {
   const amt = Number(document.getElementById("fund-amount").value);
   if (!amt || amt < 100) return setStatus("fund-status", "Minimum deposit is ₦100.", "var(--red)");
 
+  const txRef = generateTxRef();
   setStatus("fund-status", "Recording deposit...", "var(--cyan)");
   if (!sb) {
     const nextBal = walletBalance + amt;
     setUserBalance(nextBal);
-    await recordLocalTx("Wallet Funding", "Bank Transfer Deposit", amt, "credit");
+    await recordLocalTx("Wallet Funding", "Bank Transfer Deposit", amt, "credit", "completed", txRef);
     return setStatus("fund-status", "Wallet credited with " + formatNaira(amt) + "!", "var(--green)");
   }
 
@@ -4262,6 +4468,30 @@ async function loadBeneficiaries() {
   }).join("") || `<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No saved beneficiaries yet. Any VTU or Gas transaction you make will appear here automatically.</p></div>`;
 }
 
+function formatTxTimestamp(isoStr) {
+  if (!isoStr) return new Date().toLocaleString("en-NG");
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return String(isoStr);
+  return d.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function normalizeTransaction(tx, index) {
+  const isCredit = tx.type === "credit";
+  const ref = tx.reference || tx.ref || `SP-TX-${String(tx.id || index + 1).slice(-8).toUpperCase()}`;
+  const rawStatus = tx.status || (String(tx.subtitle || "").toLowerCase().includes("pending") ? "Pending" : "Completed");
+  const statusLabel = rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1);
+  return {
+    id: tx.id ?? index,
+    reference: ref,
+    title: tx.title || "Transaction",
+    subtitle: tx.subtitle || "StrimPay Wallet Transaction",
+    amount: Number(tx.amount || 0),
+    type: isCredit ? "credit" : "debit",
+    status: statusLabel,
+    created_at: tx.created_at || new Date().toISOString()
+  };
+}
+
 async function loadTransactions() {
   const box = document.getElementById("history-list");
   if (!box) return;
@@ -4272,13 +4502,17 @@ async function loadTransactions() {
   } else {
     rows = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
   }
-  box.innerHTML = rows.map(tx => {
+
+  loadedTransactions = rows.map((tx, idx) => normalizeTransaction(tx, idx));
+
+  box.innerHTML = loadedTransactions.map((tx, idx) => {
     const isCredit = tx.type === "credit";
     return `
-      <div class="list-item">
-        <div>
+      <div class="list-item tx-item" role="button" tabindex="0" onclick="openTransactionReceipt(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openTransactionReceipt(${idx});}">
+        <div style="min-width:0;flex:1;">
           <div class="list-title">${escapeHtml(tx.title)}</div>
-          <div class="list-sub">${escapeHtml(tx.subtitle || "")}</div>
+          <div class="list-sub">${escapeHtml(tx.subtitle)}</div>
+          <div class="tx-meta-hint">View Receipt • Share / PDF →</div>
         </div>
         <div class="list-amt" style="color:${isCredit ? "var(--green)" : "var(--text-main)"};">
           ${isCredit ? "+" : "-"}${formatNaira(tx.amount)}
@@ -4286,6 +4520,157 @@ async function loadTransactions() {
       </div>
     `;
   }).join("") || `<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">No transactions yet.</p></div>`;
+}
+
+function openTransactionReceipt(index) {
+  const tx = loadedTransactions[index];
+  if (!tx) return;
+  activeReceiptTx = tx;
+
+  const isCredit = tx.type === "credit";
+  const amtEl = document.getElementById("receipt-amount");
+  amtEl.innerText = `${isCredit ? "+" : "-"}${formatNaira(tx.amount)}`;
+  amtEl.style.color = isCredit ? "var(--green)" : "var(--cyan)";
+
+  document.getElementById("receipt-title").innerText = tx.title;
+  document.getElementById("receipt-subtitle").innerText = tx.subtitle;
+  document.getElementById("receipt-type").innerText = isCredit ? "Wallet Credit" : "Wallet Debit";
+
+  const statusEl = document.getElementById("receipt-status");
+  statusEl.innerText = tx.status;
+  statusEl.style.color = tx.status.toLowerCase() === "pending" ? "var(--amber)" : "var(--green)";
+
+  document.getElementById("receipt-ref").innerText = tx.reference;
+  document.getElementById("receipt-date").innerText = formatTxTimestamp(tx.created_at);
+  setStatus("receipt-status-msg", "");
+
+  document.getElementById("receipt-modal").classList.add("active");
+  document.body.style.overflow = "hidden";
+}
+
+function closeTransactionReceipt() {
+  document.getElementById("receipt-modal")?.classList.remove("active");
+  if (!isAppLocked) {
+    document.body.style.overflow = "";
+  }
+  activeReceiptTx = null;
+}
+
+function formatReceiptPlainText(tx) {
+  const sign = tx.type === "credit" ? "+" : "-";
+  return [
+    "STRIMPAY TRANSACTION RECEIPT",
+    "----------------------------",
+    `Service: ${tx.title}`,
+    `Amount: ${sign}${formatNaira(tx.amount)}`,
+    `Details: ${tx.subtitle}`,
+    `Status: ${tx.status}`,
+    `Reference: ${tx.reference}`,
+    `Date: ${formatTxTimestamp(tx.created_at)}`
+  ].join("\n");
+}
+
+async function shareTransactionReceipt() {
+  if (!activeReceiptTx) return;
+  const text = formatReceiptPlainText(activeReceiptTx);
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `StrimPay Receipt — ${activeReceiptTx.title}`,
+        text
+      });
+      setStatus("receipt-status-msg", "Receipt shared!", "var(--green)");
+      return;
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+    }
+  }
+
+  try {
+    await navigator.clipboard?.writeText(text);
+    setStatus("receipt-status-msg", "Receipt copied to clipboard for sharing!", "var(--green)");
+  } catch (e) {
+    setStatus("receipt-status-msg", "Could not share receipt on this device.", "var(--red)");
+  }
+}
+
+/* PURE BROWSER PDF GENERATOR (NO EXTERNAL LIBRARY NEEDED) */
+function pdfSafeText(str) {
+  return String(str ?? "")
+    .replace(/₦/g, "NGN ")
+    .replace(/•/g, "-")
+    .replace(/—/g, "-")
+    .replace(/[^\x20-\x7E]/g, " ")
+    .replace(/\\/g, "\\\\")
+    .replace(/\(/g, "\\(")
+    .replace(/\)/g, "\\)");
+}
+
+function buildReceiptPdfBlob(tx) {
+  const sign = tx.type === "credit" ? "+" : "-";
+  const lines = [
+    "STRIMPAY - OFFICIAL TRANSACTION RECEIPT",
+    "========================================",
+    `Transaction : ${pdfSafeText(tx.title)}`,
+    `Amount      : ${sign}${pdfSafeText(formatNaira(tx.amount))}`,
+    `Type        : ${tx.type === "credit" ? "Credit" : "Debit"}`,
+    `Status      : ${pdfSafeText(tx.status)}`,
+    `Details     : ${pdfSafeText(tx.subtitle).slice(0, 56)}`,
+    `Reference   : ${pdfSafeText(tx.reference)}`,
+    `Date / Time : ${pdfSafeText(formatTxTimestamp(tx.created_at))}`,
+    "========================================",
+    "Thank you for using StrimPay."
+  ];
+
+  const streamOps = [
+    "BT",
+    "/F1 14 Tf",
+    "50 740 Td",
+    "18 TL",
+    ...lines.map((line, i) => (i === 0 ? `(${line}) Tj` : `T* (${line}) Tj`)),
+    "ET"
+  ].join("\n");
+
+  const objects = [
+    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
+    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
+    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n",
+    `4 0 obj\n<< /Length ${streamOps.length} >>\nstream\n${streamOps}\nendstream\nendobj\n`,
+    "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
+  ];
+
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (const obj of objects) {
+    offsets.push(pdf.length);
+    pdf += obj;
+  }
+
+  const xrefStart = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += "0000000000 65535 f \n";
+  for (let i = 1; i <= objects.length; i++) {
+    pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+  return new Blob([pdf], { type: "application/pdf" });
+}
+
+function downloadTransactionReceiptPdf() {
+  if (!activeReceiptTx) return;
+  const blob = buildReceiptPdfBlob(activeReceiptTx);
+  const url = URL.createObjectURL(blob);
+  const safeRef = String(activeReceiptTx.reference || "receipt").replace(/[^a-zA-Z0-9_-]/g, "_");
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `StrimPay-${safeRef}.pdf`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  setStatus("receipt-status-msg", `Downloaded StrimPay-${safeRef}.pdf`, "var(--green)");
 }
 
 async function loadSupportMessages() {
@@ -4330,6 +4715,7 @@ function copyReferralLink() {
    ========================================= */
 function lockApp(reason = "Session Locked") {
   if (!currentUser) return;
+  closeTransactionReceipt();
   clearTimeout(inactivityTimer);
   clearTimeout(awayTimeout);
   sessionStorage.setItem(LOCKED_STORAGE_KEY, "1");
@@ -4577,6 +4963,12 @@ async function initApp() {
   calculateJambTotal();
   updateA2cEstimate();
   syncOtpTargetFields();
+
+  document.getElementById("receipt-modal")?.addEventListener("click", (e) => {
+    if (e.target.id === "receipt-modal") {
+      closeTransactionReceipt();
+    }
+  });
 
   const lockEl = document.getElementById("lock-overlay");
   lockEl.addEventListener("touchmove", (e) => {
