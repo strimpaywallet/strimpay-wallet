@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,10 +8,987 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --bg: #070b14;
+  --surface: #0e1525;
+  --card: #131c31;
+  --card-2: #18233c;
+  --border: rgba(255, 255, 255, 0.08);
+  --text-main: #f8fafc;
+  --muted: #94a3b8;
+  --cyan: #00d2ff;
+  --cyan-2: #0095ff;
+  --green: #10b981;
+  --red: #ef4444;
+  --amber: #f59e0b;
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
 
-<!-- SEPARATED CSS LINK -->
-<link rel="stylesheet" href="style.css">
+body.light-mode {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --card: #ffffff;
+  --card-2: #f8fafc;
+  --border: rgba(15, 23, 42, 0.1);
+  --text-main: #0f172a;
+  --muted: #475569;
+  --cyan: #0284c7;
+  --cyan-2: #0369a1;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
 
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.app-shell {
+  width: 100%;
+  max-width: 460px;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+  padding-bottom: 92px;
+  overflow-x: hidden;
+}
+
+/* Auth Gate Screen */
+.auth-screen {
+  display: none;
+  padding: 28px 18px 40px;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-screen.active {
+  display: flex;
+}
+
+.auth-card {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 24px 20px;
+  box-shadow: var(--shadow);
+}
+
+/* Brand / Logo block */
+.brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.brand-mark {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--cyan) 0%, var(--cyan-2) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(0, 149, 255, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -40%;
+  width: 180%;
+  height: 180%;
+  background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.45), transparent 55%);
+}
+
+.brand-mark-letter {
+  font-size: 30px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -1px;
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+.brand-wordmark {
+  margin-top: 12px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--text-main);
+}
+
+.brand-wordmark span {
+  color: var(--cyan);
+}
+
+.brand-tagline {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.4px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: var(--card-2);
+  padding: 5px;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--card);
+  color: var(--cyan);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Forgot password / link */
+.auth-link-row {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.auth-link {
+  background: none;
+  border: none;
+  color: var(--cyan);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.auth-back-row {
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* Top Bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 18px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+}
+
+.greeting-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-2));
+  color: #fff;
+  font-weight: 800;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.greeting-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.greeting-name {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text-main);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icon-pill {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Views */
+.page-view {
+  display: none;
+  padding: 6px 18px 24px;
+  animation: fadeIn 0.18s ease;
+}
+
+.page-view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Balance Card (Slightly Larger Layer) */
+.balance-card {
+  background: linear-gradient(135deg, #0b1e3b 0%, #0d2f5a 55%, #07477a 100%);
+  border: 1px solid rgba(0, 210, 255, 0.25);
+  border-radius: 22px;
+  padding: 26px 24px;
+  color: #ffffff;
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+}
+
+.balance-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.balance-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.eye-toggle {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.balance-value {
+  font-size: 38px;
+  font-weight: 900;
+  letter-spacing: -0.8px;
+  margin-bottom: 18px;
+}
+
+.balance-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.bal-btn {
+  padding: 12px 14px;
+  border-radius: 13px;
+  border: none;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.bal-btn-primary {
+  background: #00d2ff;
+  color: #041322;
+}
+
+.bal-btn-secondary {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Section Headers */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 18px 0 11px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section-link {
+  background: none;
+  border: none;
+  color: var(--cyan);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.services-section-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin: 18px 0 10px;
+}
+
+/* High-Contrast VTU & Quick Action Tiles */
+.interactive-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 11px;
+}
+
+.action-tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 15px 13px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  transition: transform 0.14s ease, border-color 0.14s ease;
+  min-width: 0;
+}
+
+.action-tile:active {
+  transform: scale(0.98);
+}
+
+.action-tile:hover {
+  border-color: var(--cyan);
+}
+
+.action-tile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.action-tile-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.action-tile-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.action-tile-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-top: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Gas Coin Strip & List */
+.coin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.coin-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.coin-card:hover {
+  border-color: var(--cyan);
+}
+
+.coin-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.coin-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+}
+
+.coin-sym {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.coin-net {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.coin-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--cyan);
+}
+
+/* Subpages & Forms */
+.subpage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.back-icon-btn {
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 8px 13px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.full-page-header {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  color: var(--text-main);
+  padding: 4px 0 14px;
+}
+
+.task-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 14px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: 12px;
+  padding: 12px 13px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--cyan);
+}
+
+.pin-entry {
+  letter-spacing: 8px;
+  font-weight: 900;
+  text-align: center;
+  font-size: 18px !important;
+}
+
+/* Inline PIN creation box (shown when user has no PIN set yet) */
+.inline-pin-box {
+  display: none;
+  background: var(--card-2);
+  border: 1px solid rgba(0, 210, 255, 0.35);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.inline-pin-box.active {
+  display: block;
+}
+
+.inline-pin-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+
+.inline-pin-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.quick-amt-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.amt-chip {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: 10px;
+  padding: 8px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.amt-chip:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.crypto-estimate {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.crypto-estimate-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.crypto-estimate-row + .crypto-estimate-row {
+  margin-top: 6px;
+}
+
+.crypto-estimate-total {
+  color: var(--cyan);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.full-action-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 13px;
+  border: none;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-2));
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+
+.prompt-btn-cancel {
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-status {
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-top: 10px;
+  min-height: 18px;
+}
+
+/* History & Beneficiary Items */
+.list-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.list-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.list-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.list-amt {
+  font-size: 13.5px;
+  font-weight: 800;
+  text-align: right;
+}
+
+/* Support Chat */
+.chat-box {
+  height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  background: var(--card-2);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.chat-msg {
+  max-width: 82%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.chat-user {
+  align-self: flex-end;
+  background: var(--cyan-2);
+  color: #fff;
+}
+
+.chat-admin {
+  align-self: flex-start;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input-row input {
+  flex: 1;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-size: 13.5px;
+}
+
+/* Bottom Navigation (5 Tabs) */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 460px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 8px 4px 12px;
+  z-index: 30;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.nav-item.active {
+  color: var(--cyan);
+}
+
+/* =========================================
+   STATIONARY CUSTOM LOCK SCREEN (MATCHING IMAGE)
+   ========================================= */
+.lock-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg);
+  z-index: 1000;
+  display: none;
+  flex-direction: column;
+  padding: 20px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+
+.lock-overlay.active {
+  display: flex;
+}
+
+.lock-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-top: 10px;
+}
+
+.lock-back-btn {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lock-title-wrap {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.lock-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.lock-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.lock-dots-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 40px;
+  padding: 14px 20px;
+  background: var(--card-2);
+  border-radius: 18px;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.lock-dot {
+  width: 44px;
+  height: 50px;
+  background: var(--card);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.lock-dot.filled {
+  background: var(--card);
+}
+
+.lock-dot.active {
+  border-color: var(--amber);
+}
+
+.lock-dot.active::after {
+  content: "";
+  width: 2px;
+  height: 24px;
+  background: var(--amber);
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.lock-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 320px;
+  margin: 0 auto;
+  flex: 1;
+  align-content: center;
+  padding-bottom: 40px;
+}
+
+.lock-key {
+  background: var(--card);
+  border: none;
+  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text-main);
+  cursor: pointer;
+  margin: 0 auto;
+  transition: background 0.1s;
+}
+
+.lock-key:active {
+  background: var(--card-2);
+}
+
+.lock-key-enter {
+  background: #fde047; /* Yellow color from image */
+  color: #000;
+}
+
+.lock-key-enter:active {
+  background: #eab308;
+}
+
+.lock-key-back {
+  background: var(--card-2);
+}
+
+.lock-forgot {
+  text-align: center;
+  margin-top: auto;
+  padding-bottom: 20px;
+}
+
+.lock-forgot button {
+  background: none;
+  border: none;
+  color: var(--amber);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lock-status-msg {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red);
+  min-height: 20px;
+  margin-bottom: 10px;
+}
+</style>
 </head>
 <body>
 
@@ -18,6 +996,7 @@
 <section class="auth-screen active" id="auth-screen">
   <div class="auth-card">
 
+    <!-- StrimPay Logo Block -->
     <div class="brand-block">
       <div class="brand-mark">
         <span class="brand-mark-letter">S</span>
@@ -26,6 +1005,7 @@
       <div class="brand-tagline">Gas &amp; VTU Wallet</div>
     </div>
 
+    <!-- Tabs (hidden while in forgot-password mode) -->
     <div class="auth-tabs" id="auth-tabs">
       <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
       <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create Account</button>
@@ -114,6 +1094,7 @@
 
 <!-- MAIN WALLET APP -->
 <div class="app-shell" id="main-app" style="display:none;">
+  <!-- TOP BAR -->
   <header class="topbar">
     <div class="greeting-wrap">
       <div class="avatar-circle" id="user-avatar">SP</div>
@@ -132,6 +1113,7 @@
     </div>
   </header>
 
+  <!-- HOME SCREEN -->
   <main class="page-view active" id="home-screen">
     <section class="balance-card">
       <div class="balance-top">
@@ -206,6 +1188,7 @@
     <div class="coin-grid" id="home-coin-grid"></div>
   </main>
 
+  <!-- SERVICES HUB SCREEN (ALL VTU & BILLS) -->
   <main class="page-view" id="services-screen">
     <div class="full-page-header">ALL VTU &amp; SERVICES</div>
 
@@ -296,6 +1279,7 @@
     </div>
   </main>
 
+  <!-- BUY GAS SCREEN -->
   <main class="page-view" id="gas-screen">
     <div class="full-page-header">BUY CRYPTO GAS</div>
     <div class="task-card">
@@ -343,6 +1327,7 @@
     </div>
   </main>
 
+  <!-- AIRTIME SCREEN -->
   <main class="page-view" id="airtime-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -386,6 +1371,7 @@
     </div>
   </main>
 
+  <!-- BUY DATA SCREEN -->
   <main class="page-view" id="data-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -423,6 +1409,7 @@
     </div>
   </main>
 
+  <!-- RECHARGE CARD ePIN SCREEN -->
   <main class="page-view" id="recharge-card-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -469,6 +1456,7 @@
     </div>
   </main>
 
+  <!-- AIRTIME 2 CASH SCREEN -->
   <main class="page-view" id="airtime-cash-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -500,6 +1488,7 @@
     </div>
   </main>
 
+  <!-- CABLE TV SCREEN -->
   <main class="page-view" id="cable-tv-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -536,6 +1525,7 @@
     </div>
   </main>
 
+  <!-- ELECTRICITY SCREEN -->
   <main class="page-view" id="electricity-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -582,6 +1572,7 @@
     </div>
   </main>
 
+  <!-- JAMB REGISTRATION SCREEN -->
   <main class="page-view" id="jamb-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -621,6 +1612,7 @@
     </div>
   </main>
 
+  <!-- FUND WALLET SCREEN -->
   <main class="page-view" id="fund-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('home-screen')">← Home</button>
@@ -641,11 +1633,13 @@
     </div>
   </main>
 
+  <!-- HISTORY SCREEN -->
   <main class="page-view" id="history-screen">
     <div class="full-page-header">TRANSACTION HISTORY</div>
     <div id="history-list"></div>
   </main>
 
+  <!-- ACCOUNT & SETTINGS SCREEN -->
   <main class="page-view" id="account-screen">
     <div class="full-page-header">ACCOUNT &amp; SECURITY</div>
 
@@ -684,6 +1678,7 @@
     <button class="prompt-btn-cancel" style="width:100%;color:var(--red);border-color:rgba(239,68,68,0.35);" onclick="logoutUser()">SIGN OUT</button>
   </main>
 
+  <!-- SUPPORT CHAT SCREEN -->
   <main class="page-view" id="support-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('home-screen')">← Back</button>
@@ -698,6 +1693,7 @@
     </div>
   </main>
 
+  <!-- BOTTOM NAVIGATION (5 TABS) -->
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="showScreen('home-screen', this)">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -722,7 +1718,9 @@
   </nav>
 </div>
 
+<!-- STATIONARY CUSTOM LOCK SCREEN (MATCHING IMAGE) -->
 <div class="lock-overlay" id="lock-overlay" role="dialog" aria-modal="true" aria-label="App Locked">
+  
   <div class="lock-header">
     <button class="lock-back-btn" onclick="showLoggedOutScreen()">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -766,6 +1764,7 @@
   <div class="lock-forgot">
     <button onclick="lockForgotPasscode()">Forgot passcode?</button>
   </div>
+
 </div>
 
 <script>
@@ -781,8 +1780,9 @@ let balanceHidden = false;
 let inactivityTimer = null;
 let isAppLocked = false;
 let forgotReturnTab = "login";
-let pendingDebit = null; 
+let pendingDebit = null; /* stores transaction to retry after PIN creation */
 
+/* Lock Screen State */
 let lockPasscode = "";
 let lockIsCreating = false;
 
@@ -902,6 +1902,7 @@ function setDynamicGreeting(nameOrUsername) {
   document.getElementById("user-avatar").innerText = initials;
 }
 
+/* AUTHENTICATION & SESSION MANAGEMENT */
 function switchAuthTab(mode) {
   const isLogin = mode === "login";
   document.getElementById("auth-tabs").style.display = "grid";
@@ -1060,6 +2061,7 @@ async function handleSignup(event) {
   setStatus("signup-status", "Creating account...", "var(--cyan)");
 
   if (!sb) {
+    /* Local mode: check if referral username exists in local storage */
     let referralValid = false;
     if (referredBy) {
       const savedRef = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
@@ -1092,6 +2094,7 @@ async function handleSignup(event) {
     return setStatus("signup-status", "Username or phone number already taken.", "var(--red)");
   }
 
+  /* Check referral username exists (optional) */
   let referredByValid = "";
   if (referredBy) {
     const { data: referrer } = await sb
@@ -1200,6 +2203,7 @@ async function handleForgotPassword(event) {
   );
 }
 
+/* SCREEN NAVIGATION */
 function showScreen(screenId, navBtn) {
   if (isAppLocked) return;
   document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
@@ -1247,6 +2251,7 @@ function selectGasCoin(val) {
   updateGasEstimate();
 }
 
+/* WALLET DEBIT / CREDIT HELPER */
 async function recordLocalTx(title, subtitle, amount, type = "debit") {
   const txList = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
   txList.unshift({
@@ -1260,6 +2265,7 @@ async function recordLocalTx(title, subtitle, amount, type = "debit") {
   localStorage.setItem("strimpay_local_tx", JSON.stringify(txList.slice(0, 50)));
 }
 
+/* Helper: show/hide inline PIN creation box for a given screen prefix */
 function showInlinePin(prefix, onSaved) {
   const box = document.getElementById(prefix + "-inline-pin");
   const input = document.getElementById(prefix + "-inline-pin-input");
@@ -1269,6 +2275,7 @@ function showInlinePin(prefix, onSaved) {
   input.focus();
   pendingDebit = { prefix, onSaved };
 
+  /* Attach a one-time listener to auto-continue on 4 digits */
   const handler = async () => {
     const val = input.value.trim();
     if (!/^\d{4}$/.test(val)) return;
@@ -1300,6 +2307,7 @@ async function savePinAndContinue(prefix, pin) {
 async function performWalletDebit(pin, amountNgn, title, subtitle, prefix) {
   const storedPin = currentProfile?.transaction_pin || "";
 
+  /* No PIN set yet → prompt user to create one */
   if (!storedPin) {
     if (prefix) {
       showInlinePin(prefix, async (newPin) => {
@@ -1343,6 +2351,7 @@ async function runDebit(pin, amountNgn, title, subtitle, prefix) {
   return { ok: true, balance: data.balance };
 }
 
+/* GAS ORDER */
 function updateGasEstimate() {
   const amt = Number(document.getElementById("gas-amount")?.value || 0);
   const total = amt > 0 ? amt + 50 : 0;
@@ -1378,6 +2387,7 @@ async function submitGasOrder() {
   setStatus("gas-status", "Gas sent successfully!", "var(--green)");
 }
 
+/* AIRTIME */
 async function submitAirtimeOrder() {
   const network = document.getElementById("airtime-network").value;
   const phone = document.getElementById("airtime-phone").value.trim();
@@ -1400,6 +2410,7 @@ async function submitAirtimeOrder() {
   setStatus("airtime-status", network + " ₦" + amt + " sent to " + phone + "!", "var(--green)");
 }
 
+/* DATA */
 function syncDataPlans() {
   const net = document.getElementById("data-network")?.value || "MTN";
   const select = document.getElementById("data-plan");
@@ -1430,6 +2441,7 @@ async function submitDataOrder() {
   setStatus("data-status", "Data bundle activated for " + phone + "!", "var(--green)");
 }
 
+/* RECHARGE CARD ePIN */
 function updateEpinTotal() {
   const denom = Number(document.getElementById("epin-denom")?.value || 100);
   const qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty")?.value || 1)));
@@ -1467,6 +2479,7 @@ async function submitEpinOrder() {
   `).join("");
 }
 
+/* AIRTIME 2 CASH */
 function getA2cRateInfo() {
   const raw = document.getElementById("a2c-network")?.value || "MTN|0.8";
   const [net, rateStr] = raw.split("|");
@@ -1506,6 +2519,7 @@ async function submitAirtime2Cash() {
   setStatus("a2c-status", "Request logged! Send airtime to our receiver line and your wallet will be credited automatically.", "var(--green)");
 }
 
+/* CABLE TV */
 function syncCablePlans() {
   const provider = document.getElementById("cable-provider")?.value || "DSTV";
   const select = document.getElementById("cable-plan");
@@ -1536,6 +2550,7 @@ async function submitCableTvOrder() {
   setStatus("cable-status", provider + " renewed for IUC " + iuc + "!", "var(--green)");
 }
 
+/* ELECTRICITY */
 async function submitElectricityOrder() {
   const disco = document.getElementById("elec-disco").value;
   const mType = document.getElementById("elec-type").value;
@@ -1559,6 +2574,7 @@ async function submitElectricityOrder() {
   setStatus("elec-status", "Electricity token generated for meter " + meter + "!", "var(--green)");
 }
 
+/* JAMB REGISTRATION */
 function calculateJambTotal() {
   const val = document.getElementById("jamb-type")?.value || "UTME PIN (With Mock)|7700";
   const price = Number(val.split("|")[1]) || 7700;
@@ -1590,6 +2606,7 @@ async function submitJambOrder() {
   setStatus("jamb-status", serviceLabel + " generated for profile " + code + "!", "var(--green)");
 }
 
+/* WALLET DEPOSIT */
 async function submitWalletDeposit() {
   const amt = Number(document.getElementById("fund-amount").value);
   if (!amt || amt < 100) return setStatus("fund-status", "Minimum deposit is ₦100.", "var(--red)");
@@ -1613,6 +2630,7 @@ async function submitWalletDeposit() {
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt) + "!", "var(--green)");
 }
 
+/* ACCOUNT, PIN, BENEFICIARIES, HISTORY & SUPPORT */
 async function updateTransactionPin() {
   const newPin = document.getElementById("new-tx-pin").value;
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be 4 digits.", "var(--red)");
@@ -1727,25 +2745,32 @@ function copyReferralLink() {
   alert("Referral link copied!");
 }
 
+/* =========================================
+   STATIONARY 5-MINUTE INACTIVITY LOCK SCREEN
+   ========================================= */
 function lockApp() {
   if (!currentUser || isAppLocked) return;
   isAppLocked = true;
   document.body.style.overflow = "hidden";
   document.getElementById("lock-overlay").classList.add("active");
   
+  // Initialize lock screen state
   lockPasscode = "";
   lockIsCreating = false;
   
   const savedPin = currentProfile?.transaction_pin || "";
   const titleEl = document.querySelector(".lock-title");
   const subEl = document.getElementById("lock-subtitle-text");
+  const dotsContainer = document.getElementById("lock-dots-container");
   
   if (!savedPin) {
+    // Prompt to create a PIN if they don't have one
     titleEl.innerText = "Create a passcode";
     subEl.innerText = "Set a 6 digit passcode to secure your app";
     lockIsCreating = true;
-    renderLockDots(6); 
+    renderLockDots(6); // We show 6 dots for lock passcode
   } else {
+    // Normal unlock flow
     titleEl.innerText = "Enter your passcode";
     subEl.innerText = "Enter your 6 digit passcode";
     lockIsCreating = false;
@@ -1776,24 +2801,26 @@ function renderLockDots(count) {
 function updateLockDotsUI() {
   const dots = document.querySelectorAll(".lock-dot");
   dots.forEach((dot, index) => {
-    dot.innerHTML = ""; 
+    dot.innerHTML = ""; // reset
     dot.classList.remove("filled", "active");
     
     if (index < lockPasscode.length) {
       dot.classList.add("filled");
-      dot.innerHTML = "•"; 
+      dot.innerHTML = "•"; // Show dot for filled
     } else if (index === lockPasscode.length) {
-      dot.classList.add("active"); 
+      dot.classList.add("active"); // Show blinking cursor for current
     }
   });
 }
 
+/* Keypad Logic */
 function lockKeyPress(num) {
-  const maxLen = 6; 
+  const maxLen = 6; // 6 digits for lock screen
   if (lockPasscode.length < maxLen) {
     lockPasscode += num;
     updateLockDotsUI();
     
+    // Auto-submit if we reached max length
     if (lockPasscode.length === maxLen) {
       setTimeout(lockKeySubmit, 200);
     }
@@ -1818,6 +2845,8 @@ async function lockKeySubmit() {
   const statusEl = document.getElementById("lock-status");
   
   if (lockIsCreating) {
+    // User is creating a new 6-digit passcode
+    // We sync this to the transaction_pin for consistency
     if (currentProfile) {
       currentProfile.transaction_pin = lockPasscode;
       localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
@@ -1833,6 +2862,7 @@ async function lockKeySubmit() {
     }, 1000);
     
   } else {
+    // Verifying existing passcode
     if (lockPasscode === savedPin) {
       unlockAppSuccess();
     } else {
@@ -1864,6 +2894,7 @@ async function logoutUser() {
   showLoggedOutScreen();
 }
 
+/* INIT */
 async function initApp() {
   if (localStorage.getItem("strimpay_theme") === "light") {
     document.body.classList.add("light-mode");
