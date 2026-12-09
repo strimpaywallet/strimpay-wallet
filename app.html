@@ -1665,9 +1665,9 @@ body {
     <div id="history-list"></div>
   </main>
 
-  <!-- ACCOUNT & SETTINGS SCREEN -->
+  <!-- PROFILE & SETTINGS SCREEN -->
   <main class="page-view" id="account-screen">
-    <div class="full-page-header">ACCOUNT &amp; SECURITY</div>
+    <div class="full-page-header">PROFILE &amp; SECURITY</div>
 
     <div class="task-card">
       <div class="section-title" style="margin-bottom:10px;">Set / Update 4-Digit Transaction PIN</div>
@@ -1739,7 +1739,7 @@ body {
     </button>
     <button class="nav-item" onclick="showScreen('account-screen', this)">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Account
+      Profile
     </button>
   </nav>
 </div>
@@ -1751,7 +1751,7 @@ body {
     <button type="button" class="lock-back-btn" onclick="showLoggedOutScreen()" title="Sign Out">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
     </button>
-    <span class="lock-badge" id="lock-reason-badge">15s Away Lock</span>
+    <span class="lock-badge" id="lock-reason-badge">Session Locked</span>
   </div>
 
   <!-- Standard Passcode Keypad View -->
@@ -1827,9 +1827,11 @@ const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 const HAS_REAL_SUPABASE = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
 const sb = HAS_REAL_SUPABASE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const AWAY_LOCK_MS = 15 * 1000;        /* 15 seconds away from app */
-const IDLE_LOCK_MS = 5 * 60 * 1000;     /* 5 minutes idle inside app */
+const AWAY_LOCK_MS = 4 * 1000;         /* 4 seconds (3-5s window) after exiting/leaving app */
+const IDLE_LOCK_MS = 5 * 60 * 1000;    /* 5 minutes idle inside app */
 const PASSCODE_LENGTH = 6;
+const AWAY_STORAGE_KEY = "strimpay_left_app_at";
+const LOCKED_STORAGE_KEY = "strimpay_is_locked";
 
 let currentUser = null;
 let currentProfile = null;
@@ -1935,8 +1937,7 @@ function persistProfile(profileObj) {
 
 function getStoredAppPasscode() {
   if (currentProfile?.app_passcode) return String(currentProfile.app_passcode);
-  const localPass = localStorage.getItem("strimpay_app_passcode") || "";
-  return localPass;
+  return localStorage.getItem("strimpay_app_passcode") || "";
 }
 
 async function saveAppPasscode(newPasscode) {
@@ -2050,14 +2051,26 @@ function showAuthenticatedApp(user, profileData) {
   }
   const refCode = currentProfile.username || currentProfile.referral_code || String(user.id || "STRIM").slice(0, 8).toUpperCase();
   document.getElementById("referral-link-text").innerText = `${window.location.origin}/?ref=${refCode}`;
+
+  /* Check if user was already locked or exited for >= 4 seconds before reload/return */
+  const persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
+  const persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
+  sessionStorage.removeItem(AWAY_STORAGE_KEY);
   leftAppAt = null;
-  resetInactivityTimer();
+
+  if (persistedLock || (persistedLeftAt > 0 && (Date.now() - persistedLeftAt) >= AWAY_LOCK_MS)) {
+    lockApp("Session Locked");
+  } else {
+    resetInactivityTimer();
+  }
 }
 
 function showLoggedOutScreen() {
   currentUser = null;
   isAppLocked = false;
   leftAppAt = null;
+  sessionStorage.removeItem(AWAY_STORAGE_KEY);
+  sessionStorage.removeItem(LOCKED_STORAGE_KEY);
   clearTimeout(inactivityTimer);
   clearTimeout(awayTimeout);
   document.body.style.overflow = "";
@@ -2733,7 +2746,7 @@ async function submitWalletDeposit() {
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt) + "!", "var(--green)");
 }
 
-/* ACCOUNT, PIN, BENEFICIARIES, HISTORY & SUPPORT */
+/* PROFILE, PIN, BENEFICIARIES, HISTORY & SUPPORT */
 async function updateTransactionPin() {
   const newPin = document.getElementById("new-tx-pin").value;
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be 4 digits.", "var(--red)");
@@ -2851,12 +2864,13 @@ function copyReferralLink() {
 }
 
 /* =========================================
-   15-SECOND AWAY LOCK + 6-DIGIT PASSCODE
+   4-SECOND AWAY LOCK + 6-DIGIT PASSCODE
    ========================================= */
-function lockApp(reason = "Locked after 15s away") {
+function lockApp(reason = "Session Locked") {
   if (!currentUser) return;
   clearTimeout(inactivityTimer);
   clearTimeout(awayTimeout);
+  sessionStorage.setItem(LOCKED_STORAGE_KEY, "1");
 
   if (!isAppLocked) {
     isAppLocked = true;
@@ -2890,11 +2904,13 @@ function lockApp(reason = "Locked after 15s away") {
 function handleUserAway() {
   if (!currentUser || leftAppAt !== null) return;
   leftAppAt = Date.now();
+  sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt));
   clearTimeout(inactivityTimer);
   clearTimeout(awayTimeout);
+
   awayTimeout = setTimeout(() => {
     if (leftAppAt !== null && (Date.now() - leftAppAt) >= AWAY_LOCK_MS) {
-      lockApp("Locked after 15s away");
+      lockApp("Session Locked");
     }
   }, AWAY_LOCK_MS);
 }
@@ -2903,13 +2919,15 @@ function handleUserReturn() {
   if (!currentUser) return;
   clearTimeout(awayTimeout);
 
-  if (leftAppAt !== null) {
-    const elapsed = Date.now() - leftAppAt;
-    leftAppAt = null;
-    if (elapsed >= AWAY_LOCK_MS) {
-      lockApp("Locked after 15s away");
-      return;
-    }
+  const storedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
+  const effectiveLeftAt = leftAppAt !== null ? leftAppAt : (storedLeftAt > 0 ? storedLeftAt : null);
+
+  leftAppAt = null;
+  sessionStorage.removeItem(AWAY_STORAGE_KEY);
+
+  if (effectiveLeftAt !== null && (Date.now() - effectiveLeftAt) >= AWAY_LOCK_MS) {
+    lockApp("Session Locked");
+    return;
   }
 
   if (!isAppLocked) {
@@ -2920,7 +2938,7 @@ function handleUserReturn() {
 function resetInactivityTimer() {
   if (isAppLocked || !currentUser || leftAppAt !== null) return;
   clearTimeout(inactivityTimer);
-  inactivityTimer = setTimeout(() => lockApp("Locked after inactivity"), IDLE_LOCK_MS);
+  inactivityTimer = setTimeout(() => lockApp("Session Locked"), IDLE_LOCK_MS);
 }
 
 function renderLockDots(count) {
@@ -2986,7 +3004,7 @@ async function lockKeySubmit() {
     statusEl.innerText = "6-digit passcode set!";
     setTimeout(() => {
       unlockAppSuccess();
-    }, 700);
+    }, 600);
     return;
   }
 
@@ -3004,6 +3022,8 @@ function unlockAppSuccess() {
   isAppLocked = false;
   lockPasscode = "";
   leftAppAt = null;
+  sessionStorage.removeItem(AWAY_STORAGE_KEY);
+  sessionStorage.removeItem(LOCKED_STORAGE_KEY);
   document.body.style.overflow = "";
   document.getElementById("lock-status").innerText = "";
   document.getElementById("lock-overlay").classList.remove("active");
@@ -3070,7 +3090,7 @@ async function handleLockPasscodeReset(event) {
   setStatus("lock-reset-status", "Passcode reset! Unlocking app...", "var(--green)");
   setTimeout(() => {
     unlockAppSuccess();
-  }, 700);
+  }, 600);
 }
 
 async function logoutUser() {
@@ -3105,6 +3125,10 @@ async function initApp() {
     } else {
       handleUserReturn();
     }
+  });
+
+  window.addEventListener("pagehide", () => {
+    handleUserAway();
   });
 
   window.addEventListener("blur", () => {
