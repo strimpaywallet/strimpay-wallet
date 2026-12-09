@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -287,7 +286,7 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Balance Card (Slightly Larger Layer) */
+/* Balance Card */
 .balance-card {
   background: linear-gradient(135deg, #0b1e3b 0%, #0d2f5a 55%, #07477a 100%);
   border: 1px solid rgba(0, 210, 255, 0.25);
@@ -593,7 +592,7 @@ body {
   font-size: 18px !important;
 }
 
-/* Inline PIN creation box (shown when user has no PIN set yet) */
+/* Inline PIN creation box */
 .inline-pin-box {
   display: none;
   background: var(--card-2);
@@ -814,7 +813,7 @@ body {
 }
 
 /* =========================================
-   STATIONARY CUSTOM LOCK SCREEN (MATCHING IMAGE)
+   STATIONARY 6-DIGIT PASSCODE LOCK SCREEN
    ========================================= */
 .lock-overlay {
   position: fixed;
@@ -827,8 +826,8 @@ body {
   display: none;
   flex-direction: column;
   padding: 20px;
-  overflow: hidden;
-  touch-action: none;
+  overflow-y: auto;
+  touch-action: manipulation;
   user-select: none;
 }
 
@@ -839,8 +838,9 @@ body {
 .lock-header {
   display: flex;
   align-items: center;
-  margin-bottom: 24px;
-  padding-top: 10px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-top: 6px;
 }
 
 .lock-back-btn {
@@ -854,9 +854,18 @@ body {
   justify-content: center;
 }
 
+.lock-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--cyan);
+  background: rgba(0, 210, 255, 0.12);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
 .lock-title-wrap {
   text-align: center;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .lock-title {
@@ -875,9 +884,9 @@ body {
 .lock-dots-container {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 40px;
-  padding: 14px 20px;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 12px 14px;
   background: var(--card-2);
   border-radius: 18px;
   width: fit-content;
@@ -886,15 +895,15 @@ body {
 }
 
 .lock-dot {
-  width: 44px;
-  height: 50px;
+  width: 38px;
+  height: 46px;
   background: var(--card);
   border: 1px solid transparent;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 900;
   color: var(--text-main);
 }
@@ -910,7 +919,7 @@ body {
 .lock-dot.active::after {
   content: "";
   width: 2px;
-  height: 24px;
+  height: 22px;
   background: var(--amber);
   animation: blink 1s infinite;
 }
@@ -923,25 +932,24 @@ body {
 .lock-keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-  max-width: 320px;
+  gap: 16px;
+  max-width: 310px;
   margin: 0 auto;
-  flex: 1;
   align-content: center;
-  padding-bottom: 40px;
+  padding-bottom: 16px;
 }
 
 .lock-key {
   background: var(--card);
   border: none;
   border-radius: 50%;
-  width: 72px;
-  height: 72px;
+  width: 68px;
+  height: 68px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 26px;
-  font-weight: 500;
+  font-size: 24px;
+  font-weight: 600;
   color: var(--text-main);
   cursor: pointer;
   margin: 0 auto;
@@ -953,7 +961,7 @@ body {
 }
 
 .lock-key-enter {
-  background: #fde047; /* Yellow color from image */
+  background: #fde047;
   color: #000;
 }
 
@@ -968,7 +976,8 @@ body {
 .lock-forgot {
   text-align: center;
   margin-top: auto;
-  padding-bottom: 20px;
+  padding-top: 8px;
+  padding-bottom: 14px;
 }
 
 .lock-forgot button {
@@ -987,6 +996,23 @@ body {
   color: var(--red);
   min-height: 20px;
   margin-bottom: 10px;
+}
+
+/* Forgot Passcode Panel inside Lock Overlay */
+.lock-reset-panel {
+  display: none;
+  max-width: 380px;
+  width: 100%;
+  margin: 12px auto auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow);
+}
+
+.lock-reset-panel.active {
+  display: block;
 }
 </style>
 </head>
@@ -1718,52 +1744,80 @@ body {
   </nav>
 </div>
 
-<!-- STATIONARY CUSTOM LOCK SCREEN (MATCHING IMAGE) -->
+<!-- STATIONARY 6-DIGIT PASSCODE LOCK SCREEN -->
 <div class="lock-overlay" id="lock-overlay" role="dialog" aria-modal="true" aria-label="App Locked">
-  
+
   <div class="lock-header">
-    <button class="lock-back-btn" onclick="showLoggedOutScreen()">
+    <button type="button" class="lock-back-btn" onclick="showLoggedOutScreen()" title="Sign Out">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
     </button>
+    <span class="lock-badge" id="lock-reason-badge">15s Away Lock</span>
   </div>
 
-  <div class="lock-title-wrap">
-    <h2 class="lock-title">Enter your passcode</h2>
-    <p class="lock-subtitle" id="lock-subtitle-text">Enter your 4 digit passcode</p>
+  <!-- Standard Passcode Keypad View -->
+  <div id="lock-keypad-view">
+    <div class="lock-title-wrap">
+      <h2 class="lock-title" id="lock-title">Enter your passcode</h2>
+      <p class="lock-subtitle" id="lock-subtitle-text">Enter your 6 digit passcode</p>
+    </div>
+
+    <div class="lock-dots-container" id="lock-dots-container"></div>
+
+    <p class="lock-status-msg" id="lock-status" aria-live="polite"></p>
+
+    <div class="lock-keypad">
+      <button type="button" class="lock-key" onclick="lockKeyPress('1')">1</button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('2')">2</button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('3')">3</button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('4')">4</button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('5')">5</button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('6')">6</button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('7')">7</button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('8')">8</button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('9')">9</button>
+
+      <button type="button" class="lock-key lock-key-back" onclick="lockKeyBack()" aria-label="Delete digit">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+      </button>
+      <button type="button" class="lock-key" onclick="lockKeyPress('0')">0</button>
+      <button type="button" class="lock-key lock-key-enter" onclick="lockKeySubmit()" aria-label="Confirm passcode">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <div class="lock-forgot">
+      <button type="button" onclick="openLockForgotPasscode()">Forgot passcode?</button>
+    </div>
   </div>
 
-  <div class="lock-dots-container" id="lock-dots-container">
-    <div class="lock-dot active" data-index="0"></div>
-    <div class="lock-dot" data-index="1"></div>
-    <div class="lock-dot" data-index="2"></div>
-    <div class="lock-dot" data-index="3"></div>
-  </div>
+  <!-- Forgot Passcode Reset Panel -->
+  <form class="lock-reset-panel" id="lock-reset-panel" onsubmit="handleLockPasscodeReset(event)">
+    <div class="lock-title-wrap" style="margin-bottom:14px;">
+      <h2 class="lock-title" style="font-size:20px;">Reset 6-Digit Passcode</h2>
+      <p class="lock-subtitle" id="lock-reset-hint">Set a new 6-digit passcode to unlock your wallet</p>
+    </div>
 
-  <p class="lock-status-msg" id="lock-status"></p>
+    <div class="form-group" id="lock-reset-password-group" style="display:none;">
+      <label>Account Password (to verify identity)</label>
+      <input type="password" id="lock-reset-account-password" placeholder="Enter your account password">
+    </div>
 
-  <div class="lock-keypad">
-    <button class="lock-key" onclick="lockKeyPress('1')">1</button>
-    <button class="lock-key" onclick="lockKeyPress('2')">2</button>
-    <button class="lock-key" onclick="lockKeyPress('3')">3</button>
-    <button class="lock-key" onclick="lockKeyPress('4')">4</button>
-    <button class="lock-key" onclick="lockKeyPress('5')">5</button>
-    <button class="lock-key" onclick="lockKeyPress('6')">6</button>
-    <button class="lock-key" onclick="lockKeyPress('7')">7</button>
-    <button class="lock-key" onclick="lockKeyPress('8')">8</button>
-    <button class="lock-key" onclick="lockKeyPress('9')">9</button>
-    
-    <button class="lock-key lock-key-back" onclick="lockKeyBack()">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
-    </button>
-    <button class="lock-key" onclick="lockKeyPress('0')">0</button>
-    <button class="lock-key lock-key-enter" onclick="lockKeySubmit()">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-    </button>
-  </div>
+    <div class="form-group">
+      <label>New 6-Digit Passcode</label>
+      <input type="password" id="lock-reset-new-pin" class="pin-entry" maxlength="6" pattern="\d{6}" inputmode="numeric" required placeholder="••••••">
+    </div>
 
-  <div class="lock-forgot">
-    <button onclick="lockForgotPasscode()">Forgot passcode?</button>
-  </div>
+    <div class="form-group">
+      <label>Confirm New 6-Digit Passcode</label>
+      <input type="password" id="lock-reset-confirm-pin" class="pin-entry" maxlength="6" pattern="\d{6}" inputmode="numeric" required placeholder="••••••">
+    </div>
+
+    <button type="submit" class="full-action-btn">SET NEW PASSCODE &amp; UNLOCK</button>
+    <div class="auth-back-row">
+      <button type="button" class="auth-link" onclick="closeLockForgotPasscode()">← Back to Passcode Entry</button>
+    </div>
+    <p id="lock-reset-status" class="profile-status" style="text-align:center;" aria-live="polite"></p>
+  </form>
 
 </div>
 
@@ -1773,14 +1827,20 @@ const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 const HAS_REAL_SUPABASE = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
 const sb = HAS_REAL_SUPABASE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
+const AWAY_LOCK_MS = 15 * 1000;        /* 15 seconds away from app */
+const IDLE_LOCK_MS = 5 * 60 * 1000;     /* 5 minutes idle inside app */
+const PASSCODE_LENGTH = 6;
+
 let currentUser = null;
 let currentProfile = null;
 let walletBalance = 0;
 let balanceHidden = false;
 let inactivityTimer = null;
+let awayTimeout = null;
+let leftAppAt = null;
 let isAppLocked = false;
 let forgotReturnTab = "login";
-let pendingDebit = null; /* stores transaction to retry after PIN creation */
+let pendingDebit = null;
 
 /* Lock Screen State */
 let lockPasscode = "";
@@ -1866,12 +1926,42 @@ function setQuickAmount(inputId, val, cb) {
   if (typeof cb === "function") cb();
 }
 
+function persistProfile(profileObj) {
+  currentProfile = profileObj;
+  if (profileObj) {
+    localStorage.setItem("strimpay_local_profile", JSON.stringify(profileObj));
+  }
+}
+
+function getStoredAppPasscode() {
+  if (currentProfile?.app_passcode) return String(currentProfile.app_passcode);
+  const localPass = localStorage.getItem("strimpay_app_passcode") || "";
+  return localPass;
+}
+
+async function saveAppPasscode(newPasscode) {
+  if (!/^\d{6}$/.test(newPasscode)) return false;
+  localStorage.setItem("strimpay_app_passcode", newPasscode);
+  if (currentProfile) {
+    currentProfile.app_passcode = newPasscode;
+    persistProfile(currentProfile);
+  }
+  if (sb && currentUser) {
+    try {
+      await sb.from("profiles").update({ app_passcode: newPasscode }).eq("id", currentUser.id);
+    } catch (e) {
+      /* Fallback to local storage if column is not yet created in Supabase */
+    }
+  }
+  return true;
+}
+
 function setUserBalance(bal) {
   walletBalance = Number(bal || 0);
   renderBalance();
   if (currentProfile) {
     currentProfile.balance = walletBalance;
-    localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+    persistProfile(currentProfile);
   }
 }
 
@@ -1934,14 +2024,20 @@ function cancelForgotPassword() {
 
 function showAuthenticatedApp(user, profileData) {
   currentUser = user;
-  currentProfile = profileData || {
+  const localPass = localStorage.getItem("strimpay_app_passcode") || "";
+  const mergedProfile = profileData || {
     id: user.id,
     full_name: user.email?.split("@")[0] || "StrimPay User",
     username: user.email?.split("@")[0] || "user",
     balance: 0,
-    transaction_pin: ""
+    transaction_pin: "",
+    app_passcode: localPass
   };
-  localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+  if (!mergedProfile.app_passcode && localPass) {
+    mergedProfile.app_passcode = localPass;
+  }
+  persistProfile(mergedProfile);
+
   document.getElementById("auth-screen").classList.remove("active");
   document.getElementById("main-app").style.display = "block";
   setDynamicGreeting(currentProfile.full_name);
@@ -1954,12 +2050,16 @@ function showAuthenticatedApp(user, profileData) {
   }
   const refCode = currentProfile.username || currentProfile.referral_code || String(user.id || "STRIM").slice(0, 8).toUpperCase();
   document.getElementById("referral-link-text").innerText = `${window.location.origin}/?ref=${refCode}`;
+  leftAppAt = null;
   resetInactivityTimer();
 }
 
 function showLoggedOutScreen() {
   currentUser = null;
   isAppLocked = false;
+  leftAppAt = null;
+  clearTimeout(inactivityTimer);
+  clearTimeout(awayTimeout);
   document.body.style.overflow = "";
   document.getElementById("lock-overlay").classList.remove("active");
   document.getElementById("main-app").style.display = "none";
@@ -2006,7 +2106,14 @@ async function handleLogin(event) {
       return;
     }
     const userObj = { id: "local-" + Date.now(), email: identifier };
-    showAuthenticatedApp(userObj, { id: userObj.id, full_name: identifier.split("@")[0], username: identifier.split("@")[0], balance: 2500, transaction_pin: "" });
+    showAuthenticatedApp(userObj, {
+      id: userObj.id,
+      full_name: identifier.split("@")[0],
+      username: identifier.split("@")[0],
+      balance: 2500,
+      transaction_pin: "",
+      app_passcode: localStorage.getItem("strimpay_app_passcode") || ""
+    });
     return;
   }
 
@@ -2061,7 +2168,6 @@ async function handleSignup(event) {
   setStatus("signup-status", "Creating account...", "var(--cyan)");
 
   if (!sb) {
-    /* Local mode: check if referral username exists in local storage */
     let referralValid = false;
     if (referredBy) {
       const savedRef = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
@@ -2078,7 +2184,8 @@ async function handleSignup(event) {
       email,
       password,
       balance: 0,
-      transaction_pin: ""
+      transaction_pin: "",
+      app_passcode: localStorage.getItem("strimpay_app_passcode") || ""
     };
     showAuthenticatedApp({ id: newProfile.id, email }, newProfile);
     return;
@@ -2094,7 +2201,6 @@ async function handleSignup(event) {
     return setStatus("signup-status", "Username or phone number already taken.", "var(--red)");
   }
 
-  /* Check referral username exists (optional) */
   let referredByValid = "";
   if (referredBy) {
     const { data: referrer } = await sb
@@ -2265,7 +2371,6 @@ async function recordLocalTx(title, subtitle, amount, type = "debit") {
   localStorage.setItem("strimpay_local_tx", JSON.stringify(txList.slice(0, 50)));
 }
 
-/* Helper: show/hide inline PIN creation box for a given screen prefix */
 function showInlinePin(prefix, onSaved) {
   const box = document.getElementById(prefix + "-inline-pin");
   const input = document.getElementById(prefix + "-inline-pin-input");
@@ -2275,7 +2380,6 @@ function showInlinePin(prefix, onSaved) {
   input.focus();
   pendingDebit = { prefix, onSaved };
 
-  /* Attach a one-time listener to auto-continue on 4 digits */
   const handler = async () => {
     const val = input.value.trim();
     if (!/^\d{4}$/.test(val)) return;
@@ -2288,7 +2392,7 @@ function showInlinePin(prefix, onSaved) {
 async function savePinAndContinue(prefix, pin) {
   if (!currentProfile) return;
   currentProfile.transaction_pin = pin;
-  localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+  persistProfile(currentProfile);
 
   if (sb && currentUser) {
     try {
@@ -2307,7 +2411,6 @@ async function savePinAndContinue(prefix, pin) {
 async function performWalletDebit(pin, amountNgn, title, subtitle, prefix) {
   const storedPin = currentProfile?.transaction_pin || "";
 
-  /* No PIN set yet → prompt user to create one */
   if (!storedPin) {
     if (prefix) {
       showInlinePin(prefix, async (newPin) => {
@@ -2321,7 +2424,7 @@ async function performWalletDebit(pin, amountNgn, title, subtitle, prefix) {
   return runDebit(pin, amountNgn, title, subtitle, prefix);
 }
 
-async function runDebit(pin, amountNgn, title, subtitle, prefix) {
+async function runDebit(pin, amountNgn, title, subtitle) {
   const storedPin = currentProfile?.transaction_pin || "";
 
   if (pin !== storedPin) {
@@ -2635,8 +2738,10 @@ async function updateTransactionPin() {
   const newPin = document.getElementById("new-tx-pin").value;
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be 4 digits.", "var(--red)");
 
-  if (currentProfile) currentProfile.transaction_pin = newPin;
-  localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+  if (currentProfile) {
+    currentProfile.transaction_pin = newPin;
+    persistProfile(currentProfile);
+  }
 
   if (sb && currentUser) {
     const { error } = await sb.from("profiles").update({ transaction_pin: newPin }).eq("id", currentUser.id);
@@ -2746,45 +2851,76 @@ function copyReferralLink() {
 }
 
 /* =========================================
-   STATIONARY 5-MINUTE INACTIVITY LOCK SCREEN
+   15-SECOND AWAY LOCK + 6-DIGIT PASSCODE
    ========================================= */
-function lockApp() {
-  if (!currentUser || isAppLocked) return;
-  isAppLocked = true;
-  document.body.style.overflow = "hidden";
-  document.getElementById("lock-overlay").classList.add("active");
-  
-  // Initialize lock screen state
+function lockApp(reason = "Locked after 15s away") {
+  if (!currentUser) return;
+  clearTimeout(inactivityTimer);
+  clearTimeout(awayTimeout);
+
+  if (!isAppLocked) {
+    isAppLocked = true;
+    document.body.style.overflow = "hidden";
+    document.getElementById("lock-overlay").classList.add("active");
+  }
+
+  document.getElementById("lock-reason-badge").innerText = reason;
+  closeLockForgotPasscode();
+
   lockPasscode = "";
-  lockIsCreating = false;
-  
-  const savedPin = currentProfile?.transaction_pin || "";
-  const titleEl = document.querySelector(".lock-title");
+  const savedPasscode = getStoredAppPasscode();
+  const titleEl = document.getElementById("lock-title");
   const subEl = document.getElementById("lock-subtitle-text");
-  const dotsContainer = document.getElementById("lock-dots-container");
-  
-  if (!savedPin) {
-    // Prompt to create a PIN if they don't have one
-    titleEl.innerText = "Create a passcode";
-    subEl.innerText = "Set a 6 digit passcode to secure your app";
+
+  if (!savedPasscode) {
     lockIsCreating = true;
-    renderLockDots(6); // We show 6 dots for lock passcode
+    titleEl.innerText = "Create a passcode";
+    subEl.innerText = "Set a 6 digit passcode to unlock";
   } else {
-    // Normal unlock flow
+    lockIsCreating = false;
     titleEl.innerText = "Enter your passcode";
     subEl.innerText = "Enter your 6 digit passcode";
-    lockIsCreating = false;
-    renderLockDots(6); 
   }
-  
+
+  renderLockDots(PASSCODE_LENGTH);
   document.getElementById("lock-status").innerText = "";
   updateLockDotsUI();
 }
 
-function resetInactivityTimer() {
-  if (isAppLocked || !currentUser) return;
+function handleUserAway() {
+  if (!currentUser || leftAppAt !== null) return;
+  leftAppAt = Date.now();
   clearTimeout(inactivityTimer);
-  inactivityTimer = setTimeout(lockApp, 5 * 60 * 1000);
+  clearTimeout(awayTimeout);
+  awayTimeout = setTimeout(() => {
+    if (leftAppAt !== null && (Date.now() - leftAppAt) >= AWAY_LOCK_MS) {
+      lockApp("Locked after 15s away");
+    }
+  }, AWAY_LOCK_MS);
+}
+
+function handleUserReturn() {
+  if (!currentUser) return;
+  clearTimeout(awayTimeout);
+
+  if (leftAppAt !== null) {
+    const elapsed = Date.now() - leftAppAt;
+    leftAppAt = null;
+    if (elapsed >= AWAY_LOCK_MS) {
+      lockApp("Locked after 15s away");
+      return;
+    }
+  }
+
+  if (!isAppLocked) {
+    resetInactivityTimer();
+  }
+}
+
+function resetInactivityTimer() {
+  if (isAppLocked || !currentUser || leftAppAt !== null) return;
+  clearTimeout(inactivityTimer);
+  inactivityTimer = setTimeout(() => lockApp("Locked after inactivity"), IDLE_LOCK_MS);
 }
 
 function renderLockDots(count) {
@@ -2801,28 +2937,26 @@ function renderLockDots(count) {
 function updateLockDotsUI() {
   const dots = document.querySelectorAll(".lock-dot");
   dots.forEach((dot, index) => {
-    dot.innerHTML = ""; // reset
+    dot.innerHTML = "";
     dot.classList.remove("filled", "active");
-    
+
     if (index < lockPasscode.length) {
       dot.classList.add("filled");
-      dot.innerHTML = "•"; // Show dot for filled
+      dot.innerHTML = "•";
     } else if (index === lockPasscode.length) {
-      dot.classList.add("active"); // Show blinking cursor for current
+      dot.classList.add("active");
     }
   });
 }
 
-/* Keypad Logic */
 function lockKeyPress(num) {
-  const maxLen = 6; // 6 digits for lock screen
-  if (lockPasscode.length < maxLen) {
+  if (lockPasscode.length < PASSCODE_LENGTH) {
     lockPasscode += num;
     updateLockDotsUI();
-    
-    // Auto-submit if we reached max length
-    if (lockPasscode.length === maxLen) {
-      setTimeout(lockKeySubmit, 200);
+    document.getElementById("lock-status").innerText = "";
+
+    if (lockPasscode.length === PASSCODE_LENGTH) {
+      setTimeout(lockKeySubmit, 180);
     }
   }
 }
@@ -2836,55 +2970,107 @@ function lockKeyBack() {
 }
 
 async function lockKeySubmit() {
-  if (lockPasscode.length !== 6) {
-    document.getElementById("lock-status").innerText = "Please enter all 6 digits";
+  if (lockPasscode.length !== PASSCODE_LENGTH) {
+    const statusEl = document.getElementById("lock-status");
+    statusEl.style.color = "var(--red)";
+    statusEl.innerText = "Please enter all 6 digits";
     return;
   }
-  
-  const savedPin = currentProfile?.transaction_pin || "";
+
+  const savedPasscode = getStoredAppPasscode();
   const statusEl = document.getElementById("lock-status");
-  
-  if (lockIsCreating) {
-    // User is creating a new 6-digit passcode
-    // We sync this to the transaction_pin for consistency
-    if (currentProfile) {
-      currentProfile.transaction_pin = lockPasscode;
-      localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
-    }
-    if (sb && currentUser) {
-      await sb.from("profiles").update({ transaction_pin: lockPasscode }).eq("id", currentUser.id);
-    }
-    
+
+  if (lockIsCreating || !savedPasscode) {
+    await saveAppPasscode(lockPasscode);
     statusEl.style.color = "var(--green)";
-    statusEl.innerText = "Passcode set successfully!";
+    statusEl.innerText = "6-digit passcode set!";
     setTimeout(() => {
       unlockAppSuccess();
-    }, 1000);
-    
+    }, 700);
+    return;
+  }
+
+  if (lockPasscode === savedPasscode) {
+    unlockAppSuccess();
   } else {
-    // Verifying existing passcode
-    if (lockPasscode === savedPin) {
-      unlockAppSuccess();
-    } else {
-      statusEl.style.color = "var(--red)";
-      statusEl.innerText = "Incorrect passcode. Try again.";
-      lockPasscode = "";
-      updateLockDotsUI();
-    }
+    statusEl.style.color = "var(--red)";
+    statusEl.innerText = "Incorrect 6-digit passcode. Try again.";
+    lockPasscode = "";
+    updateLockDotsUI();
   }
 }
 
 function unlockAppSuccess() {
   isAppLocked = false;
   lockPasscode = "";
+  leftAppAt = null;
   document.body.style.overflow = "";
   document.getElementById("lock-status").innerText = "";
   document.getElementById("lock-overlay").classList.remove("active");
+  closeLockForgotPasscode();
   resetInactivityTimer();
 }
 
-function lockForgotPasscode() {
-  alert("To reset your passcode, please sign out and use the 'Forgot Password' option on the login screen, or contact support.");
+/* FORGOT PASSCODE INSIDE LOCK SCREEN */
+function openLockForgotPasscode() {
+  document.getElementById("lock-keypad-view").style.display = "none";
+  const panel = document.getElementById("lock-reset-panel");
+  panel.classList.add("active");
+  setStatus("lock-reset-status", "");
+
+  const pwGroup = document.getElementById("lock-reset-password-group");
+  const hintEl = document.getElementById("lock-reset-hint");
+  document.getElementById("lock-reset-account-password").value = "";
+  document.getElementById("lock-reset-new-pin").value = "";
+  document.getElementById("lock-reset-confirm-pin").value = "";
+
+  if (sb && currentUser?.email) {
+    pwGroup.style.display = "block";
+    hintEl.innerText = "Enter your password for " + currentUser.email + " and choose a new 6-digit passcode.";
+  } else {
+    pwGroup.style.display = "none";
+    hintEl.innerText = "Choose a new 6-digit passcode to unlock your app.";
+  }
+}
+
+function closeLockForgotPasscode() {
+  document.getElementById("lock-reset-panel").classList.remove("active");
+  document.getElementById("lock-keypad-view").style.display = "block";
+  setStatus("lock-reset-status", "");
+}
+
+async function handleLockPasscodeReset(event) {
+  event.preventDefault();
+  const newPin = document.getElementById("lock-reset-new-pin").value.trim();
+  const confirmPin = document.getElementById("lock-reset-confirm-pin").value.trim();
+  const accountPassword = document.getElementById("lock-reset-account-password").value;
+
+  if (!/^\d{6}$/.test(newPin)) {
+    return setStatus("lock-reset-status", "New passcode must be exactly 6 digits.", "var(--red)");
+  }
+  if (newPin !== confirmPin) {
+    return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
+  }
+
+  if (sb && currentUser?.email) {
+    if (!accountPassword) {
+      return setStatus("lock-reset-status", "Enter your account password to reset passcode.", "var(--red)");
+    }
+    setStatus("lock-reset-status", "Verifying account password...", "var(--cyan)");
+    const { error: authErr } = await sb.auth.signInWithPassword({
+      email: currentUser.email,
+      password: accountPassword
+    });
+    if (authErr) {
+      return setStatus("lock-reset-status", "Account password is incorrect.", "var(--red)");
+    }
+  }
+
+  await saveAppPasscode(newPin);
+  setStatus("lock-reset-status", "Passcode reset! Unlocking app...", "var(--green)");
+  setTimeout(() => {
+    unlockAppSuccess();
+  }, 700);
 }
 
 async function logoutUser() {
@@ -2908,8 +3094,26 @@ async function initApp() {
 
   const lockEl = document.getElementById("lock-overlay");
   lockEl.addEventListener("touchmove", (e) => {
-    if (isAppLocked) e.preventDefault();
+    if (isAppLocked && !document.getElementById("lock-reset-panel").classList.contains("active")) {
+      e.preventDefault();
+    }
   }, { passive: false });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      handleUserAway();
+    } else {
+      handleUserReturn();
+    }
+  });
+
+  window.addEventListener("blur", () => {
+    handleUserAway();
+  });
+
+  window.addEventListener("focus", () => {
+    handleUserReturn();
+  });
 
   ["click", "keydown", "touchstart", "scroll"].forEach(evt => {
     window.addEventListener(evt, resetInactivityTimer, { passive: true });
