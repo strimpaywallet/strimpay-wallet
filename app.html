@@ -1676,15 +1676,19 @@ body {
     <div class="task-card">
       <div class="form-group">
         <label>Select Gas Coin</label>
-        <select id="gas-coin" onchange="updateGasEstimate()">
-          <option value="USDT|TRC20">USDT (TRC20 Gas)</option>
-          <option value="ETH BASE|Base Network">ETH BASE (Base Network)</option>
-          <option value="BNB|BEP20">BNB (Smart Chain BEP20)</option>
-          <option value="TRX|TRON">TRX (TRON Network)</option>
-          <option value="TON|TON Network">TON (The Open Network)</option>
-          <option value="SOL|Solana">SOL (Solana Network)</option>
-          <option value="PI|Pi Mainnet">PI (Pi Network)</option>
+        <select id="gas-coin" onchange="syncGasNetworks()">
+          <option value="USDT">USDT</option>
+          <option value="ETH">ETH</option>
+          <option value="BNB">BNB</option>
+          <option value="TRX">TRX</option>
+          <option value="TON">TON</option>
+          <option value="SOL">SOL</option>
+          <option value="PI">PI</option>
         </select>
+      </div>
+      <div class="form-group">
+        <label>Select Network</label>
+        <select id="gas-network" onchange="updateGasEstimate()"></select>
       </div>
       <div class="form-group">
         <label>Recipient Wallet Address</label>
@@ -2564,48 +2568,95 @@ let lockIsCreating = false;
 
 const GAS_COINS = [
   {
+    coin: "USDT",
     sym: "USDT",
     net: "TRC20",
+    defaultNet: "TRC20",
     color: "#26A17B",
     svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>`
   },
   {
+    coin: "ETH",
     sym: "ETH BASE",
     net: "Base",
+    defaultNet: "Base",
     color: "#0052FF",
     svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L6.5 12.3L12 15.5L17.5 12.3L12 3.5Z" fill="#FFFFFF"/><path d="M12 16.8L6.5 13.6L12 20.8L17.5 13.6L12 16.8Z" fill="#FFFFFF" fill-opacity="0.82"/></svg>`
   },
   {
+    coin: "BNB",
     sym: "BNB",
     net: "BEP20",
+    defaultNet: "BEP20",
     color: "#F3BA2F",
     svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5L14.7 7.2L9.9 12L14.7 16.8L12 19.5L7.2 14.7L9.9 12L7.2 9.3L12 4.5Z" fill="#FFFFFF"/><path d="M16.1 8.6L18.8 11.3L16.1 14L13.4 11.3L16.1 8.6Z" fill="#FFFFFF"/><path d="M5.2 10.6L6.9 12.3L5.2 14L3.5 12.3L5.2 10.6Z" fill="#FFFFFF"/><path d="M18.8 10.6L20.5 12.3L18.8 14L17.1 12.3L18.8 10.6Z" fill="#FFFFFF"/></svg>`
   },
   {
+    coin: "TRX",
     sym: "TRX",
     net: "TRON",
+    defaultNet: "TRON",
     color: "#EB0029",
     svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5L19.5 8.5L13.2 19.5L4.5 5.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 5.5L12.6 11.4L19.5 8.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.6 11.4L13.2 19.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></svg>`
   },
   {
+    coin: "TON",
     sym: "TON",
     net: "TON",
+    defaultNet: "TON",
     color: "#0098EA",
     svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M6.2 7.5H17.8C19.1 7.5 19.9 8.9 19.2 10L12.9 19.8C12.5 20.4 11.5 20.4 11.1 19.8L4.8 10C4.1 8.9 4.9 7.5 6.2 7.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.5V19.9M6.2 7.5L12 13.5L17.8 7.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   },
   {
+    coin: "SOL",
     sym: "SOL",
     net: "Solana",
+    defaultNet: "Solana",
     color: "#9945FF",
     svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5H18.5L16.5 9H4.5L6.5 6.5Z" fill="#14F195"/><path d="M5.5 10.8H17.5L19.5 13.2H7.5L5.5 10.8Z" fill="#FFFFFF"/><path d="M6.5 15H18.5L16.5 17.5H4.5L6.5 15Z" fill="#14F195"/></svg>`
   },
   {
+    coin: "PI",
     sym: "PI",
     net: "Mainnet",
+    defaultNet: "Pi Mainnet",
     color: "#7B3FE4",
     svg: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#FBBF24" stroke-width="1.6"/><path d="M8.5 9.5H15.5M10.3 9.5V15.5M13.7 9.5V15.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>`
   }
 ];
+
+const COIN_NETWORKS = {
+  USDT: [
+    { value: "TRC20", label: "TRC20 (TRON Network)" },
+    { value: "BEP20", label: "BEP20 (BNB Smart Chain)" },
+    { value: "ERC20", label: "ERC20 (Ethereum)" },
+    { value: "Polygon", label: "Polygon (POS)" },
+    { value: "Solana", label: "Solana (SPL)" },
+    { value: "TON", label: "TON (The Open Network)" }
+  ],
+  ETH: [
+    { value: "Base", label: "Base Network" },
+    { value: "Arbitrum One", label: "Arbitrum One" },
+    { value: "Optimism", label: "Optimism" },
+    { value: "ERC20", label: "Ethereum Mainnet (ERC20)" }
+  ],
+  BNB: [
+    { value: "BEP20", label: "BNB Smart Chain (BEP20)" },
+    { value: "opBNB", label: "opBNB Mainnet" }
+  ],
+  TRX: [
+    { value: "TRON", label: "TRON Network (TRC20)" }
+  ],
+  TON: [
+    { value: "TON", label: "TON (The Open Network)" }
+  ],
+  SOL: [
+    { value: "Solana", label: "Solana Network" }
+  ],
+  PI: [
+    { value: "Pi Mainnet", label: "Pi Mainnet" }
+  ]
+};
 
 const DATA_PLANS = {
   MTN: [
@@ -3500,7 +3551,7 @@ function renderHomeCoins() {
   const grid = document.getElementById("home-coin-grid");
   if (!grid) return;
   grid.innerHTML = GAS_COINS.map(c => `
-    <div class="coin-card" onclick="selectGasCoin('${c.sym}|${c.net}')">
+    <div class="coin-card" onclick="selectGasCoin('${c.coin}', '${c.defaultNet}')">
       <div class="coin-left">
         <div class="coin-badge" style="background:${c.color};">${c.svg}</div>
         <div>
@@ -3513,11 +3564,29 @@ function renderHomeCoins() {
   `).join("");
 }
 
-function selectGasCoin(val) {
+function syncGasNetworks(preferredNetwork) {
+  const coinSel = document.getElementById("gas-coin");
+  const netSel = document.getElementById("gas-network");
+  if (!coinSel || !netSel) return;
+
+  const coin = coinSel.value || "USDT";
+  const networks = COIN_NETWORKS[coin] || [{ value: coin, label: coin }];
+
+  netSel.innerHTML = networks
+    .map(n => `<option value="${escapeHtml(n.value)}">${escapeHtml(n.label)}</option>`)
+    .join("");
+
+  if (preferredNetwork && networks.some(n => n.value === preferredNetwork)) {
+    netSel.value = preferredNetwork;
+  }
+  updateGasEstimate();
+}
+
+function selectGasCoin(coin, defaultNet) {
   showScreen("gas-screen");
   const sel = document.getElementById("gas-coin");
-  if (sel) sel.value = val;
-  updateGasEstimate();
+  if (sel) sel.value = coin;
+  syncGasNetworks(defaultNet);
 }
 
 /* AUTO-SAVE EVERY PLATFORM VTU & GAS TRANSACTION AS A BENEFICIARY */
@@ -3660,7 +3729,7 @@ function updateGasEstimate() {
 
 async function submitGasOrder() {
   const coin = document.getElementById("gas-coin").value;
-  const [sym] = coin.split("|");
+  const network = document.getElementById("gas-network").value;
   const address = document.getElementById("gas-address").value.trim();
   const amt = Number(document.getElementById("gas-amount").value);
   const pin = document.getElementById("gas-pin").value;
@@ -3673,7 +3742,7 @@ async function submitGasOrder() {
   const res = await performWalletDebit(
     pin,
     totalDebit,
-    "Gas Fee (" + sym + ")",
+    `Gas Fee (${coin} • ${network})`,
     "₦" + amt + " to " + address.slice(0, 8) + "..." + address.slice(-5),
     "gas"
   );
@@ -3685,7 +3754,7 @@ async function submitGasOrder() {
   if (!res.ok) return setStatus("gas-status", res.error, "var(--red)");
   document.getElementById("gas-pin").value = "";
   setUserBalance(res.balance);
-  await autoSaveTransactionBeneficiary("Crypto Gas", sym + " Gas Wallet", address);
+  await autoSaveTransactionBeneficiary("Crypto Gas", `${coin} (${network}) Wallet`, address);
   setStatus("gas-status", "Gas sent & beneficiary saved!", "var(--green)");
 }
 
@@ -4331,6 +4400,7 @@ async function initApp() {
   }
 
   renderHomeCoins();
+  syncGasNetworks("TRC20");
   syncDataPlans();
   syncCablePlans();
   calculateJambTotal();
