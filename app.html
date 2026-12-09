@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- THIS IS THE NEW LINK TO YOUR SEPARATED CSS -->
+<!-- SEPARATED CSS LINK -->
 <link rel="stylesheet" href="style.css">
 
 </head>
@@ -18,7 +18,6 @@
 <section class="auth-screen active" id="auth-screen">
   <div class="auth-card">
 
-    <!-- StrimPay Logo Block -->
     <div class="brand-block">
       <div class="brand-mark">
         <span class="brand-mark-letter">S</span>
@@ -27,7 +26,6 @@
       <div class="brand-tagline">Gas &amp; VTU Wallet</div>
     </div>
 
-    <!-- Tabs (hidden while in forgot-password mode) -->
     <div class="auth-tabs" id="auth-tabs">
       <button type="button" class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
       <button type="button" class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup')">Create Account</button>
@@ -116,7 +114,6 @@
 
 <!-- MAIN WALLET APP -->
 <div class="app-shell" id="main-app" style="display:none;">
-  <!-- TOP BAR -->
   <header class="topbar">
     <div class="greeting-wrap">
       <div class="avatar-circle" id="user-avatar">SP</div>
@@ -135,7 +132,6 @@
     </div>
   </header>
 
-  <!-- HOME SCREEN -->
   <main class="page-view active" id="home-screen">
     <section class="balance-card">
       <div class="balance-top">
@@ -210,7 +206,6 @@
     <div class="coin-grid" id="home-coin-grid"></div>
   </main>
 
-  <!-- SERVICES HUB SCREEN (ALL VTU & BILLS) -->
   <main class="page-view" id="services-screen">
     <div class="full-page-header">ALL VTU &amp; SERVICES</div>
 
@@ -301,7 +296,6 @@
     </div>
   </main>
 
-  <!-- BUY GAS SCREEN -->
   <main class="page-view" id="gas-screen">
     <div class="full-page-header">BUY CRYPTO GAS</div>
     <div class="task-card">
@@ -349,7 +343,6 @@
     </div>
   </main>
 
-  <!-- AIRTIME SCREEN -->
   <main class="page-view" id="airtime-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -393,7 +386,6 @@
     </div>
   </main>
 
-  <!-- BUY DATA SCREEN -->
   <main class="page-view" id="data-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -431,7 +423,6 @@
     </div>
   </main>
 
-  <!-- RECHARGE CARD ePIN SCREEN -->
   <main class="page-view" id="recharge-card-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -478,7 +469,6 @@
     </div>
   </main>
 
-  <!-- AIRTIME 2 CASH SCREEN -->
   <main class="page-view" id="airtime-cash-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -510,7 +500,6 @@
     </div>
   </main>
 
-  <!-- CABLE TV SCREEN -->
   <main class="page-view" id="cable-tv-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -547,7 +536,6 @@
     </div>
   </main>
 
-  <!-- ELECTRICITY SCREEN -->
   <main class="page-view" id="electricity-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -594,7 +582,6 @@
     </div>
   </main>
 
-  <!-- JAMB REGISTRATION SCREEN -->
   <main class="page-view" id="jamb-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Services</button>
@@ -634,7 +621,6 @@
     </div>
   </main>
 
-  <!-- FUND WALLET SCREEN -->
   <main class="page-view" id="fund-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('home-screen')">← Home</button>
@@ -655,13 +641,11 @@
     </div>
   </main>
 
-  <!-- HISTORY SCREEN -->
   <main class="page-view" id="history-screen">
     <div class="full-page-header">TRANSACTION HISTORY</div>
     <div id="history-list"></div>
   </main>
 
-  <!-- ACCOUNT & SETTINGS SCREEN -->
   <main class="page-view" id="account-screen">
     <div class="full-page-header">ACCOUNT &amp; SECURITY</div>
 
@@ -700,7 +684,6 @@
     <button class="prompt-btn-cancel" style="width:100%;color:var(--red);border-color:rgba(239,68,68,0.35);" onclick="logoutUser()">SIGN OUT</button>
   </main>
 
-  <!-- SUPPORT CHAT SCREEN -->
   <main class="page-view" id="support-screen">
     <div class="subpage-topbar">
       <button type="button" class="back-icon-btn" onclick="showScreen('home-screen')">← Back</button>
@@ -715,7 +698,6 @@
     </div>
   </main>
 
-  <!-- BOTTOM NAVIGATION (5 TABS) -->
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="showScreen('home-screen', this)">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
@@ -740,9 +722,7 @@
   </nav>
 </div>
 
-<!-- STATIONARY CUSTOM LOCK SCREEN (MATCHING IMAGE) -->
 <div class="lock-overlay" id="lock-overlay" role="dialog" aria-modal="true" aria-label="App Locked">
-  
   <div class="lock-header">
     <button class="lock-back-btn" onclick="showLoggedOutScreen()">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
@@ -786,10 +766,8 @@
   <div class="lock-forgot">
     <button onclick="lockForgotPasscode()">Forgot passcode?</button>
   </div>
-
 </div>
 
-<!-- ALL JAVASCRIPT STAYS EXACTLY THE SAME -->
 <script>
 const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
 const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
@@ -803,9 +781,8 @@ let balanceHidden = false;
 let inactivityTimer = null;
 let isAppLocked = false;
 let forgotReturnTab = "login";
-let pendingDebit = null; /* stores transaction to retry after PIN creation */
+let pendingDebit = null; 
 
-/* Lock Screen State */
 let lockPasscode = "";
 let lockIsCreating = false;
 
@@ -925,7 +902,6 @@ function setDynamicGreeting(nameOrUsername) {
   document.getElementById("user-avatar").innerText = initials;
 }
 
-/* AUTHENTICATION & SESSION MANAGEMENT */
 function switchAuthTab(mode) {
   const isLogin = mode === "login";
   document.getElementById("auth-tabs").style.display = "grid";
@@ -1084,7 +1060,6 @@ async function handleSignup(event) {
   setStatus("signup-status", "Creating account...", "var(--cyan)");
 
   if (!sb) {
-    /* Local mode: check if referral username exists in local storage */
     let referralValid = false;
     if (referredBy) {
       const savedRef = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
@@ -1117,7 +1092,6 @@ async function handleSignup(event) {
     return setStatus("signup-status", "Username or phone number already taken.", "var(--red)");
   }
 
-  /* Check referral username exists (optional) */
   let referredByValid = "";
   if (referredBy) {
     const { data: referrer } = await sb
@@ -1226,7 +1200,6 @@ async function handleForgotPassword(event) {
   );
 }
 
-/* SCREEN NAVIGATION */
 function showScreen(screenId, navBtn) {
   if (isAppLocked) return;
   document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
@@ -1274,7 +1247,6 @@ function selectGasCoin(val) {
   updateGasEstimate();
 }
 
-/* WALLET DEBIT / CREDIT HELPER */
 async function recordLocalTx(title, subtitle, amount, type = "debit") {
   const txList = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
   txList.unshift({
@@ -1288,7 +1260,6 @@ async function recordLocalTx(title, subtitle, amount, type = "debit") {
   localStorage.setItem("strimpay_local_tx", JSON.stringify(txList.slice(0, 50)));
 }
 
-/* Helper: show/hide inline PIN creation box for a given screen prefix */
 function showInlinePin(prefix, onSaved) {
   const box = document.getElementById(prefix + "-inline-pin");
   const input = document.getElementById(prefix + "-inline-pin-input");
@@ -1298,7 +1269,6 @@ function showInlinePin(prefix, onSaved) {
   input.focus();
   pendingDebit = { prefix, onSaved };
 
-  /* Attach a one-time listener to auto-continue on 4 digits */
   const handler = async () => {
     const val = input.value.trim();
     if (!/^\d{4}$/.test(val)) return;
@@ -1330,7 +1300,6 @@ async function savePinAndContinue(prefix, pin) {
 async function performWalletDebit(pin, amountNgn, title, subtitle, prefix) {
   const storedPin = currentProfile?.transaction_pin || "";
 
-  /* No PIN set yet → prompt user to create one */
   if (!storedPin) {
     if (prefix) {
       showInlinePin(prefix, async (newPin) => {
@@ -1374,7 +1343,6 @@ async function runDebit(pin, amountNgn, title, subtitle, prefix) {
   return { ok: true, balance: data.balance };
 }
 
-/* GAS ORDER */
 function updateGasEstimate() {
   const amt = Number(document.getElementById("gas-amount")?.value || 0);
   const total = amt > 0 ? amt + 50 : 0;
@@ -1410,7 +1378,6 @@ async function submitGasOrder() {
   setStatus("gas-status", "Gas sent successfully!", "var(--green)");
 }
 
-/* AIRTIME */
 async function submitAirtimeOrder() {
   const network = document.getElementById("airtime-network").value;
   const phone = document.getElementById("airtime-phone").value.trim();
@@ -1433,7 +1400,6 @@ async function submitAirtimeOrder() {
   setStatus("airtime-status", network + " ₦" + amt + " sent to " + phone + "!", "var(--green)");
 }
 
-/* DATA */
 function syncDataPlans() {
   const net = document.getElementById("data-network")?.value || "MTN";
   const select = document.getElementById("data-plan");
@@ -1464,7 +1430,6 @@ async function submitDataOrder() {
   setStatus("data-status", "Data bundle activated for " + phone + "!", "var(--green)");
 }
 
-/* RECHARGE CARD ePIN */
 function updateEpinTotal() {
   const denom = Number(document.getElementById("epin-denom")?.value || 100);
   const qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty")?.value || 1)));
@@ -1502,7 +1467,6 @@ async function submitEpinOrder() {
   `).join("");
 }
 
-/* AIRTIME 2 CASH */
 function getA2cRateInfo() {
   const raw = document.getElementById("a2c-network")?.value || "MTN|0.8";
   const [net, rateStr] = raw.split("|");
@@ -1542,7 +1506,6 @@ async function submitAirtime2Cash() {
   setStatus("a2c-status", "Request logged! Send airtime to our receiver line and your wallet will be credited automatically.", "var(--green)");
 }
 
-/* CABLE TV */
 function syncCablePlans() {
   const provider = document.getElementById("cable-provider")?.value || "DSTV";
   const select = document.getElementById("cable-plan");
@@ -1573,7 +1536,6 @@ async function submitCableTvOrder() {
   setStatus("cable-status", provider + " renewed for IUC " + iuc + "!", "var(--green)");
 }
 
-/* ELECTRICITY */
 async function submitElectricityOrder() {
   const disco = document.getElementById("elec-disco").value;
   const mType = document.getElementById("elec-type").value;
@@ -1597,7 +1559,6 @@ async function submitElectricityOrder() {
   setStatus("elec-status", "Electricity token generated for meter " + meter + "!", "var(--green)");
 }
 
-/* JAMB REGISTRATION */
 function calculateJambTotal() {
   const val = document.getElementById("jamb-type")?.value || "UTME PIN (With Mock)|7700";
   const price = Number(val.split("|")[1]) || 7700;
@@ -1629,7 +1590,6 @@ async function submitJambOrder() {
   setStatus("jamb-status", serviceLabel + " generated for profile " + code + "!", "var(--green)");
 }
 
-/* WALLET DEPOSIT */
 async function submitWalletDeposit() {
   const amt = Number(document.getElementById("fund-amount").value);
   if (!amt || amt < 100) return setStatus("fund-status", "Minimum deposit is ₦100.", "var(--red)");
@@ -1653,7 +1613,6 @@ async function submitWalletDeposit() {
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt) + "!", "var(--green)");
 }
 
-/* ACCOUNT, PIN, BENEFICIARIES, HISTORY & SUPPORT */
 async function updateTransactionPin() {
   const newPin = document.getElementById("new-tx-pin").value;
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be 4 digits.", "var(--red)");
@@ -1768,16 +1727,12 @@ function copyReferralLink() {
   alert("Referral link copied!");
 }
 
-/* =========================================
-   STATIONARY 5-MINUTE INACTIVITY LOCK SCREEN
-   ========================================= */
 function lockApp() {
   if (!currentUser || isAppLocked) return;
   isAppLocked = true;
   document.body.style.overflow = "hidden";
   document.getElementById("lock-overlay").classList.add("active");
   
-  // Initialize lock screen state
   lockPasscode = "";
   lockIsCreating = false;
   
@@ -1786,13 +1741,11 @@ function lockApp() {
   const subEl = document.getElementById("lock-subtitle-text");
   
   if (!savedPin) {
-    // Prompt to create a PIN if they don't have one
     titleEl.innerText = "Create a passcode";
     subEl.innerText = "Set a 6 digit passcode to secure your app";
     lockIsCreating = true;
-    renderLockDots(6); // We show 6 dots for lock passcode
+    renderLockDots(6); 
   } else {
-    // Normal unlock flow
     titleEl.innerText = "Enter your passcode";
     subEl.innerText = "Enter your 6 digit passcode";
     lockIsCreating = false;
@@ -1823,26 +1776,24 @@ function renderLockDots(count) {
 function updateLockDotsUI() {
   const dots = document.querySelectorAll(".lock-dot");
   dots.forEach((dot, index) => {
-    dot.innerHTML = ""; // reset
+    dot.innerHTML = ""; 
     dot.classList.remove("filled", "active");
     
     if (index < lockPasscode.length) {
       dot.classList.add("filled");
-      dot.innerHTML = "•"; // Show dot for filled
+      dot.innerHTML = "•"; 
     } else if (index === lockPasscode.length) {
-      dot.classList.add("active"); // Show blinking cursor for current
+      dot.classList.add("active"); 
     }
   });
 }
 
-/* Keypad Logic */
 function lockKeyPress(num) {
-  const maxLen = 6; // 6 digits for lock screen
+  const maxLen = 6; 
   if (lockPasscode.length < maxLen) {
     lockPasscode += num;
     updateLockDotsUI();
     
-    // Auto-submit if we reached max length
     if (lockPasscode.length === maxLen) {
       setTimeout(lockKeySubmit, 200);
     }
@@ -1867,8 +1818,6 @@ async function lockKeySubmit() {
   const statusEl = document.getElementById("lock-status");
   
   if (lockIsCreating) {
-    // User is creating a new 6-digit passcode
-    // We sync this to the transaction_pin for consistency
     if (currentProfile) {
       currentProfile.transaction_pin = lockPasscode;
       localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
@@ -1884,7 +1833,6 @@ async function lockKeySubmit() {
     }, 1000);
     
   } else {
-    // Verifying existing passcode
     if (lockPasscode === savedPin) {
       unlockAppSuccess();
     } else {
@@ -1916,7 +1864,6 @@ async function logoutUser() {
   showLoggedOutScreen();
 }
 
-/* INIT */
 async function initApp() {
   if (localStorage.getItem("strimpay_theme") === "light") {
     document.body.classList.add("light-mode");
