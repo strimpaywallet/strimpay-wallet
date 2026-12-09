@@ -3254,12 +3254,12 @@ async function saveAccountDetails() {
     const { data: taken } = await sb
       .from("profiles")
       .select("id")
-      .eq("username", username)
+      .ilike("username", username)
       .neq("id", currentUser.id)
       .maybeSingle();
 
     if (taken) {
-      return setStatus("acct-details-status", "That username is already taken.", "var(--red)");
+      return setStatus("acct-details-status", "Username already taken", "var(--red)");
     }
 
     const { error } = await sb
@@ -3502,6 +3502,14 @@ function showAuthenticatedApp(user, profileData) {
   setUserBalance(currentProfile.balance || 0);
   renderProfileHub();
 
+  // Keep user on Home screen across refreshes unless actively navigated
+  const activePage = document.querySelector(".page-view.active");
+  if (!activePage) {
+    document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+    document.getElementById("home-screen")?.classList.add("active");
+    document.querySelectorAll(".nav-item").forEach((n, idx) => n.classList.toggle("active", idx === 0));
+  }
+
   const persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
   const persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
   sessionStorage.removeItem(AWAY_STORAGE_KEY);
@@ -3543,6 +3551,63 @@ async function loadUserProfile(user) {
   }
   const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
   showAuthenticatedApp(user, profile);
+}
+
+async function checkDuplicateAccount(email, username, phone) {
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanUser = String(username || "").trim().toLowerCase();
+  const cleanPhone = String(phone || "").trim();
+
+  if (!sb) {
+    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+    if (saved) {
+      if (cleanEmail && (saved.email || "").toLowerCase() === cleanEmail) {
+        return "Email already registered";
+      }
+      if (cleanUser && (saved.username || "").toLowerCase() === cleanUser) {
+        return "Username already taken";
+      }
+      if (cleanPhone && (saved.phone || "") === cleanPhone) {
+        return "Phone number already registered";
+      }
+    }
+    return null;
+  }
+
+  if (cleanEmail) {
+    const { data: emailMatch } = await sb
+      .from("profiles")
+      .select("id")
+      .ilike("email", cleanEmail)
+      .maybeSingle();
+    if (emailMatch) {
+      return "Email already registered";
+    }
+  }
+
+  if (cleanUser) {
+    const { data: userMatch } = await sb
+      .from("profiles")
+      .select("id")
+      .ilike("username", cleanUser)
+      .maybeSingle();
+    if (userMatch) {
+      return "Username already taken";
+    }
+  }
+
+  if (cleanPhone) {
+    const { data: phoneMatch } = await sb
+      .from("profiles")
+      .select("id")
+      .eq("phone", cleanPhone)
+      .maybeSingle();
+    if (phoneMatch) {
+      return "Phone number already registered";
+    }
+  }
+
+  return null;
 }
 
 async function handleLogin(event) {
@@ -3612,7 +3677,7 @@ async function handleSignup(event) {
   const username = document.getElementById("signup-username").value.trim();
   const referredBy = document.getElementById("signup-referred-by").value.trim();
   const phone = document.getElementById("signup-phone").value.trim();
-  const email = document.getElementById("signup-email").value.trim();
+  const email = document.getElementById("signup-email").value.trim().toLowerCase();
   const password = document.getElementById("signup-password").value;
   const confirmPassword = document.getElementById("signup-confirm-password").value;
 
@@ -3627,6 +3692,13 @@ async function handleSignup(event) {
   }
   if (password !== confirmPassword) {
     return setStatus("signup-status", "Passwords do not match.", "var(--red)");
+  }
+
+  setStatus("signup-status", "Checking availability...", "var(--cyan)");
+
+  const duplicateMsg = await checkDuplicateAccount(email, username, phone);
+  if (duplicateMsg) {
+    return setStatus("signup-status", duplicateMsg, "var(--red)");
   }
 
   setStatus("signup-status", "Creating account...", "var(--cyan)");
@@ -3658,22 +3730,12 @@ async function handleSignup(event) {
     return;
   }
 
-  const { data: existingUser } = await sb
-    .from("profiles")
-    .select("id")
-    .or(`username.eq.${username},phone.eq.${phone}`)
-    .maybeSingle();
-
-  if (existingUser) {
-    return setStatus("signup-status", "Username or phone number already taken.", "var(--red)");
-  }
-
   let referredByValid = "";
   if (referredBy) {
     const { data: referrer } = await sb
       .from("profiles")
       .select("username")
-      .eq("username", referredBy)
+      .ilike("username", referredBy)
       .maybeSingle();
     if (referrer?.username) {
       referredByValid = referrer.username;
@@ -3694,7 +3756,14 @@ async function handleSignup(event) {
   });
 
   if (error) {
-    return setStatus("signup-status", error.message || "Could not create account.", "var(--red)");
+    const msg = /already registered|already exists/i.test(error.message || "")
+      ? "Email already registered"
+      : (error.message || "Could not create account.");
+    return setStatus("signup-status", msg, "var(--red)");
+  }
+
+  if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
+    return setStatus("signup-status", "Email already registered", "var(--red)");
   }
 
   if (data?.user && data?.session) {
@@ -5011,15 +5080,19 @@ async function initApp() {
     return;
   }
 
-  sb.auth.onAuthStateChange((_event, session) => {
+  let didInitialSessionCheck = false;
+
+  sb.auth.onAuthStateChange((event, session) => {
     if (session?.user) {
       setTimeout(() => loadUserProfile(session.user), 0);
-    } else {
+    } else if (didInitialSessionCheck && event === "SIGNED_OUT") {
       showLoggedOutScreen();
     }
   });
 
   const { data: { session } } = await sb.auth.getSession();
+  didInitialSessionCheck = true;
+
   if (session?.user) {
     await loadUserProfile(session.user);
   } else {
