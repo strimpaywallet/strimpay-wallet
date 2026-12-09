@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -782,9 +783,7 @@ body {
   min-height: 18px;
 }
 
-/* =========================================
-   PROFILE BANNER & HUB STYLES
-   ========================================= */
+/* PROFILE BANNER & HUB STYLES */
 .profile-hero-card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -1367,9 +1366,7 @@ body {
   color: var(--cyan);
 }
 
-/* =========================================
-   STATIONARY 6-DIGIT PASSCODE LOCK SCREEN
-   ========================================= */
+/* STATIONARY 6-DIGIT PASSCODE LOCK SCREEN */
 .lock-overlay {
   position: fixed;
   top: 0;
@@ -1461,10 +1458,6 @@ body {
   font-size: 22px;
   font-weight: 900;
   color: var(--text-main);
-}
-
-.lock-dot.filled {
-  background: var(--card);
 }
 
 .lock-dot.active {
@@ -1571,7 +1564,6 @@ body {
 </style>
 </head>
 <body>
-
 <!-- LOGIN / CREATE ACCOUNT / FORGOT PASSWORD SCREEN -->
 <section class="auth-screen active" id="auth-screen">
   <div class="auth-card">
@@ -2305,7 +2297,6 @@ body {
     <div id="profile-hub-menu">
       <div class="profile-menu-list">
 
-        <!-- 1. Account Details -->
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-account-details')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;">
@@ -2319,7 +2310,6 @@ body {
           <div class="profile-menu-right"><span>→</span></div>
         </button>
 
-        <!-- 2. Save Beneficiary -->
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-beneficiaries')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(16,185,129,0.16);color:#10b981;">
@@ -2336,7 +2326,6 @@ body {
           </div>
         </button>
 
-        <!-- 3. Security -->
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-security')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(245,158,11,0.16);color:#f59e0b;">
@@ -2350,7 +2339,6 @@ body {
           <div class="profile-menu-right"><span>→</span></div>
         </button>
 
-        <!-- 4. Settings -->
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-settings')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(168,85,247,0.16);color:#a855f7;">
@@ -2364,7 +2352,6 @@ body {
           <div class="profile-menu-right"><span>→</span></div>
         </button>
 
-        <!-- 5. Referral Page & Count -->
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-referrals')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(59,130,246,0.16);color:#3b82f6;">
@@ -2381,7 +2368,6 @@ body {
           </div>
         </button>
 
-        <!-- 6. Support -->
         <button type="button" class="profile-menu-item" onclick="showScreen('support-screen')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;">
@@ -2395,7 +2381,6 @@ body {
           <div class="profile-menu-right"><span>→</span></div>
         </button>
 
-        <!-- 7. Delete Account -->
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-delete-account')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(239,68,68,0.15);color:#ef4444;">
@@ -2409,7 +2394,6 @@ body {
           <div class="profile-menu-right"><span>→</span></div>
         </button>
 
-        <!-- 8. Log Out -->
         <button type="button" class="profile-menu-item" onclick="logoutUser()">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(148,163,184,0.16);color:var(--text-main);">
@@ -2426,7 +2410,7 @@ body {
       </div>
     </div>
 
-    <!-- PANEL 1: ACCOUNT DETAILS (EDIT FULL NAME & USERNAME ONLY) -->
+    <!-- PANEL 1: ACCOUNT DETAILS -->
     <div class="profile-panel" id="panel-account-details">
       <div class="subpage-topbar">
         <button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Profile</button>
@@ -2461,7 +2445,7 @@ body {
       </div>
     </div>
 
-    <!-- PANEL 2: SAVE BENEFICIARY (AUTO-SAVED FROM ALL VTU & GAS TRANSACTIONS) -->
+    <!-- PANEL 2: SAVE BENEFICIARY -->
     <div class="profile-panel" id="panel-beneficiaries">
       <div class="subpage-topbar">
         <button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Profile</button>
@@ -2493,7 +2477,7 @@ body {
       <div id="beneficiaries-list"></div>
     </div>
 
-    <!-- PANEL 3: SECURITY (6-DIGIT PASSCODE, 4-DIGIT PIN & EMAIL OTP FORGOT) -->
+    <!-- PANEL 3: SECURITY -->
     <div class="profile-panel" id="panel-security">
       <div class="subpage-topbar">
         <button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Profile</button>
@@ -2601,7 +2585,7 @@ body {
       </div>
     </div>
 
-    <!-- PANEL 5: REFERRALS & INVITE COUNT -->
+    <!-- PANEL 5: REFERRALS -->
     <div class="profile-panel" id="panel-referrals">
       <div class="subpage-topbar">
         <button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Profile</button>
@@ -2775,28 +2759,26 @@ body {
   </form>
 
 </div>
-
 <script>
+/* =========================================
+   STRIMPAY — APP SCRIPT (merged & fixed)
+   ========================================= */
+
 const SUPABASE_URL = "https://vduzsjwyuhdwcpytetkg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_wc6cG7C86M_ZN91VdgljIg_VpgpX47h";
 const HAS_REAL_SUPABASE = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
 const sb = HAS_REAL_SUPABASE ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-const AWAY_LOCK_MS = 4 * 1000;         /* 4 seconds (3-5s window) after exiting/leaving app */
-const IDLE_LOCK_MS = 5 * 60 * 1000;    /* 5 minutes idle inside app */
+const AWAY_LOCK_MS = 4 * 1000;
+const IDLE_LOCK_MS = 5 * 60 * 1000;
 const PASSCODE_LENGTH = 6;
 const AWAY_STORAGE_KEY = "strimpay_left_app_at";
 const LOCKED_STORAGE_KEY = "strimpay_is_locked";
 
 const NGN_PER_USD = 1365.27;
 const COIN_USD_RATES = {
-  USDT: 1.00,
-  ETH: 2150.00,
-  BNB: 620.00,
-  TRX: 0.16,
-  TON: 3.40,
-  SOL: 62.85,
-  PI: 0.55
+  USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16,
+  TON: 3.40, SOL: 62.85, PI: 0.55
 };
 
 let currentUser = null;
@@ -2815,68 +2797,19 @@ let loadedTransactions = [];
 let activeReceiptTx = null;
 let isLoadingProfile = false;
 let hasHydratedSession = false;
-
-/* Lock Screen State */
+let authEventBusy = false;
 let lockPasscode = "";
 let lockIsCreating = false;
+let bootCompleted = false;
 
 const GAS_COINS = [
-  {
-    coin: "USDT",
-    sym: "USDT",
-    net: "TRC20",
-    defaultNet: "TRC20",
-    color: "#26A17B",
-    svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>`
-  },
-  {
-    coin: "ETH",
-    sym: "ETH BASE",
-    net: "Base",
-    defaultNet: "Base",
-    color: "#0052FF",
-    svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L6.5 12.3L12 15.5L17.5 12.3L12 3.5Z" fill="#FFFFFF"/><path d="M12 16.8L6.5 13.6L12 20.8L17.5 13.6L12 16.8Z" fill="#FFFFFF" fill-opacity="0.82"/></svg>`
-  },
-  {
-    coin: "BNB",
-    sym: "BNB",
-    net: "BEP20",
-    defaultNet: "BEP20",
-    color: "#F3BA2F",
-    svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5L14.7 7.2L9.9 12L14.7 16.8L12 19.5L7.2 14.7L9.9 12L7.2 9.3L12 4.5Z" fill="#FFFFFF"/><path d="M16.1 8.6L18.8 11.3L16.1 14L13.4 11.3L16.1 8.6Z" fill="#FFFFFF"/><path d="M5.2 10.6L6.9 12.3L5.2 14L3.5 12.3L5.2 10.6Z" fill="#FFFFFF"/><path d="M18.8 10.6L20.5 12.3L18.8 14L17.1 12.3L18.8 10.6Z" fill="#FFFFFF"/></svg>`
-  },
-  {
-    coin: "TRX",
-    sym: "TRX",
-    net: "TRON",
-    defaultNet: "TRON",
-    color: "#EB0029",
-    svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5L19.5 8.5L13.2 19.5L4.5 5.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 5.5L12.6 11.4L19.5 8.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.6 11.4L13.2 19.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></svg>`
-  },
-  {
-    coin: "TON",
-    sym: "TON",
-    net: "TON",
-    defaultNet: "TON",
-    color: "#0098EA",
-    svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M6.2 7.5H17.8C19.1 7.5 19.9 8.9 19.2 10L12.9 19.8C12.5 20.4 11.5 20.4 11.1 19.8L4.8 10C4.1 8.9 4.9 7.5 6.2 7.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.5V19.9M6.2 7.5L12 13.5L17.8 7.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
-  },
-  {
-    coin: "SOL",
-    sym: "SOL",
-    net: "Solana",
-    defaultNet: "Solana",
-    color: "#9945FF",
-    svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5H18.5L16.5 9H4.5L6.5 6.5Z" fill="#14F195"/><path d="M5.5 10.8H17.5L19.5 13.2H7.5L5.5 10.8Z" fill="#FFFFFF"/><path d="M6.5 15H18.5L16.5 17.5H4.5L6.5 15Z" fill="#14F195"/></svg>`
-  },
-  {
-    coin: "PI",
-    sym: "PI",
-    net: "Mainnet",
-    defaultNet: "Pi Mainnet",
-    color: "#7B3FE4",
-    svg: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#FBBF24" stroke-width="1.6"/><path d="M8.5 9.5H15.5M10.3 9.5V15.5M13.7 9.5V15.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>`
-  }
+  { coin: "USDT", sym: "USDT", net: "TRC20", defaultNet: "TRC20", color: "#26A17B", svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>` },
+  { coin: "ETH", sym: "ETH BASE", net: "Base", defaultNet: "Base", color: "#0052FF", svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L6.5 12.3L12 15.5L17.5 12.3L12 3.5Z" fill="#FFFFFF"/><path d="M12 16.8L6.5 13.6L12 20.8L17.5 13.6L12 16.8Z" fill="#FFFFFF" fill-opacity="0.82"/></svg>` },
+  { coin: "BNB", sym: "BNB", net: "BEP20", defaultNet: "BEP20", color: "#F3BA2F", svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5L14.7 7.2L9.9 12L14.7 16.8L12 19.5L7.2 14.7L9.9 12L7.2 9.3L12 4.5Z" fill="#FFFFFF"/><path d="M16.1 8.6L18.8 11.3L16.1 14L13.4 11.3L16.1 8.6Z" fill="#FFFFFF"/><path d="M5.2 10.6L6.9 12.3L5.2 14L3.5 12.3L5.2 10.6Z" fill="#FFFFFF"/><path d="M18.8 10.6L20.5 12.3L18.8 14L17.1 12.3L18.8 10.6Z" fill="#FFFFFF"/></svg>` },
+  { coin: "TRX", sym: "TRX", net: "TRON", defaultNet: "TRON", color: "#EB0029", svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5L19.5 8.5L13.2 19.5L4.5 5.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/><path d="M4.5 5.5L12.6 11.4L19.5 8.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.6 11.4L13.2 19.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/></svg>` },
+  { coin: "TON", sym: "TON", net: "TON", defaultNet: "TON", color: "#0098EA", svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M6.2 7.5H17.8C19.1 7.5 19.9 8.9 19.2 10L12.9 19.8C12.5 20.4 11.5 20.4 11.1 19.8L4.8 10C4.1 8.9 4.9 7.5 6.2 7.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 7.5V19.9M6.2 7.5L12 13.5L17.8 7.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` },
+  { coin: "SOL", sym: "SOL", net: "Solana", defaultNet: "Solana", color: "#9945FF", svg: `<svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5H18.5L16.5 9H4.5L6.5 6.5Z" fill="#14F195"/><path d="M5.5 10.8H17.5L19.5 13.2H7.5L5.5 10.8Z" fill="#FFFFFF"/><path d="M6.5 15H18.5L16.5 17.5H4.5L6.5 15Z" fill="#14F195"/></svg>` },
+  { coin: "PI", sym: "PI", net: "Mainnet", defaultNet: "Pi Mainnet", color: "#7B3FE4", svg: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="#FBBF24" stroke-width="1.6"/><path d="M8.5 9.5H15.5M10.3 9.5V15.5M13.7 9.5V15.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/></svg>` }
 ];
 
 const COIN_NETWORKS = {
@@ -2898,18 +2831,10 @@ const COIN_NETWORKS = {
     { value: "BEP20", label: "BNB Smart Chain (BEP20)" },
     { value: "opBNB", label: "opBNB Mainnet" }
   ],
-  TRX: [
-    { value: "TRON", label: "TRON Network (TRC20)" }
-  ],
-  TON: [
-    { value: "TON", label: "TON (The Open Network)" }
-  ],
-  SOL: [
-    { value: "Solana", label: "Solana Network" }
-  ],
-  PI: [
-    { value: "Pi Mainnet", label: "Pi Mainnet" }
-  ]
+  TRX: [{ value: "TRON", label: "TRON Network (TRC20)" }],
+  TON: [{ value: "TON", label: "TON (The Open Network)" }],
+  SOL: [{ value: "Solana", label: "Solana Network" }],
+  PI: [{ value: "Pi Mainnet", label: "Pi Mainnet" }]
 };
 
 const DATA_PLANS = {
@@ -2984,9 +2909,7 @@ function setQuickAmount(inputId, val, cb) {
 
 function persistProfile(profileObj) {
   currentProfile = profileObj;
-  if (profileObj) {
-    localStorage.setItem("strimpay_local_profile", JSON.stringify(profileObj));
-  }
+  if (profileObj) localStorage.setItem("strimpay_local_profile", JSON.stringify(profileObj));
 }
 
 function getStoredAppPasscode() {
@@ -3002,9 +2925,7 @@ async function saveAppPasscode(newPasscode) {
     persistProfile(currentProfile);
   }
   if (sb && currentUser) {
-    try {
-      await sb.from("profiles").update({ app_passcode: newPasscode }).eq("id", currentUser.id);
-    } catch (e) { /* silent if column is not yet created */ }
+    try { await sb.from("profiles").update({ app_passcode: newPasscode }).eq("id", currentUser.id); } catch (e) {}
   }
   return true;
 }
@@ -3026,7 +2947,8 @@ function renderBalance() {
 
 function toggleBalanceVisibility() {
   balanceHidden = !balanceHidden;
-  document.getElementById("toggle-bal-btn").innerText = balanceHidden ? "SHOW" : "HIDE";
+  const btn = document.getElementById("toggle-bal-btn");
+  if (btn) btn.innerText = balanceHidden ? "SHOW" : "HIDE";
   const hideToggle = document.getElementById("setting-hide-balance");
   if (hideToggle) hideToggle.checked = balanceHidden;
   renderBalance();
@@ -3065,50 +2987,30 @@ function syncHeaderAndHeroIdentity() {
   const avatarUrl = currentProfile?.avatar_url || localStorage.getItem("strimpay_avatar_img") || "";
 
   if (avatarUrl) {
-    if (topAvatar) {
-      topAvatar.style.backgroundImage = `url(${avatarUrl})`;
-      topAvatar.innerText = "";
-    }
-    if (lgAvatar) {
-      lgAvatar.style.backgroundImage = `url(${avatarUrl})`;
-      lgAvatar.innerText = "";
-    }
+    if (topAvatar) { topAvatar.style.backgroundImage = `url(${avatarUrl})`; topAvatar.innerText = ""; }
+    if (lgAvatar) { lgAvatar.style.backgroundImage = `url(${avatarUrl})`; lgAvatar.innerText = ""; }
   } else {
-    if (topAvatar) {
-      topAvatar.style.backgroundImage = "";
-      topAvatar.innerText = initials;
-    }
-    if (lgAvatar) {
-      lgAvatar.style.backgroundImage = "";
-      lgAvatar.innerText = initials;
-    }
+    if (topAvatar) { topAvatar.style.backgroundImage = ""; topAvatar.innerText = initials; }
+    if (lgAvatar) { lgAvatar.style.backgroundImage = ""; lgAvatar.innerText = initials; }
   }
 
   const bannerUrl = currentProfile?.banner_url || localStorage.getItem("strimpay_banner_img") || "";
   const bannerEl = document.getElementById("profile-banner-bg");
-  if (bannerEl) {
-    bannerEl.style.backgroundImage = bannerUrl ? `url(${bannerUrl})` : "";
-  }
+  if (bannerEl) bannerEl.style.backgroundImage = bannerUrl ? `url(${bannerUrl})` : "";
 }
 
-/* PROFILE BANNER & AVATAR IMAGE COMPRESSION + UPLOAD */
 function compressImageFile(file, maxWidth, maxHeight, quality = 0.8) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
-        let w = img.width;
-        let h = img.height;
+        let w = img.width, h = img.height;
         const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
-        w = Math.round(w * ratio);
-        h = Math.round(h * ratio);
-
+        w = Math.round(w * ratio); h = Math.round(h * ratio);
         const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, w, h);
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
         resolve(canvas.toDataURL("image/jpeg", quality));
       };
       img.onerror = reject;
@@ -3122,68 +3024,41 @@ function compressImageFile(file, maxWidth, maxHeight, quality = 0.8) {
 async function handleProfileBannerUpload(event) {
   const file = event.target.files?.[0];
   if (!file) return;
-  if (!file.type.startsWith("image/")) {
-    return setStatus("profile-media-status", "Please select a valid image file.", "var(--red)");
-  }
-
+  if (!file.type.startsWith("image/")) return setStatus("profile-media-status", "Please select a valid image file.", "var(--red)");
   setStatus("profile-media-status", "Updating profile banner...", "var(--cyan)");
   try {
     const dataUrl = await compressImageFile(file, 960, 360, 0.8);
     localStorage.setItem("strimpay_banner_img", dataUrl);
-    if (currentProfile) {
-      currentProfile.banner_url = dataUrl;
-      persistProfile(currentProfile);
-    }
+    if (currentProfile) { currentProfile.banner_url = dataUrl; persistProfile(currentProfile); }
     syncHeaderAndHeroIdentity();
-
-    if (sb && currentUser) {
-      try {
-        await sb.from("profiles").update({ banner_url: dataUrl }).eq("id", currentUser.id);
-      } catch (e) { /* silent if column is not yet created */ }
-    }
+    if (sb && currentUser) { try { await sb.from("profiles").update({ banner_url: dataUrl }).eq("id", currentUser.id); } catch (e) {} }
     setStatus("profile-media-status", "Profile banner updated!", "var(--green)");
-  } catch (err) {
-    setStatus("profile-media-status", "Could not upload banner image.", "var(--red)");
-  }
+  } catch { setStatus("profile-media-status", "Could not upload banner image.", "var(--red)"); }
   event.target.value = "";
 }
 
 async function handleProfileAvatarUpload(event) {
   const file = event.target.files?.[0];
   if (!file) return;
-  if (!file.type.startsWith("image/")) {
-    return setStatus("profile-media-status", "Please select a valid image file.", "var(--red)");
-  }
-
+  if (!file.type.startsWith("image/")) return setStatus("profile-media-status", "Please select a valid image file.", "var(--red)");
   setStatus("profile-media-status", "Updating profile photo...", "var(--cyan)");
   try {
     const dataUrl = await compressImageFile(file, 300, 300, 0.82);
     localStorage.setItem("strimpay_avatar_img", dataUrl);
-    if (currentProfile) {
-      currentProfile.avatar_url = dataUrl;
-      persistProfile(currentProfile);
-    }
+    if (currentProfile) { currentProfile.avatar_url = dataUrl; persistProfile(currentProfile); }
     syncHeaderAndHeroIdentity();
-
-    if (sb && currentUser) {
-      try {
-        await sb.from("profiles").update({ avatar_url: dataUrl }).eq("id", currentUser.id);
-      } catch (e) { /* silent if column is not yet created */ }
-    }
+    if (sb && currentUser) { try { await sb.from("profiles").update({ avatar_url: dataUrl }).eq("id", currentUser.id); } catch (e) {} }
     setStatus("profile-media-status", "Profile photo updated!", "var(--green)");
-  } catch (err) {
-    setStatus("profile-media-status", "Could not upload profile photo.", "var(--red)");
-  }
+  } catch { setStatus("profile-media-status", "Could not upload profile photo.", "var(--red)"); }
   event.target.value = "";
 }
 
-/* PROFILE SUB-PANELS & HYDRATION */
 function openProfilePanel(panelId) {
-  document.getElementById("profile-hub-menu").style.display = "none";
+  const hub = document.getElementById("profile-hub-menu");
+  if (hub) hub.style.display = "none";
   document.querySelectorAll(".profile-panel").forEach(p => p.classList.remove("active"));
   const target = document.getElementById(panelId);
   if (target) target.classList.add("active");
-
   if (panelId === "panel-beneficiaries") loadBeneficiaries();
   if (panelId === "panel-referrals") loadReferralStats();
   if (panelId === "panel-security") syncOtpTargetFields();
@@ -3192,22 +3067,16 @@ function openProfilePanel(panelId) {
 
 function closeProfilePanels() {
   document.querySelectorAll(".profile-panel").forEach(p => p.classList.remove("active"));
-  document.getElementById("profile-hub-menu").style.display = "block";
-  setStatus("profile-media-status", "");
-  setStatus("acct-details-status", "");
-  setStatus("ben-status", "");
-  setStatus("passcode-profile-status", "");
-  setStatus("pin-status", "");
-  setStatus("security-otp-status", "");
-  setStatus("ref-copy-status", "");
-  setStatus("delete-account-status", "");
+  const hub = document.getElementById("profile-hub-menu");
+  if (hub) hub.style.display = "block";
+  ["profile-media-status","acct-details-status","ben-status","passcode-profile-status","pin-status","security-otp-status","ref-copy-status","delete-account-status"]
+    .forEach(id => setStatus(id, ""));
 }
 
 function renderProfileHub() {
   closeProfilePanels();
   syncHeaderAndHeroIdentity();
   if (!currentProfile) return;
-
   const fullName = currentProfile.full_name || "StrimPay User";
   const username = currentProfile.username || "user";
   const email = currentProfile.email || currentUser?.email || "";
@@ -3217,18 +3086,19 @@ function renderProfileHub() {
   const virtualAcct = hasVirtualAcct ? currentProfile.virtual_account_number : "Not generated yet";
   const virtualAcctName = hasVirtualAcct ? (currentProfile.virtual_account_name || fullName) : fullName;
 
-  document.getElementById("prof-edit-fullname").value = fullName;
-  document.getElementById("prof-edit-username").value = username;
-  document.getElementById("prof-edit-phone").value = phone;
-  document.getElementById("prof-edit-email").value = email;
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
 
-  document.getElementById("prof-bank-name").innerText = bankName;
-  document.getElementById("prof-virtual-acct").innerText = virtualAcct;
-  document.getElementById("prof-virtual-acct-name").innerText = virtualAcctName;
-
-  document.getElementById("fund-bank-name").innerText = bankName;
-  document.getElementById("virtual-acct-no").innerText = virtualAcct;
-  document.getElementById("virtual-acct-name").innerText = virtualAcctName;
+  setVal("prof-edit-fullname", fullName);
+  setVal("prof-edit-username", username);
+  setVal("prof-edit-phone", phone);
+  setVal("prof-edit-email", email);
+  setTxt("prof-bank-name", bankName);
+  setTxt("prof-virtual-acct", virtualAcct);
+  setTxt("prof-virtual-acct-name", virtualAcctName);
+  setTxt("fund-bank-name", bankName);
+  setTxt("virtual-acct-no", virtualAcct);
+  setTxt("virtual-acct-name", virtualAcctName);
 
   const lightToggle = document.getElementById("setting-light-mode");
   if (lightToggle) lightToggle.checked = document.body.classList.contains("light-mode");
@@ -3242,44 +3112,16 @@ function renderProfileHub() {
 async function saveAccountDetails() {
   const fullName = document.getElementById("prof-edit-fullname").value.trim();
   const username = document.getElementById("prof-edit-username").value.trim();
-
-  if (!fullName) {
-    return setStatus("acct-details-status", "Full name cannot be empty.", "var(--red)");
-  }
-  if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) {
-    return setStatus("acct-details-status", "Username must be 3–20 characters (letters, numbers, _ or .).", "var(--red)");
-  }
-
+  if (!fullName) return setStatus("acct-details-status", "Full name cannot be empty.", "var(--red)");
+  if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) return setStatus("acct-details-status", "Username must be 3–20 characters (letters, numbers, _ or .).", "var(--red)");
   setStatus("acct-details-status", "Updating account details...", "var(--cyan)");
-
   if (sb && currentUser) {
-    const { data: taken } = await sb
-      .from("profiles")
-      .select("id")
-      .ilike("username", username)
-      .neq("id", currentUser.id)
-      .maybeSingle();
-
-    if (taken) {
-      return setStatus("acct-details-status", "Username already taken", "var(--red)");
-    }
-
-    const { error } = await sb
-      .from("profiles")
-      .update({ full_name: fullName, username })
-      .eq("id", currentUser.id);
-
-    if (error) {
-      return setStatus("acct-details-status", error.message || "Could not update account details.", "var(--red)");
-    }
+    const { data: taken } = await sb.from("profiles").select("id").ilike("username", username).neq("id", currentUser.id).maybeSingle();
+    if (taken) return setStatus("acct-details-status", "Username already taken", "var(--red)");
+    const { error } = await sb.from("profiles").update({ full_name: fullName, username }).eq("id", currentUser.id);
+    if (error) return setStatus("acct-details-status", error.message || "Could not update account details.", "var(--red)");
   }
-
-  if (currentProfile) {
-    currentProfile.full_name = fullName;
-    currentProfile.username = username;
-    persistProfile(currentProfile);
-  }
-
+  if (currentProfile) { currentProfile.full_name = fullName; currentProfile.username = username; persistProfile(currentProfile); }
   syncHeaderAndHeroIdentity();
   loadReferralStats();
   setStatus("acct-details-status", "Full name and username updated!", "var(--green)");
@@ -3287,9 +3129,7 @@ async function saveAccountDetails() {
 
 async function updateAppLockPasscodeFromProfile() {
   const newPass = document.getElementById("new-app-passcode").value.trim();
-  if (!/^\d{6}$/.test(newPass)) {
-    return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
-  }
+  if (!/^\d{6}$/.test(newPass)) return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
   await saveAppPasscode(newPass);
   document.getElementById("new-app-passcode").value = "";
   setStatus("passcode-profile-status", "6-digit app lock passcode updated!", "var(--green)");
@@ -3308,25 +3148,13 @@ async function sendSecurityEmailOtp() {
   const email = currentProfile?.email || currentUser?.email || "";
   const box = document.getElementById("otp-reset-box");
   if (box) box.classList.add("active");
-
   if (!sb || !email) {
     localOtpCode = String(Math.floor(100000 + Math.random() * 900000));
-    return setStatus(
-      "security-otp-status",
-      `Local preview mode (no Supabase connected): OTP is ${localOtpCode}`,
-      "var(--amber)"
-    );
+    return setStatus("security-otp-status", `Local preview mode (no Supabase connected): OTP is ${localOtpCode}`, "var(--amber)");
   }
-
   setStatus("security-otp-status", "Sending OTP to " + email + "...", "var(--cyan)");
-  const { error } = await sb.auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: false }
-  });
-
-  if (error) {
-    return setStatus("security-otp-status", error.message || "Could not send email OTP.", "var(--red)");
-  }
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  if (error) return setStatus("security-otp-status", error.message || "Could not send email OTP.", "var(--red)");
   setStatus("security-otp-status", "OTP sent to " + email + ". Enter the code below.", "var(--green)");
 }
 
@@ -3336,123 +3164,70 @@ async function verifyOtpAndResetSecurity() {
   const newPasscode = document.getElementById("otp-new-passcode").value.trim();
   const newPin = document.getElementById("otp-new-pin").value.trim();
   const email = currentProfile?.email || currentUser?.email || "";
-
-  if (!otp) {
-    return setStatus("security-otp-status", "Enter the OTP code from your email.", "var(--red)");
-  }
-
+  if (!otp) return setStatus("security-otp-status", "Enter the OTP code from your email.", "var(--red)");
   const needPasscode = target === "both" || target === "passcode";
   const needPin = target === "both" || target === "pin";
-
-  if (needPasscode && !/^\d{6}$/.test(newPasscode)) {
-    return setStatus("security-otp-status", "Enter a valid 6-digit app passcode.", "var(--red)");
-  }
-  if (needPin && !/^\d{4}$/.test(newPin)) {
-    return setStatus("security-otp-status", "Enter a valid 4-digit transaction PIN.", "var(--red)");
-  }
-
+  if (needPasscode && !/^\d{6}$/.test(newPasscode)) return setStatus("security-otp-status", "Enter a valid 6-digit app passcode.", "var(--red)");
+  if (needPin && !/^\d{4}$/.test(newPin)) return setStatus("security-otp-status", "Enter a valid 4-digit transaction PIN.", "var(--red)");
   if (sb && email) {
     setStatus("security-otp-status", "Verifying email OTP...", "var(--cyan)");
-    const { error: otpErr } = await sb.auth.verifyOtp({
-      email,
-      token: otp,
-      type: "email"
-    });
-    if (otpErr) {
-      return setStatus("security-otp-status", otpErr.message || "Invalid or expired OTP.", "var(--red)");
-    }
+    const { error: otpErr } = await sb.auth.verifyOtp({ email, token: otp, type: "email" });
+    if (otpErr) return setStatus("security-otp-status", otpErr.message || "Invalid or expired OTP.", "var(--red)");
   } else if (otp !== localOtpCode) {
     return setStatus("security-otp-status", "Invalid local preview OTP code.", "var(--red)");
   }
-
-  if (needPasscode) {
-    await saveAppPasscode(newPasscode);
-  }
+  if (needPasscode) await saveAppPasscode(newPasscode);
   if (needPin) {
-    if (currentProfile) {
-      currentProfile.transaction_pin = newPin;
-      persistProfile(currentProfile);
-    }
-    if (sb && currentUser) {
-      try {
-        await sb.from("profiles").update({ transaction_pin: newPin }).eq("id", currentUser.id);
-      } catch (e) { /* silent */ }
-    }
+    if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
+    if (sb && currentUser) { try { await sb.from("profiles").update({ transaction_pin: newPin }).eq("id", currentUser.id); } catch (e) {} }
   }
-
-  document.getElementById("otp-code-input").value = "";
-  document.getElementById("otp-new-passcode").value = "";
-  document.getElementById("otp-new-pin").value = "";
+  ["otp-code-input","otp-new-passcode","otp-new-pin"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   localOtpCode = "";
   setStatus("security-otp-status", "Verified & security credentials updated!", "var(--green)");
 }
 
 async function loadReferralStats() {
   const code = currentProfile?.username || currentProfile?.referral_code || String(currentUser?.id || "STRIM").slice(0, 8).toUpperCase();
-  const link = `${window.location.origin}/?ref=${code}`;
-  document.getElementById("referral-link-text").innerText = link;
-  document.getElementById("referral-code-display").innerText = "@" + code;
+  const linkEl = document.getElementById("referral-link-text");
+  if (linkEl) linkEl.innerText = `${window.location.origin}/?ref=${code}`;
+  const codeEl = document.getElementById("referral-code-display");
+  if (codeEl) codeEl.innerText = "@" + code;
 
   let invited = [];
   if (sb && currentProfile?.username) {
-    const { data } = await sb
-      .from("profiles")
-      .select("username, full_name, created_at")
-      .eq("referred_by", currentProfile.username)
-      .order("created_at", { ascending: false });
+    const { data } = await sb.from("profiles").select("username, full_name, created_at").eq("referred_by", currentProfile.username).order("created_at", { ascending: false });
     invited = data || [];
   } else {
     invited = JSON.parse(localStorage.getItem("strimpay_local_referrals") || "[]");
   }
-
-  const count = invited.length;
-  document.getElementById("referral-total-count").innerText = String(count);
-  document.getElementById("ref-count-pill").innerText = `${count} invited`;
+  const countEl = document.getElementById("referral-total-count");
+  if (countEl) countEl.innerText = String(invited.length);
+  const pill = document.getElementById("ref-count-pill");
+  if (pill) pill.innerText = `${invited.length} invited`;
 
   const listEl = document.getElementById("referral-invited-list");
   if (!listEl) return;
   listEl.innerHTML = invited.map(u => `
     <div class="list-item">
-      <div>
-        <div class="list-title">@${escapeHtml(u.username || "user")}</div>
-        <div class="list-sub">${escapeHtml(u.full_name || "StrimPay Member")}</div>
-      </div>
+      <div><div class="list-title">@${escapeHtml(u.username || "user")}</div><div class="list-sub">${escapeHtml(u.full_name || "StrimPay Member")}</div></div>
       <span class="coin-tag">JOINED</span>
-    </div>
-  `).join("") || `<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No invited friends yet. Share your link to start inviting!</p></div>`;
+    </div>`).join("") || `<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No invited friends yet. Share your link to start inviting!</p></div>`;
 }
 
 async function handleDeleteAccount() {
   const confirmWord = document.getElementById("delete-confirm-input").value.trim();
-  if (confirmWord !== "DELETE") {
-    return setStatus("delete-account-status", "Type DELETE in capital letters to confirm.", "var(--red)");
-  }
-
+  if (confirmWord !== "DELETE") return setStatus("delete-account-status", "Type DELETE in capital letters to confirm.", "var(--red)");
   setStatus("delete-account-status", "Deleting account...", "var(--amber)");
-
   if (sb && currentUser) {
-    try {
-      await sb.rpc("delete_user_account");
-    } catch (e) {
-      await sb.from("profiles").delete().eq("id", currentUser.id);
-    }
+    try { await sb.rpc("delete_user_account"); } catch { await sb.from("profiles").delete().eq("id", currentUser.id); }
     await sb.auth.signOut();
   }
-
-  localStorage.removeItem("strimpay_local_profile");
-  localStorage.removeItem("strimpay_local_tx");
-  localStorage.removeItem("strimpay_local_bens");
-  localStorage.removeItem("strimpay_local_chat");
-  localStorage.removeItem("strimpay_local_referrals");
-  localStorage.removeItem("strimpay_app_passcode");
-  localStorage.removeItem("strimpay_banner_img");
-  localStorage.removeItem("strimpay_avatar_img");
-
+  ["strimpay_local_profile","strimpay_local_tx","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img"]
+    .forEach(k => localStorage.removeItem(k));
   document.getElementById("delete-confirm-input").value = "";
   showLoggedOutScreen();
 }
 
-/* AUTHENTICATION & SESSION MANAGEMENT */
 function switchAuthTab(mode) {
   const isLogin = mode === "login";
   document.getElementById("auth-tabs").style.display = "grid";
@@ -3461,9 +3236,7 @@ function switchAuthTab(mode) {
   document.getElementById("login-form").style.display = isLogin ? "block" : "none";
   document.getElementById("signup-form").style.display = isLogin ? "none" : "block";
   document.getElementById("forgot-form").style.display = "none";
-  setStatus("login-status", "");
-  setStatus("signup-status", "");
-  setStatus("forgot-status", "");
+  setStatus("login-status", ""); setStatus("signup-status", ""); setStatus("forgot-status", "");
 }
 
 function showForgotPassword(fromTab) {
@@ -3478,9 +3251,7 @@ function showForgotPassword(fromTab) {
   document.getElementById("forgot-confirm-password").value = "";
 }
 
-function cancelForgotPassword() {
-  switchAuthTab(forgotReturnTab);
-}
+function cancelForgotPassword() { switchAuthTab(forgotReturnTab); }
 
 function showAuthenticatedApp(user, profileData) {
   currentUser = user;
@@ -3490,13 +3261,9 @@ function showAuthenticatedApp(user, profileData) {
     full_name: user.email?.split("@")[0] || "StrimPay User",
     username: user.email?.split("@")[0] || "user",
     email: user.email || "",
-    balance: 0,
-    transaction_pin: "",
-    app_passcode: localPass
+    balance: 0, transaction_pin: "", app_passcode: localPass
   };
-  if (!mergedProfile.app_passcode && localPass) {
-    mergedProfile.app_passcode = localPass;
-  }
+  if (!mergedProfile.app_passcode && localPass) mergedProfile.app_passcode = localPass;
   persistProfile(mergedProfile);
 
   document.getElementById("auth-screen").classList.remove("active");
@@ -3504,10 +3271,12 @@ function showAuthenticatedApp(user, profileData) {
   setUserBalance(currentProfile.balance || 0);
   renderProfileHub();
 
-  // Always land cleanly on home-screen on load/refresh
-  document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
-  document.getElementById("home-screen")?.classList.add("active");
-  document.querySelectorAll(".nav-item").forEach((n, idx) => n.classList.toggle("active", idx === 0));
+  /* FIX: Only force home-screen on a fresh login, not on re-hydration */
+  const currentlyActiveView = document.querySelector(".page-view.active");
+  if (!currentlyActiveView) {
+    document.getElementById("home-screen")?.classList.add("active");
+    document.querySelectorAll(".nav-item").forEach((n, idx) => n.classList.toggle("active", idx === 0));
+  }
 
   const persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
   const persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
@@ -3522,6 +3291,12 @@ function showAuthenticatedApp(user, profileData) {
 }
 
 function showLoggedOutScreen() {
+  /* FIX: ignore transient signouts that fire during Supabase token refresh */
+  if (isLoadingProfile) return;
+  if (bootCompleted && sb && hasHydratedSession && currentUser) {
+    /* Keep existing session — do not flash logout on refresh events */
+    return;
+  }
   currentUser = null;
   isAppLocked = false;
   leftAppAt = null;
@@ -3551,11 +3326,7 @@ async function loadUserProfile(user) {
       showAuthenticatedApp(user, saved);
       return;
     }
-    const { data: profile } = await sb
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
     showAuthenticatedApp(user, profile);
   } finally {
     isLoadingProfile = false;
@@ -3566,56 +3337,27 @@ async function checkDuplicateAccount(email, username, phone) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanUser = String(username || "").trim().toLowerCase();
   const cleanPhone = String(phone || "").trim();
-
   if (!sb) {
     const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
     if (saved) {
-      if (cleanEmail && (saved.email || "").toLowerCase() === cleanEmail) {
-        return "Email already registered";
-      }
-      if (cleanUser && (saved.username || "").toLowerCase() === cleanUser) {
-        return "Username already taken";
-      }
-      if (cleanPhone && (saved.phone || "") === cleanPhone) {
-        return "Phone number already registered";
-      }
+      if (cleanEmail && (saved.email || "").toLowerCase() === cleanEmail) return "Email already registered";
+      if (cleanUser && (saved.username || "").toLowerCase() === cleanUser) return "Username already taken";
+      if (cleanPhone && (saved.phone || "") === cleanPhone) return "Phone number already registered";
     }
     return null;
   }
-
   if (cleanEmail) {
-    const { data: emailMatch } = await sb
-      .from("profiles")
-      .select("id")
-      .ilike("email", cleanEmail)
-      .maybeSingle();
-    if (emailMatch) {
-      return "Email already registered";
-    }
+    const { data } = await sb.from("profiles").select("id").ilike("email", cleanEmail).maybeSingle();
+    if (data) return "Email already registered";
   }
-
   if (cleanUser) {
-    const { data: userMatch } = await sb
-      .from("profiles")
-      .select("id")
-      .ilike("username", cleanUser)
-      .maybeSingle();
-    if (userMatch) {
-      return "Username already taken";
-    }
+    const { data } = await sb.from("profiles").select("id").ilike("username", cleanUser).maybeSingle();
+    if (data) return "Username already taken";
   }
-
   if (cleanPhone) {
-    const { data: phoneMatch } = await sb
-      .from("profiles")
-      .select("id")
-      .eq("phone", cleanPhone)
-      .maybeSingle();
-    if (phoneMatch) {
-      return "Phone number already registered";
-    }
+    const { data } = await sb.from("profiles").select("id").eq("phone", cleanPhone).maybeSingle();
+    if (data) return "Phone number already registered";
   }
-
   return null;
 }
 
@@ -3624,10 +3366,7 @@ async function handleLogin(event) {
   const identifier = document.getElementById("login-identifier").value.trim();
   const password = document.getElementById("login-password").value;
   setStatus("login-status", "Signing in...", "var(--cyan)");
-
-  if (!identifier) {
-    return setStatus("login-status", "Enter your email or username.", "var(--red)");
-  }
+  if (!identifier) return setStatus("login-status", "Enter your email or username.", "var(--red)");
 
   if (!sb) {
     const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
@@ -3636,9 +3375,7 @@ async function handleLogin(event) {
       const matchEmail = (saved.email || "").toLowerCase() === idLower;
       const matchUser = (saved.username || "").toLowerCase() === idLower;
       const matchPhone = (saved.phone || "") === identifier;
-      if (!matchEmail && !matchUser && !matchPhone) {
-        return setStatus("login-status", "No account found with that email or username.", "var(--red)");
-      }
+      if (!matchEmail && !matchUser && !matchPhone) return setStatus("login-status", "No account found with that email or username.", "var(--red)");
       showAuthenticatedApp({ id: saved.id || "local-user", email: saved.email || "" }, saved);
       return;
     }
@@ -3648,8 +3385,7 @@ async function handleLogin(event) {
       full_name: identifier.split("@")[0],
       username: identifier.split("@")[0],
       email: identifier.includes("@") ? identifier : "",
-      balance: 2500,
-      transaction_pin: "",
+      balance: 2500, transaction_pin: "",
       app_passcode: localStorage.getItem("strimpay_app_passcode") || ""
     });
     return;
@@ -3657,27 +3393,14 @@ async function handleLogin(event) {
 
   const isEmail = identifier.includes("@");
   let email = identifier;
-
   if (!isEmail) {
-    const { data: lookup, error: lookupErr } = await sb
-      .from("profiles")
-      .select("email")
-      .or(`username.eq.${identifier},phone.eq.${identifier}`)
-      .maybeSingle();
-
-    if (lookupErr || !lookup?.email) {
-      return setStatus("login-status", "No account found with that username or phone.", "var(--red)");
-    }
+    const { data: lookup, error: lookupErr } = await sb.from("profiles").select("email").or(`username.eq.${identifier},phone.eq.${identifier}`).maybeSingle();
+    if (lookupErr || !lookup?.email) return setStatus("login-status", "No account found with that username or phone.", "var(--red)");
     email = lookup.email;
   }
-
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
-  if (error) {
-    return setStatus("login-status", error.message || "Sign in failed.", "var(--red)");
-  }
-  if (data?.user) {
-    await loadUserProfile(data.user);
-  }
+  if (error) return setStatus("login-status", error.message || "Sign in failed.", "var(--red)");
+  if (data?.user) await loadUserProfile(data.user);
 }
 
 async function handleSignup(event) {
@@ -3690,25 +3413,14 @@ async function handleSignup(event) {
   const password = document.getElementById("signup-password").value;
   const confirmPassword = document.getElementById("signup-confirm-password").value;
 
-  if (!fullName) {
-    return setStatus("signup-status", "Full name is required.", "var(--red)");
-  }
-  if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) {
-    return setStatus("signup-status", "Username must be 3–20 characters (letters, numbers, _ or .).", "var(--red)");
-  }
-  if (!/^\+?\d{10,15}$/.test(phone)) {
-    return setStatus("signup-status", "Enter a valid phone number.", "var(--red)");
-  }
-  if (password !== confirmPassword) {
-    return setStatus("signup-status", "Passwords do not match.", "var(--red)");
-  }
+  if (!fullName) return setStatus("signup-status", "Full name is required.", "var(--red)");
+  if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) return setStatus("signup-status", "Username must be 3–20 characters (letters, numbers, _ or .).", "var(--red)");
+  if (!/^\+?\d{10,15}$/.test(phone)) return setStatus("signup-status", "Enter a valid phone number.", "var(--red)");
+  if (password !== confirmPassword) return setStatus("signup-status", "Passwords do not match.", "var(--red)");
 
   setStatus("signup-status", "Checking availability...", "var(--cyan)");
-
   const duplicateMsg = await checkDuplicateAccount(email, username, phone);
-  if (duplicateMsg) {
-    return setStatus("signup-status", duplicateMsg, "var(--red)");
-  }
+  if (duplicateMsg) return setStatus("signup-status", duplicateMsg, "var(--red)");
 
   setStatus("signup-status", "Creating account...", "var(--cyan)");
 
@@ -3724,15 +3436,9 @@ async function handleSignup(event) {
       }
     }
     const newProfile = {
-      id: "local-" + Date.now(),
-      full_name: fullName,
-      username,
-      referred_by: referralValid ? referredBy : "",
-      phone,
-      email,
-      password,
-      balance: 0,
-      transaction_pin: "",
+      id: "local-" + Date.now(), full_name: fullName, username,
+      referred_by: referralValid ? referredBy : "", phone, email, password,
+      balance: 0, transaction_pin: "",
       app_passcode: localStorage.getItem("strimpay_app_passcode") || ""
     };
     showAuthenticatedApp({ id: newProfile.id, email }, newProfile);
@@ -3741,50 +3447,25 @@ async function handleSignup(event) {
 
   let referredByValid = "";
   if (referredBy) {
-    const { data: referrer } = await sb
-      .from("profiles")
-      .select("username")
-      .ilike("username", referredBy)
-      .maybeSingle();
-    if (referrer?.username) {
-      referredByValid = referrer.username;
-    }
+    const { data: referrer } = await sb.from("profiles").select("username").ilike("username", referredBy).maybeSingle();
+    if (referrer?.username) referredByValid = referrer.username;
   }
 
   const { data, error } = await sb.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: fullName,
-        username,
-        phone,
-        referred_by: referredByValid
-      }
-    }
+    email, password,
+    options: { data: { full_name: fullName, username, phone, referred_by: referredByValid } }
   });
 
   if (error) {
-    const msg = /already registered|already exists/i.test(error.message || "")
-      ? "Email already registered"
-      : (error.message || "Could not create account.");
+    const msg = /already registered|already exists/i.test(error.message || "") ? "Email already registered" : (error.message || "Could not create account.");
     return setStatus("signup-status", msg, "var(--red)");
   }
-
-  if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
-    return setStatus("signup-status", "Email already registered", "var(--red)");
-  }
+  if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) return setStatus("signup-status", "Email already registered", "var(--red)");
 
   if (data?.user && data?.session) {
     await sb.from("profiles").upsert({
-      id: data.user.id,
-      full_name: fullName,
-      username,
-      phone,
-      email,
-      referred_by: referredByValid,
-      transaction_pin: "",
-      balance: 0
+      id: data.user.id, full_name: fullName, username, phone, email,
+      referred_by: referredByValid, transaction_pin: "", balance: 0
     });
     await loadUserProfile(data.user);
   } else {
@@ -3797,61 +3478,30 @@ async function handleForgotPassword(event) {
   const identifier = document.getElementById("forgot-identifier").value.trim();
   const newPassword = document.getElementById("forgot-new-password").value;
   const confirmPassword = document.getElementById("forgot-confirm-password").value;
-
-  if (!identifier) {
-    return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
-  }
-  if (newPassword.length < 6) {
-    return setStatus("forgot-status", "Password must be at least 6 characters.", "var(--red)");
-  }
-  if (newPassword !== confirmPassword) {
-    return setStatus("forgot-status", "Passwords do not match.", "var(--red)");
-  }
-
+  if (!identifier) return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
+  if (newPassword.length < 6) return setStatus("forgot-status", "Password must be at least 6 characters.", "var(--red)");
+  if (newPassword !== confirmPassword) return setStatus("forgot-status", "Passwords do not match.", "var(--red)");
   setStatus("forgot-status", "Updating password...", "var(--cyan)");
 
   if (!sb) {
     const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    if (!saved) {
-      return setStatus("forgot-status", "No account found. Please create an account first.", "var(--red)");
-    }
+    if (!saved) return setStatus("forgot-status", "No account found. Please create an account first.", "var(--red)");
     const idLower = identifier.toLowerCase();
     const matchEmail = (saved.email || "").toLowerCase() === idLower;
     const matchUser = (saved.username || "").toLowerCase() === idLower;
     const matchPhone = (saved.phone || "") === identifier;
-    if (!matchEmail && !matchUser && !matchPhone) {
-      return setStatus("forgot-status", "No account found with that email or username.", "var(--red)");
-    }
+    if (!matchEmail && !matchUser && !matchPhone) return setStatus("forgot-status", "No account found with that email or username.", "var(--red)");
     saved.password = newPassword;
     localStorage.setItem("strimpay_local_profile", JSON.stringify(saved));
     setStatus("forgot-status", "Password updated! You can now sign in.", "var(--green)");
     setTimeout(() => switchAuthTab("login"), 1200);
     return;
   }
-
-  const { data: profile } = await sb
-    .from("profiles")
-    .select("email")
-    .or(`email.eq.${identifier},username.eq.${identifier},phone.eq.${identifier}`)
-    .maybeSingle();
-
-  if (!profile?.email) {
-    return setStatus("forgot-status", "No account found with that email or username.", "var(--red)");
-  }
-
-  const { error } = await sb.auth.resetPasswordForEmail(profile.email, {
-    redirectTo: window.location.origin
-  });
-
-  if (error) {
-    return setStatus("forgot-status", error.message || "Could not send reset link.", "var(--red)");
-  }
-
-  setStatus(
-    "forgot-status",
-    "A password reset link has been sent to " + profile.email + ". Check your inbox.",
-    "var(--green)"
-  );
+  const { data: profile } = await sb.from("profiles").select("email").or(`email.eq.${identifier},username.eq.${identifier},phone.eq.${identifier}`).maybeSingle();
+  if (!profile?.email) return setStatus("forgot-status", "No account found with that email or username.", "var(--red)");
+  const { error } = await sb.auth.resetPasswordForEmail(profile.email, { redirectTo: window.location.origin });
+  if (error) return setStatus("forgot-status", error.message || "Could not send reset link.", "var(--red)");
+  setStatus("forgot-status", "A password reset link has been sent to " + profile.email + ". Check your inbox.", "var(--green)");
 }
 
 /* SCREEN NAVIGATION */
@@ -3865,13 +3515,12 @@ function showScreen(screenId, navBtn) {
   if (navBtn) {
     navBtn.classList.add("active");
   } else {
-    const serviceSubpages = ["services-screen", "airtime-screen", "data-screen", "recharge-card-screen", "airtime-cash-screen", "cable-tv-screen", "electricity-screen", "jamb-screen"];
+    const serviceSubpages = ["services-screen","airtime-screen","data-screen","recharge-card-screen","airtime-cash-screen","cable-tv-screen","electricity-screen","jamb-screen"];
     const map = { "home-screen": 0, "gas-screen": 2, "history-screen": 3, "account-screen": 4 };
     const idx = serviceSubpages.includes(screenId) ? 1 : map[screenId];
     const navItems = document.querySelectorAll(".nav-item");
     if (idx !== undefined && navItems[idx]) navItems[idx].classList.add("active");
   }
-
   if (screenId === "history-screen") loadTransactions();
   if (screenId === "account-screen") renderProfileHub();
   if (screenId === "support-screen") loadSupportMessages();
@@ -3885,31 +3534,20 @@ function renderHomeCoins() {
     <div class="coin-card" onclick="selectGasCoin('${c.coin}', '${c.defaultNet}')">
       <div class="coin-left">
         <div class="coin-badge" style="background:${c.color};">${c.svg}</div>
-        <div>
-          <div class="coin-sym">${escapeHtml(c.sym)}</div>
-          <div class="coin-net">${escapeHtml(c.net)}</div>
-        </div>
+        <div><div class="coin-sym">${escapeHtml(c.sym)}</div><div class="coin-net">${escapeHtml(c.net)}</div></div>
       </div>
       <span class="coin-tag">Buy →</span>
-    </div>
-  `).join("");
+    </div>`).join("");
 }
 
 function syncGasNetworks(preferredNetwork) {
   const coinSel = document.getElementById("gas-coin");
   const netSel = document.getElementById("gas-network");
   if (!coinSel || !netSel) return;
-
   const coin = coinSel.value || "USDT";
   const networks = COIN_NETWORKS[coin] || [{ value: coin, label: coin }];
-
-  netSel.innerHTML = networks
-    .map(n => `<option value="${escapeHtml(n.value)}">${escapeHtml(n.label)}</option>`)
-    .join("");
-
-  if (preferredNetwork && networks.some(n => n.value === preferredNetwork)) {
-    netSel.value = preferredNetwork;
-  }
+  netSel.innerHTML = networks.map(n => `<option value="${escapeHtml(n.value)}">${escapeHtml(n.label)}</option>`).join("");
+  if (preferredNetwork && networks.some(n => n.value === preferredNetwork)) netSel.value = preferredNetwork;
   updateGasEstimate();
 }
 
@@ -3920,41 +3558,26 @@ function selectGasCoin(coin, defaultNet) {
   syncGasNetworks(defaultNet);
 }
 
-/* AUTO-SAVE EVERY PLATFORM VTU & GAS TRANSACTION AS A BENEFICIARY */
 async function autoSaveTransactionBeneficiary(category, label, value) {
   const cleanVal = String(value || "").trim();
   const cleanLabel = String(label || "").trim();
   if (!cleanVal) return;
-
   const taggedLabel = `${cleanLabel} (${category})`;
-
   if (sb && currentUser) {
     try {
-      const { data: existing } = await sb
-        .from("beneficiaries")
-        .select("id")
-        .eq("user_id", currentUser.id)
-        .eq("value", cleanVal)
-        .maybeSingle();
-
-      if (existing?.id) {
-        await sb.from("beneficiaries").update({ label: taggedLabel }).eq("id", existing.id);
-      } else {
-        await sb.from("beneficiaries").insert({ user_id: currentUser.id, label: taggedLabel, value: cleanVal });
-      }
-    } catch (e) { /* silent */ }
+      const { data: existing } = await sb.from("beneficiaries").select("id").eq("user_id", currentUser.id).eq("value", cleanVal).maybeSingle();
+      if (existing?.id) await sb.from("beneficiaries").update({ label: taggedLabel }).eq("id", existing.id);
+      else await sb.from("beneficiaries").insert({ user_id: currentUser.id, label: taggedLabel, value: cleanVal });
+    } catch (e) {}
   }
-
   const list = JSON.parse(localStorage.getItem("strimpay_local_bens") || "[]");
   const filtered = list.filter(b => b.value !== cleanVal);
   filtered.unshift({ id: Date.now(), label: taggedLabel, value: cleanVal });
   localStorage.setItem("strimpay_local_bens", JSON.stringify(filtered.slice(0, 60)));
-
   const pill = document.getElementById("ben-count-pill");
   if (pill) pill.innerText = String(filtered.length);
 }
 
-/* WALLET DEBIT / CREDIT HELPER */
 function generateTxRef() {
   const rand = Math.random().toString(36).substring(2, 8).toUpperCase();
   return `SP-${Date.now().toString().slice(-6)}-${rand}`;
@@ -3963,13 +3586,8 @@ function generateTxRef() {
 async function recordLocalTx(title, subtitle, amount, type = "debit", status = "completed", reference = "") {
   const txList = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
   txList.unshift({
-    id: Date.now(),
-    reference: reference || generateTxRef(),
-    title,
-    subtitle,
-    amount,
-    type,
-    status,
+    id: Date.now(), reference: reference || generateTxRef(),
+    title, subtitle, amount, type, status,
     created_at: new Date().toISOString()
   });
   localStorage.setItem("strimpay_local_tx", JSON.stringify(txList.slice(0, 50)));
@@ -3983,7 +3601,6 @@ function showInlinePin(prefix, onSaved) {
   input.value = "";
   input.focus();
   pendingDebit = { prefix, onSaved };
-
   const handler = async () => {
     const val = input.value.trim();
     if (!/^\d{4}$/.test(val)) return;
@@ -3997,16 +3614,9 @@ async function savePinAndContinue(prefix, pin) {
   if (!currentProfile) return;
   currentProfile.transaction_pin = pin;
   persistProfile(currentProfile);
-
-  if (sb && currentUser) {
-    try {
-      await sb.from("profiles").update({ transaction_pin: pin }).eq("id", currentUser.id);
-    } catch (e) { /* silent */ }
-  }
-
+  if (sb && currentUser) { try { await sb.from("profiles").update({ transaction_pin: pin }).eq("id", currentUser.id); } catch (e) {} }
   const box = document.getElementById(prefix + "-inline-pin");
   if (box) box.classList.remove("active");
-
   const cb = pendingDebit && pendingDebit.onSaved;
   pendingDebit = null;
   if (typeof cb === "function") await cb(pin);
@@ -4014,101 +3624,64 @@ async function savePinAndContinue(prefix, pin) {
 
 async function performWalletDebit(pin, amountNgn, title, subtitle, prefix) {
   const storedPin = currentProfile?.transaction_pin || "";
-
   if (!storedPin) {
     if (prefix) {
-      showInlinePin(prefix, async (newPin) => {
-        await runDebit(newPin, amountNgn, title, subtitle, prefix);
-      });
+      showInlinePin(prefix, async (newPin) => { await runDebit(newPin, amountNgn, title, subtitle); });
       return { ok: false, awaitingPin: true };
     }
     return { ok: false, error: "Please set your 4-digit Transaction PIN first." };
   }
-
-  return runDebit(pin, amountNgn, title, subtitle, prefix);
+  return runDebit(pin, amountNgn, title, subtitle);
 }
 
 async function runDebit(pin, amountNgn, title, subtitle) {
   const storedPin = currentProfile?.transaction_pin || "";
-
-  if (pin !== storedPin) {
-    return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
-  }
-  if (walletBalance < amountNgn) {
-    return { ok: false, error: "Insufficient wallet balance." };
-  }
-
+  if (pin !== storedPin) return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
+  if (walletBalance < amountNgn) return { ok: false, error: "Insufficient wallet balance." };
   const txRef = generateTxRef();
-
   if (!sb) {
     const nextBal = walletBalance - amountNgn;
     setUserBalance(nextBal);
     await recordLocalTx(title, subtitle, amountNgn, "debit", "completed", txRef);
     return { ok: true, balance: nextBal, reference: txRef };
   }
-
   const { data, error } = await sb.rpc("process_wallet_debit", {
-    p_pin: pin,
-    p_amount_ngn: amountNgn,
-    p_title: title,
-    p_subtitle: subtitle
+    p_pin: pin, p_amount_ngn: amountNgn, p_title: title, p_subtitle: subtitle
   });
-
-  if (error || !data?.ok) {
-    return { ok: false, error: error?.message || data?.error || "Transaction failed." };
-  }
+  if (error || !data?.ok) return { ok: false, error: error?.message || data?.error || "Transaction failed." };
   return { ok: true, balance: data.balance, reference: data.reference || txRef };
 }
 
-/* GAS ORDER (NGN <-> USDT CONVERTER -> EQUIVALENT SELECTED COIN SENT TO WALLET) */
 function renderGasQuickChips() {
   const row = document.getElementById("gas-quick-chips");
   if (!row) return;
   if (gasInputUnit === "USDT") {
-    row.innerHTML = [1, 2, 5, 10]
-      .map(v => `<button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', ${v}, updateGasEstimate)">${v} USDT</button>`)
-      .join("");
+    row.innerHTML = [1,2,5,10].map(v => `<button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', ${v}, updateGasEstimate)">${v} USDT</button>`).join("");
   } else {
-    row.innerHTML = [500, 1000, 2500, 5000]
-      .map(v => `<button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', ${v}, updateGasEstimate)">₦${v.toLocaleString()}</button>`)
-      .join("");
+    row.innerHTML = [500,1000,2500,5000].map(v => `<button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', ${v}, updateGasEstimate)">₦${v.toLocaleString()}</button>`).join("");
   }
 }
 
 function setGasInputUnit(unit) {
   const nextUnit = unit === "USDT" ? "USDT" : "NGN";
   if (gasInputUnit === nextUnit) return;
-
   const amtInput = document.getElementById("gas-amount");
   const rawVal = Number(amtInput?.value || 0);
-
   if (rawVal > 0) {
-    if (gasInputUnit === "NGN" && nextUnit === "USDT") {
-      amtInput.value = (rawVal / NGN_PER_USD).toFixed(4).replace(/\.?0+$/, "");
-    } else if (gasInputUnit === "USDT" && nextUnit === "NGN") {
-      amtInput.value = (rawVal * NGN_PER_USD).toFixed(2).replace(/\.?0+$/, "");
-    }
+    if (gasInputUnit === "NGN" && nextUnit === "USDT") amtInput.value = (rawVal / NGN_PER_USD).toFixed(4).replace(/\.?0+$/, "");
+    else if (gasInputUnit === "USDT" && nextUnit === "NGN") amtInput.value = (rawVal * NGN_PER_USD).toFixed(2).replace(/\.?0+$/, "");
   }
-
   gasInputUnit = nextUnit;
   document.getElementById("gas-unit-ngn")?.classList.toggle("active", gasInputUnit === "NGN");
   document.getElementById("gas-unit-usdt")?.classList.toggle("active", gasInputUnit === "USDT");
-
   const labelEl = document.getElementById("gas-amount-label");
   if (gasInputUnit === "USDT") {
     if (labelEl) labelEl.innerText = "Amount in USDT";
-    if (amtInput) {
-      amtInput.step = "0.01";
-      amtInput.placeholder = "e.g. 1.5";
-    }
+    if (amtInput) { amtInput.step = "0.01"; amtInput.placeholder = "e.g. 1.5"; }
   } else {
     if (labelEl) labelEl.innerText = "Amount in Naira (₦)";
-    if (amtInput) {
-      amtInput.step = "any";
-      amtInput.placeholder = "e.g. 1000";
-    }
+    if (amtInput) { amtInput.step = "any"; amtInput.placeholder = "e.g. 1000"; }
   }
-
   renderGasQuickChips();
   updateGasEstimate();
 }
@@ -4122,22 +3695,10 @@ function getGasCalculation() {
   const coin = document.getElementById("gas-coin")?.value || "SOL";
   const rawAmt = Number(document.getElementById("gas-amount")?.value || 0);
   const coinUsdRate = COIN_USD_RATES[coin] || 1;
-
-  if (rawAmt <= 0) {
-    return { coin, rawAmt: 0, amountNgn: 0, amountUsdt: 0, coinQty: 0, feeNgn: 0, totalDebitNgn: 0 };
-  }
-
-  let amountNgn = 0;
-  let amountUsdt = 0;
-
-  if (gasInputUnit === "USDT") {
-    amountUsdt = rawAmt;
-    amountNgn = rawAmt * NGN_PER_USD;
-  } else {
-    amountNgn = rawAmt;
-    amountUsdt = rawAmt / NGN_PER_USD;
-  }
-
+  if (rawAmt <= 0) return { coin, rawAmt: 0, amountNgn: 0, amountUsdt: 0, coinQty: 0, feeNgn: 0, totalDebitNgn: 0 };
+  let amountNgn = 0, amountUsdt = 0;
+  if (gasInputUnit === "USDT") { amountUsdt = rawAmt; amountNgn = rawAmt * NGN_PER_USD; }
+  else { amountNgn = rawAmt; amountUsdt = rawAmt / NGN_PER_USD; }
   const coinQty = amountUsdt / coinUsdRate;
   const feeNgn = 50;
   const totalDebitNgn = amountNgn + feeNgn;
@@ -4151,10 +3712,8 @@ function updateGasEstimate() {
   const secLabel = document.getElementById("gas-secondary-label");
   const secVal = document.getElementById("gas-secondary-value");
   const totalEl = document.getElementById("gas-total");
-
   if (equivLabel) equivLabel.innerText = `${coin} Sent to Wallet`;
   if (equivVal) equivVal.innerText = formatCoinQty(coinQty, coin);
-
   if (gasInputUnit === "USDT") {
     if (secLabel) secLabel.innerText = "Equivalent in Naira";
     if (secVal) secVal.innerText = rawAmt > 0 ? formatNaira(amountNgn) : "₦0.00";
@@ -4162,10 +3721,7 @@ function updateGasEstimate() {
     if (secLabel) secLabel.innerText = "Equivalent in USDT";
     if (secVal) secVal.innerText = rawAmt > 0 ? `${amountUsdt.toFixed(4)} USDT` : "0.0000 USDT";
   }
-
-  if (totalEl) {
-    totalEl.innerText = rawAmt > 0 ? formatNaira(totalDebitNgn) : "₦0.00";
-  }
+  if (totalEl) totalEl.innerText = rawAmt > 0 ? formatNaira(totalDebitNgn) : "₦0.00";
 }
 
 async function submitGasOrder() {
@@ -4174,27 +3730,12 @@ async function submitGasOrder() {
   const address = document.getElementById("gas-address").value.trim();
   const pin = document.getElementById("gas-pin").value;
   const { rawAmt, amountNgn, coinQty, totalDebitNgn } = getGasCalculation();
-
   if (!address || address.length < 10) return setStatus("gas-status", "Enter a valid wallet address.", "var(--red)");
-  if (!rawAmt || rawAmt <= 0 || amountNgn < 200) {
-    return setStatus("gas-status", "Minimum gas purchase is ₦200 equivalent.", "var(--red)");
-  }
-
+  if (!rawAmt || rawAmt <= 0 || amountNgn < 200) return setStatus("gas-status", "Minimum gas purchase is ₦200 equivalent.", "var(--red)");
   const formattedCoin = formatCoinQty(coinQty, coin);
-
   setStatus("gas-status", `Sending ${formattedCoin} to wallet...`, "var(--cyan)");
-  const res = await performWalletDebit(
-    pin,
-    totalDebitNgn,
-    `Gas Fee (${formattedCoin} • ${network})`,
-    `${formatNaira(amountNgn)} to ${address.slice(0, 8)}...${address.slice(-5)} • Addr: ${address}`,
-    "gas"
-  );
-
-  if (res.awaitingPin) {
-    setStatus("gas-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
-    return;
-  }
+  const res = await performWalletDebit(pin, totalDebitNgn, `Gas Fee (${formattedCoin} • ${network})`, `${formatNaira(amountNgn)} to ${address.slice(0,8)}...${address.slice(-5)} • Addr: ${address}`, "gas");
+  if (res.awaitingPin) return setStatus("gas-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
   if (!res.ok) return setStatus("gas-status", res.error, "var(--red)");
   document.getElementById("gas-pin").value = "";
   setUserBalance(res.balance);
@@ -4202,23 +3743,16 @@ async function submitGasOrder() {
   setStatus("gas-status", `${formattedCoin} dispatched & beneficiary saved!`, "var(--green)");
 }
 
-/* AIRTIME */
 async function submitAirtimeOrder() {
   const network = document.getElementById("airtime-network").value;
   const phone = document.getElementById("airtime-phone").value.trim();
   const amt = Number(document.getElementById("airtime-amount").value);
   const pin = document.getElementById("airtime-pin").value;
-
   if (!phone || phone.length < 10) return setStatus("airtime-status", "Enter a valid phone number.", "var(--red)");
   if (!amt || amt < 50) return setStatus("airtime-status", "Minimum airtime is ₦50.", "var(--red)");
-
   setStatus("airtime-status", "Sending airtime...", "var(--cyan)");
   const res = await performWalletDebit(pin, amt, network + " Airtime", "Phone: " + phone, "airtime");
-
-  if (res.awaitingPin) {
-    setStatus("airtime-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
-    return;
-  }
+  if (res.awaitingPin) return setStatus("airtime-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
   if (!res.ok) return setStatus("airtime-status", res.error, "var(--red)");
   document.getElementById("airtime-pin").value = "";
   setUserBalance(res.balance);
@@ -4226,7 +3760,6 @@ async function submitAirtimeOrder() {
   setStatus("airtime-status", network + " ₦" + amt + " sent & saved to beneficiaries!", "var(--green)");
 }
 
-/* DATA */
 function syncDataPlans() {
   const net = document.getElementById("data-network")?.value || "MTN";
   const select = document.getElementById("data-plan");
@@ -4241,16 +3774,10 @@ async function submitDataOrder() {
   const amt = Number(priceStr);
   const phone = document.getElementById("data-phone").value.trim();
   const pin = document.getElementById("data-pin").value;
-
   if (!phone || phone.length < 10) return setStatus("data-status", "Enter a valid phone number.", "var(--red)");
-
   setStatus("data-status", "Activating data bundle...", "var(--cyan)");
   const res = await performWalletDebit(pin, amt, net + " Data", planLabel + " • Phone: " + phone, "data");
-
-  if (res.awaitingPin) {
-    setStatus("data-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
-    return;
-  }
+  if (res.awaitingPin) return setStatus("data-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
   if (!res.ok) return setStatus("data-status", res.error, "var(--red)");
   document.getElementById("data-pin").value = "";
   setUserBalance(res.balance);
@@ -4258,11 +3785,11 @@ async function submitDataOrder() {
   setStatus("data-status", "Data activated & saved to beneficiaries!", "var(--green)");
 }
 
-/* RECHARGE CARD ePIN */
 function updateEpinTotal() {
   const denom = Number(document.getElementById("epin-denom")?.value || 100);
   const qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty")?.value || 1)));
-  document.getElementById("epin-total").innerText = formatNaira(denom * qty);
+  const el = document.getElementById("epin-total");
+  if (el) el.innerText = formatNaira(denom * qty);
 }
 
 async function submitEpinOrder() {
@@ -4271,72 +3798,53 @@ async function submitEpinOrder() {
   const qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty").value)));
   const pin = document.getElementById("epin-pin").value;
   const total = denom * qty;
-
   const pins = Array.from({ length: qty }, () => {
     const r = () => Math.floor(1000 + Math.random() * 9000);
     return `${r()}-${r()}-${r()}-${r()}`;
   });
-
   setStatus("epin-status", "Generating ePINs...", "var(--cyan)");
-  const res = await performWalletDebit(
-    pin,
-    total,
-    net + " Recharge ePIN (x" + qty + ")",
-    `₦${denom} voucher • PINs: ${pins.join(", ")}`,
-    "epin"
-  );
-
-  if (res.awaitingPin) {
-    setStatus("epin-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
-    return;
-  }
+  const res = await performWalletDebit(pin, total, net + " Recharge ePIN (x" + qty + ")", `₦${denom} voucher • PINs: ${pins.join(", ")}`, "epin");
+  if (res.awaitingPin) return setStatus("epin-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
   if (!res.ok) return setStatus("epin-status", res.error, "var(--red)");
   document.getElementById("epin-pin").value = "";
   setUserBalance(res.balance);
   setStatus("epin-status", qty + " ePIN(s) generated!", "var(--green)");
-
   document.getElementById("epin-output").innerHTML = pins.map((code, i) => `
     <div class="list-item">
       <div><div class="list-title">${escapeHtml(net)} ₦${denom} (#${i + 1})</div><div class="list-sub">${code}</div></div>
       <span class="coin-tag">ACTIVE</span>
-    </div>
-  `).join("");
+    </div>`).join("");
 }
 
-/* AIRTIME 2 CASH */
 function getA2cRateInfo() {
   const raw = document.getElementById("a2c-network")?.value || "MTN|0.8";
   const [net, rateStr] = raw.split("|");
-  const rate = Number(rateStr) || 0.8;
-  return { net, rate };
+  return { net, rate: Number(rateStr) || 0.8 };
 }
 
 function updateA2cEstimate() {
   const { rate } = getA2cRateInfo();
   const amt = Number(document.getElementById("a2c-amount")?.value || 0);
   const pct = Math.round(rate * 100);
-  document.getElementById("a2c-rate-label").innerText = `Wallet Credit (${pct}%)`;
-  document.getElementById("a2c-payout").innerText = formatNaira(amt * rate);
+  const label = document.getElementById("a2c-rate-label");
+  const payout = document.getElementById("a2c-payout");
+  if (label) label.innerText = `Wallet Credit (${pct}%)`;
+  if (payout) payout.innerText = formatNaira(amt * rate);
 }
 
 async function submitAirtime2Cash() {
   const { net, rate } = getA2cRateInfo();
   const phone = document.getElementById("a2c-phone").value.trim();
   const amt = Number(document.getElementById("a2c-amount").value);
-
   if (!phone || phone.length < 10) return setStatus("a2c-status", "Enter sender phone number.", "var(--red)");
   if (!amt || amt < 500) return setStatus("a2c-status", "Minimum conversion is ₦500.", "var(--red)");
-
   const txRef = generateTxRef();
   setStatus("a2c-status", "Submitting request...", "var(--cyan)");
   if (sb && currentUser) {
     await sb.from("transactions").insert({
-      user_id: currentUser.id,
-      title: "Airtime 2 Cash (" + net + ")",
+      user_id: currentUser.id, title: "Airtime 2 Cash (" + net + ")",
       subtitle: "From " + phone + " • Pending verification",
-      amount: amt * rate,
-      type: "credit",
-      status: "pending"
+      amount: amt * rate, type: "credit", status: "pending"
     });
   } else {
     await recordLocalTx("Airtime 2 Cash (" + net + ")", "From " + phone + " • Pending verification", amt * rate, "credit", "pending", txRef);
@@ -4345,7 +3853,6 @@ async function submitAirtime2Cash() {
   setStatus("a2c-status", "Request logged & sender saved to beneficiaries!", "var(--green)");
 }
 
-/* CABLE TV */
 function syncCablePlans() {
   const provider = document.getElementById("cable-provider")?.value || "DSTV";
   const select = document.getElementById("cable-plan");
@@ -4360,16 +3867,10 @@ async function submitCableTvOrder() {
   const [planLabel, priceStr] = document.getElementById("cable-plan").value.split("|");
   const amt = Number(priceStr);
   const pin = document.getElementById("cable-pin").value;
-
   if (!iuc || iuc.length < 6) return setStatus("cable-status", "Enter a valid Smartcard / IUC number.", "var(--red)");
-
   setStatus("cable-status", "Processing Cable TV subscription...", "var(--cyan)");
   const res = await performWalletDebit(pin, amt, "Cable TV (" + provider + ")", planLabel + " • IUC: " + iuc, "cable");
-
-  if (res.awaitingPin) {
-    setStatus("cable-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
-    return;
-  }
+  if (res.awaitingPin) return setStatus("cable-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
   if (!res.ok) return setStatus("cable-status", res.error, "var(--red)");
   document.getElementById("cable-pin").value = "";
   setUserBalance(res.balance);
@@ -4377,24 +3878,17 @@ async function submitCableTvOrder() {
   setStatus("cable-status", provider + " renewed & IUC saved to beneficiaries!", "var(--green)");
 }
 
-/* ELECTRICITY */
 async function submitElectricityOrder() {
   const disco = document.getElementById("elec-disco").value;
   const mType = document.getElementById("elec-type").value;
   const meter = document.getElementById("elec-meter").value.trim();
   const amt = Number(document.getElementById("elec-amount").value);
   const pin = document.getElementById("elec-pin").value;
-
   if (!meter || meter.length < 6) return setStatus("elec-status", "Enter a valid meter number.", "var(--red)");
   if (!amt || amt < 1000) return setStatus("elec-status", "Minimum electricity payment is ₦1,000.", "var(--red)");
-
   setStatus("elec-status", "Generating electricity token...", "var(--cyan)");
   const res = await performWalletDebit(pin, amt, disco + " (" + mType + ")", "Meter: " + meter, "elec");
-
-  if (res.awaitingPin) {
-    setStatus("elec-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
-    return;
-  }
+  if (res.awaitingPin) return setStatus("elec-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
   if (!res.ok) return setStatus("elec-status", res.error, "var(--red)");
   document.getElementById("elec-pin").value = "";
   setUserBalance(res.balance);
@@ -4402,7 +3896,6 @@ async function submitElectricityOrder() {
   setStatus("elec-status", "Token generated & meter saved to beneficiaries!", "var(--green)");
 }
 
-/* JAMB REGISTRATION */
 function calculateJambTotal() {
   const val = document.getElementById("jamb-type")?.value || "UTME PIN (With Mock)|7700";
   const price = Number(val.split("|")[1]) || 7700;
@@ -4417,17 +3910,11 @@ async function submitJambOrder() {
   const code = document.getElementById("jamb-profile-code").value.trim();
   const phone = document.getElementById("jamb-phone").value.trim();
   const pin = document.getElementById("jamb-pin").value;
-
   if (!code || code.length < 8) return setStatus("jamb-status", "Enter a valid JAMB Profile Code.", "var(--red)");
   if (!phone || phone.length < 10) return setStatus("jamb-status", "Enter a valid phone number.", "var(--red)");
-
   setStatus("jamb-status", "Generating JAMB e-PIN...", "var(--cyan)");
   const res = await performWalletDebit(pin, amt, "JAMB — " + serviceLabel, "Profile: " + code + " • Phone: " + phone, "jamb");
-
-  if (res.awaitingPin) {
-    setStatus("jamb-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
-    return;
-  }
+  if (res.awaitingPin) return setStatus("jamb-status", "Please create your 4-digit PIN to continue.", "var(--amber)");
   if (!res.ok) return setStatus("jamb-status", res.error, "var(--red)");
   document.getElementById("jamb-pin").value = "";
   setUserBalance(res.balance);
@@ -4435,11 +3922,9 @@ async function submitJambOrder() {
   setStatus("jamb-status", serviceLabel + " generated & saved to beneficiaries!", "var(--green)");
 }
 
-/* WALLET DEPOSIT */
 async function submitWalletDeposit() {
   const amt = Number(document.getElementById("fund-amount").value);
   if (!amt || amt < 100) return setStatus("fund-status", "Minimum deposit is ₦100.", "var(--red)");
-
   const txRef = generateTxRef();
   setStatus("fund-status", "Recording deposit...", "var(--cyan)");
   if (!sb) {
@@ -4448,33 +3933,20 @@ async function submitWalletDeposit() {
     await recordLocalTx("Wallet Funding", "Bank Transfer Deposit", amt, "credit", "completed", txRef);
     return setStatus("fund-status", "Wallet credited with " + formatNaira(amt) + "!", "var(--green)");
   }
-
-  const { data, error } = await sb.rpc("credit_user_wallet", {
-    p_amount_ngn: amt,
-    p_title: "Wallet Funding",
-    p_subtitle: "Bank Transfer Deposit"
-  });
-
+  const { data, error } = await sb.rpc("credit_user_wallet", { p_amount_ngn: amt, p_title: "Wallet Funding", p_subtitle: "Bank Transfer Deposit" });
   if (error || !data?.ok) return setStatus("fund-status", error?.message || "Could not verify deposit.", "var(--red)");
   setUserBalance(data.balance);
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt) + "!", "var(--green)");
 }
 
-/* PROFILE, PIN, BENEFICIARIES, HISTORY & SUPPORT */
 async function updateTransactionPin() {
   const newPin = document.getElementById("new-tx-pin").value;
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be 4 digits.", "var(--red)");
-
-  if (currentProfile) {
-    currentProfile.transaction_pin = newPin;
-    persistProfile(currentProfile);
-  }
-
+  if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
   if (sb && currentUser) {
     const { error } = await sb.from("profiles").update({ transaction_pin: newPin }).eq("id", currentUser.id);
     if (error) return setStatus("pin-status", error.message, "var(--red)");
   }
-
   document.getElementById("new-tx-pin").value = "";
   setStatus("pin-status", "4-digit Transaction PIN updated.", "var(--green)");
 }
@@ -4483,10 +3955,7 @@ async function saveBeneficiary() {
   const category = document.getElementById("ben-type")?.value || "VTU / Phone";
   const label = document.getElementById("ben-label").value.trim();
   const val = document.getElementById("ben-value").value.trim();
-  if (!label || !val) {
-    return setStatus("ben-status", "Enter both a label and recipient value.", "var(--red)");
-  }
-
+  if (!label || !val) return setStatus("ben-status", "Enter both a label and recipient value.", "var(--red)");
   await autoSaveTransactionBeneficiary(category, label, val);
   document.getElementById("ben-label").value = "";
   document.getElementById("ben-value").value = "";
@@ -4495,13 +3964,10 @@ async function saveBeneficiary() {
 }
 
 async function deleteBeneficiary(idOrIndex) {
-  if (sb && currentUser) {
-    await sb.from("beneficiaries").delete().eq("id", idOrIndex).eq("user_id", currentUser.id);
-  }
+  if (sb && currentUser) await sb.from("beneficiaries").delete().eq("id", idOrIndex).eq("user_id", currentUser.id);
   const list = JSON.parse(localStorage.getItem("strimpay_local_bens") || "[]");
-  if (typeof idOrIndex === "number") {
-    list.splice(idOrIndex, 1);
-  } else {
+  if (typeof idOrIndex === "number") list.splice(idOrIndex, 1);
+  else {
     const idx = list.findIndex(item => String(item.id) === String(idOrIndex));
     if (idx !== -1) list.splice(idx, 1);
   }
@@ -4517,32 +3983,23 @@ function copyBeneficiaryValue(val) {
 async function loadBeneficiaries() {
   const box = document.getElementById("beneficiaries-list");
   let rows = JSON.parse(localStorage.getItem("strimpay_local_bens") || "[]");
-
   if (sb && currentUser) {
     const { data } = await sb.from("beneficiaries").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false });
-    if (data && data.length > 0) {
-      rows = data;
-    }
+    if (data && data.length > 0) rows = data;
   }
-
   const countPill = document.getElementById("ben-count-pill");
   if (countPill) countPill.innerText = String(rows.length);
-
   if (!box) return;
   box.innerHTML = rows.map((b, idx) => {
     const delKey = b.id ? `'${escapeHtml(b.id)}'` : idx;
     return `
       <div class="list-item">
-        <div style="min-width:0;flex:1;">
-          <div class="list-title">${escapeHtml(b.label)}</div>
-          <div class="list-sub">${escapeHtml(b.value)}</div>
-        </div>
+        <div style="min-width:0;flex:1;"><div class="list-title">${escapeHtml(b.label)}</div><div class="list-sub">${escapeHtml(b.value)}</div></div>
         <div style="display:flex;gap:6px;flex-shrink:0;">
           <button type="button" class="mini-icon-btn" onclick="copyBeneficiaryValue('${escapeHtml(b.value)}')">Copy</button>
           <button type="button" class="mini-icon-btn" style="color:var(--red);" onclick="deleteBeneficiary(${delKey})">Delete</button>
         </div>
-      </div>
-    `;
+      </div>`;
   }).join("") || `<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No saved beneficiaries yet. Any VTU or Gas transaction you make will appear here automatically.</p></div>`;
 }
 
@@ -4559,8 +4016,7 @@ function normalizeTransaction(tx, index) {
   const rawStatus = tx.status || (String(tx.subtitle || "").toLowerCase().includes("pending") ? "Pending" : "Completed");
   const statusLabel = rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1);
   return {
-    id: tx.id ?? index,
-    reference: ref,
+    id: tx.id ?? index, reference: ref,
     title: tx.title || "Transaction",
     subtitle: tx.subtitle || "StrimPay Wallet Transaction",
     amount: Number(tx.amount || 0),
@@ -4580,9 +4036,7 @@ async function loadTransactions() {
   } else {
     rows = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
   }
-
   loadedTransactions = rows.map((tx, idx) => normalizeTransaction(tx, idx));
-
   box.innerHTML = loadedTransactions.map((tx, idx) => {
     const isCredit = tx.type === "credit";
     return `
@@ -4595,8 +4049,7 @@ async function loadTransactions() {
         <div class="list-amt" style="color:${isCredit ? "var(--green)" : "var(--text-main)"};">
           ${isCredit ? "+" : "-"}${formatNaira(tx.amount)}
         </div>
-      </div>
-    `;
+      </div>`;
   }).join("") || `<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">No transactions yet.</p></div>`;
 }
 
@@ -4604,33 +4057,26 @@ function openTransactionReceipt(index) {
   const tx = loadedTransactions[index];
   if (!tx) return;
   activeReceiptTx = tx;
-
   const isCredit = tx.type === "credit";
   const amtEl = document.getElementById("receipt-amount");
   amtEl.innerText = `${isCredit ? "+" : "-"}${formatNaira(tx.amount)}`;
   amtEl.style.color = isCredit ? "var(--green)" : "var(--cyan)";
-
   document.getElementById("receipt-title").innerText = tx.title;
   document.getElementById("receipt-subtitle").innerText = tx.subtitle;
   document.getElementById("receipt-type").innerText = isCredit ? "Wallet Credit" : "Wallet Debit";
-
   const statusEl = document.getElementById("receipt-status");
   statusEl.innerText = tx.status;
   statusEl.style.color = tx.status.toLowerCase() === "pending" ? "var(--amber)" : "var(--green)";
-
   document.getElementById("receipt-ref").innerText = tx.reference;
   document.getElementById("receipt-date").innerText = formatTxTimestamp(tx.created_at);
   setStatus("receipt-status-msg", "");
-
   document.getElementById("receipt-modal").classList.add("active");
   document.body.style.overflow = "hidden";
 }
 
 function closeTransactionReceipt() {
   document.getElementById("receipt-modal")?.classList.remove("active");
-  if (!isAppLocked) {
-    document.body.style.overflow = "";
-  }
+  if (!isAppLocked) document.body.style.overflow = "";
   activeReceiptTx = null;
 }
 
@@ -4651,38 +4097,21 @@ function formatReceiptPlainText(tx) {
 async function shareTransactionReceipt() {
   if (!activeReceiptTx) return;
   const text = formatReceiptPlainText(activeReceiptTx);
-
   if (navigator.share) {
     try {
-      await navigator.share({
-        title: `StrimPay Receipt — ${activeReceiptTx.title}`,
-        text
-      });
+      await navigator.share({ title: `StrimPay Receipt — ${activeReceiptTx.title}`, text });
       setStatus("receipt-status-msg", "Receipt shared!", "var(--green)");
       return;
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-    }
+    } catch (err) { if (err?.name === "AbortError") return; }
   }
-
   try {
     await navigator.clipboard?.writeText(text);
     setStatus("receipt-status-msg", "Receipt copied to clipboard for sharing!", "var(--green)");
-  } catch (e) {
-    setStatus("receipt-status-msg", "Could not share receipt on this device.", "var(--red)");
-  }
+  } catch { setStatus("receipt-status-msg", "Could not share receipt on this device.", "var(--red)"); }
 }
 
-/* PURE BROWSER PDF GENERATOR (NO EXTERNAL LIBRARY NEEDED) */
 function pdfSafeText(str) {
-  return String(str ?? "")
-    .replace(/₦/g, "NGN ")
-    .replace(/•/g, "-")
-    .replace(/—/g, "-")
-    .replace(/[^\x20-\x7E]/g, " ")
-    .replace(/\\/g, "\\\\")
-    .replace(/\(/g, "\\(")
-    .replace(/\)/g, "\\)");
+  return String(str ?? "").replace(/₦/g, "NGN ").replace(/•/g, "-").replace(/—/g, "-").replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
 }
 
 function buildReceiptPdfBlob(tx) {
@@ -4700,16 +4129,7 @@ function buildReceiptPdfBlob(tx) {
     "========================================",
     "Thank you for using StrimPay."
   ];
-
-  const streamOps = [
-    "BT",
-    "/F1 14 Tf",
-    "50 740 Td",
-    "18 TL",
-    ...lines.map((line, i) => (i === 0 ? `(${line}) Tj` : `T* (${line}) Tj`)),
-    "ET"
-  ].join("\n");
-
+  const streamOps = ["BT","/F1 14 Tf","50 740 Td","18 TL", ...lines.map((line, i) => (i === 0 ? `(${line}) Tj` : `T* (${line}) Tj`)),"ET"].join("\n");
   const objects = [
     "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
     "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
@@ -4717,22 +4137,14 @@ function buildReceiptPdfBlob(tx) {
     `4 0 obj\n<< /Length ${streamOps.length} >>\nstream\n${streamOps}\nendstream\nendobj\n`,
     "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"
   ];
-
   let pdf = "%PDF-1.4\n";
   const offsets = [0];
-  for (const obj of objects) {
-    offsets.push(pdf.length);
-    pdf += obj;
-  }
-
+  for (const obj of objects) { offsets.push(pdf.length); pdf += obj; }
   const xrefStart = pdf.length;
   pdf += `xref\n0 ${objects.length + 1}\n`;
   pdf += "0000000000 65535 f \n";
-  for (let i = 1; i <= objects.length; i++) {
-    pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-  }
+  for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
   pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
-
   return new Blob([pdf], { type: "application/pdf" });
 }
 
@@ -4761,9 +4173,7 @@ async function loadSupportMessages() {
   } else {
     msgs = JSON.parse(localStorage.getItem("strimpay_local_chat") || "[]");
   }
-  box.innerHTML = msgs.map(m => `
-    <div class="chat-msg ${m.sender === "admin" ? "chat-admin" : "chat-user"}">${escapeHtml(m.message)}</div>
-  `).join("") || `<div class="chat-msg chat-admin">Hi! How can StrimPay support help you today?</div>`;
+  box.innerHTML = msgs.map(m => `<div class="chat-msg ${m.sender === "admin" ? "chat-admin" : "chat-user"}">${escapeHtml(m.message)}</div>`).join("") || `<div class="chat-msg chat-admin">Hi! How can StrimPay support help you today?</div>`;
   box.scrollTop = box.scrollHeight;
 }
 
@@ -4788,42 +4198,37 @@ function copyReferralLink() {
   setStatus("ref-copy-status", "Referral link copied to clipboard!", "var(--green)");
 }
 
-/* =========================================
-   4-SECOND AWAY LOCK + 6-DIGIT PASSCODE
-   ========================================= */
+/* 4-SECOND AWAY LOCK + 6-DIGIT PASSCODE */
 function lockApp(reason = "Session Locked") {
   if (!currentUser) return;
   closeTransactionReceipt();
   clearTimeout(inactivityTimer);
   clearTimeout(awayTimeout);
   sessionStorage.setItem(LOCKED_STORAGE_KEY, "1");
-
   if (!isAppLocked) {
     isAppLocked = true;
     document.body.style.overflow = "hidden";
     document.getElementById("lock-overlay").classList.add("active");
   }
-
-  document.getElementById("lock-reason-badge").innerText = reason;
+  const badge = document.getElementById("lock-reason-badge");
+  if (badge) badge.innerText = reason;
   closeLockForgotPasscode();
-
   lockPasscode = "";
   const savedPasscode = getStoredAppPasscode();
   const titleEl = document.getElementById("lock-title");
   const subEl = document.getElementById("lock-subtitle-text");
-
   if (!savedPasscode) {
     lockIsCreating = true;
-    titleEl.innerText = "Create a passcode";
-    subEl.innerText = "Set a 6 digit passcode to unlock";
+    if (titleEl) titleEl.innerText = "Create a passcode";
+    if (subEl) subEl.innerText = "Set a 6 digit passcode to unlock";
   } else {
     lockIsCreating = false;
-    titleEl.innerText = "Enter your passcode";
-    subEl.innerText = "Enter your 6 digit passcode";
+    if (titleEl) titleEl.innerText = "Enter your passcode";
+    if (subEl) subEl.innerText = "Enter your 6 digit passcode";
   }
-
   renderLockDots(PASSCODE_LENGTH);
-  document.getElementById("lock-status").innerText = "";
+  const statusEl = document.getElementById("lock-status");
+  if (statusEl) statusEl.innerText = "";
   updateLockDotsUI();
 }
 
@@ -4833,32 +4238,23 @@ function handleUserAway() {
   sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt));
   clearTimeout(inactivityTimer);
   clearTimeout(awayTimeout);
-
   awayTimeout = setTimeout(() => {
-    if (leftAppAt !== null && (Date.now() - leftAppAt) >= AWAY_LOCK_MS) {
-      lockApp("Session Locked");
-    }
+    if (leftAppAt !== null && (Date.now() - leftAppAt) >= AWAY_LOCK_MS) lockApp("Session Locked");
   }, AWAY_LOCK_MS);
 }
 
 function handleUserReturn() {
   if (!currentUser) return;
   clearTimeout(awayTimeout);
-
   const storedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
   const effectiveLeftAt = leftAppAt !== null ? leftAppAt : (storedLeftAt > 0 ? storedLeftAt : null);
-
   leftAppAt = null;
   sessionStorage.removeItem(AWAY_STORAGE_KEY);
-
   if (effectiveLeftAt !== null && (Date.now() - effectiveLeftAt) >= AWAY_LOCK_MS) {
     lockApp("Session Locked");
     return;
   }
-
-  if (!isAppLocked) {
-    resetInactivityTimer();
-  }
+  if (!isAppLocked) resetInactivityTimer();
 }
 
 function resetInactivityTimer() {
@@ -4869,6 +4265,7 @@ function resetInactivityTimer() {
 
 function renderLockDots(count) {
   const container = document.getElementById("lock-dots-container");
+  if (!container) return;
   container.innerHTML = "";
   for (let i = 0; i < count; i++) {
     const dot = document.createElement("div");
@@ -4883,13 +4280,8 @@ function updateLockDotsUI() {
   dots.forEach((dot, index) => {
     dot.innerHTML = "";
     dot.classList.remove("filled", "active");
-
-    if (index < lockPasscode.length) {
-      dot.classList.add("filled");
-      dot.innerHTML = "•";
-    } else if (index === lockPasscode.length) {
-      dot.classList.add("active");
-    }
+    if (index < lockPasscode.length) { dot.classList.add("filled"); dot.innerHTML = "•"; }
+    else if (index === lockPasscode.length) { dot.classList.add("active"); }
   });
 }
 
@@ -4897,11 +4289,9 @@ function lockKeyPress(num) {
   if (lockPasscode.length < PASSCODE_LENGTH) {
     lockPasscode += num;
     updateLockDotsUI();
-    document.getElementById("lock-status").innerText = "";
-
-    if (lockPasscode.length === PASSCODE_LENGTH) {
-      setTimeout(lockKeySubmit, 180);
-    }
+    const statusEl = document.getElementById("lock-status");
+    if (statusEl) statusEl.innerText = "";
+    if (lockPasscode.length === PASSCODE_LENGTH) setTimeout(lockKeySubmit, 180);
   }
 }
 
@@ -4909,36 +4299,27 @@ function lockKeyBack() {
   if (lockPasscode.length > 0) {
     lockPasscode = lockPasscode.slice(0, -1);
     updateLockDotsUI();
-    document.getElementById("lock-status").innerText = "";
+    const statusEl = document.getElementById("lock-status");
+    if (statusEl) statusEl.innerText = "";
   }
 }
 
 async function lockKeySubmit() {
+  const statusEl = document.getElementById("lock-status");
   if (lockPasscode.length !== PASSCODE_LENGTH) {
-    const statusEl = document.getElementById("lock-status");
-    statusEl.style.color = "var(--red)";
-    statusEl.innerText = "Please enter all 6 digits";
+    if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = "Please enter all 6 digits"; }
     return;
   }
-
   const savedPasscode = getStoredAppPasscode();
-  const statusEl = document.getElementById("lock-status");
-
   if (lockIsCreating || !savedPasscode) {
     await saveAppPasscode(lockPasscode);
-    statusEl.style.color = "var(--green)";
-    statusEl.innerText = "6-digit passcode set!";
-    setTimeout(() => {
-      unlockAppSuccess();
-    }, 600);
+    if (statusEl) { statusEl.style.color = "var(--green)"; statusEl.innerText = "6-digit passcode set!"; }
+    setTimeout(unlockAppSuccess, 600);
     return;
   }
-
-  if (lockPasscode === savedPasscode) {
-    unlockAppSuccess();
-  } else {
-    statusEl.style.color = "var(--red)";
-    statusEl.innerText = "Incorrect 6-digit passcode. Try again.";
+  if (lockPasscode === savedPasscode) unlockAppSuccess();
+  else {
+    if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = "Incorrect 6-digit passcode. Try again."; }
     lockPasscode = "";
     updateLockDotsUI();
   }
@@ -4951,37 +4332,41 @@ function unlockAppSuccess() {
   sessionStorage.removeItem(AWAY_STORAGE_KEY);
   sessionStorage.removeItem(LOCKED_STORAGE_KEY);
   document.body.style.overflow = "";
-  document.getElementById("lock-status").innerText = "";
+  const statusEl = document.getElementById("lock-status");
+  if (statusEl) statusEl.innerText = "";
   document.getElementById("lock-overlay").classList.remove("active");
   closeLockForgotPasscode();
   resetInactivityTimer();
 }
 
-/* FORGOT PASSCODE INSIDE LOCK SCREEN */
 function openLockForgotPasscode() {
-  document.getElementById("lock-keypad-view").style.display = "none";
+  const keypadView = document.getElementById("lock-keypad-view");
+  if (keypadView) keypadView.style.display = "none";
   const panel = document.getElementById("lock-reset-panel");
-  panel.classList.add("active");
+  if (panel) panel.classList.add("active");
   setStatus("lock-reset-status", "");
-
   const pwGroup = document.getElementById("lock-reset-password-group");
   const hintEl = document.getElementById("lock-reset-hint");
-  document.getElementById("lock-reset-account-password").value = "";
-  document.getElementById("lock-reset-new-pin").value = "";
-  document.getElementById("lock-reset-confirm-pin").value = "";
-
+  const pwInput = document.getElementById("lock-reset-account-password");
+  const newPin = document.getElementById("lock-reset-new-pin");
+  const confirmPin = document.getElementById("lock-reset-confirm-pin");
+  if (pwInput) pwInput.value = "";
+  if (newPin) newPin.value = "";
+  if (confirmPin) confirmPin.value = "";
   if (sb && currentUser?.email) {
-    pwGroup.style.display = "block";
-    hintEl.innerText = "Enter your password for " + currentUser.email + " and choose a new 6-digit passcode.";
+    if (pwGroup) pwGroup.style.display = "block";
+    if (hintEl) hintEl.innerText = "Enter your password for " + currentUser.email + " and choose a new 6-digit passcode.";
   } else {
-    pwGroup.style.display = "none";
-    hintEl.innerText = "Choose a new 6-digit passcode to unlock your app.";
+    if (pwGroup) pwGroup.style.display = "none";
+    if (hintEl) hintEl.innerText = "Choose a new 6-digit passcode to unlock your app.";
   }
 }
 
 function closeLockForgotPasscode() {
-  document.getElementById("lock-reset-panel").classList.remove("active");
-  document.getElementById("lock-keypad-view").style.display = "block";
+  const panel = document.getElementById("lock-reset-panel");
+  if (panel) panel.classList.remove("active");
+  const keypadView = document.getElementById("lock-keypad-view");
+  if (keypadView) keypadView.style.display = "block";
   setStatus("lock-reset-status", "");
 }
 
@@ -4990,48 +4375,27 @@ async function handleLockPasscodeReset(event) {
   const newPin = document.getElementById("lock-reset-new-pin").value.trim();
   const confirmPin = document.getElementById("lock-reset-confirm-pin").value.trim();
   const accountPassword = document.getElementById("lock-reset-account-password").value;
-
-  if (!/^\d{6}$/.test(newPin)) {
-    return setStatus("lock-reset-status", "New passcode must be exactly 6 digits.", "var(--red)");
-  }
-  if (newPin !== confirmPin) {
-    return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
-  }
-
+  if (!/^\d{6}$/.test(newPin)) return setStatus("lock-reset-status", "New passcode must be exactly 6 digits.", "var(--red)");
+  if (newPin !== confirmPin) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
   if (sb && currentUser?.email) {
-    if (!accountPassword) {
-      return setStatus("lock-reset-status", "Enter your account password to reset passcode.", "var(--red)");
-    }
+    if (!accountPassword) return setStatus("lock-reset-status", "Enter your account password to reset passcode.", "var(--red)");
     setStatus("lock-reset-status", "Verifying account password...", "var(--cyan)");
-    const { error: authErr } = await sb.auth.signInWithPassword({
-      email: currentUser.email,
-      password: accountPassword
-    });
-    if (authErr) {
-      return setStatus("lock-reset-status", "Account password is incorrect.", "var(--red)");
-    }
+    const { error: authErr } = await sb.auth.signInWithPassword({ email: currentUser.email, password: accountPassword });
+    if (authErr) return setStatus("lock-reset-status", "Account password is incorrect.", "var(--red)");
   }
-
   await saveAppPasscode(newPin);
   setStatus("lock-reset-status", "Passcode reset! Unlocking app...", "var(--green)");
-  setTimeout(() => {
-    unlockAppSuccess();
-  }, 600);
+  setTimeout(unlockAppSuccess, 600);
 }
 
 async function logoutUser() {
-  if (sb) {
-    await sb.auth.signOut();
-  }
+  if (sb) await sb.auth.signOut();
   showLoggedOutScreen();
 }
 
 /* INIT */
 async function initApp() {
-  if (localStorage.getItem("strimpay_theme") === "light") {
-    document.body.classList.add("light-mode");
-  }
-
+  if (localStorage.getItem("strimpay_theme") === "light") document.body.classList.add("light-mode");
   renderHomeCoins();
   syncGasNetworks("TRC20");
   renderGasQuickChips();
@@ -5043,41 +4407,25 @@ async function initApp() {
   syncOtpTargetFields();
 
   document.getElementById("receipt-modal")?.addEventListener("click", (e) => {
-    if (e.target.id === "receipt-modal") {
-      closeTransactionReceipt();
-    }
+    if (e.target.id === "receipt-modal") closeTransactionReceipt();
   });
 
   const lockEl = document.getElementById("lock-overlay");
-  lockEl.addEventListener("touchmove", (e) => {
-    if (isAppLocked && !document.getElementById("lock-reset-panel").classList.contains("active")) {
-      e.preventDefault();
-    }
-  }, { passive: false });
+  if (lockEl) {
+    lockEl.addEventListener("touchmove", (e) => {
+      const resetPanel = document.getElementById("lock-reset-panel");
+      if (isAppLocked && resetPanel && !resetPanel.classList.contains("active")) e.preventDefault();
+    }, { passive: false });
+  }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      handleUserAway();
-    } else {
-      handleUserReturn();
-    }
+    if (document.hidden) handleUserAway();
+    else handleUserReturn();
   });
-
-  window.addEventListener("pagehide", () => {
-    handleUserAway();
-  });
-
-  window.addEventListener("blur", () => {
-    handleUserAway();
-  });
-
-  window.addEventListener("focus", () => {
-    handleUserReturn();
-  });
-
-  ["click", "keydown", "touchstart", "scroll"].forEach(evt => {
-    window.addEventListener(evt, resetInactivityTimer, { passive: true });
-  });
+  window.addEventListener("pagehide", handleUserAway);
+  window.addEventListener("blur", handleUserAway);
+  window.addEventListener("focus", handleUserReturn);
+  ["click","keydown","touchstart","scroll"].forEach(evt => window.addEventListener(evt, resetInactivityTimer, { passive: true }));
 
   if (!sb) {
     const savedProfile = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
@@ -5086,26 +4434,35 @@ async function initApp() {
     } else {
       showLoggedOutScreen();
     }
+    bootCompleted = true;
     return;
   }
 
-  sb.auth.onAuthStateChange((event, session) => {
-    if (!hasHydratedSession) return;
-    if (event === "SIGNED_IN" && session?.user) {
-      loadUserProfile(session.user);
-    } else if (event === "SIGNED_OUT") {
-      showLoggedOutScreen();
+  /* FIX: auth listener ignores transient events during token refresh */
+  sb.auth.onAuthStateChange(async (event, session) => {
+    if (!hasHydratedSession || authEventBusy) return;
+    authEventBusy = true;
+    try {
+      if (event === "SIGNED_IN" && session?.user) {
+        if (currentUser && currentUser.id === session.user.id) return;
+        await loadUserProfile(session.user);
+      } else if (event === "SIGNED_OUT") {
+        if (isLoadingProfile) return;
+        showLoggedOutScreen();
+      } else if (event === "TOKEN_REFRESHED" && session?.user) {
+        /* silent — keep session */
+      }
+    } finally {
+      authEventBusy = false;
     }
   });
 
   const { data: { session } } = await sb.auth.getSession();
   hasHydratedSession = true;
+  if (session?.user) await loadUserProfile(session.user);
+  else showLoggedOutScreen();
 
-  if (session?.user) {
-    await loadUserProfile(session.user);
-  } else {
-    showLoggedOutScreen();
-  }
+  bootCompleted = true;
 }
 
 initApp();
