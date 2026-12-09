@@ -812,47 +812,180 @@ body {
   color: var(--cyan);
 }
 
-/* Stationary 5-Minute Inactivity Lock Screen (No Left/Right Movement) */
+/* =========================================
+   STATIONARY CUSTOM LOCK SCREEN (MATCHING IMAGE)
+   ========================================= */
 .lock-overlay {
   position: fixed;
   top: 0;
-  right: 0;
-  bottom: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
   background: var(--bg);
-  z-index: 100;
+  z-index: 1000;
   display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 22px;
+  flex-direction: column;
+  padding: 20px;
   overflow: hidden;
   touch-action: none;
-  overscroll-behavior: none;
   user-select: none;
 }
 
 .lock-overlay.active {
   display: flex;
-  position: fixed;
-  transform: none !important;
 }
 
-.lock-top-bar {
-  display: none !important;
+.lock-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-top: 10px;
 }
 
-.lock-card {
-  width: 100%;
-  max-width: 380px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  padding: 28px 22px;
+.lock-back-btn {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lock-title-wrap {
   text-align: center;
-  box-shadow: var(--shadow);
-  transform: none !important;
+  margin-bottom: 24px;
+}
+
+.lock-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.lock-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.lock-dots-container {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 40px;
+  padding: 14px 20px;
+  background: var(--card-2);
+  border-radius: 18px;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.lock-dot {
+  width: 44px;
+  height: 50px;
+  background: var(--card);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--text-main);
+}
+
+.lock-dot.filled {
+  background: var(--card);
+}
+
+.lock-dot.active {
+  border-color: var(--amber);
+}
+
+.lock-dot.active::after {
+  content: "";
+  width: 2px;
+  height: 24px;
+  background: var(--amber);
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.lock-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 320px;
+  margin: 0 auto;
+  flex: 1;
+  align-content: center;
+  padding-bottom: 40px;
+}
+
+.lock-key {
+  background: var(--card);
+  border: none;
+  border-radius: 50%;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text-main);
+  cursor: pointer;
+  margin: 0 auto;
+  transition: background 0.1s;
+}
+
+.lock-key:active {
+  background: var(--card-2);
+}
+
+.lock-key-enter {
+  background: #fde047; /* Yellow color from image */
+  color: #000;
+}
+
+.lock-key-enter:active {
+  background: #eab308;
+}
+
+.lock-key-back {
+  background: var(--card-2);
+}
+
+.lock-forgot {
+  text-align: center;
+  margin-top: auto;
+  padding-bottom: 20px;
+}
+
+.lock-forgot button {
+  background: none;
+  border: none;
+  color: var(--amber);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lock-status-msg {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red);
+  min-height: 20px;
+  margin-bottom: 10px;
 }
 </style>
 </head>
@@ -1584,19 +1717,53 @@ body {
   </nav>
 </div>
 
-<!-- STATIONARY 5-MINUTE INACTIVITY APP LOCK OVERLAY -->
+<!-- STATIONARY CUSTOM LOCK SCREEN (MATCHING IMAGE) -->
 <div class="lock-overlay" id="lock-overlay" role="dialog" aria-modal="true" aria-label="App Locked">
-  <div class="lock-top-bar"></div>
-  <div class="lock-card">
-    <div class="avatar-circle" style="margin:0 auto 14px;width:52px;height:52px;font-size:18px;" id="lock-avatar">SP</div>
-    <h3 style="font-size:18px;font-weight:900;margin-bottom:4px;">App Locked</h3>
-    <p style="font-size:12.5px;color:var(--muted);margin-bottom:18px;">Enter your 4-digit PIN to resume</p>
-    <div class="form-group">
-      <input type="password" id="unlock-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••">
-    </div>
-    <button class="full-action-btn" onclick="unlockApp()">UNLOCK WALLET</button>
-    <p id="lock-status" class="profile-status" style="color:var(--red);"></p>
+  
+  <div class="lock-header">
+    <button class="lock-back-btn" onclick="showLoggedOutScreen()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+    </button>
   </div>
+
+  <div class="lock-title-wrap">
+    <h2 class="lock-title">Enter your passcode</h2>
+    <p class="lock-subtitle" id="lock-subtitle-text">Enter your 4 digit passcode</p>
+  </div>
+
+  <div class="lock-dots-container" id="lock-dots-container">
+    <div class="lock-dot active" data-index="0"></div>
+    <div class="lock-dot" data-index="1"></div>
+    <div class="lock-dot" data-index="2"></div>
+    <div class="lock-dot" data-index="3"></div>
+  </div>
+
+  <p class="lock-status-msg" id="lock-status"></p>
+
+  <div class="lock-keypad">
+    <button class="lock-key" onclick="lockKeyPress('1')">1</button>
+    <button class="lock-key" onclick="lockKeyPress('2')">2</button>
+    <button class="lock-key" onclick="lockKeyPress('3')">3</button>
+    <button class="lock-key" onclick="lockKeyPress('4')">4</button>
+    <button class="lock-key" onclick="lockKeyPress('5')">5</button>
+    <button class="lock-key" onclick="lockKeyPress('6')">6</button>
+    <button class="lock-key" onclick="lockKeyPress('7')">7</button>
+    <button class="lock-key" onclick="lockKeyPress('8')">8</button>
+    <button class="lock-key" onclick="lockKeyPress('9')">9</button>
+    
+    <button class="lock-key lock-key-back" onclick="lockKeyBack()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>
+    </button>
+    <button class="lock-key" onclick="lockKeyPress('0')">0</button>
+    <button class="lock-key lock-key-enter" onclick="lockKeySubmit()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+
+  <div class="lock-forgot">
+    <button onclick="lockForgotPasscode()">Forgot passcode?</button>
+  </div>
+
 </div>
 
 <script>
@@ -1613,6 +1780,10 @@ let inactivityTimer = null;
 let isAppLocked = false;
 let forgotReturnTab = "login";
 let pendingDebit = null; /* stores transaction to retry after PIN creation */
+
+/* Lock Screen State */
+let lockPasscode = "";
+let lockIsCreating = false;
 
 const GAS_COINS = [
   { sym: "USDT", net: "TRC20", color: "#10b981" },
@@ -1728,7 +1899,6 @@ function setDynamicGreeting(nameOrUsername) {
   document.getElementById("user-display-name").innerText = "@" + handle;
   const initials = String(handle || "SP").slice(0, 2).toUpperCase();
   document.getElementById("user-avatar").innerText = initials;
-  document.getElementById("lock-avatar").innerText = initials;
 }
 
 /* AUTHENTICATION & SESSION MANAGEMENT */
@@ -2574,13 +2744,40 @@ function copyReferralLink() {
   alert("Referral link copied!");
 }
 
-/* STATIONARY 5-MINUTE INACTIVITY LOCK */
+/* =========================================
+   STATIONARY 5-MINUTE INACTIVITY LOCK SCREEN
+   ========================================= */
 function lockApp() {
   if (!currentUser || isAppLocked) return;
   isAppLocked = true;
   document.body.style.overflow = "hidden";
   document.getElementById("lock-overlay").classList.add("active");
-  document.getElementById("unlock-pin").focus();
+  
+  // Initialize lock screen state
+  lockPasscode = "";
+  lockIsCreating = false;
+  
+  const savedPin = currentProfile?.transaction_pin || "";
+  const titleEl = document.querySelector(".lock-title");
+  const subEl = document.getElementById("lock-subtitle-text");
+  const dotsContainer = document.getElementById("lock-dots-container");
+  
+  if (!savedPin) {
+    // Prompt to create a PIN if they don't have one
+    titleEl.innerText = "Create a passcode";
+    subEl.innerText = "Set a 6 digit passcode to secure your app";
+    lockIsCreating = true;
+    renderLockDots(6); // We show 6 dots for lock passcode
+  } else {
+    // Normal unlock flow
+    titleEl.innerText = "Enter your passcode";
+    subEl.innerText = "Enter your 6 digit passcode";
+    lockIsCreating = false;
+    renderLockDots(6); 
+  }
+  
+  document.getElementById("lock-status").innerText = "";
+  updateLockDotsUI();
 }
 
 function resetInactivityTimer() {
@@ -2589,21 +2786,104 @@ function resetInactivityTimer() {
   inactivityTimer = setTimeout(lockApp, 5 * 60 * 1000);
 }
 
-function unlockApp() {
-  const pin = document.getElementById("unlock-pin").value;
-  const savedPin = currentProfile?.transaction_pin || "";
-  /* If user has no PIN set yet, allow unlock with any 4-digit value (they haven't set one) */
-  const ok = savedPin ? pin === savedPin : /^\d{4}$/.test(pin);
-  if (ok) {
-    isAppLocked = false;
-    document.body.style.overflow = "";
-    document.getElementById("unlock-pin").value = "";
-    document.getElementById("lock-status").innerText = "";
-    document.getElementById("lock-overlay").classList.remove("active");
-    resetInactivityTimer();
-  } else {
-    document.getElementById("lock-status").innerText = savedPin ? "Incorrect PIN." : "Enter any 4 digits (no PIN set yet).";
+function renderLockDots(count) {
+  const container = document.getElementById("lock-dots-container");
+  container.innerHTML = "";
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("div");
+    dot.className = "lock-dot" + (i === 0 ? " active" : "");
+    dot.dataset.index = i;
+    container.appendChild(dot);
   }
+}
+
+function updateLockDotsUI() {
+  const dots = document.querySelectorAll(".lock-dot");
+  dots.forEach((dot, index) => {
+    dot.innerHTML = ""; // reset
+    dot.classList.remove("filled", "active");
+    
+    if (index < lockPasscode.length) {
+      dot.classList.add("filled");
+      dot.innerHTML = "•"; // Show dot for filled
+    } else if (index === lockPasscode.length) {
+      dot.classList.add("active"); // Show blinking cursor for current
+    }
+  });
+}
+
+/* Keypad Logic */
+function lockKeyPress(num) {
+  const maxLen = 6; // 6 digits for lock screen
+  if (lockPasscode.length < maxLen) {
+    lockPasscode += num;
+    updateLockDotsUI();
+    
+    // Auto-submit if we reached max length
+    if (lockPasscode.length === maxLen) {
+      setTimeout(lockKeySubmit, 200);
+    }
+  }
+}
+
+function lockKeyBack() {
+  if (lockPasscode.length > 0) {
+    lockPasscode = lockPasscode.slice(0, -1);
+    updateLockDotsUI();
+    document.getElementById("lock-status").innerText = "";
+  }
+}
+
+async function lockKeySubmit() {
+  if (lockPasscode.length !== 6) {
+    document.getElementById("lock-status").innerText = "Please enter all 6 digits";
+    return;
+  }
+  
+  const savedPin = currentProfile?.transaction_pin || "";
+  const statusEl = document.getElementById("lock-status");
+  
+  if (lockIsCreating) {
+    // User is creating a new 6-digit passcode
+    // We sync this to the transaction_pin for consistency
+    if (currentProfile) {
+      currentProfile.transaction_pin = lockPasscode;
+      localStorage.setItem("strimpay_local_profile", JSON.stringify(currentProfile));
+    }
+    if (sb && currentUser) {
+      await sb.from("profiles").update({ transaction_pin: lockPasscode }).eq("id", currentUser.id);
+    }
+    
+    statusEl.style.color = "var(--green)";
+    statusEl.innerText = "Passcode set successfully!";
+    setTimeout(() => {
+      unlockAppSuccess();
+    }, 1000);
+    
+  } else {
+    // Verifying existing passcode
+    if (lockPasscode === savedPin) {
+      unlockAppSuccess();
+    } else {
+      statusEl.style.color = "var(--red)";
+      statusEl.innerText = "Incorrect passcode. Try again.";
+      lockPasscode = "";
+      updateLockDotsUI();
+    }
+  }
+}
+
+function unlockAppSuccess() {
+  isAppLocked = false;
+  lockPasscode = "";
+  document.body.style.overflow = "";
+  document.getElementById("lock-status").innerText = "";
+  document.getElementById("lock-overlay").classList.remove("active");
+  resetInactivityTimer();
+}
+
+function lockForgotPasscode() {
+  alert("To reset your passcode, please sign out and use the 'Forgot Password' option on the login screen, or contact support.");
 }
 
 async function logoutUser() {
