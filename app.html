@@ -2813,6 +2813,8 @@ let localOtpCode = "";
 let gasInputUnit = "NGN";
 let loadedTransactions = [];
 let activeReceiptTx = null;
+let isLoadingProfile = false;
+let hasHydratedSession = false;
 
 /* Lock Screen State */
 let lockPasscode = "";
@@ -3502,13 +3504,10 @@ function showAuthenticatedApp(user, profileData) {
   setUserBalance(currentProfile.balance || 0);
   renderProfileHub();
 
-  // Keep user on Home screen across refreshes unless actively navigated
-  const activePage = document.querySelector(".page-view.active");
-  if (!activePage) {
-    document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
-    document.getElementById("home-screen")?.classList.add("active");
-    document.querySelectorAll(".nav-item").forEach((n, idx) => n.classList.toggle("active", idx === 0));
-  }
+  // Always land cleanly on home-screen on load/refresh
+  document.querySelectorAll(".page-view").forEach(v => v.classList.remove("active"));
+  document.getElementById("home-screen")?.classList.add("active");
+  document.querySelectorAll(".nav-item").forEach((n, idx) => n.classList.toggle("active", idx === 0));
 
   const persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
   const persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
@@ -3544,13 +3543,23 @@ function showLoggedOutScreen() {
 }
 
 async function loadUserProfile(user) {
-  if (!sb) {
-    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    showAuthenticatedApp(user, saved);
-    return;
+  if (!user || isLoadingProfile) return;
+  isLoadingProfile = true;
+  try {
+    if (!sb) {
+      const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+      showAuthenticatedApp(user, saved);
+      return;
+    }
+    const { data: profile } = await sb
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+    showAuthenticatedApp(user, profile);
+  } finally {
+    isLoadingProfile = false;
   }
-  const { data: profile } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  showAuthenticatedApp(user, profile);
 }
 
 async function checkDuplicateAccount(email, username, phone) {
@@ -5080,18 +5089,17 @@ async function initApp() {
     return;
   }
 
-  let didInitialSessionCheck = false;
-
   sb.auth.onAuthStateChange((event, session) => {
-    if (session?.user) {
-      setTimeout(() => loadUserProfile(session.user), 0);
-    } else if (didInitialSessionCheck && event === "SIGNED_OUT") {
+    if (!hasHydratedSession) return;
+    if (event === "SIGNED_IN" && session?.user) {
+      loadUserProfile(session.user);
+    } else if (event === "SIGNED_OUT") {
       showLoggedOutScreen();
     }
   });
 
   const { data: { session } } = await sb.auth.getSession();
-  didInitialSessionCheck = true;
+  hasHydratedSession = true;
 
   if (session?.user) {
     await loadUserProfile(session.user);
