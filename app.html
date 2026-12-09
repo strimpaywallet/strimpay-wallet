@@ -739,15 +739,6 @@ body {
   font-weight: 900;
 }
 
-.rate-inline-input {
-  width: 96px !important;
-  padding: 5px 8px !important;
-  font-size: 12px !important;
-  font-weight: 800 !important;
-  text-align: right;
-  border-radius: 8px !important;
-}
-
 .full-action-btn {
   width: 100%;
   padding: 14px;
@@ -1735,7 +1726,7 @@ body {
           <option value="BNB">BNB</option>
           <option value="TRX">TRX</option>
           <option value="TON">TON</option>
-          <option value="SOL">SOL</option>
+          <option value="SOL">SOL (Solana)</option>
           <option value="PI">PI</option>
         </select>
       </div>
@@ -1760,12 +1751,12 @@ body {
       <div class="quick-amt-row" id="gas-quick-chips"></div>
       <div class="crypto-estimate" style="margin-bottom:14px;">
         <div class="crypto-estimate-row">
-          <span>USDT Rate (₦ / USDT)</span>
-          <input type="number" id="gas-usdt-rate" class="rate-inline-input" min="1" step="0.01" value="1366" oninput="updateGasEstimate()">
+          <span id="gas-equiv-label">SOL Sent to Wallet</span>
+          <strong class="crypto-estimate-equiv" id="gas-equiv-value">0.000000 SOL</strong>
         </div>
         <div class="crypto-estimate-row">
-          <span id="gas-equiv-label">Equivalent in USDT</span>
-          <strong class="crypto-estimate-equiv" id="gas-equiv-value">0.0000 USDT</strong>
+          <span id="gas-secondary-label">Amount in Naira</span>
+          <strong id="gas-secondary-value">₦0.00</strong>
         </div>
         <div class="crypto-estimate-row"><span>Service Fee</span><strong>₦50</strong></div>
         <div class="crypto-estimate-row"><span>Total Debit</span><strong class="crypto-estimate-total" id="gas-total">₦0.00</strong></div>
@@ -2611,6 +2602,17 @@ const IDLE_LOCK_MS = 5 * 60 * 1000;    /* 5 minutes idle inside app */
 const PASSCODE_LENGTH = 6;
 const AWAY_STORAGE_KEY = "strimpay_left_app_at";
 const LOCKED_STORAGE_KEY = "strimpay_is_locked";
+
+const NGN_PER_USD = 1365.27;
+const COIN_USD_RATES = {
+  USDT: 1.00,
+  ETH: 2150.00,
+  BNB: 620.00,
+  TRX: 0.16,
+  TON: 3.40,
+  SOL: 62.85,
+  PI: 0.55
+};
 
 let currentUser = null;
 let currentProfile = null;
@@ -3783,12 +3785,7 @@ async function runDebit(pin, amountNgn, title, subtitle) {
   return { ok: true, balance: data.balance };
 }
 
-/* GAS ORDER (NGN <-> USDT CONVERTER) */
-function getGasRate() {
-  const rate = Number(document.getElementById("gas-usdt-rate")?.value || 1366);
-  return rate > 0 ? rate : 1366;
-}
-
+/* GAS ORDER (NGN <-> USDT CONVERTER -> EQUIVALENT SELECTED COIN SENT TO WALLET) */
 function renderGasQuickChips() {
   const row = document.getElementById("gas-quick-chips");
   if (!row) return;
@@ -3809,13 +3806,12 @@ function setGasInputUnit(unit) {
 
   const amtInput = document.getElementById("gas-amount");
   const rawVal = Number(amtInput?.value || 0);
-  const rate = getGasRate();
 
   if (rawVal > 0) {
     if (gasInputUnit === "NGN" && nextUnit === "USDT") {
-      amtInput.value = (rawVal / rate).toFixed(4).replace(/\.?0+$/, "");
+      amtInput.value = (rawVal / NGN_PER_USD).toFixed(4).replace(/\.?0+$/, "");
     } else if (gasInputUnit === "USDT" && nextUnit === "NGN") {
-      amtInput.value = (rawVal * rate).toFixed(2).replace(/\.?0+$/, "");
+      amtInput.value = (rawVal * NGN_PER_USD).toFixed(2).replace(/\.?0+$/, "");
     }
   }
 
@@ -3842,12 +3838,18 @@ function setGasInputUnit(unit) {
   updateGasEstimate();
 }
 
+function formatCoinQty(qty, coin) {
+  const decimals = (coin === "SOL" || coin === "ETH" || coin === "BNB") ? 6 : 4;
+  return `${Number(qty || 0).toFixed(decimals)} ${coin}`;
+}
+
 function getGasCalculation() {
+  const coin = document.getElementById("gas-coin")?.value || "SOL";
   const rawAmt = Number(document.getElementById("gas-amount")?.value || 0);
-  const rate = getGasRate();
+  const coinUsdRate = COIN_USD_RATES[coin] || 1;
 
   if (rawAmt <= 0) {
-    return { rawAmt: 0, amountNgn: 0, amountUsdt: 0, feeNgn: 0, totalDebitNgn: 0 };
+    return { coin, rawAmt: 0, amountNgn: 0, amountUsdt: 0, coinQty: 0, feeNgn: 0, totalDebitNgn: 0 };
   }
 
   let amountNgn = 0;
@@ -3855,29 +3857,35 @@ function getGasCalculation() {
 
   if (gasInputUnit === "USDT") {
     amountUsdt = rawAmt;
-    amountNgn = rawAmt * rate;
+    amountNgn = rawAmt * NGN_PER_USD;
   } else {
     amountNgn = rawAmt;
-    amountUsdt = rawAmt / rate;
+    amountUsdt = rawAmt / NGN_PER_USD;
   }
 
+  const coinQty = amountUsdt / coinUsdRate;
   const feeNgn = 50;
   const totalDebitNgn = amountNgn + feeNgn;
-  return { rawAmt, amountNgn, amountUsdt, feeNgn, totalDebitNgn };
+  return { coin, rawAmt, amountNgn, amountUsdt, coinQty, feeNgn, totalDebitNgn };
 }
 
 function updateGasEstimate() {
-  const { rawAmt, amountNgn, amountUsdt, totalDebitNgn } = getGasCalculation();
+  const { coin, rawAmt, amountNgn, amountUsdt, coinQty, totalDebitNgn } = getGasCalculation();
   const equivLabel = document.getElementById("gas-equiv-label");
   const equivVal = document.getElementById("gas-equiv-value");
+  const secLabel = document.getElementById("gas-secondary-label");
+  const secVal = document.getElementById("gas-secondary-value");
   const totalEl = document.getElementById("gas-total");
 
+  if (equivLabel) equivLabel.innerText = `${coin} Sent to Wallet`;
+  if (equivVal) equivVal.innerText = formatCoinQty(coinQty, coin);
+
   if (gasInputUnit === "USDT") {
-    if (equivLabel) equivLabel.innerText = "Equivalent in Naira (Wallet)";
-    if (equivVal) equivVal.innerText = rawAmt > 0 ? formatNaira(amountNgn) : "₦0.00";
+    if (secLabel) secLabel.innerText = "Equivalent in Naira";
+    if (secVal) secVal.innerText = rawAmt > 0 ? formatNaira(amountNgn) : "₦0.00";
   } else {
-    if (equivLabel) equivLabel.innerText = "Equivalent in USDT";
-    if (equivVal) equivVal.innerText = rawAmt > 0 ? `${amountUsdt.toFixed(4)} USDT` : "0.0000 USDT";
+    if (secLabel) secLabel.innerText = "Equivalent in USDT";
+    if (secVal) secVal.innerText = rawAmt > 0 ? `${amountUsdt.toFixed(4)} USDT` : "0.0000 USDT";
   }
 
   if (totalEl) {
@@ -3890,23 +3898,21 @@ async function submitGasOrder() {
   const network = document.getElementById("gas-network").value;
   const address = document.getElementById("gas-address").value.trim();
   const pin = document.getElementById("gas-pin").value;
-  const { rawAmt, amountNgn, amountUsdt, totalDebitNgn } = getGasCalculation();
+  const { rawAmt, amountNgn, coinQty, totalDebitNgn } = getGasCalculation();
 
   if (!address || address.length < 10) return setStatus("gas-status", "Enter a valid wallet address.", "var(--red)");
   if (!rawAmt || rawAmt <= 0 || amountNgn < 200) {
     return setStatus("gas-status", "Minimum gas purchase is ₦200 equivalent.", "var(--red)");
   }
 
-  const summaryAmt = gasInputUnit === "USDT"
-    ? `${amountUsdt.toFixed(4)} USDT (${formatNaira(amountNgn)})`
-    : `${formatNaira(amountNgn)} (${amountUsdt.toFixed(4)} USDT)`;
+  const formattedCoin = formatCoinQty(coinQty, coin);
 
-  setStatus("gas-status", "Dispatching gas transaction...", "var(--cyan)");
+  setStatus("gas-status", `Sending ${formattedCoin} to wallet...`, "var(--cyan)");
   const res = await performWalletDebit(
     pin,
     totalDebitNgn,
-    `Gas Fee (${coin} • ${network})`,
-    `${summaryAmt} to ${address.slice(0, 8)}...${address.slice(-5)}`,
+    `Gas Fee (${formattedCoin} • ${network})`,
+    `${formatNaira(amountNgn)} to ${address.slice(0, 8)}...${address.slice(-5)}`,
     "gas"
   );
 
@@ -3918,7 +3924,7 @@ async function submitGasOrder() {
   document.getElementById("gas-pin").value = "";
   setUserBalance(res.balance);
   await autoSaveTransactionBeneficiary("Crypto Gas", `${coin} (${network}) Wallet`, address);
-  setStatus("gas-status", "Gas sent & beneficiary saved!", "var(--green)");
+  setStatus("gas-status", `${formattedCoin} dispatched & beneficiary saved!`, "var(--green)");
 }
 
 /* AIRTIME */
