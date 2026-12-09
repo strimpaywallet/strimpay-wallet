@@ -579,6 +579,44 @@ body {
   margin-bottom: 14px;
 }
 
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.form-label-row label {
+  margin-bottom: 0 !important;
+}
+
+.unit-toggle-pill {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.unit-toggle-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.unit-toggle-btn.active {
+  background: var(--cyan);
+  color: #041322;
+}
+
 .form-group label {
   display: block;
   font-size: 12px;
@@ -689,10 +727,25 @@ body {
   margin-top: 6px;
 }
 
+.crypto-estimate-equiv {
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 800;
+}
+
 .crypto-estimate-total {
   color: var(--cyan);
   font-size: 15px;
   font-weight: 900;
+}
+
+.rate-inline-input {
+  width: 96px !important;
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  text-align: right;
+  border-radius: 8px !important;
 }
 
 .full-action-btn {
@@ -1676,7 +1729,7 @@ body {
     <div class="task-card">
       <div class="form-group">
         <label>Select Gas Coin</label>
-        <select id="gas-coin" onchange="syncGasNetworks()">
+        <select id="gas-coin" onchange="syncGasNetworks(); updateGasEstimate();">
           <option value="USDT">USDT</option>
           <option value="ETH">ETH</option>
           <option value="BNB">BNB</option>
@@ -1695,18 +1748,27 @@ body {
         <input type="text" id="gas-address" placeholder="Paste external wallet address">
       </div>
       <div class="form-group">
-        <label>Amount in Naira (₦)</label>
-        <input type="number" id="gas-amount" min="200" placeholder="e.g. 1000" oninput="updateGasEstimate()">
+        <div class="form-label-row">
+          <label id="gas-amount-label" for="gas-amount">Amount in Naira (₦)</label>
+          <div class="unit-toggle-pill" role="group" aria-label="Amount currency">
+            <button type="button" class="unit-toggle-btn active" id="gas-unit-ngn" onclick="setGasInputUnit('NGN')">Naira (₦)</button>
+            <button type="button" class="unit-toggle-btn" id="gas-unit-usdt" onclick="setGasInputUnit('USDT')">USDT</button>
+          </div>
+        </div>
+        <input type="number" id="gas-amount" min="0" step="any" placeholder="e.g. 1000" oninput="updateGasEstimate()">
       </div>
-      <div class="quick-amt-row">
-        <button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', 500, updateGasEstimate)">₦500</button>
-        <button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', 1000, updateGasEstimate)">₦1,000</button>
-        <button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', 2500, updateGasEstimate)">₦2,500</button>
-        <button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', 5000, updateGasEstimate)">₦5,000</button>
-      </div>
+      <div class="quick-amt-row" id="gas-quick-chips"></div>
       <div class="crypto-estimate" style="margin-bottom:14px;">
+        <div class="crypto-estimate-row">
+          <span>USDT Rate (₦ / USDT)</span>
+          <input type="number" id="gas-usdt-rate" class="rate-inline-input" min="1" step="0.01" value="1366" oninput="updateGasEstimate()">
+        </div>
+        <div class="crypto-estimate-row">
+          <span id="gas-equiv-label">Equivalent in USDT</span>
+          <strong class="crypto-estimate-equiv" id="gas-equiv-value">0.0000 USDT</strong>
+        </div>
         <div class="crypto-estimate-row"><span>Service Fee</span><strong>₦50</strong></div>
-        <div class="crypto-estimate-row"><span>Total Debit</span><strong class="crypto-estimate-total" id="gas-total">₦0</strong></div>
+        <div class="crypto-estimate-row"><span>Total Debit</span><strong class="crypto-estimate-total" id="gas-total">₦0.00</strong></div>
       </div>
       <div class="form-group">
         <label>Transaction PIN (4 digits)</label>
@@ -2561,6 +2623,7 @@ let isAppLocked = false;
 let forgotReturnTab = "login";
 let pendingDebit = null;
 let localOtpCode = "";
+let gasInputUnit = "NGN";
 
 /* Lock Screen State */
 let lockPasscode = "";
@@ -3720,30 +3783,130 @@ async function runDebit(pin, amountNgn, title, subtitle) {
   return { ok: true, balance: data.balance };
 }
 
-/* GAS ORDER */
+/* GAS ORDER (NGN <-> USDT CONVERTER) */
+function getGasRate() {
+  const rate = Number(document.getElementById("gas-usdt-rate")?.value || 1366);
+  return rate > 0 ? rate : 1366;
+}
+
+function renderGasQuickChips() {
+  const row = document.getElementById("gas-quick-chips");
+  if (!row) return;
+  if (gasInputUnit === "USDT") {
+    row.innerHTML = [1, 2, 5, 10]
+      .map(v => `<button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', ${v}, updateGasEstimate)">${v} USDT</button>`)
+      .join("");
+  } else {
+    row.innerHTML = [500, 1000, 2500, 5000]
+      .map(v => `<button type="button" class="amt-chip" onclick="setQuickAmount('gas-amount', ${v}, updateGasEstimate)">₦${v.toLocaleString()}</button>`)
+      .join("");
+  }
+}
+
+function setGasInputUnit(unit) {
+  const nextUnit = unit === "USDT" ? "USDT" : "NGN";
+  if (gasInputUnit === nextUnit) return;
+
+  const amtInput = document.getElementById("gas-amount");
+  const rawVal = Number(amtInput?.value || 0);
+  const rate = getGasRate();
+
+  if (rawVal > 0) {
+    if (gasInputUnit === "NGN" && nextUnit === "USDT") {
+      amtInput.value = (rawVal / rate).toFixed(4).replace(/\.?0+$/, "");
+    } else if (gasInputUnit === "USDT" && nextUnit === "NGN") {
+      amtInput.value = (rawVal * rate).toFixed(2).replace(/\.?0+$/, "");
+    }
+  }
+
+  gasInputUnit = nextUnit;
+  document.getElementById("gas-unit-ngn")?.classList.toggle("active", gasInputUnit === "NGN");
+  document.getElementById("gas-unit-usdt")?.classList.toggle("active", gasInputUnit === "USDT");
+
+  const labelEl = document.getElementById("gas-amount-label");
+  if (gasInputUnit === "USDT") {
+    if (labelEl) labelEl.innerText = "Amount in USDT";
+    if (amtInput) {
+      amtInput.step = "0.01";
+      amtInput.placeholder = "e.g. 1.5";
+    }
+  } else {
+    if (labelEl) labelEl.innerText = "Amount in Naira (₦)";
+    if (amtInput) {
+      amtInput.step = "any";
+      amtInput.placeholder = "e.g. 1000";
+    }
+  }
+
+  renderGasQuickChips();
+  updateGasEstimate();
+}
+
+function getGasCalculation() {
+  const rawAmt = Number(document.getElementById("gas-amount")?.value || 0);
+  const rate = getGasRate();
+
+  if (rawAmt <= 0) {
+    return { rawAmt: 0, amountNgn: 0, amountUsdt: 0, feeNgn: 0, totalDebitNgn: 0 };
+  }
+
+  let amountNgn = 0;
+  let amountUsdt = 0;
+
+  if (gasInputUnit === "USDT") {
+    amountUsdt = rawAmt;
+    amountNgn = rawAmt * rate;
+  } else {
+    amountNgn = rawAmt;
+    amountUsdt = rawAmt / rate;
+  }
+
+  const feeNgn = 50;
+  const totalDebitNgn = amountNgn + feeNgn;
+  return { rawAmt, amountNgn, amountUsdt, feeNgn, totalDebitNgn };
+}
+
 function updateGasEstimate() {
-  const amt = Number(document.getElementById("gas-amount")?.value || 0);
-  const total = amt > 0 ? amt + 50 : 0;
-  document.getElementById("gas-total").innerText = formatNaira(total);
+  const { rawAmt, amountNgn, amountUsdt, totalDebitNgn } = getGasCalculation();
+  const equivLabel = document.getElementById("gas-equiv-label");
+  const equivVal = document.getElementById("gas-equiv-value");
+  const totalEl = document.getElementById("gas-total");
+
+  if (gasInputUnit === "USDT") {
+    if (equivLabel) equivLabel.innerText = "Equivalent in Naira (Wallet)";
+    if (equivVal) equivVal.innerText = rawAmt > 0 ? formatNaira(amountNgn) : "₦0.00";
+  } else {
+    if (equivLabel) equivLabel.innerText = "Equivalent in USDT";
+    if (equivVal) equivVal.innerText = rawAmt > 0 ? `${amountUsdt.toFixed(4)} USDT` : "0.0000 USDT";
+  }
+
+  if (totalEl) {
+    totalEl.innerText = rawAmt > 0 ? formatNaira(totalDebitNgn) : "₦0.00";
+  }
 }
 
 async function submitGasOrder() {
   const coin = document.getElementById("gas-coin").value;
   const network = document.getElementById("gas-network").value;
   const address = document.getElementById("gas-address").value.trim();
-  const amt = Number(document.getElementById("gas-amount").value);
   const pin = document.getElementById("gas-pin").value;
+  const { rawAmt, amountNgn, amountUsdt, totalDebitNgn } = getGasCalculation();
 
   if (!address || address.length < 10) return setStatus("gas-status", "Enter a valid wallet address.", "var(--red)");
-  if (!amt || amt < 200) return setStatus("gas-status", "Minimum gas purchase is ₦200.", "var(--red)");
+  if (!rawAmt || rawAmt <= 0 || amountNgn < 200) {
+    return setStatus("gas-status", "Minimum gas purchase is ₦200 equivalent.", "var(--red)");
+  }
 
-  const totalDebit = amt + 50;
+  const summaryAmt = gasInputUnit === "USDT"
+    ? `${amountUsdt.toFixed(4)} USDT (${formatNaira(amountNgn)})`
+    : `${formatNaira(amountNgn)} (${amountUsdt.toFixed(4)} USDT)`;
+
   setStatus("gas-status", "Dispatching gas transaction...", "var(--cyan)");
   const res = await performWalletDebit(
     pin,
-    totalDebit,
+    totalDebitNgn,
     `Gas Fee (${coin} • ${network})`,
-    "₦" + amt + " to " + address.slice(0, 8) + "..." + address.slice(-5),
+    `${summaryAmt} to ${address.slice(0, 8)}...${address.slice(-5)}`,
     "gas"
   );
 
@@ -4401,6 +4564,8 @@ async function initApp() {
 
   renderHomeCoins();
   syncGasNetworks("TRC20");
+  renderGasQuickChips();
+  updateGasEstimate();
   syncDataPlans();
   syncCablePlans();
   calculateJambTotal();
