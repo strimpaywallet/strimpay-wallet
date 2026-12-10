@@ -46,7 +46,7 @@ body {
   justify-content: center;
   transition: background 0.2s ease, color 0.2s ease;
 }
-.app-shell { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg); position: relative; padding-bottom: 92px; overflow-x: hidden; }
+.app-shell { width: 100%; max-width: 480px; min-height: 100vh; background: var(--bg); position: relative; padding-bottom: 96px; overflow-x: hidden; }
 #boot-splash { position: fixed; inset: 0; z-index: 4000; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
 #boot-splash.hidden { display: none; }
 #boot-splash .brand-wordmark { font-size: 28px; margin-top: 14px; }
@@ -93,13 +93,13 @@ body {
 .section-link { background: none; border: none; color: var(--cyan); font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .services-section-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; color: var(--cyan); text-transform: uppercase; margin: 18px 0 10px; }
 .interactive-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; }
-.action-tile { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px 13px; display: flex; align-items: center; gap: 11px; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); transition: transform 0.14s ease, border-color 0.14s ease; min-width: 0; }
+.action-tile { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 12px; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); transition: transform 0.14s ease, border-color 0.14s ease; min-width: 0; }
 .action-tile:active { transform: scale(0.98); }
 .action-tile:hover { border-color: var(--cyan); }
-.action-tile-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.action-tile-icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .action-tile-body { min-width: 0; flex: 1; }
-.action-tile-title { font-size: 14px; font-weight: 800; color: var(--text-main); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.action-tile-sub { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.action-tile-title { font-size: 13px; font-weight: 800; color: var(--text-main); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.action-tile-sub { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .coin-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .coin-card { background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 13px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 6px; min-width: 0; }
 .coin-card:hover { border-color: var(--cyan); }
@@ -208,9 +208,54 @@ body {
 .chat-admin { align-self: flex-start; background: var(--card); border: 1px solid var(--border); color: var(--text-main); }
 .chat-input-row { display: flex; gap: 8px; }
 .chat-input-row input { flex: 1; background: var(--card-2); border: 1px solid var(--border); color: var(--text-main); border-radius: 12px; padding: 11px 13px; font-size: 13.5px; }
-.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 12px; z-index: 30; }
-.nav-item { background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-.nav-item.active { color: var(--cyan); }
+
+/* Fixed 5-Tab Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: 68px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+}
+.nav-item {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  min-width: 0;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+.nav-item svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.nav-item.active {
+  color: var(--cyan);
+  background: rgba(0, 210, 255, 0.08);
+}
+
 .lock-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg); z-index: 1000; display: none; flex-direction: column; padding: 20px; overflow-y: auto; touch-action: manipulation; user-select: none; }
 .lock-overlay.active { display: flex; }
 .lock-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-top: 6px; }
@@ -307,10 +352,10 @@ body {
     </section>
     <div class="section-head"><span class="section-title">VTU & Quick Services</span><button class="section-link" onclick="showScreen('services-screen')">See All</button></div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon" style="background:rgba(16,185,129,0.16);color:#10b981;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo, 9mobile</div></div></button>
-      <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Buy Data</div><div class="action-tile-sub">SME & Corporate</div></div></button>
-      <button class="action-tile" onclick="showScreen('cable-tv-screen')"><div class="action-tile-icon" style="background:rgba(168,85,247,0.16);color:#a855f7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Cable TV</div><div class="action-tile-sub">DSTV, GOtv, StarTimes</div></div></button>
-      <button class="action-tile" onclick="showScreen('jamb-screen')"><div class="action-tile-icon" style="background:rgba(245,158,11,0.16);color:#f59e0b;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><div class="action-tile-body"><div class="action-tile-title">JAMB PIN</div><div class="action-tile-sub">UTME & Direct Entry</div></div></button>
+      <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon" style="background:rgba(16,185,129,0.16);color:#10b981;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo, 9mobile</div></div></button>
+      <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Buy Data</div><div class="action-tile-sub">SME & Corporate</div></div></button>
+      <button class="action-tile" onclick="showScreen('cable-tv-screen')"><div class="action-tile-icon" style="background:rgba(168,85,247,0.16);color:#a855f7;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Cable TV</div><div class="action-tile-sub">DSTV, GOtv, StarTimes</div></div></button>
+      <button class="action-tile" onclick="showScreen('jamb-screen')"><div class="action-tile-icon" style="background:rgba(245,158,11,0.16);color:#f59e0b;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><div class="action-tile-body"><div class="action-tile-title">JAMB PIN</div><div class="action-tile-sub">UTME & Direct Entry</div></div></button>
     </div>
     <div class="section-head"><span class="section-title">Instant Crypto Gas</span><button class="section-link" onclick="showScreen('gas-screen')">All 7 Coins</button></div>
     <div class="coin-grid" id="home-coin-grid"></div>
@@ -319,17 +364,41 @@ body {
     <div class="full-page-header">ALL VTU & SERVICES</div>
     <div class="services-section-label">Telecom & Airtime</div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon" style="background:rgba(16,185,129,0.16);color:#10b981;"></div><div class="action-tile-body"><div class="action-tile-title">Airtime</div><div class="action-tile-sub">Instant VTU top-up</div></div></button>
-      <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"></div><div class="action-tile-body"><div class="action-tile-title">Buy Data</div><div class="action-tile-sub">SME, Gifting & CG</div></div></button>
-      <button class="action-tile" onclick="showScreen('recharge-card-screen')"><div class="action-tile-icon" style="background:rgba(59,130,246,0.16);color:#3b82f6;"></div><div class="action-tile-body"><div class="action-tile-title">Recharge Card ePIN</div><div class="action-tile-sub">Print & generate PINs</div></div></button>
-      <button class="action-tile" onclick="showScreen('airtime-cash-screen')"><div class="action-tile-icon" style="background:rgba(236,72,153,0.16);color:#ec4899;"></div><div class="action-tile-body"><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert airtime to NGN</div></div></button>
+      <button class="action-tile" onclick="showScreen('airtime-screen')">
+        <div class="action-tile-icon" style="background:rgba(16,185,129,0.16);color:#10b981;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+        <div class="action-tile-body"><div class="action-tile-title">Airtime</div><div class="action-tile-sub">Instant VTU top-up</div></div>
+      </button>
+      <button class="action-tile" onclick="showScreen('data-screen')">
+        <div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
+        <div class="action-tile-body"><div class="action-tile-title">Buy Data</div><div class="action-tile-sub">SME, Gifting & CG</div></div>
+      </button>
+      <button class="action-tile" onclick="showScreen('recharge-card-screen')">
+        <div class="action-tile-icon" style="background:rgba(59,130,246,0.16);color:#3b82f6;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+        <div class="action-tile-body"><div class="action-tile-title">Recharge ePIN</div><div class="action-tile-sub">Print voucher PINs</div></div>
+      </button>
+      <button class="action-tile" onclick="showScreen('airtime-cash-screen')">
+        <div class="action-tile-icon" style="background:rgba(236,72,153,0.16);color:#ec4899;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div class="action-tile-body"><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to Naira</div></div>
+      </button>
     </div>
     <div class="services-section-label">Bills & Education</div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('cable-tv-screen')"><div class="action-tile-icon" style="background:rgba(168,85,247,0.16);color:#a855f7;"></div><div class="action-tile-body"><div class="action-tile-title">Cable TV</div><div class="action-tile-sub">DSTV, GOtv, StarTimes</div></div></button>
-      <button class="action-tile" onclick="showScreen('electricity-screen')"><div class="action-tile-icon" style="background:rgba(234,179,8,0.16);color:#eab308;"></div><div class="action-tile-body"><div class="action-tile-title">Electricity</div><div class="action-tile-sub">Prepaid & Postpaid</div></div></button>
-      <button class="action-tile" onclick="showScreen('jamb-screen')"><div class="action-tile-icon" style="background:rgba(245,158,11,0.16);color:#f59e0b;"></div><div class="action-tile-body"><div class="action-tile-title">JAMB Registration</div><div class="action-tile-sub">UTME & DE e-PINs</div></div></button>
-      <button class="action-tile" onclick="showScreen('gas-screen')"><div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"></div><div class="action-tile-body"><div class="action-tile-title">Crypto Gas</div><div class="action-tile-sub">7 chains in Naira</div></div></button>
+      <button class="action-tile" onclick="showScreen('cable-tv-screen')">
+        <div class="action-tile-icon" style="background:rgba(168,85,247,0.16);color:#a855f7;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></div>
+        <div class="action-tile-body"><div class="action-tile-title">Cable TV</div><div class="action-tile-sub">DSTV, GOtv, StarTimes</div></div>
+      </button>
+      <button class="action-tile" onclick="showScreen('electricity-screen')">
+        <div class="action-tile-icon" style="background:rgba(234,179,8,0.16);color:#eab308;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <div class="action-tile-body"><div class="action-tile-title">Electricity</div><div class="action-tile-sub">Prepaid & Postpaid</div></div>
+      </button>
+      <button class="action-tile" onclick="showScreen('jamb-screen')">
+        <div class="action-tile-icon" style="background:rgba(245,158,11,0.16);color:#f59e0b;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+        <div class="action-tile-body"><div class="action-tile-title">JAMB e-PIN</div><div class="action-tile-sub">UTME & Direct Entry</div></div>
+      </button>
+      <button class="action-tile" onclick="showScreen('gas-screen')">
+        <div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 11h8"/></svg></div>
+        <div class="action-tile-body"><div class="action-tile-title">Crypto Gas</div><div class="action-tile-sub">7 chains in Naira</div></div>
+      </button>
     </div>
   </main>
   <main class="page-view" id="gas-screen">
@@ -619,12 +688,27 @@ body {
       </div>
     </div>
   </main>
-  <nav class="bottom-nav">
-    <button class="nav-item active" onclick="showScreen('home-screen', this)">Home</button>
-    <button class="nav-item" onclick="showScreen('services-screen', this)">Services</button>
-    <button class="nav-item" onclick="showScreen('gas-screen', this)">Buy Gas</button>
-    <button class="nav-item" onclick="showScreen('history-screen', this)">History</button>
-    <button class="nav-item" onclick="showScreen('account-screen', this)">Profile</button>
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button type="button" class="nav-item active" onclick="showScreen('home-screen', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span>Home</span>
+    </button>
+    <button type="button" class="nav-item" onclick="showScreen('services-screen', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Services</span>
+    </button>
+    <button type="button" class="nav-item" onclick="showScreen('gas-screen', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.5C8.5 7 6 9.8 6 13.5a6 6 0 0 0 12 0C18 9.8 15.5 7 12 2.5z"/></svg>
+      <span>Buy Gas</span>
+    </button>
+    <button type="button" class="nav-item" onclick="showScreen('history-screen', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      <span>History</span>
+    </button>
+    <button type="button" class="nav-item" onclick="showScreen('account-screen', this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Profile</span>
+    </button>
   </nav>
 </div>
 <div class="lock-overlay" id="lock-overlay">
