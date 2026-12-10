@@ -109,7 +109,7 @@ body {
 .coin-sym { font-size: 13px; font-weight: 800; color: var(--text-main); line-height: 1.2; }
 .coin-net { font-size: 11px; color: var(--muted); font-weight: 600; }
 .coin-tag { font-size: 11px; font-weight: 800; color: var(--cyan); flex-shrink: 0; }
-.subpage-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.subpage-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
 .back-icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text-main); padding: 8px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .full-page-header { font-size: 16px; font-weight: 900; letter-spacing: 0.6px; color: var(--text-main); padding: 4px 0 14px; }
 .task-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
@@ -337,6 +337,7 @@ body {
       </div>
     </div>
     <div class="topbar-actions">
+      <button class="icon-pill" onclick="forceSyncAccount()" title="Force Sync Account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></button>
       <button class="icon-pill" onclick="showScreen('support-screen')" title="Support"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
       <button class="icon-pill" onclick="toggleTheme()" title="Toggle Theme"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
     </div>
@@ -541,8 +542,12 @@ body {
     </div>
   </main>
   <main class="page-view" id="history-screen">
-    <div class="full-page-header">TRANSACTION HISTORY</div>
+    <div class="subpage-topbar">
+      <div class="full-page-header" style="padding:0;">TRANSACTION HISTORY</div>
+      <button type="button" class="mini-icon-btn" onclick="forceSyncAccount()">Sync Now</button>
+    </div>
     <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Tap any transaction to view receipt details, share, or download PDF.</p>
+    <p id="history-sync-status" class="profile-status" style="margin-top:0;margin-bottom:10px;"></p>
     <div id="history-list"></div>
   </main>
   <div class="receipt-modal-backdrop" id="receipt-modal">
@@ -760,7 +765,7 @@ const PENDING_SIGNUP_KEY = "strimpay_pending_signup";
 const PERMANENT_TX_PREFIX = "strimpay_permanent_tx_";
 const NGN_PER_USD = 1365.27;
 const COIN_USD_RATES = { USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16, TON: 3.40, SOL: 62.85, PI: 0.55 };
-let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", pendingDebit = null, localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null;
+let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", pendingDebit = null, localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null, activeSyncToken = 0;
 const GAS_COINS = [
   { coin: "USDT", sym: "USDT", net: "TRC20", defaultNet: "TRC20", color: "#26A17B", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>' },
   { coin: "ETH", sym: "ETH BASE", net: "Base", defaultNet: "Base", color: "#0052FF", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L6.5 12.3L12 15.5L17.5 12.3L12 3.5Z" fill="#FFFFFF"/><path d="M12 16.8L6.5 13.6L12 20.8L17.5 13.6L12 16.8Z" fill="#FFFFFF" fill-opacity="0.82"/></svg>' },
@@ -819,20 +824,48 @@ function getPendingSignupMeta(email) {
   } catch (e) {}
   return null;
 }
-function getUserTxStorageKey() {
-  const uid = (currentUser && currentUser.id) || (currentProfile && currentProfile.id);
-  const email = (currentUser && currentUser.email) || (currentProfile && currentProfile.email) || "";
-  const idPart = uid ? String(uid) : (email ? email.toLowerCase() : "default");
-  return PERMANENT_TX_PREFIX + idPart;
+function getUserScopeId(userOrProfile) {
+  const uid = (userOrProfile && userOrProfile.id) || (currentUser && currentUser.id) || (currentProfile && currentProfile.id);
+  const email = (userOrProfile && userOrProfile.email) || (currentUser && currentUser.email) || (currentProfile && currentProfile.email) || "";
+  return uid ? String(uid) : (email ? String(email).toLowerCase() : "default");
+}
+function getUserTxStorageKey(userOrProfile) {
+  return PERMANENT_TX_PREFIX + getUserScopeId(userOrProfile);
+}
+function getUserMediaKey(kind, userOrProfile) {
+  return "strimpay_" + kind + "_img_" + getUserScopeId(userOrProfile);
+}
+function clearPreviousAccountState(nextUserId) {
+  const prevId = (currentUser && currentUser.id) || (currentProfile && currentProfile.id);
+  const isDifferentUser = Boolean(prevId && nextUserId && String(prevId) !== String(nextUserId));
+
+  loadedTransactions = [];
+  currentProfile = null;
+  walletBalance = 0;
+  pendingDebit = null;
+  activeReceiptTx = null;
+
+  const histBox = document.getElementById("history-list");
+  const profHistBox = document.getElementById("profile-history-list");
+  if (histBox) histBox.innerHTML = "";
+  if (profHistBox) profHistBox.innerHTML = "";
+  renderBalance();
+  updateTxCountBadge();
+
+  if (isDifferentUser) {
+    localStorage.removeItem("strimpay_local_profile");
+    localStorage.removeItem("strimpay_local_tx");
+    localStorage.removeItem("strimpay_local_chat");
+    localStorage.removeItem("strimpay_local_referrals");
+  }
 }
 function readPermanentLocalTx() {
   try {
     const key = getUserTxStorageKey();
     const userList = JSON.parse(localStorage.getItem(key) || "[]");
-    const legacyList = JSON.parse(localStorage.getItem("strimpay_local_tx") || "[]");
     const merged = [];
     const seen = new Set();
-    [].concat(Array.isArray(userList) ? userList : [], Array.isArray(legacyList) ? legacyList : []).forEach(function (tx) {
+    (Array.isArray(userList) ? userList : []).forEach(function (tx) {
       if (!tx) return;
       const dedupeKey = String(tx.reference || "") + "|" + String(tx.title || "") + "|" + String(tx.amount || 0) + "|" + String(tx.created_at || "");
       if (!seen.has(dedupeKey)) {
@@ -852,13 +885,11 @@ function writePermanentLocalTx(list) {
   const capped = (list || []).slice(0, 500);
   const key = getUserTxStorageKey();
   try { localStorage.setItem(key, JSON.stringify(capped)); } catch (e) {}
-  try { localStorage.setItem("strimpay_local_tx", JSON.stringify(capped.slice(0, 100))); } catch (e) {}
 }
 function buildMergedProfile(user, profileData) {
   const meta = (user && user.user_metadata) || {};
   const savedLocal = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null") || {};
   const pending = getPendingSignupMeta(user && user.email);
-  const localPass = localStorage.getItem("strimpay_app_passcode") || "";
   const sameUserAsLocal = savedLocal && ((user && user.id && savedLocal.id === user.id) || (user && user.email && savedLocal.email && String(savedLocal.email).toLowerCase() === String(user.email).toLowerCase()));
   const base = Object.assign({}, sameUserAsLocal ? savedLocal : {}, pending || {}, profileData || {});
 
@@ -871,6 +902,9 @@ function buildMergedProfile(user, profileData) {
   const referredBy = (profileData && profileData.referred_by) || (pending && pending.referred_by) || meta.referred_by || (sameUserAsLocal && savedLocal.referred_by) || "";
   const balance = profileData && typeof profileData.balance === "number" ? profileData.balance : (typeof base.balance === "number" ? base.balance : 0);
 
+  const scopedAvatar = localStorage.getItem(getUserMediaKey("avatar", user)) || "";
+  const scopedBanner = localStorage.getItem(getUserMediaKey("banner", user)) || "";
+
   return Object.assign({}, base, {
     id: (user && user.id) || base.id || "local-user",
     full_name: String(rawFullName).trim(),
@@ -879,10 +913,10 @@ function buildMergedProfile(user, profileData) {
     phone: String(phone).trim(),
     referred_by: String(referredBy).trim(),
     balance: balance,
-    transaction_pin: (profileData && profileData.transaction_pin) || base.transaction_pin || "",
-    app_passcode: (profileData && profileData.app_passcode) || base.app_passcode || localPass,
-    avatar_url: (profileData && profileData.avatar_url) || (sameUserAsLocal && savedLocal.avatar_url) || localStorage.getItem("strimpay_avatar_img") || "",
-    banner_url: (profileData && profileData.banner_url) || (sameUserAsLocal && savedLocal.banner_url) || localStorage.getItem("strimpay_banner_img") || ""
+    transaction_pin: (profileData && profileData.transaction_pin) || (sameUserAsLocal ? base.transaction_pin : "") || "",
+    app_passcode: (profileData && profileData.app_passcode) || (sameUserAsLocal ? base.app_passcode : "") || "",
+    avatar_url: (profileData && profileData.avatar_url) || (sameUserAsLocal && savedLocal.avatar_url) || scopedAvatar || "",
+    banner_url: (profileData && profileData.banner_url) || (sameUserAsLocal && savedLocal.banner_url) || scopedBanner || ""
   });
 }
 function getStoredAppPasscode() {
@@ -967,7 +1001,7 @@ function syncHeaderAndHeroIdentity() {
   const initials = String(fullName || username || "SP").trim().slice(0, 2).toUpperCase();
   const topAvatar = document.getElementById("user-avatar");
   const lgAvatar = document.getElementById("profile-avatar-lg");
-  const avatarUrl = (currentProfile && currentProfile.avatar_url) || localStorage.getItem("strimpay_avatar_img") || "";
+  const avatarUrl = (currentProfile && currentProfile.avatar_url) || localStorage.getItem(getUserMediaKey("avatar")) || "";
   if (avatarUrl) {
     if (topAvatar) { topAvatar.style.backgroundImage = 'url("' + avatarUrl + '")'; topAvatar.innerText = ""; }
     if (lgAvatar) { lgAvatar.style.backgroundImage = 'url("' + avatarUrl + '")'; lgAvatar.innerText = ""; }
@@ -975,7 +1009,7 @@ function syncHeaderAndHeroIdentity() {
     if (topAvatar) { topAvatar.style.backgroundImage = ""; topAvatar.innerText = initials; }
     if (lgAvatar) { lgAvatar.style.backgroundImage = ""; lgAvatar.innerText = initials; }
   }
-  const bannerUrl = (currentProfile && currentProfile.banner_url) || localStorage.getItem("strimpay_banner_img") || "";
+  const bannerUrl = (currentProfile && currentProfile.banner_url) || localStorage.getItem(getUserMediaKey("banner")) || "";
   const bannerEl = document.getElementById("profile-banner-bg");
   if (bannerEl) bannerEl.style.backgroundImage = bannerUrl ? 'url("' + bannerUrl + '")' : "";
 }
@@ -1014,7 +1048,7 @@ async function handleProfileBannerUpload(event) {
       const upd = await sb.from("profiles").update({ banner_url: finalUrl, updated_at: new Date().toISOString() }).eq("id", currentUser.id);
       if (upd.error) throw upd.error;
     }
-    localStorage.setItem("strimpay_banner_img", finalUrl);
+    localStorage.setItem(getUserMediaKey("banner"), finalUrl);
     if (currentProfile) { currentProfile.banner_url = finalUrl; persistProfile(currentProfile); }
     syncHeaderAndHeroIdentity();
     setStatus("profile-media-status", "Profile banner synced!", "var(--green)");
@@ -1036,7 +1070,7 @@ async function handleProfileAvatarUpload(event) {
       const upd = await sb.from("profiles").update({ avatar_url: finalUrl, updated_at: new Date().toISOString() }).eq("id", currentUser.id);
       if (upd.error) throw upd.error;
     }
-    localStorage.setItem("strimpay_avatar_img", finalUrl);
+    localStorage.setItem(getUserMediaKey("avatar"), finalUrl);
     if (currentProfile) { currentProfile.avatar_url = finalUrl; persistProfile(currentProfile); }
     syncHeaderAndHeroIdentity();
     setStatus("profile-media-status", "Profile photo synced!", "var(--green)");
@@ -1057,7 +1091,7 @@ function subscribeRealtimeSync(userId) {
   realtimeChannel = sb
     .channel("strimpay-sync-" + userId)
     .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: "user_id=eq." + userId }, function () {
-      loadTransactions();
+      loadTransactions(activeSyncToken);
     })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: "id=eq." + userId }, function (payload) {
       if (payload && payload.new) {
@@ -1076,7 +1110,7 @@ function openProfilePanel(panelId) {
   const target = document.getElementById(panelId);
   if (target) target.classList.add("active");
   if (panelId === "panel-account-details") renderProfileHub();
-  if (panelId === "panel-profile-history") loadTransactions();
+  if (panelId === "panel-profile-history") loadTransactions(activeSyncToken);
   if (panelId === "panel-referrals") loadReferralStats();
   if (panelId === "panel-security") syncOtpTargetFields();
 }
@@ -1114,7 +1148,7 @@ function renderProfileHub() {
   if (lightToggle) lightToggle.checked = document.body.classList.contains("light-mode");
   const hideToggle = document.getElementById("setting-hide-balance");
   if (hideToggle) hideToggle.checked = balanceHidden;
-  loadTransactions();
+  loadTransactions(activeSyncToken);
   loadReferralStats();
 }
 async function saveAccountDetails() {
@@ -1208,6 +1242,9 @@ async function loadReferralStats() {
 async function handleDeleteAccount() {
   const confirmWord = document.getElementById("delete-confirm-input").value.trim();
   if (confirmWord !== "DELETE") return setStatus("delete-account-status", "Type DELETE in capital letters.", "var(--red)");
+  const scopeTxKey = getUserTxStorageKey();
+  const scopeAvatarKey = getUserMediaKey("avatar");
+  const scopeBannerKey = getUserMediaKey("banner");
   unsubscribeRealtimeSync();
   intentionalLogout = true;
   openOnHome = false;
@@ -1215,7 +1252,7 @@ async function handleDeleteAccount() {
     try { await sb.rpc("delete_user_account"); } catch (e) { try { await sb.from("profiles").delete().eq("id", currentUser.id); } catch (err) {} }
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
   }
-  ["strimpay_local_profile","strimpay_local_tx","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,getUserTxStorageKey()].forEach(function (k) { localStorage.removeItem(k); });
+  ["strimpay_local_profile","strimpay_local_tx","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeTxKey,scopeAvatarKey,scopeBannerKey].forEach(function (k) { localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
 function switchAuthTab(mode) {
@@ -1268,8 +1305,10 @@ function showAuthenticatedApp(user, profileData) {
   else if (!isAppLocked) resetInactivityTimer();
 }
 function showLoggedOutScreen() {
+  activeSyncToken++;
   unsubscribeRealtimeSync();
   clearTimeout(signOutDebounceTimer);
+  clearPreviousAccountState(null);
   currentUser = null;
   isAppLocked = false;
   leftAppAt = null;
@@ -1286,17 +1325,22 @@ function showLoggedOutScreen() {
   switchAuthTab("login");
   if (intentionalLogout) localStorage.setItem("strimpay_local_signed_out", "1");
 }
-async function loadUserProfile(user) {
+async function loadUserProfile(user, forceFresh) {
   if (!user || intentionalLogout) return;
-  if (isLoadingProfile) { pendingProfileUser = user; return; }
+  if (isLoadingProfile && !forceFresh) { pendingProfileUser = user; return; }
   isLoadingProfile = true;
+  const myToken = ++activeSyncToken;
   try {
+    clearPreviousAccountState(user.id);
+    currentUser = user;
     if (!sb) {
+      if (myToken !== activeSyncToken || intentionalLogout) return;
       showAuthenticatedApp(user, JSON.parse(localStorage.getItem("strimpay_local_profile") || "null"));
+      await loadTransactions(myToken);
       return;
     }
     const res = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-    if (intentionalLogout) return;
+    if (myToken !== activeSyncToken || intentionalLogout) return;
     let profileRow = res.data;
     const pending = getPendingSignupMeta(user.email);
     const meta = user.user_metadata || {};
@@ -1314,6 +1358,7 @@ async function loadUserProfile(user) {
         referred_by: refBy,
         balance: 0
       }).select("*").maybeSingle();
+      if (myToken !== activeSyncToken || intentionalLogout) return;
       if (up.data) profileRow = up.data;
     }
     if (pending && profileRow && ((!profileRow.full_name && pending.full_name) || (!profileRow.username && pending.username) || (!profileRow.phone && pending.phone))) {
@@ -1323,22 +1368,39 @@ async function loadUserProfile(user) {
       if (!profileRow.phone && pending.phone) patch.phone = pending.phone;
       if (!profileRow.referred_by && pending.referred_by) patch.referred_by = pending.referred_by;
       const upd = await sb.from("profiles").update(patch).eq("id", user.id).select("*").maybeSingle();
+      if (myToken !== activeSyncToken || intentionalLogout) return;
       if (upd.data) profileRow = upd.data;
     }
     if (profileRow && profileRow.full_name && profileRow.username) localStorage.removeItem(PENDING_SIGNUP_KEY);
     showAuthenticatedApp(user, profileRow);
+    await loadTransactions(myToken);
   } finally {
     isLoadingProfile = false;
     const next = pendingProfileUser;
     pendingProfileUser = null;
-    if (next && (!currentUser || next.id !== currentUser.id) && !intentionalLogout) await loadUserProfile(next);
+    if (next && (!currentUser || next.id !== currentUser.id) && !intentionalLogout) await loadUserProfile(next, true);
   }
 }
 async function adoptSession(user) {
   if (!user || intentionalLogout) return;
-  const main = document.getElementById("main-app");
-  if (currentUser && currentUser.id === user.id && main && main.style.display !== "none") { currentUser = user; return; }
-  await loadUserProfile(user);
+  await loadUserProfile(user, true);
+}
+async function forceSyncAccount() {
+  setStatus("history-sync-status", "Syncing account & activity...", "var(--cyan)");
+  if (sb) {
+    try {
+      const sess = await sb.auth.getSession();
+      const activeUser = (sess && sess.data && sess.data.session && sess.data.session.user) || currentUser;
+      if (activeUser) {
+        await loadUserProfile(activeUser, true);
+        setStatus("history-sync-status", "Account synced.", "var(--green)");
+        return;
+      }
+    } catch (e) {}
+  }
+  await loadTransactions(++activeSyncToken);
+  renderProfileHub();
+  setStatus("history-sync-status", "Local activity synced.", "var(--green)");
 }
 function scheduleSignOutCheck() {
   if (intentionalLogout) { showLoggedOutScreen(); return; }
@@ -1395,12 +1457,13 @@ async function handleLogin(event) {
       const idLower = identifier.toLowerCase().replace(/^@+/, "");
       const ok = String(saved.email || "").toLowerCase() === identifier.toLowerCase() || String(saved.username || "").toLowerCase() === idLower || String(saved.phone || "") === identifier;
       if (!ok) { openOnHome = false; return setStatus("login-status", "No account found.", "var(--red)"); }
-      showAuthenticatedApp({ id: saved.id || "local-user", email: saved.email || "" }, saved);
+      await loadUserProfile({ id: saved.id || "local-user", email: saved.email || "" }, true);
       return;
     }
     const cleanPrefix = identifier.split("@")[0].replace(/^@+/, "");
     const userObj = { id: "local-" + Date.now(), email: identifier };
-    showAuthenticatedApp(userObj, { id: userObj.id, full_name: cleanPrefix, username: cleanPrefix, email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" });
+    persistProfile({ id: userObj.id, full_name: cleanPrefix, username: cleanPrefix, email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" });
+    await loadUserProfile(userObj, true);
     return;
   }
   let email = identifier;
@@ -1412,7 +1475,7 @@ async function handleLogin(event) {
   }
   const signed = await sb.auth.signInWithPassword({ email: email, password: password });
   if (signed.error) { openOnHome = false; return setStatus("login-status", signed.error.message || "Sign in failed.", "var(--red)"); }
-  if (signed.data && signed.data.user) await loadUserProfile(signed.data.user);
+  if (signed.data && signed.data.user) await loadUserProfile(signed.data.user, true);
 }
 async function handleSignup(event) {
   event.preventDefault();
@@ -1435,7 +1498,7 @@ async function handleSignup(event) {
     const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" };
     persistProfile(newProfile);
     openOnHome = true;
-    showAuthenticatedApp({ id: newProfile.id, email: email }, newProfile);
+    await loadUserProfile({ id: newProfile.id, email: email }, true);
     return;
   }
   let referredByValid = referredBy;
@@ -1459,7 +1522,7 @@ async function handleSignup(event) {
     await sb.from("profiles").upsert({ id: signed.data.user.id, full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByValid, transaction_pin: "", balance: 0 });
     localStorage.removeItem(PENDING_SIGNUP_KEY);
     openOnHome = true;
-    await loadUserProfile(signed.data.user);
+    await loadUserProfile(signed.data.user, true);
   } else setStatus("signup-status", "Account created. Check your email, then sign in.", "var(--green)");
 }
 async function handleForgotPassword(event) {
@@ -1501,7 +1564,7 @@ function showScreen(screenId, navBtn) {
     const navItems = document.querySelectorAll(".nav-item");
     if (idx !== undefined && navItems[idx]) navItems[idx].classList.add("active");
   }
-  if (screenId === "history-screen") loadTransactions();
+  if (screenId === "history-screen") loadTransactions(activeSyncToken);
   if (screenId === "account-screen") renderProfileHub();
   if (screenId === "support-screen") loadSupportMessages();
 }
@@ -1689,7 +1752,7 @@ async function submitGasOrder() {
   if (!res.ok) return setStatus("gas-status", res.error, "var(--red)");
   document.getElementById("gas-pin").value = "";
   setUserBalance(res.balance);
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("gas-status", formattedCoin + " dispatched.", "var(--green)");
 }
 async function submitAirtimeOrder() {
@@ -1704,7 +1767,7 @@ async function submitAirtimeOrder() {
   if (!res.ok) return setStatus("airtime-status", res.error, "var(--red)");
   document.getElementById("airtime-pin").value = "";
   setUserBalance(res.balance);
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("airtime-status", network + " ₦" + amt + " sent.", "var(--green)");
 }
 function syncDataPlans() {
@@ -1725,7 +1788,7 @@ async function submitDataOrder() {
   if (!res.ok) return setStatus("data-status", res.error, "var(--red)");
   document.getElementById("data-pin").value = "";
   setUserBalance(res.balance);
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("data-status", "Data activated.", "var(--green)");
 }
 function updateEpinTotal() {
@@ -1749,7 +1812,7 @@ async function submitEpinOrder() {
   if (!res.ok) return setStatus("epin-status", res.error, "var(--red)");
   document.getElementById("epin-pin").value = "";
   setUserBalance(res.balance);
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("epin-status", qty + " ePIN(s) generated.", "var(--green)");
   document.getElementById("epin-output").innerHTML = pins.map(function (code, i) {
     return '<div class="list-item"><div><div class="list-title">' + escapeHtml(net) + " ₦" + denom + " #" + (i + 1) + '</div><div class="list-sub">' + code + "</div></div></div>";
@@ -1774,7 +1837,7 @@ async function submitAirtime2Cash() {
   if (!amt || amt < 500) return setStatus("a2c-status", "Minimum conversion is ₦500.", "var(--red)");
   const credit = amt * (Number(bits[1]) || 0.8);
   await recordPermanentTransaction("Airtime 2 Cash (" + bits[0] + ")", "From " + phone, credit, "credit", "pending", generateTxRef());
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("a2c-status", "Request logged permanently.", "var(--green)");
 }
 function syncCablePlans() {
@@ -1795,7 +1858,7 @@ async function submitCableTvOrder() {
   if (!res.ok) return setStatus("cable-status", res.error, "var(--red)");
   document.getElementById("cable-pin").value = "";
   setUserBalance(res.balance);
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("cable-status", provider + " renewed.", "var(--green)");
 }
 async function submitElectricityOrder() {
@@ -1811,7 +1874,7 @@ async function submitElectricityOrder() {
   if (!res.ok) return setStatus("elec-status", res.error, "var(--red)");
   document.getElementById("elec-pin").value = "";
   setUserBalance(res.balance);
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("elec-status", "Token generated.", "var(--green)");
 }
 function calculateJambTotal() {
@@ -1833,7 +1896,7 @@ async function submitJambOrder() {
   if (!res.ok) return setStatus("jamb-status", res.error, "var(--red)");
   document.getElementById("jamb-pin").value = "";
   setUserBalance(res.balance);
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("jamb-status", parts[0] + " generated.", "var(--green)");
 }
 async function submitWalletDeposit() {
@@ -1843,14 +1906,14 @@ async function submitWalletDeposit() {
   if (!sb) {
     setUserBalance(walletBalance + amt);
     await recordPermanentTransaction("Wallet Funding", "Bank Transfer Deposit", amt, "credit", "completed", txRef);
-    await loadTransactions();
+    await loadTransactions(activeSyncToken);
     return setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
   }
   const res = await sb.rpc("credit_user_wallet", { p_amount_ngn: amt, p_title: "Wallet Funding", p_subtitle: "Bank Transfer Deposit" });
   if (res.error || !res.data || !res.data.ok) return setStatus("fund-status", (res.error && res.error.message) || "Could not verify deposit.", "var(--red)");
   await recordPermanentTransaction("Wallet Funding", "Bank Transfer Deposit", amt, "credit", "completed", res.data.reference || txRef);
   setUserBalance(res.data.balance);
-  await loadTransactions();
+  await loadTransactions(activeSyncToken);
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
 }
 async function updateTransactionPin() {
@@ -1890,17 +1953,20 @@ function renderTransactionItemsHtml(txList) {
     return '<div class="list-item tx-item" onclick="openTransactionReceiptByRef(\'' + safeRef + '\')"><div><div class="list-title">' + escapeHtml(tx.title) + '</div><div class="list-sub">' + escapeHtml(tx.subtitle) + '</div><div class="tx-meta-hint">' + escapeHtml(formatTxTimestamp(tx.created_at)) + ' • ' + safeRef + '</div></div><div class="list-amt" style="color:' + (isCredit ? "var(--green)" : "var(--text-main)") + ';">' + (isCredit ? "+" : "-") + formatNaira(tx.amount) + "</div></div>";
   }).join("") || '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">No transactions yet.</p></div>';
 }
-async function loadTransactions() {
+async function loadTransactions(expectedToken) {
+  const tokenAtStart = expectedToken != null ? expectedToken : activeSyncToken;
+  const activeUid = currentUser && currentUser.id;
   const box = document.getElementById("history-list");
   const profBox = document.getElementById("profile-history-list");
   const localRows = readPermanentLocalTx();
   let remoteRows = [];
-  if (sb && currentUser) {
+  if (sb && activeUid) {
     try {
-      const res = await sb.from("transactions").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(200);
+      const res = await sb.from("transactions").select("*").eq("user_id", activeUid).order("created_at", { ascending: false }).limit(200);
       remoteRows = res.data || [];
     } catch (e) {}
   }
+  if (tokenAtStart !== activeSyncToken || (currentUser && activeUid && currentUser.id !== activeUid)) return;
   const combined = [];
   const seen = new Set();
   [].concat(remoteRows, localRows).forEach(function (tx) {
@@ -2156,7 +2222,7 @@ async function initApp() {
   if (!sb) {
     if (localStorage.getItem("strimpay_local_signed_out") === "1") { showLoggedOutScreen(); return; }
     const savedProfile = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    if (savedProfile && (savedProfile.email || savedProfile.full_name)) showAuthenticatedApp({ id: savedProfile.id || "local-user", email: savedProfile.email || "" }, savedProfile);
+    if (savedProfile && (savedProfile.email || savedProfile.full_name)) await loadUserProfile({ id: savedProfile.id || "local-user", email: savedProfile.email || "" }, true);
     else showLoggedOutScreen();
     return;
   }
