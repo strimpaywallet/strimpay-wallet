@@ -69,11 +69,11 @@ body {
 .auth-link-row { text-align: center; margin-top: 14px; }
 .auth-link { background: none; border: none; color: var(--cyan); font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px; }
 .auth-back-row { text-align: center; margin-top: 10px; }
-.topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 12px; position: sticky; top: 0; z-index: 20; background: var(--bg); }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 12px; position: sticky; top: 0; z-index: 20; background: var(--bg); }
 .greeting-wrap { display: flex; align-items: center; gap: 11px; min-width: 0; }
 .avatar-circle { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--cyan), var(--cyan-2)); color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; background-size: cover; background-position: center; }
-.greeting-sub { font-size: 11.5px; color: var(--muted); font-weight: 600; }
-.greeting-name { font-size: 15.5px; font-weight: 800; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.greeting-sub { font-size: 13px; color: var(--text-main); font-weight: 800; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.greeting-name { font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.25; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .topbar-actions { display: flex; align-items: center; gap: 8px; }
 .icon-pill { width: 38px; height: 38px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); color: var(--text-main); display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .page-view { display: none; padding: 6px 18px 24px; animation: fadeIn 0.18s ease; }
@@ -332,7 +332,7 @@ body {
     <div class="greeting-wrap" onclick="showScreen('account-screen')" style="cursor:pointer;">
       <div class="avatar-circle" id="user-avatar">SP</div>
       <div>
-        <div class="greeting-sub" id="greeting-time">Welcome back</div>
+        <div class="greeting-sub" id="greeting-time">Good morning, User</div>
         <div class="greeting-name" id="user-display-name">@username</div>
       </div>
     </div>
@@ -602,6 +602,7 @@ body {
         <div class="form-group"><label>Username</label><input type="text" id="prof-edit-username"></div>
         <div class="form-group"><label>Phone Number</label><input type="tel" id="prof-edit-phone" readonly></div>
         <div class="form-group"><label>Email Address</label><input type="email" id="prof-edit-email" readonly></div>
+        <div class="form-group"><label>Referred By</label><input type="text" id="prof-edit-referred-by" readonly placeholder="None"></div>
         <div class="crypto-estimate" style="margin-bottom:14px;">
           <div class="crypto-estimate-row"><span>Bank Name</span><strong id="prof-bank-name">Pending Provider</strong></div>
           <div class="crypto-estimate-row"><span>Account Number</span><strong id="prof-virtual-acct">Not generated yet</strong></div>
@@ -761,6 +762,7 @@ const PASSCODE_LENGTH = 6;
 const AWAY_STORAGE_KEY = "strimpay_left_app_at";
 const LOCKED_STORAGE_KEY = "strimpay_is_locked";
 const LAST_SCREEN_KEY = "strimpay_last_screen";
+const PENDING_SIGNUP_KEY = "strimpay_pending_signup";
 const NGN_PER_USD = 1365.27;
 const COIN_USD_RATES = { USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16, TON: 3.40, SOL: 62.85, PI: 0.55 };
 let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", pendingDebit = null, localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false;
@@ -814,6 +816,43 @@ function persistProfile(profileObj) {
   currentProfile = profileObj;
   if (profileObj) localStorage.setItem("strimpay_local_profile", JSON.stringify(profileObj));
 }
+function getPendingSignupMeta(email) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PENDING_SIGNUP_KEY) || "null");
+    if (!raw) return null;
+    if (!email || !raw.email || String(raw.email).toLowerCase() === String(email).toLowerCase()) return raw;
+  } catch (e) {}
+  return null;
+}
+function buildMergedProfile(user, profileData) {
+  const meta = (user && user.user_metadata) || {};
+  const savedLocal = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null") || {};
+  const pending = getPendingSignupMeta(user && user.email);
+  const localPass = localStorage.getItem("strimpay_app_passcode") || "";
+  const sameUserAsLocal = savedLocal && ((user && user.id && savedLocal.id === user.id) || (user && user.email && savedLocal.email && String(savedLocal.email).toLowerCase() === String(user.email).toLowerCase()));
+  const base = Object.assign({}, sameUserAsLocal ? savedLocal : {}, pending || {}, profileData || {});
+
+  const email = base.email || (user && user.email) || "";
+  const emailPrefix = email ? email.split("@")[0] : "user";
+  const rawFullName = (profileData && profileData.full_name) || (pending && pending.full_name) || meta.full_name || (sameUserAsLocal && savedLocal.full_name) || emailPrefix || "User";
+  const rawUsername = (profileData && profileData.username) || (pending && pending.username) || meta.username || (sameUserAsLocal && savedLocal.username) || emailPrefix.replace(/[^a-zA-Z0-9_.]/g, "") || "user";
+  const cleanUsername = String(rawUsername).replace(/^@+/, "").trim() || "user";
+  const phone = (profileData && profileData.phone) || (pending && pending.phone) || meta.phone || (sameUserAsLocal && savedLocal.phone) || "";
+  const referredBy = (profileData && profileData.referred_by) || (pending && pending.referred_by) || meta.referred_by || (sameUserAsLocal && savedLocal.referred_by) || "";
+  const balance = profileData && typeof profileData.balance === "number" ? profileData.balance : (typeof base.balance === "number" ? base.balance : 0);
+
+  return Object.assign({}, base, {
+    id: (user && user.id) || base.id || "local-user",
+    full_name: String(rawFullName).trim(),
+    username: cleanUsername,
+    email: email,
+    phone: String(phone).trim(),
+    referred_by: String(referredBy).trim(),
+    balance: balance,
+    transaction_pin: (profileData && profileData.transaction_pin) || base.transaction_pin || "",
+    app_passcode: (profileData && profileData.app_passcode) || base.app_passcode || localPass
+  });
+}
 function getStoredAppPasscode() {
   if (currentProfile && currentProfile.app_passcode) return String(currentProfile.app_passcode);
   return localStorage.getItem("strimpay_app_passcode") || "";
@@ -852,18 +891,22 @@ function toggleTheme() {
 }
 function syncHeaderAndHeroIdentity() {
   const hr = new Date().getHours();
-  const greet = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  const timeGreeting = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  const fullName = (currentProfile && currentProfile.full_name) || "User";
+  const username = ((currentProfile && currentProfile.username) || "user").replace(/^@+/, "");
+
   const greetEl = document.getElementById("greeting-time");
-  if (greetEl) greetEl.innerText = greet;
-  const fullName = (currentProfile && currentProfile.full_name) || "StrimPay User";
-  const username = (currentProfile && currentProfile.username) || "user";
-  const email = (currentProfile && currentProfile.email) || (currentUser && currentUser.email) || "";
+  if (greetEl) greetEl.innerText = timeGreeting + ", " + fullName;
+
   const topNameEl = document.getElementById("user-display-name");
   if (topNameEl) topNameEl.innerText = "@" + username;
+
   const heroNameEl = document.getElementById("profile-hero-fullname");
   if (heroNameEl) heroNameEl.innerText = fullName;
+
   const heroMetaEl = document.getElementById("profile-hero-handle");
-  if (heroMetaEl) heroMetaEl.innerText = "@" + username + (email ? " • " + email : "");
+  if (heroMetaEl) heroMetaEl.innerText = "@" + username;
+
   const initials = String(fullName || username || "SP").trim().slice(0, 2).toUpperCase();
   const topAvatar = document.getElementById("user-avatar");
   const lgAvatar = document.getElementById("profile-avatar-lg");
@@ -935,6 +978,7 @@ function openProfilePanel(panelId) {
   document.querySelectorAll(".profile-panel").forEach(function (p) { p.classList.remove("active"); });
   const target = document.getElementById(panelId);
   if (target) target.classList.add("active");
+  if (panelId === "panel-account-details") renderProfileHub();
   if (panelId === "panel-beneficiaries") loadBeneficiaries();
   if (panelId === "panel-referrals") loadReferralStats();
   if (panelId === "panel-security") syncOtpTargetFields();
@@ -945,13 +989,13 @@ function closeProfilePanels() {
   if (hub) hub.style.display = "block";
 }
 function renderProfileHub() {
-  closeProfilePanels();
   syncHeaderAndHeroIdentity();
   if (!currentProfile) return;
-  const fullName = currentProfile.full_name || "StrimPay User";
-  const username = currentProfile.username || "user";
+  const fullName = currentProfile.full_name || "User";
+  const username = ((currentProfile.username) || "user").replace(/^@+/, "");
   const email = currentProfile.email || (currentUser && currentUser.email) || "";
   const phone = currentProfile.phone || "Not provided";
+  const referredBy = currentProfile.referred_by || "None";
   const hasVirtualAcct = Boolean(currentProfile.virtual_account_number);
   const bankName = hasVirtualAcct ? (currentProfile.virtual_bank_name || "Virtual Bank Account") : "Pending Provider";
   const virtualAcct = hasVirtualAcct ? currentProfile.virtual_account_number : "Not generated yet";
@@ -962,6 +1006,7 @@ function renderProfileHub() {
   setVal("prof-edit-username", username);
   setVal("prof-edit-phone", phone);
   setVal("prof-edit-email", email);
+  setVal("prof-edit-referred-by", referredBy);
   setTxt("prof-bank-name", bankName);
   setTxt("prof-virtual-acct", virtualAcct);
   setTxt("prof-virtual-acct-name", virtualAcctName);
@@ -977,7 +1022,7 @@ function renderProfileHub() {
 }
 async function saveAccountDetails() {
   const fullName = document.getElementById("prof-edit-fullname").value.trim();
-  const username = document.getElementById("prof-edit-username").value.trim();
+  const username = document.getElementById("prof-edit-username").value.trim().replace(/^@+/, "");
   if (!fullName) return setStatus("acct-details-status", "Full name cannot be empty.", "var(--red)");
   if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) return setStatus("acct-details-status", "Username must be 3-20 characters.", "var(--red)");
   if (sb && currentUser) {
@@ -1043,7 +1088,7 @@ async function verifyOtpAndResetSecurity() {
   setStatus("security-otp-status", "Verified and saved!", "var(--green)");
 }
 async function loadReferralStats() {
-  const code = (currentProfile && (currentProfile.username || currentProfile.referral_code)) || String((currentUser && currentUser.id) || "STRIM").slice(0, 8).toUpperCase();
+  const code = ((currentProfile && (currentProfile.username || currentProfile.referral_code)) || String((currentUser && currentUser.id) || "STRIM").slice(0, 8).toUpperCase()).replace(/^@+/, "");
   const linkEl = document.getElementById("referral-link-text");
   if (linkEl) linkEl.innerText = window.location.origin + "/?ref=" + code;
   const codeEl = document.getElementById("referral-code-display");
@@ -1060,7 +1105,7 @@ async function loadReferralStats() {
   const listEl = document.getElementById("referral-invited-list");
   if (!listEl) return;
   listEl.innerHTML = invited.map(function (u) {
-    return '<div class="list-item"><div><div class="list-title">@' + escapeHtml(u.username || "user") + '</div><div class="list-sub">' + escapeHtml(u.full_name || "StrimPay Member") + '</div></div><span class="coin-tag">JOINED</span></div>';
+    return '<div class="list-item"><div><div class="list-title">@' + escapeHtml((u.username || "user").replace(/^@+/, "")) + '</div><div class="list-sub">' + escapeHtml(u.full_name || "StrimPay Member") + '</div></div><span class="coin-tag">JOINED</span></div>';
   }).join("") || '<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No invited friends yet.</p></div>';
 }
 async function handleDeleteAccount() {
@@ -1072,7 +1117,7 @@ async function handleDeleteAccount() {
     try { await sb.rpc("delete_user_account"); } catch (e) { try { await sb.from("profiles").delete().eq("id", currentUser.id); } catch (err) {} }
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
   }
-  ["strimpay_local_profile","strimpay_local_tx","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img"].forEach(function (k) { localStorage.removeItem(k); });
+  ["strimpay_local_profile","strimpay_local_tx","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY].forEach(function (k) { localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
 function switchAuthTab(mode) {
@@ -1095,9 +1140,7 @@ function cancelForgotPassword() { switchAuthTab(forgotReturnTab); }
 function hideBootSplash() { const el = document.getElementById("boot-splash"); if (el) el.classList.add("hidden"); }
 function showAuthenticatedApp(user, profileData) {
   currentUser = user;
-  const localPass = localStorage.getItem("strimpay_app_passcode") || "";
-  const mergedProfile = profileData || { id: user.id, full_name: "StrimPay User", username: "user", email: user.email || "", balance: 0, transaction_pin: "", app_passcode: localPass };
-  if (!mergedProfile.app_passcode && localPass) mergedProfile.app_passcode = localPass;
+  const mergedProfile = buildMergedProfile(user, profileData);
   persistProfile(mergedProfile);
   localStorage.removeItem("strimpay_local_signed_out");
   clearTimeout(signOutDebounceTimer);
@@ -1154,7 +1197,36 @@ async function loadUserProfile(user) {
     }
     const res = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
     if (intentionalLogout) return;
-    showAuthenticatedApp(user, res.data);
+    let profileRow = res.data;
+    const pending = getPendingSignupMeta(user.email);
+    const meta = user.user_metadata || {};
+    const fName = (profileRow && profileRow.full_name) || (pending && pending.full_name) || meta.full_name || "";
+    const uName = ((profileRow && profileRow.username) || (pending && pending.username) || meta.username || "").replace(/^@+/, "");
+    const ph = (profileRow && profileRow.phone) || (pending && pending.phone) || meta.phone || "";
+    const refBy = (profileRow && profileRow.referred_by) || (pending && pending.referred_by) || meta.referred_by || "";
+    if (!profileRow && (fName || uName || ph)) {
+      const up = await sb.from("profiles").upsert({
+        id: user.id,
+        full_name: fName || (user.email ? user.email.split("@")[0] : "User"),
+        username: uName || (user.email ? user.email.split("@")[0] : "user"),
+        phone: ph,
+        email: user.email || "",
+        referred_by: refBy,
+        balance: 0
+      }).select("*").maybeSingle();
+      if (up.data) profileRow = up.data;
+    }
+    if (pending && profileRow && ((!profileRow.full_name && pending.full_name) || (!profileRow.username && pending.username) || (!profileRow.phone && pending.phone))) {
+      const patch = {};
+      if (!profileRow.full_name && pending.full_name) patch.full_name = pending.full_name;
+      if (!profileRow.username && pending.username) patch.username = pending.username.replace(/^@+/, "");
+      if (!profileRow.phone && pending.phone) patch.phone = pending.phone;
+      if (!profileRow.referred_by && pending.referred_by) patch.referred_by = pending.referred_by;
+      const upd = await sb.from("profiles").update(patch).eq("id", user.id).select("*").maybeSingle();
+      if (upd.data) profileRow = upd.data;
+    }
+    if (profileRow && profileRow.full_name && profileRow.username) localStorage.removeItem(PENDING_SIGNUP_KEY);
+    showAuthenticatedApp(user, profileRow);
   } finally {
     isLoadingProfile = false;
     const next = pendingProfileUser;
@@ -1192,7 +1264,7 @@ async function handleAuthEvent(event, session) {
 }
 async function checkDuplicateAccount(email, username, phone) {
   const cleanEmail = String(email || "").trim().toLowerCase();
-  const cleanUser = String(username || "").trim().toLowerCase();
+  const cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, "");
   const cleanPhone = String(phone || "").trim();
   if (!sb) {
     const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
@@ -1220,19 +1292,21 @@ async function handleLogin(event) {
   if (!sb) {
     const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
     if (saved) {
-      const idLower = identifier.toLowerCase();
-      const ok = String(saved.email || "").toLowerCase() === idLower || String(saved.username || "").toLowerCase() === idLower || String(saved.phone || "") === identifier;
+      const idLower = identifier.toLowerCase().replace(/^@+/, "");
+      const ok = String(saved.email || "").toLowerCase() === identifier.toLowerCase() || String(saved.username || "").toLowerCase() === idLower || String(saved.phone || "") === identifier;
       if (!ok) { openOnHome = false; return setStatus("login-status", "No account found.", "var(--red)"); }
       showAuthenticatedApp({ id: saved.id || "local-user", email: saved.email || "" }, saved);
       return;
     }
+    const cleanPrefix = identifier.split("@")[0].replace(/^@+/, "");
     const userObj = { id: "local-" + Date.now(), email: identifier };
-    showAuthenticatedApp(userObj, { id: userObj.id, full_name: identifier.split("@")[0], username: identifier.split("@")[0], email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" });
+    showAuthenticatedApp(userObj, { id: userObj.id, full_name: cleanPrefix, username: cleanPrefix, email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" });
     return;
   }
   let email = identifier;
   if (identifier.indexOf("@") < 0) {
-    const lookup = await sb.from("profiles").select("email").or("username.eq." + identifier + ",phone.eq." + identifier).maybeSingle();
+    const cleanId = identifier.replace(/^@+/, "");
+    const lookup = await sb.from("profiles").select("email").or("username.eq." + cleanId + ",phone.eq." + identifier).maybeSingle();
     if (lookup.error || !lookup.data || !lookup.data.email) { openOnHome = false; return setStatus("login-status", "No account found.", "var(--red)"); }
     email = lookup.data.email;
   }
@@ -1243,8 +1317,8 @@ async function handleLogin(event) {
 async function handleSignup(event) {
   event.preventDefault();
   const fullName = document.getElementById("signup-fullname").value.trim();
-  const username = document.getElementById("signup-username").value.trim();
-  const referredBy = document.getElementById("signup-referred-by").value.trim();
+  const username = document.getElementById("signup-username").value.trim().replace(/^@+/, "");
+  const referredBy = document.getElementById("signup-referred-by").value.trim().replace(/^@+/, "");
   const phone = document.getElementById("signup-phone").value.trim();
   const email = document.getElementById("signup-email").value.trim().toLowerCase();
   const password = document.getElementById("signup-password").value;
@@ -1259,19 +1333,31 @@ async function handleSignup(event) {
   localStorage.removeItem("strimpay_local_signed_out");
   if (!sb) {
     const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" };
+    persistProfile(newProfile);
     openOnHome = true;
     showAuthenticatedApp({ id: newProfile.id, email: email }, newProfile);
     return;
   }
-  let referredByValid = "";
+  let referredByValid = referredBy;
   if (referredBy) {
     const refRes = await sb.from("profiles").select("username").ilike("username", referredBy).maybeSingle();
     if (refRes.data && refRes.data.username) referredByValid = refRes.data.username;
   }
+  const signupPayload = {
+    full_name: fullName,
+    username: username,
+    phone: phone,
+    email: email,
+    referred_by: referredByValid
+  };
+  localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(signupPayload));
+  persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" }));
+
   const signed = await sb.auth.signUp({ email: email, password: password, options: { data: { full_name: fullName, username: username, phone: phone, referred_by: referredByValid } } });
   if (signed.error) return setStatus("signup-status", signed.error.message || "Could not create account.", "var(--red)");
   if (signed.data && signed.data.user && signed.data.session) {
     await sb.from("profiles").upsert({ id: signed.data.user.id, full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByValid, transaction_pin: "", balance: 0 });
+    localStorage.removeItem(PENDING_SIGNUP_KEY);
     openOnHome = true;
     await loadUserProfile(signed.data.user);
   } else setStatus("signup-status", "Account created. Check your email, then sign in.", "var(--green)");
@@ -1293,7 +1379,8 @@ async function handleForgotPassword(event) {
     setTimeout(function () { switchAuthTab("login"); }, 1200);
     return;
   }
-  const prof = await sb.from("profiles").select("email").or("email.eq." + identifier + ",username.eq." + identifier + ",phone.eq." + identifier).maybeSingle();
+  const cleanId = identifier.replace(/^@+/, "");
+  const prof = await sb.from("profiles").select("email").or("email.eq." + identifier + ",username.eq." + cleanId + ",phone.eq." + identifier).maybeSingle();
   if (!prof.data || !prof.data.email) return setStatus("forgot-status", "No account found.", "var(--red)");
   const reset = await sb.auth.resetPasswordForEmail(prof.data.email, { redirectTo: window.location.origin });
   if (reset.error) return setStatus("forgot-status", reset.error.message || "Could not send reset link.", "var(--red)");
