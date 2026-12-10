@@ -1794,10 +1794,20 @@ function normalizeTransaction(tx, index) {
   const rawStatus = tx.status || "Completed";
   return { id: tx.id == null ? index : tx.id, reference: tx.reference || tx.ref || ("SP-TX-" + String(tx.id || index + 1).slice(-8).toUpperCase()), title: tx.title || "Transaction", subtitle: tx.subtitle || "StrimPay Wallet Transaction", amount: Number(tx.amount || 0), type: isCredit ? "credit" : "debit", status: rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1), created_at: tx.created_at || new Date().toISOString() };
 }
+function findTransactionByRef(ref) {
+  return loadedTransactions.find(function (tx) {
+    return String(tx.reference) === String(ref);
+  });
+}
+function openTransactionReceiptByRef(ref) {
+  const tx = findTransactionByRef(ref);
+  if (tx) openTransactionReceipt(tx);
+}
 function renderTransactionItemsHtml(txList) {
-  return txList.map(function (tx, idx) {
+  return txList.map(function (tx) {
     const isCredit = tx.type === "credit";
-    return '<div class="list-item tx-item" onclick="openTransactionReceipt(' + idx + ')"><div><div class="list-title">' + escapeHtml(tx.title) + '</div><div class="list-sub">' + escapeHtml(tx.subtitle) + '</div><div class="tx-meta-hint">' + escapeHtml(formatTxTimestamp(tx.created_at)) + ' • ' + escapeHtml(tx.reference) + '</div></div><div class="list-amt" style="color:' + (isCredit ? "var(--green)" : "var(--text-main)") + ';">' + (isCredit ? "+" : "-") + formatNaira(tx.amount) + "</div></div>";
+    const safeRef = escapeHtml(tx.reference);
+    return '<div class="list-item tx-item" onclick="openTransactionReceiptByRef(\'' + safeRef + '\')"><div><div class="list-title">' + escapeHtml(tx.title) + '</div><div class="list-sub">' + escapeHtml(tx.subtitle) + '</div><div class="tx-meta-hint">' + escapeHtml(formatTxTimestamp(tx.created_at)) + ' • ' + safeRef + '</div></div><div class="list-amt" style="color:' + (isCredit ? "var(--green)" : "var(--text-main)") + ';">' + (isCredit ? "+" : "-") + formatNaira(tx.amount) + "</div></div>";
   }).join("") || '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">No transactions yet.</p></div>';
 }
 async function loadTransactions() {
@@ -1831,8 +1841,10 @@ async function loadTransactions() {
   if (box) box.innerHTML = html;
   if (profBox) profBox.innerHTML = html;
 }
-function openTransactionReceipt(index) {
-  const tx = loadedTransactions[index];
+function openTransactionReceipt(txOrIndex) {
+  const tx = typeof txOrIndex === "object" && txOrIndex !== null
+    ? txOrIndex
+    : loadedTransactions[txOrIndex];
   if (!tx) return;
   activeReceiptTx = tx;
   const isCredit = tx.type === "credit";
