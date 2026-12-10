@@ -760,7 +760,7 @@ const PENDING_SIGNUP_KEY = "strimpay_pending_signup";
 const PERMANENT_TX_PREFIX = "strimpay_permanent_tx_";
 const NGN_PER_USD = 1365.27;
 const COIN_USD_RATES = { USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16, TON: 3.40, SOL: 62.85, PI: 0.55 };
-let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", pendingDebit = null, localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false;
+let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", pendingDebit = null, localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null;
 const GAS_COINS = [
   { coin: "USDT", sym: "USDT", net: "TRC20", defaultNet: "TRC20", color: "#26A17B", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>' },
   { coin: "ETH", sym: "ETH BASE", net: "Base", defaultNet: "Base", color: "#0052FF", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L6.5 12.3L12 15.5L17.5 12.3L12 3.5Z" fill="#FFFFFF"/><path d="M12 16.8L6.5 13.6L12 20.8L17.5 13.6L12 16.8Z" fill="#FFFFFF" fill-opacity="0.82"/></svg>' },
@@ -880,7 +880,9 @@ function buildMergedProfile(user, profileData) {
     referred_by: String(referredBy).trim(),
     balance: balance,
     transaction_pin: (profileData && profileData.transaction_pin) || base.transaction_pin || "",
-    app_passcode: (profileData && profileData.app_passcode) || base.app_passcode || localPass
+    app_passcode: (profileData && profileData.app_passcode) || base.app_passcode || localPass,
+    avatar_url: (profileData && profileData.avatar_url) || (sameUserAsLocal && savedLocal.avatar_url) || localStorage.getItem("strimpay_avatar_img") || "",
+    banner_url: (profileData && profileData.banner_url) || (sameUserAsLocal && savedLocal.banner_url) || localStorage.getItem("strimpay_banner_img") || ""
   });
 }
 function getStoredAppPasscode() {
@@ -919,6 +921,31 @@ function toggleTheme() {
   const lightToggle = document.getElementById("setting-light-mode");
   if (lightToggle) lightToggle.checked = isLight;
 }
+function dataUrlToBlob(dataUrl) {
+  const parts = String(dataUrl || "").split(",");
+  const mimeMatch = parts[0] && parts[0].match(/:(.*?);/);
+  const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+  const binary = atob(parts[1] || "");
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+async function uploadProfileMediaToStorage(kind, dataUrl) {
+  if (!sb || !currentUser || !currentUser.id) return "";
+  const blob = dataUrlToBlob(dataUrl);
+  const filePath = currentUser.id + "/" + kind + ".jpg";
+  const up = await sb.storage.from("avatars").upload(filePath, blob, {
+    contentType: "image/jpeg",
+    upsert: true
+  });
+  if (up.error) throw up.error;
+  const pub = sb.storage.from("avatars").getPublicUrl(filePath);
+  const baseUrl = (pub && pub.data && pub.data.publicUrl) || "";
+  return baseUrl ? (baseUrl + (baseUrl.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now()) : "";
+}
 function syncHeaderAndHeroIdentity() {
   const hr = new Date().getHours();
   const timeGreeting = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
@@ -942,15 +969,15 @@ function syncHeaderAndHeroIdentity() {
   const lgAvatar = document.getElementById("profile-avatar-lg");
   const avatarUrl = (currentProfile && currentProfile.avatar_url) || localStorage.getItem("strimpay_avatar_img") || "";
   if (avatarUrl) {
-    if (topAvatar) { topAvatar.style.backgroundImage = "url(" + avatarUrl + ")"; topAvatar.innerText = ""; }
-    if (lgAvatar) { lgAvatar.style.backgroundImage = "url(" + avatarUrl + ")"; lgAvatar.innerText = ""; }
+    if (topAvatar) { topAvatar.style.backgroundImage = 'url("' + avatarUrl + '")'; topAvatar.innerText = ""; }
+    if (lgAvatar) { lgAvatar.style.backgroundImage = 'url("' + avatarUrl + '")'; lgAvatar.innerText = ""; }
   } else {
     if (topAvatar) { topAvatar.style.backgroundImage = ""; topAvatar.innerText = initials; }
     if (lgAvatar) { lgAvatar.style.backgroundImage = ""; lgAvatar.innerText = initials; }
   }
   const bannerUrl = (currentProfile && currentProfile.banner_url) || localStorage.getItem("strimpay_banner_img") || "";
   const bannerEl = document.getElementById("profile-banner-bg");
-  if (bannerEl) bannerEl.style.backgroundImage = bannerUrl ? "url(" + bannerUrl + ")" : "";
+  if (bannerEl) bannerEl.style.backgroundImage = bannerUrl ? 'url("' + bannerUrl + '")' : "";
 }
 function compressImageFile(file, maxWidth, maxHeight, quality) {
   if (quality == null) quality = 0.8;
@@ -978,29 +1005,69 @@ async function handleProfileBannerUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
   if (!file.type.startsWith("image/")) return setStatus("profile-media-status", "Please select a valid image file.", "var(--red)");
+  setStatus("profile-media-status", "Uploading banner...", "var(--cyan)");
   try {
     const dataUrl = await compressImageFile(file, 960, 360, 0.8);
-    localStorage.setItem("strimpay_banner_img", dataUrl);
-    if (currentProfile) { currentProfile.banner_url = dataUrl; persistProfile(currentProfile); }
+    let finalUrl = dataUrl;
+    if (sb && currentUser && currentUser.id) {
+      finalUrl = await uploadProfileMediaToStorage("banner", dataUrl);
+      const upd = await sb.from("profiles").update({ banner_url: finalUrl, updated_at: new Date().toISOString() }).eq("id", currentUser.id);
+      if (upd.error) throw upd.error;
+    }
+    localStorage.setItem("strimpay_banner_img", finalUrl);
+    if (currentProfile) { currentProfile.banner_url = finalUrl; persistProfile(currentProfile); }
     syncHeaderAndHeroIdentity();
-    if (sb && currentUser) { try { await sb.from("profiles").update({ banner_url: dataUrl }).eq("id", currentUser.id); } catch (e) {} }
-    setStatus("profile-media-status", "Profile banner updated!", "var(--green)");
-  } catch (e) { setStatus("profile-media-status", "Could not upload banner image.", "var(--red)"); }
+    setStatus("profile-media-status", "Profile banner synced!", "var(--green)");
+  } catch (e) {
+    setStatus("profile-media-status", (e && e.message) || "Could not upload banner image.", "var(--red)");
+  }
   event.target.value = "";
 }
 async function handleProfileAvatarUpload(event) {
   const file = event.target.files && event.target.files[0];
   if (!file) return;
   if (!file.type.startsWith("image/")) return setStatus("profile-media-status", "Please select a valid image file.", "var(--red)");
+  setStatus("profile-media-status", "Uploading profile photo...", "var(--cyan)");
   try {
     const dataUrl = await compressImageFile(file, 300, 300, 0.82);
-    localStorage.setItem("strimpay_avatar_img", dataUrl);
-    if (currentProfile) { currentProfile.avatar_url = dataUrl; persistProfile(currentProfile); }
+    let finalUrl = dataUrl;
+    if (sb && currentUser && currentUser.id) {
+      finalUrl = await uploadProfileMediaToStorage("avatar", dataUrl);
+      const upd = await sb.from("profiles").update({ avatar_url: finalUrl, updated_at: new Date().toISOString() }).eq("id", currentUser.id);
+      if (upd.error) throw upd.error;
+    }
+    localStorage.setItem("strimpay_avatar_img", finalUrl);
+    if (currentProfile) { currentProfile.avatar_url = finalUrl; persistProfile(currentProfile); }
     syncHeaderAndHeroIdentity();
-    if (sb && currentUser) { try { await sb.from("profiles").update({ avatar_url: dataUrl }).eq("id", currentUser.id); } catch (e) {} }
-    setStatus("profile-media-status", "Profile photo updated!", "var(--green)");
-  } catch (e) { setStatus("profile-media-status", "Could not upload profile photo.", "var(--red)"); }
+    setStatus("profile-media-status", "Profile photo synced!", "var(--green)");
+  } catch (e) {
+    setStatus("profile-media-status", (e && e.message) || "Could not upload profile photo.", "var(--red)");
+  }
   event.target.value = "";
+}
+function unsubscribeRealtimeSync() {
+  if (sb && realtimeChannel) {
+    try { sb.removeChannel(realtimeChannel); } catch (e) {}
+    realtimeChannel = null;
+  }
+}
+function subscribeRealtimeSync(userId) {
+  unsubscribeRealtimeSync();
+  if (!sb || !userId) return;
+  realtimeChannel = sb
+    .channel("strimpay-sync-" + userId)
+    .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: "user_id=eq." + userId }, function () {
+      loadTransactions();
+    })
+    .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: "id=eq." + userId }, function (payload) {
+      if (payload && payload.new) {
+        const nextBal = typeof payload.new.balance === "number" ? payload.new.balance : Number(payload.new.balance || 0);
+        setUserBalance(nextBal);
+        persistProfile(Object.assign({}, currentProfile || {}, payload.new));
+        renderProfileHub();
+      }
+    })
+    .subscribe();
 }
 function openProfilePanel(panelId) {
   const hub = document.getElementById("profile-hub-menu");
@@ -1141,6 +1208,7 @@ async function loadReferralStats() {
 async function handleDeleteAccount() {
   const confirmWord = document.getElementById("delete-confirm-input").value.trim();
   if (confirmWord !== "DELETE") return setStatus("delete-account-status", "Type DELETE in capital letters.", "var(--red)");
+  unsubscribeRealtimeSync();
   intentionalLogout = true;
   openOnHome = false;
   if (sb && currentUser) {
@@ -1172,6 +1240,7 @@ function showAuthenticatedApp(user, profileData) {
   currentUser = user;
   const mergedProfile = buildMergedProfile(user, profileData);
   persistProfile(mergedProfile);
+  if (user && user.id) subscribeRealtimeSync(user.id);
   localStorage.removeItem("strimpay_local_signed_out");
   clearTimeout(signOutDebounceTimer);
   const main = document.getElementById("main-app");
@@ -1199,6 +1268,7 @@ function showAuthenticatedApp(user, profileData) {
   else if (!isAppLocked) resetInactivityTimer();
 }
 function showLoggedOutScreen() {
+  unsubscribeRealtimeSync();
   clearTimeout(signOutDebounceTimer);
   currentUser = null;
   isAppLocked = false;
@@ -1619,6 +1689,7 @@ async function submitGasOrder() {
   if (!res.ok) return setStatus("gas-status", res.error, "var(--red)");
   document.getElementById("gas-pin").value = "";
   setUserBalance(res.balance);
+  await loadTransactions();
   setStatus("gas-status", formattedCoin + " dispatched.", "var(--green)");
 }
 async function submitAirtimeOrder() {
@@ -1633,6 +1704,7 @@ async function submitAirtimeOrder() {
   if (!res.ok) return setStatus("airtime-status", res.error, "var(--red)");
   document.getElementById("airtime-pin").value = "";
   setUserBalance(res.balance);
+  await loadTransactions();
   setStatus("airtime-status", network + " ₦" + amt + " sent.", "var(--green)");
 }
 function syncDataPlans() {
@@ -1653,6 +1725,7 @@ async function submitDataOrder() {
   if (!res.ok) return setStatus("data-status", res.error, "var(--red)");
   document.getElementById("data-pin").value = "";
   setUserBalance(res.balance);
+  await loadTransactions();
   setStatus("data-status", "Data activated.", "var(--green)");
 }
 function updateEpinTotal() {
@@ -1676,6 +1749,7 @@ async function submitEpinOrder() {
   if (!res.ok) return setStatus("epin-status", res.error, "var(--red)");
   document.getElementById("epin-pin").value = "";
   setUserBalance(res.balance);
+  await loadTransactions();
   setStatus("epin-status", qty + " ePIN(s) generated.", "var(--green)");
   document.getElementById("epin-output").innerHTML = pins.map(function (code, i) {
     return '<div class="list-item"><div><div class="list-title">' + escapeHtml(net) + " ₦" + denom + " #" + (i + 1) + '</div><div class="list-sub">' + code + "</div></div></div>";
@@ -1700,6 +1774,7 @@ async function submitAirtime2Cash() {
   if (!amt || amt < 500) return setStatus("a2c-status", "Minimum conversion is ₦500.", "var(--red)");
   const credit = amt * (Number(bits[1]) || 0.8);
   await recordPermanentTransaction("Airtime 2 Cash (" + bits[0] + ")", "From " + phone, credit, "credit", "pending", generateTxRef());
+  await loadTransactions();
   setStatus("a2c-status", "Request logged permanently.", "var(--green)");
 }
 function syncCablePlans() {
@@ -1720,6 +1795,7 @@ async function submitCableTvOrder() {
   if (!res.ok) return setStatus("cable-status", res.error, "var(--red)");
   document.getElementById("cable-pin").value = "";
   setUserBalance(res.balance);
+  await loadTransactions();
   setStatus("cable-status", provider + " renewed.", "var(--green)");
 }
 async function submitElectricityOrder() {
@@ -1735,6 +1811,7 @@ async function submitElectricityOrder() {
   if (!res.ok) return setStatus("elec-status", res.error, "var(--red)");
   document.getElementById("elec-pin").value = "";
   setUserBalance(res.balance);
+  await loadTransactions();
   setStatus("elec-status", "Token generated.", "var(--green)");
 }
 function calculateJambTotal() {
@@ -1756,6 +1833,7 @@ async function submitJambOrder() {
   if (!res.ok) return setStatus("jamb-status", res.error, "var(--red)");
   document.getElementById("jamb-pin").value = "";
   setUserBalance(res.balance);
+  await loadTransactions();
   setStatus("jamb-status", parts[0] + " generated.", "var(--green)");
 }
 async function submitWalletDeposit() {
@@ -1765,12 +1843,14 @@ async function submitWalletDeposit() {
   if (!sb) {
     setUserBalance(walletBalance + amt);
     await recordPermanentTransaction("Wallet Funding", "Bank Transfer Deposit", amt, "credit", "completed", txRef);
+    await loadTransactions();
     return setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
   }
   const res = await sb.rpc("credit_user_wallet", { p_amount_ngn: amt, p_title: "Wallet Funding", p_subtitle: "Bank Transfer Deposit" });
   if (res.error || !res.data || !res.data.ok) return setStatus("fund-status", (res.error && res.error.message) || "Could not verify deposit.", "var(--red)");
   await recordPermanentTransaction("Wallet Funding", "Bank Transfer Deposit", amt, "credit", "completed", res.data.reference || txRef);
   setUserBalance(res.data.balance);
+  await loadTransactions();
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
 }
 async function updateTransactionPin() {
@@ -2040,6 +2120,7 @@ async function handleLockPasscodeReset(event) {
   setTimeout(unlockAppSuccess, 400);
 }
 async function logoutUser() {
+  unsubscribeRealtimeSync();
   intentionalLogout = true;
   openOnHome = false;
   clearTimeout(signOutDebounceTimer);
