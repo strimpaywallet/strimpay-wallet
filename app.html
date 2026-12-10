@@ -332,7 +332,7 @@ body {
     <div class="greeting-wrap" onclick="showScreen('account-screen')" style="cursor:pointer;">
       <div class="avatar-circle" id="user-avatar">SP</div>
       <div>
-        <div class="greeting-sub" id="greeting-time">Good morning, User</div>
+        <div class="greeting-sub" id="greeting-time">Good morning</div>
         <div class="greeting-name" id="user-display-name">@username</div>
       </div>
     </div>
@@ -926,7 +926,7 @@ function syncHeaderAndHeroIdentity() {
   const username = ((currentProfile && currentProfile.username) || "user").replace(/^@+/, "");
 
   const greetEl = document.getElementById("greeting-time");
-  if (greetEl) greetEl.innerText = timeGreeting + ", " + fullName;
+  if (greetEl) greetEl.innerText = timeGreeting;
 
   const topNameEl = document.getElementById("user-display-name");
   if (topNameEl) topNameEl.innerText = "@" + username;
