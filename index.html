@@ -1,20 +1,23 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>StrimPay Wallet - Instant Crypto, Airtime &amp; Data</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- SEO & SOCIAL SHARING TAGS -->
-    <meta name="description" content="The fastest way to buy USDT, top up airtime, and get data in Nigeria. Safe, instant, and built for you.">
-    <meta property="og:title" content="StrimPay Wallet - Your All-in-One Crypto &amp; Digital Wallet">
-    <meta property="og:description" content="Buy USDT, top up airtime, and get data instantly.">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="./icon-512.png">
+    <title>StrimPay Wallet | Digital Payments & Services</title>
+
+    <meta name="description" content="StrimPay Wallet brings together NGN wallet services, airtime, mobile data and third-party fulfilled digital asset purchases in one convenient platform.">
+
     <meta name="theme-color" content="#05080c">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="StrimPay">
+
+    <meta property="og:title" content="StrimPay Wallet - One Wallet, Multiple Digital Services">
+    <meta property="og:description" content="Access airtime, mobile data and digital asset purchase services through StrimPay Wallet.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="./icon-512.png">
 
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="./icon-192.png">
@@ -22,225 +25,1123 @@
     <link rel="stylesheet" href="style.css">
 
     <style>
-        /* Added to prevent layout shift when download button appears */
-        .hero-actions { min-height: 60px; display: flex; gap: 15px; flex-wrap: wrap; }
+        /* LANDING PAGE */
+
+        :root {
+            --bg: #05080c;
+            --panel: #0a1018;
+            --border: #1b2636;
+            --text: #f1f5f9;
+            --muted: #8899a6;
+            --cyan: #38bdf8;
+            --blue: #0284c7;
+            --yellow: #facc15;
+            --green: #4ade80;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body.landing-body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .landing-body a {
+            text-decoration: none;
+        }
+
+        .landing-header {
+            width: 100%;
+            max-width: 1200px;
+            margin: auto;
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 900;
+            color: white;
+            letter-spacing: -0.8px;
+        }
+
+        .logo span {
+            color: var(--cyan);
+        }
+
+        .header-buttons {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .btn-login,
+        .btn-register {
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .btn-login {
+            color: white;
+            border: 1px solid var(--border);
+            background: var(--panel);
+        }
+
+        .btn-register {
+            color: #041322;
+            background: var(--cyan);
+        }
+
+        .hero-section {
+            max-width: 1200px;
+            margin: auto;
+            padding: 95px 22px 85px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-section::before {
+            content: "";
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(2, 132, 199, .12);
+            filter: blur(100px);
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 790px;
+            margin: auto;
+        }
+
+        .hero-label {
+            display: inline-block;
+            color: var(--cyan);
+            background: rgba(56, 189, 248, .09);
+            border: 1px solid rgba(56, 189, 248, .2);
+            padding: 7px 14px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .hero-section h1 {
+            font-size: clamp(35px, 7vw, 62px);
+            line-height: 1.12;
+            font-weight: 900;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+        }
+
+        .highlight {
+            color: var(--cyan);
+        }
+
+        .hero-section p {
+            max-width: 620px;
+            margin: auto;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+            min-height: 55px;
+        }
+
+        .hero-btn,
+        .download-btn {
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        .hero-btn {
+            background: linear-gradient(90deg, #0284c7, #38bdf8);
+            color: #041322;
+        }
+
+        .download-btn {
+            display: none;
+            background: var(--panel);
+            color: white;
+            border: 1px solid var(--border);
+        }
+
+        .trust-badges {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .features-section {
+            max-width: 1100px;
+            margin: auto;
+            padding: 55px 22px;
+        }
+
+        .section-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section-heading h2 {
+            font-size: 26px;
+            font-weight: 900;
+            margin-bottom: 8px;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .service-card {
+            background: linear-gradient(145deg, #0d1520, #080d14);
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 23px 19px;
+            transition: .2s;
+        }
+
+        .service-card:hover {
+            border-color: var(--cyan);
+            transform: translateY(-3px);
+        }
+
+        .service-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 23px;
+            background: rgba(56, 189, 248, .1);
+            margin-bottom: 16px;
+        }
+
+        .service-card h3 {
+            font-size: 16px;
+            margin-bottom: 9px;
+        }
+
+        .service-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .service-card ul {
+            list-style: none;
+            margin-top: 14px;
+        }
+
+        .service-card li {
+            font-size: 12px;
+            color: #cbd5e1;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,.04);
+        }
+
+        .service-card li::before {
+            content: "✓";
+            color: var(--cyan);
+            margin-right: 8px;
+        }
+
+        .asset-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 11px;
+        }
+
+        .asset-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 14px 10px;
+            text-align: center;
+        }
+
+        .asset-symbol {
+            font-size: 17px;
+            font-weight: 900;
+            color: var(--cyan);
+        }
+
+        .asset-name {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .crypto-disclosure {
+            max-width: 900px;
+            margin: 25px auto 0;
+            padding: 20px;
+            background: rgba(56,189,248,.045);
+            border: 1px solid rgba(56,189,248,.2);
+            border-radius: 15px;
+        }
+
+        .crypto-disclosure h3 {
+            color: var(--cyan);
+            font-size: 15px;
+            margin-bottom: 9px;
+        }
+
+        .crypto-disclosure p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.9;
+        }
+
+        .price-list {
+            max-width: 700px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .crypto-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 15px;
+            border-radius: 13px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+        }
+
+        .crypto-name {
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .crypto-sub {
+            font-size: 10px;
+            color: var(--muted);
+        }
+
+        .crypto-price {
+            font-size: 12px;
+            font-weight: 800;
+            text-align: right;
+        }
+
+        .crypto-change {
+            font-size: 10px;
+            text-align: right;
+        }
+
+        .up { color: var(--green); }
+        .down { color: #f87171; }
+
+        .loading-text {
+            color: var(--muted);
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            grid-column: 1 / -1;
+        }
+
+        .network-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .network-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 10px;
+            text-align: center;
+        }
+
+        .network-logo {
+            font-size: 17px;
+            font-weight: 900;
+            margin-bottom: 5px;
+        }
+
+        .network-card p {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .step-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 22px;
+            border-radius: 15px;
+        }
+
+        .step-number {
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--cyan);
+            margin-bottom: 10px;
+        }
+
+        .step-card h3 {
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .step-card p {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .security-note {
+            max-width: 900px;
+            margin: auto;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 23px;
+            border-radius: 16px;
+            text-align: center;
+        }
+
+        .security-note h2 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .security-note p {
+            font-size: 12px;
+            line-height: 1.9;
+            color: var(--muted);
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 65px 20px;
+            background: linear-gradient(180deg, transparent, rgba(2,132,199,.08));
+        }
+
+        .cta-section h2 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .cta-section p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .landing-footer {
+            max-width: 1100px;
+            margin: auto;
+            border-top: 1px solid var(--border);
+            padding: 30px 22px;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 16px 0;
+        }
+
+        .footer-links a {
+            color: var(--cyan);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .landing-footer p {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        @media(max-width: 650px) {
+            .hero-section {
+                padding: 75px 20px 65px;
+            }
+
+            .service-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .asset-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .network-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .trust-badges {
+                gap: 12px;
+            }
+        }
+
+        @media(max-width: 380px) {
+            .landing-header {
+                padding: 15px 12px;
+            }
+
+            .logo {
+                font-size: 19px;
+            }
+
+            .btn-login,
+            .btn-register {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .price-list {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
+
 <body class="landing-body">
 
-    <!-- HEADER / NAVIGATION -->
-    <header class="landing-header">
-        <div class="logo">StrimPay <span>Wallet</span></div>
-        <div class="header-buttons">
-            <a href="app.html" class="btn-login">Log In</a>
-            <a href="app.html?mode=register" class="btn-register">Register</a>
+<header class="landing-header">
+    <div class="logo">StrimPay <span>Wallet</span></div>
+
+    <div class="header-buttons">
+        <a href="app.html" class="btn-login">Log In</a>
+        <a href="app.html?mode=register" class="btn-register">Register</a>
+    </div>
+</header>
+
+<!-- HERO -->
+
+<section class="hero-section">
+    <div class="hero-content">
+
+        <div class="hero-label">YOUR DIGITAL SERVICES PLATFORM</div>
+
+        <h1>
+            One Wallet.<br>
+            <span class="highlight">Multiple Digital Services.</span>
+        </h1>
+
+        <p>
+            Experience a convenient way to manage your NGN wallet,
+            purchase airtime, subscribe to mobile data and request
+            supported digital assets through one platform.
+        </p>
+
+        <div class="hero-actions">
+            <a href="app.html?mode=register" class="hero-btn">
+                Create Your Account →
+            </a>
+
+            <button id="download-btn" class="download-btn">
+                Download StrimPay App
+            </button>
         </div>
-    </header>
 
-    <!-- HERO SECTION -->
-    <section class="hero-section">
-        <div class="hero-content">
-            <h1>Your All-in-One <span class="highlight">Crypto &amp; Digital</span> Wallet.</h1>
-            <p>The fastest way to buy USDT, top up airtime, and get data in Nigeria. Safe, instant, and built for you.</p>
-
-            <div class="hero-actions">
-                <a href="app.html?mode=register" class="hero-btn">Create Free Account</a>
-
-                <!-- The Download Button (Hidden by default) -->
-                <button id="download-btn" class="download-btn" style="display: none;">
-                    📥 Download StrimPay App
-                </button>
-            </div>
-
-            <div class="trust-badges">
-                <span>✅ 24/7 Support</span>
-                <span>⚡ Instant Delivery</span>
-                <span>🔒 Secure Payments</span>
-            </div>
+        <div class="trust-badges">
+            <span>✓ Convenient Digital Services</span>
+            <span>✓ Multiple Service Categories</span>
+            <span>✓ Customer Support</span>
         </div>
-    </section>
 
-    <!-- LIVE CRYPTO PRICES SECTION -->
-    <section class="features-section">
-        <h2>Live Market Prices</h2>
-        <div class="crypto-list" id="crypto-prices">
-            <div class="loading-text">Loading live prices...</div>
+    </div>
+</section>
+
+<!-- SERVICES -->
+
+<section class="features-section" id="services">
+
+    <div class="section-heading">
+        <h2>Our Services</h2>
+        <p>Multiple digital services accessible from one platform.</p>
+    </div>
+
+    <div class="service-grid">
+
+        <div class="service-card">
+            <div class="service-icon">💳</div>
+            <h3>NGN Wallet</h3>
+            <p>
+                A convenient wallet experience for managing your
+                available Nigerian Naira balance and paying for
+                supported services.
+            </p>
+            <ul>
+                <li>Manage your wallet balance</li>
+                <li>Access supported funding options</li>
+                <li>View transaction history</li>
+                <li>Pay for supported services</li>
+            </ul>
         </div>
-    </section>
 
-    <!-- NETWORKS SECTION -->
-    <section class="features-section">
-        <h2>Top Up Any Network</h2>
-        <div class="network-grid">
-            <div class="network-card">
-                <div class="network-logo" style="color: #ffcc00;">MTN</div>
-                <p>Instant Data &amp; Airtime</p>
-            </div>
-            <div class="network-card">
-                <div class="network-logo" style="color: #ff0000;">Airtel</div>
-                <p>Instant Data &amp; Airtime</p>
-            </div>
-            <div class="network-card">
-                <div class="network-logo" style="color: #00b300;">Glo</div>
-                <p>Instant Data &amp; Airtime</p>
-            </div>
-            <div class="network-card">
-                <div class="network-logo" style="color: #006600;">9Mobile</div>
-                <p>Instant Data &amp; Airtime</p>
-            </div>
+        <div class="service-card">
+            <div class="service-icon">📱</div>
+            <h3>Airtime & Mobile Data</h3>
+            <p>
+                Access VTU services for your everyday mobile
+                communication needs.
+            </p>
+            <ul>
+                <li>MTN Airtime</li>
+                <li>Airtel Airtime</li>
+                <li>Glo Airtime</li>
+                <li>9Mobile Airtime</li>
+                <li>SME Data Bundles</li>
+                <li>Corporate Data Bundles</li>
+            </ul>
         </div>
-    </section>
 
-    <!-- SECURITY SECTION -->
-    <section class="features-section">
-        <h2>Why Trust StrimPay?</h2>
-        <div class="feature-grid">
-            <div class="feature-card">
-                <div class="feature-icon">🛡️</div>
-                <h3>Bank-Level Security</h3>
-                <p>Your funds and data are protected with 256-bit encryption and secure virtual accounts.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">⚡</div>
-                <h3>Instant Settlements</h3>
-                <p>We don't hold your crypto. Coins are sent directly to your external wallet instantly.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">💬</div>
-                <h3>24/7 Human Support</h3>
-                <p>Our team is always online to help you with any transaction issues.</p>
-            </div>
+        <div class="service-card">
+            <div class="service-icon">🌐</div>
+            <h3>Digital Asset Requests</h3>
+            <p>
+                Request supported cryptocurrencies for use in
+                your own external blockchain wallets through
+                third-party fulfilment providers.
+            </p>
+            <ul>
+                <li>Choose a supported digital asset</li>
+                <li>Specify the supported network</li>
+                <li>Provide your external wallet address</li>
+                <li>Receive assets through provider fulfilment</li>
+            </ul>
         </div>
-    </section>
 
-    <!-- FOOTER -->
-    <footer class="landing-footer">
-        <p>© <span id="year"></span> StrimPay Wallet. All rights reserved.</p>
-        <p>Built for the Nigerian Market.</p>
-    </footer>
+    </div>
+</section>
 
-    <!-- SCRIPT TO FETCH LIVE PRICES & PWA INSTALL -->
-    <script>
-        // --- 0. DYNAMIC YEAR ---
-        document.getElementById('year').innerText = new Date().getFullYear();
+<!-- DIGITAL ASSETS -->
 
-        // --- 1. FETCH LIVE PRICES WITH CACHING ---
-        async function fetchLivePrices() {
-            const container = document.getElementById('crypto-prices');
-            const cacheKey = 'strimpay_market_cache';
-            const cacheTimeKey = 'strimpay_market_cache_time';
-            const cacheDuration = 5 * 60 * 1000; // 5 minutes in milliseconds
+<section class="features-section" id="assets">
 
-            const cachedData = localStorage.getItem(cacheKey);
-            const cachedTime = localStorage.getItem(cacheTimeKey);
+    <div class="section-heading">
+        <h2>Supported Digital Assets</h2>
+        <p>
+            Explore the digital assets available for supported
+            external-wallet purchase requests.
+        </p>
+    </div>
 
-            if (cachedData && cachedTime && (Date.now() - Number(cachedTime) < cacheDuration)) {
+    <div class="asset-grid">
+
+        <div class="asset-card">
+            <div class="asset-symbol">USDT</div>
+            <div class="asset-name">Tether</div>
+        </div>
+
+        <div class="asset-card">
+            <div class="asset-symbol">BNB</div>
+            <div class="asset-name">BNB</div>
+        </div>
+
+        <div class="asset-card">
+            <div class="asset-symbol">TRX</div>
+            <div class="asset-name">TRON</div>
+        </div>
+
+        <div class="asset-card">
+            <div class="asset-symbol">TON</div>
+            <div class="asset-name">Toncoin</div>
+        </div>
+
+        <div class="asset-card">
+            <div class="asset-symbol">ARB</div>
+            <div class="asset-name">Arbitrum</div>
+        </div>
+
+        <div class="asset-card">
+            <div class="asset-symbol">ETH</div>
+            <div class="asset-name">Ethereum on Arbitrum</div>
+        </div>
+
+        <div class="asset-card">
+            <div class="asset-symbol">PI</div>
+            <div class="asset-name">Pi Network</div>
+        </div>
+
+    </div>
+
+    <div class="crypto-disclosure">
+        <h3>Important: How Our Digital Asset Service Works</h3>
+
+        <p>
+            StrimPay Wallet is not a cryptocurrency exchange and
+            does not directly execute cryptocurrency trades or
+            operate a customer cryptocurrency custody service.
+            Our platform provides an interface through which
+            customers can submit requests for supported digital
+            assets for general use in their external blockchain
+            wallets.
+        </p>
+
+        <p style="margin-top:10px;">
+            Where available, independent third-party liquidity
+            and fulfilment providers process these requests and
+            arrange delivery directly to the external wallet
+            address supplied by the customer. Provider
+            availability, supported networks, transaction
+            confirmation and applicable fees may affect
+            fulfilment.
+        </p>
+
+        <p style="margin-top:10px;">
+            StrimPay does not represent itself as the issuer,
+            custodian or direct exchange operator for these
+            digital assets.
+        </p>
+    </div>
+
+</section>
+
+<!-- VTU NETWORKS -->
+
+<section class="features-section" id="vtu">
+
+    <div class="section-heading">
+        <h2>Airtime & Data Networks</h2>
+        <p>Convenient VTU services for supported Nigerian networks.</p>
+    </div>
+
+    <div class="network-grid">
+
+        <div class="network-card">
+            <div class="network-logo" style="color:#ffcc00;">MTN</div>
+            <p>Airtime & Data</p>
+        </div>
+
+        <div class="network-card">
+            <div class="network-logo" style="color:#ff4444;">Airtel</div>
+            <p>Airtime & Data</p>
+        </div>
+
+        <div class="network-card">
+            <div class="network-logo" style="color:#00b300;">Glo</div>
+            <p>Airtime & Data</p>
+        </div>
+
+        <div class="network-card">
+            <div class="network-logo" style="color:#00a9a0;">9Mobile</div>
+            <p>Airtime & Data</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- LIVE MARKET INFORMATION -->
+
+<section class="features-section" id="market">
+
+    <div class="section-heading">
+        <h2>Digital Asset Market Information</h2>
+        <p>
+            Indicative market reference prices in Nigerian Naira.
+            These are informational and are not StrimPay
+            transaction quotes.
+        </p>
+    </div>
+
+    <div class="price-list" id="crypto-prices">
+        <div class="loading-text">Loading market information...</div>
+    </div>
+
+    <p style="text-align:center;color:#8899a6;font-size:10px;margin-top:14px;">
+        Market information is supplied by CoinGecko and may
+        differ from actual third-party fulfilment prices.
+    </p>
+
+</section>
+
+<!-- HOW IT WORKS -->
+
+<section class="features-section" id="how-it-works">
+
+    <div class="section-heading">
+        <h2>How StrimPay Works</h2>
+        <p>A simple way to access supported digital services.</p>
+    </div>
+
+    <div class="steps-grid">
+
+        <div class="step-card">
+            <div class="step-number">01</div>
+            <h3>Create Your Account</h3>
+            <p>
+                Register for a StrimPay account and access
+                the services available on the platform.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">02</div>
+            <h3>Select Your Service</h3>
+            <p>
+                Choose airtime, mobile data or a supported
+                digital asset purchase request.
+            </p>
+        </div>
+
+        <div class="step-card">
+            <div class="step-number">03</div>
+            <h3>Complete Your Request</h3>
+            <p>
+                Follow the transaction instructions.
+                Digital asset requests are fulfilled through
+                third-party providers where available.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- SECURITY AND TRANSPARENCY -->
+
+<section class="features-section">
+
+    <div class="security-note">
+        <h2>Transparency & Customer Experience</h2>
+
+        <p>
+            StrimPay is designed to bring multiple digital
+            services together in one convenient platform.
+            We aim to provide clear transaction information,
+            transparent service descriptions and customer
+            assistance when needed.
+        </p>
+
+        <p style="margin-top:10px;">
+            Third-party services are subject to their respective
+            availability, terms, processing requirements and
+            applicable fees.
+        </p>
+    </div>
+
+</section>
+
+<!-- CTA -->
+
+<section class="cta-section">
+
+    <h2>Everything Starts With StrimPay</h2>
+
+    <p>
+        Access your digital services from one convenient platform.
+    </p>
+
+    <a href="app.html?mode=register" class="hero-btn">
+        Get Started →
+    </a>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer class="landing-footer">
+
+    <div class="logo">StrimPay <span>Wallet</span></div>
+
+    <div class="footer-links">
+        <a href="#services">Services</a>
+        <a href="#assets">Digital Assets</a>
+        <a href="#vtu">VTU Services</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="app.html">Login</a>
+    </div>
+
+    <p>
+        © <span id="year"></span> StrimPay Wallet.
+        All rights reserved.
+    </p>
+
+    <p>Built for the Nigerian digital services market.</p>
+
+    <p style="max-width:650px;margin:12px auto 0;">
+        Cryptocurrency and digital asset services are subject
+        to third-party provider availability and applicable
+        requirements. Digital assets involve risks, including
+        price volatility and blockchain transaction risks.
+    </p>
+
+</footer>
+
+<script>
+    // DYNAMIC COPYRIGHT YEAR
+
+    document.getElementById('year').textContent =
+        new Date().getFullYear();
+
+
+    // LIVE MARKET INFORMATION
+
+    async function fetchLivePrices() {
+
+        const container = document.getElementById('crypto-prices');
+
+        const cacheKey = 'strimpay_market_cache';
+        const timeKey = 'strimpay_market_cache_time';
+
+        const cacheDuration = 5 * 60 * 1000;
+
+        const cachedData = localStorage.getItem(cacheKey);
+        const cachedTime = localStorage.getItem(timeKey);
+
+        if (
+            cachedData &&
+            cachedTime &&
+            Date.now() - Number(cachedTime) < cacheDuration
+        ) {
+            try {
+                renderPrices(JSON.parse(cachedData), container);
+                return;
+            } catch (error) {
+                console.warn('Invalid market cache:', error);
+            }
+        }
+
+        try {
+
+            const response = await fetch(
+                'https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,tron,the-open-network,arbitrum,ethereum,pi-network&vs_currencies=ngn&include_24hr_change=true'
+            );
+
+            if (!response.ok) {
+                throw new Error('Market request failed');
+            }
+
+            const data = await response.json();
+
+            localStorage.setItem(cacheKey, JSON.stringify(data));
+            localStorage.setItem(timeKey, String(Date.now()));
+
+            renderPrices(data, container);
+
+        } catch (error) {
+
+            console.warn('Market information unavailable:', error);
+
+            if (cachedData) {
                 try {
                     renderPrices(JSON.parse(cachedData), container);
                     return;
                 } catch (e) {
-                    console.warn('Bad cached price data, refetching', e);
+                    console.warn('Cached market data unavailable:', e);
                 }
             }
 
-            try {
-                const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,tron,the-open-network,arbitrum&vs_currencies=ngn&include_24hr_change=true');
-                const data = await res.json();
+            container.innerHTML =
+                '<div class="loading-text">Market information is temporarily unavailable.</div>';
+        }
+    }
 
-                localStorage.setItem(cacheKey, JSON.stringify(data));
-                localStorage.setItem(cacheTimeKey, Date.now());
 
-                renderPrices(data, container);
-            } catch (e) {
-                if (cachedData) {
-                    try { renderPrices(JSON.parse(cachedData), container); }
-                    catch { container.innerHTML = '<div class="loading-text" style="color: var(--red);">Failed to load prices. Check connection.</div>'; }
+    function renderPrices(data, container) {
+
+        const coins = [
+            { name: 'USDT', id: 'tether' },
+            { name: 'BNB', id: 'binancecoin' },
+            { name: 'TRX', id: 'tron' },
+            { name: 'TON', id: 'the-open-network' },
+            { name: 'ARB', id: 'arbitrum' },
+            { name: 'ETH', id: 'ethereum' },
+            { name: 'PI', id: 'pi-network' }
+        ];
+
+        container.replaceChildren();
+
+        coins.forEach(coin => {
+
+            const info = data[coin.id];
+
+            const row = document.createElement('div');
+            row.className = 'crypto-row';
+
+            const left = document.createElement('div');
+
+            const name = document.createElement('div');
+            name.className = 'crypto-name';
+            name.textContent = coin.name;
+
+            const subtitle = document.createElement('div');
+            subtitle.className = 'crypto-sub';
+            subtitle.textContent = 'Market reference';
+
+            left.append(name, subtitle);
+
+            const right = document.createElement('div');
+
+            const price = document.createElement('div');
+            price.className = 'crypto-price';
+
+            const change = document.createElement('div');
+            change.className = 'crypto-change';
+
+            if (info && typeof info.ngn === 'number') {
+
+                price.textContent = '₦' +
+                    info.ngn.toLocaleString('en-NG', {
+                        maximumFractionDigits: 2
+                    });
+
+                const percentage = info.ngn_24h_change;
+
+                if (typeof percentage === 'number') {
+
+                    const positive = percentage >= 0;
+
+                    change.textContent =
+                        (positive ? '+' : '') +
+                        percentage.toFixed(2) + '%';
+
+                    change.className =
+                        'crypto-change ' +
+                        (positive ? 'up' : 'down');
+
                 } else {
-                    container.innerHTML = '<div class="loading-text" style="color: var(--red);">Failed to load prices. Check connection.</div>';
+                    change.textContent = 'Change unavailable';
                 }
-            }
-        }
 
-        function renderPrices(data, container) {
-            const coinData = [
-                { name: 'USDT', id: 'tether', color: '#26a17b' },
-                { name: 'BNB', id: 'binancecoin', color: '#f3ba2f' },
-                { name: 'TRX', id: 'tron', color: '#ff060a' },
-                { name: 'TON', id: 'the-open-network', color: '#0088cc' },
-                { name: 'ARB', id: 'arbitrum', color: '#28a0f0' }
-            ];
-
-            let html = '';
-            coinData.forEach(coin => {
-                const coinInfo = data[coin.id];
-                const hasPrice = coinInfo && typeof coinInfo.ngn === 'number';
-                const price = hasPrice ? coinInfo.ngn.toLocaleString('en-NG', { maximumFractionDigits: 2 }) : '---';
-                const rawChange = coinInfo && coinInfo.ngn_24h_change != null ? coinInfo.ngn_24h_change : 0;
-                const change = Number(rawChange).toFixed(2);
-                const isUp = Number(change) >= 0;
-
-                html += `
-                    <div class="crypto-row">
-                        <div class="crypto-left">
-                            <div class="crypto-icon" style="background: ${coin.color}20; color: ${coin.color}; border: 1px solid ${coin.color}40;">${coin.name[0]}</div>
-                            <div>
-                                <div class="crypto-name">${coin.name}</div>
-                                <div class="crypto-sub">Crypto</div>
-                            </div>
-                        </div>
-                        <div class="crypto-right">
-                            <div class="crypto-price">₦${price}</div>
-                            <div class="crypto-change ${isUp ? 'up' : 'down'}">${isUp ? '+' : ''}${change}%</div>
-                        </div>
-                    </div>
-                `;
-            });
-            container.innerHTML = html;
-        }
-        fetchLivePrices();
-
-        // --- 2. PWA INSTALL LOGIC ---
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js').catch(err => {
-                    console.warn('SW registration failed:', err);
-                });
-            });
-        }
-
-        let deferredPrompt;
-        const downloadBtn = document.getElementById('download-btn');
-
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-        if (isIOS && !isStandalone) {
-            downloadBtn.style.display = 'inline-block';
-        }
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-            downloadBtn.style.display = 'inline-block';
-        });
-
-        window.addEventListener('appinstalled', () => {
-            deferredPrompt = null;
-            downloadBtn.style.display = 'none';
-        });
-
-        downloadBtn.addEventListener('click', async () => {
-            if (deferredPrompt) {
-                deferredPrompt.prompt();
-                const { outcome } = await deferredPrompt.userChoice;
-                if (outcome === 'accepted') {
-                    downloadBtn.style.display = 'none';
-                }
-                deferredPrompt = null;
             } else {
-                alert("To install StrimPay: Tap your browser menu (⋮ or Share) and select 'Add to Home Screen' or 'Install App'.");
+
+                price.textContent = 'Unavailable';
+                change.textContent = 'No market data';
             }
+
+            right.append(price, change);
+            row.append(left, right);
+
+            container.appendChild(row);
         });
-    </script>
+    }
+
+    fetchLivePrices();
+
+
+    // PWA SERVICE WORKER
+
+    if ('serviceWorker' in navigator) {
+
+        window.addEventListener('load', () => {
+
+            navigator.serviceWorker.register('./service-worker.js')
+                .catch(error => {
+                    console.warn('Service worker registration failed:', error);
+                });
+
+        });
+    }
+
+
+    // PWA INSTALLATION
+
+    let deferredPrompt = null;
+
+    const downloadBtn = document.getElementById('download-btn');
+
+    const isIOS =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) &&
+        !window.MSStream;
+
+    const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+    if (isIOS && !isStandalone) {
+        downloadBtn.style.display = 'inline-block';
+    }
+
+    window.addEventListener('beforeinstallprompt', event => {
+
+        event.preventDefault();
+
+        deferredPrompt = event;
+
+        downloadBtn.style.display = 'inline-block';
+    });
+
+    window.addEventListener('appinstalled', () => {
+
+        deferredPrompt = null;
+
+        downloadBtn.style.display = 'none';
+    });
+
+    downloadBtn.addEventListener('click', async () => {
+
+        if (deferredPrompt) {
+
+            deferredPrompt.prompt();
+
+            const result = await deferredPrompt.userChoice;
+
+            if (result.outcome === 'accepted') {
+                downloadBtn.style.display = 'none';
+            }
+
+            deferredPrompt = null;
+
+        } else {
+
+            alert(
+                "To install StrimPay, open your browser menu and select 'Add to Home Screen' or 'Install App'."
+            );
+        }
+    });
+
+</script>
+
 </body>
 </html>
