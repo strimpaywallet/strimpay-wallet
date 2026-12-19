@@ -208,8 +208,6 @@ body {
 .chat-admin { align-self: flex-start; background: var(--card); border: 1px solid var(--border); color: var(--text-main); }
 .chat-input-row { display: flex; gap: 8px; }
 .chat-input-row input { flex: 1; background: var(--card-2); border: 1px solid var(--border); color: var(--text-main); border-radius: 12px; padding: 11px 13px; font-size: 13.5px; }
-
-/* Fixed 5-Tab Bottom Navigation */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -246,16 +244,8 @@ body {
   min-width: 0;
   transition: color 0.15s ease, background 0.15s ease;
 }
-.nav-item svg {
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-.nav-item.active {
-  color: var(--cyan);
-  background: rgba(0, 210, 255, 0.08);
-}
-
+.nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
+.nav-item.active { color: var(--cyan); background: rgba(0, 210, 255, 0.08); }
 .lock-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg); z-index: 1000; display: none; flex-direction: column; padding: 20px; overflow-y: auto; touch-action: manipulation; user-select: none; }
 .lock-overlay.active { display: flex; }
 .lock-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; padding-top: 6px; }
@@ -365,41 +355,17 @@ body {
     <div class="full-page-header">ALL VTU & SERVICES</div>
     <div class="services-section-label">Telecom & Airtime</div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('airtime-screen')">
-        <div class="action-tile-icon" style="background:rgba(16,185,129,0.16);color:#10b981;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
-        <div class="action-tile-body"><div class="action-tile-title">Airtime</div><div class="action-tile-sub">Instant VTU top-up</div></div>
-      </button>
-      <button class="action-tile" onclick="showScreen('data-screen')">
-        <div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div>
-        <div class="action-tile-body"><div class="action-tile-title">Buy Data</div><div class="action-tile-sub">SME, Gifting & CG</div></div>
-      </button>
-      <button class="action-tile" onclick="showScreen('recharge-card-screen')">
-        <div class="action-tile-icon" style="background:rgba(59,130,246,0.16);color:#3b82f6;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-        <div class="action-tile-body"><div class="action-tile-title">Recharge ePIN</div><div class="action-tile-sub">Print voucher PINs</div></div>
-      </button>
-      <button class="action-tile" onclick="showScreen('airtime-cash-screen')">
-        <div class="action-tile-icon" style="background:rgba(236,72,153,0.16);color:#ec4899;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
-        <div class="action-tile-body"><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to Naira</div></div>
-      </button>
+      <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon" style="background:rgba(16,185,129,0.16);color:#10b981;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Airtime</div><div class="action-tile-sub">Instant VTU top-up</div></div></button>
+      <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Buy Data</div><div class="action-tile-sub">SME, Gifting & CG</div></div></button>
+      <button class="action-tile" onclick="showScreen('recharge-card-screen')"><div class="action-tile-icon" style="background:rgba(59,130,246,0.16);color:#3b82f6;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Recharge ePIN</div><div class="action-tile-sub">Print voucher PINs</div></div></button>
+      <button class="action-tile" onclick="showScreen('airtime-cash-screen')"><div class="action-tile-icon" style="background:rgba(236,72,153,0.16);color:#ec4899;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to Naira</div></div></button>
     </div>
     <div class="services-section-label">Bills & Education</div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('cable-tv-screen')">
-        <div class="action-tile-icon" style="background:rgba(168,85,247,0.16);color:#a855f7;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></div>
-        <div class="action-tile-body"><div class="action-tile-title">Cable TV</div><div class="action-tile-sub">DSTV, GOtv, StarTimes</div></div>
-      </button>
-      <button class="action-tile" onclick="showScreen('electricity-screen')">
-        <div class="action-tile-icon" style="background:rgba(234,179,8,0.16);color:#eab308;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-        <div class="action-tile-body"><div class="action-tile-title">Electricity</div><div class="action-tile-sub">Prepaid & Postpaid</div></div>
-      </button>
-      <button class="action-tile" onclick="showScreen('jamb-screen')">
-        <div class="action-tile-icon" style="background:rgba(245,158,11,0.16);color:#f59e0b;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
-        <div class="action-tile-body"><div class="action-tile-title">JAMB e-PIN</div><div class="action-tile-sub">UTME & Direct Entry</div></div>
-      </button>
-      <button class="action-tile" onclick="showScreen('gas-screen')">
-        <div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 11h8"/></svg></div>
-        <div class="action-tile-body"><div class="action-tile-title">Crypto Gas</div><div class="action-tile-sub">7 chains in Naira</div></div>
-      </button>
+      <button class="action-tile" onclick="showScreen('cable-tv-screen')"><div class="action-tile-icon" style="background:rgba(168,85,247,0.16);color:#a855f7;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Cable TV</div><div class="action-tile-sub">DSTV, GOtv, StarTimes</div></div></button>
+      <button class="action-tile" onclick="showScreen('electricity-screen')"><div class="action-tile-icon" style="background:rgba(234,179,8,0.16);color:#eab308;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Electricity</div><div class="action-tile-sub">Prepaid & Postpaid</div></div></button>
+      <button class="action-tile" onclick="showScreen('jamb-screen')"><div class="action-tile-icon" style="background:rgba(245,158,11,0.16);color:#f59e0b;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><div class="action-tile-body"><div class="action-tile-title">JAMB e-PIN</div><div class="action-tile-sub">UTME & Direct Entry</div></div></button>
+      <button class="action-tile" onclick="showScreen('gas-screen')"><div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 11h8"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Crypto Gas</div><div class="action-tile-sub">7 chains in Naira</div></div></button>
     </div>
   </main>
   <main class="page-view" id="gas-screen">
@@ -750,7 +716,6 @@ body {
   </form>
 </div>
 <script>
-/* STRIMPAY — session stays signed in until you actually log out */
 const SUPABASE_URL = "https://vduzsjwyuhdwcpytetkg.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_wc6cG7C86M_ZN91VdgljIg_VpgpX47h";
 const HAS_REAL_SUPABASE = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
@@ -942,6 +907,7 @@ function renderBalance() {
 }
 function toggleBalanceVisibility() {
   balanceHidden = !balanceHidden;
+  localStorage.setItem("strimpay_hide_balance", balanceHidden ? "1" : "0");
   const btn = document.getElementById("toggle-bal-btn");
   if (btn) btn.innerText = balanceHidden ? "SHOW" : "HIDE";
   const hideToggle = document.getElementById("setting-hide-balance");
@@ -1092,6 +1058,9 @@ function subscribeRealtimeSync(userId) {
     .channel("strimpay-sync-" + userId)
     .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: "user_id=eq." + userId }, function () {
       loadTransactions(activeSyncToken);
+    })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "support_messages", filter: "user_id=eq." + userId }, function () {
+      loadSupportMessages();
     })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: "id=eq." + userId }, function (payload) {
       if (payload && payload.new) {
@@ -1249,7 +1218,17 @@ async function handleDeleteAccount() {
   intentionalLogout = true;
   openOnHome = false;
   if (sb && currentUser) {
-    try { await sb.rpc("delete_user_account"); } catch (e) { try { await sb.from("profiles").delete().eq("id", currentUser.id); } catch (err) {} }
+    try {
+      const rpcRes = await sb.rpc("delete_user_account");
+      if (rpcRes && rpcRes.error) {
+        return setStatus("delete-account-status", rpcRes.error.message || "Could not delete account.", "var(--red)");
+      }
+      if (rpcRes && rpcRes.data && rpcRes.data.ok === false) {
+        return setStatus("delete-account-status", rpcRes.data.error || "Could not delete account.", "var(--red)");
+      }
+    } catch (e) {
+      return setStatus("delete-account-status", (e && e.message) || "Delete RPC failed.", "var(--red)");
+    }
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
   }
   ["strimpay_local_profile","strimpay_local_tx","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeTxKey,scopeAvatarKey,scopeBannerKey].forEach(function (k) { localStorage.removeItem(k); });
@@ -2054,20 +2033,43 @@ function downloadTransactionReceiptPdf() {
 async function loadSupportMessages() {
   const box = document.getElementById("support-chat-box");
   if (!box) return;
-  let msgs = [];
-  if (sb && currentUser) { const res = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true }); msgs = res.data || []; }
-  else msgs = JSON.parse(localStorage.getItem("strimpay_local_chat") || "[]");
-  box.innerHTML = msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "admin" ? "chat-admin" : "chat-user") + '">' + escapeHtml(m.message) + "</div>"; }).join("") || '<div class="chat-msg chat-admin">Hi! How can StrimPay support help you today?</div>';
+  if (!sb || !currentUser) {
+    box.innerHTML = '<div class="chat-msg chat-admin">Please sign in to chat with StrimPay support.</div>';
+    return;
+  }
+  const res = await sb
+    .from("support_messages")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: true });
+  if (res.error) {
+    box.innerHTML = '<div class="chat-msg chat-admin">Could not load messages: ' + escapeHtml(res.error.message) + '</div>';
+    return;
+  }
+  const msgs = res.data || [];
+  box.innerHTML = msgs.map(function (m) {
+    return '<div class="chat-msg ' + (m.sender === "admin" ? "chat-admin" : "chat-user") + '">' + escapeHtml(m.message) + "</div>";
+  }).join("") || '<div class="chat-msg chat-admin">Hi! How can StrimPay support help you today?</div>';
   box.scrollTop = box.scrollHeight;
 }
 async function sendSupportMessage() {
   const input = document.getElementById("support-input");
   const text = input.value.trim();
   if (!text) return;
+  if (!sb || !currentUser) return;
+  input.disabled = true;
+  const res = await sb.from("support_messages").insert({
+    user_id: currentUser.id,
+    sender: "user",
+    message: text
+  });
+  input.disabled = false;
+  if (res.error) {
+    alert("Message failed to send: " + res.error.message);
+    return;
+  }
   input.value = "";
-  if (sb && currentUser) await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: text });
-  else { const msgs = JSON.parse(localStorage.getItem("strimpay_local_chat") || "[]"); msgs.push({ sender: "user", message: text }); localStorage.setItem("strimpay_local_chat", JSON.stringify(msgs)); }
-  loadSupportMessages();
+  await loadSupportMessages();
 }
 function copyReferralLink() {
   const text = document.getElementById("referral-link-text").innerText;
@@ -2198,6 +2200,10 @@ async function logoutUser() {
 }
 async function initApp() {
   if (localStorage.getItem("strimpay_theme") === "light") document.body.classList.add("light-mode");
+  balanceHidden = localStorage.getItem("strimpay_hide_balance") === "1";
+  const eyeBtn = document.getElementById("toggle-bal-btn");
+  if (eyeBtn) eyeBtn.innerText = balanceHidden ? "SHOW" : "HIDE";
+  renderBalance();
   renderHomeCoins();
   syncGasNetworks("TRC20");
   renderGasQuickChips();
