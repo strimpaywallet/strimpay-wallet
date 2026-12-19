@@ -800,10 +800,20 @@ function getUserTxStorageKey(userOrProfile) {
 function getUserMediaKey(kind, userOrProfile) {
   return "strimpay_" + kind + "_img_" + getUserScopeId(userOrProfile);
 }
+function clearStaleLocalTxKeys(userOrProfile) {
+  localStorage.removeItem("strimpay_local_tx");
+  localStorage.removeItem(getUserTxStorageKey(userOrProfile));
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (k.indexOf(PERMANENT_TX_PREFIX) === 0) localStorage.removeItem(k);
+    });
+  } catch (e) {}
+}
 function clearPreviousAccountState(nextUserId) {
   const prevId = (currentUser && currentUser.id) || (currentProfile && currentProfile.id);
   const isDifferentUser = Boolean(prevId && nextUserId && String(prevId) !== String(nextUserId));
 
+  clearStaleLocalTxKeys(currentUser);
   loadedTransactions = [];
   currentProfile = null;
   walletBalance = 0;
@@ -819,38 +829,14 @@ function clearPreviousAccountState(nextUserId) {
 
   if (isDifferentUser) {
     localStorage.removeItem("strimpay_local_profile");
-    localStorage.removeItem("strimpay_local_tx");
     localStorage.removeItem("strimpay_local_chat");
     localStorage.removeItem("strimpay_local_referrals");
   }
 }
 function readPermanentLocalTx() {
-  try {
-    const key = getUserTxStorageKey();
-    const userList = JSON.parse(localStorage.getItem(key) || "[]");
-    const merged = [];
-    const seen = new Set();
-    (Array.isArray(userList) ? userList : []).forEach(function (tx) {
-      if (!tx) return;
-      const dedupeKey = String(tx.reference || "") + "|" + String(tx.title || "") + "|" + String(tx.amount || 0) + "|" + String(tx.created_at || "");
-      if (!seen.has(dedupeKey)) {
-        seen.add(dedupeKey);
-        merged.push(tx);
-      }
-    });
-    merged.sort(function (a, b) {
-      return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
-    });
-    return merged;
-  } catch (e) {
-    return [];
-  }
+  return [];
 }
-function writePermanentLocalTx(list) {
-  const capped = (list || []).slice(0, 500);
-  const key = getUserTxStorageKey();
-  try { localStorage.setItem(key, JSON.stringify(capped)); } catch (e) {}
-}
+function writePermanentLocalTx() {}
 function buildMergedProfile(user, profileData) {
   const meta = (user && user.user_metadata) || {};
   const savedLocal = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null") || {};
@@ -1211,7 +1197,6 @@ async function loadReferralStats() {
 async function handleDeleteAccount() {
   const confirmWord = document.getElementById("delete-confirm-input").value.trim();
   if (confirmWord !== "DELETE") return setStatus("delete-account-status", "Type DELETE in capital letters.", "var(--red)");
-  const scopeTxKey = getUserTxStorageKey();
   const scopeAvatarKey = getUserMediaKey("avatar");
   const scopeBannerKey = getUserMediaKey("banner");
   unsubscribeRealtimeSync();
@@ -1231,7 +1216,8 @@ async function handleDeleteAccount() {
     }
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
   }
-  ["strimpay_local_profile","strimpay_local_tx","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeTxKey,scopeAvatarKey,scopeBannerKey].forEach(function (k) { localStorage.removeItem(k); });
+  clearStaleLocalTxKeys(currentUser);
+  ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeAvatarKey,scopeBannerKey].forEach(function (k) { localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
 function switchAuthTab(mode) {
@@ -1379,7 +1365,7 @@ async function forceSyncAccount() {
   }
   await loadTransactions(++activeSyncToken);
   renderProfileHub();
-  setStatus("history-sync-status", "Local activity synced.", "var(--green)");
+  setStatus("history-sync-status", "Supabase activity synced.", "var(--green)");
 }
 function scheduleSignOutCheck() {
   if (intentionalLogout) { showLoggedOutScreen(); return; }
@@ -1573,9 +1559,10 @@ function selectGasCoin(coin, defaultNet) {
   syncGasNetworks(defaultNet);
 }
 function generateTxRef() { return "SP-" + Date.now().toString().slice(-6) + "-" + Math.random().toString(36).substring(2, 8).toUpperCase(); }
-async function recordPermanentTransaction(title, subtitle, amount, type, status, reference, skipRemote) {
+async function recordPermanentTransaction(title, subtitle, amount, type, status, reference) {
+  if (!sb || !currentUser || !currentUser.id) return null;
   const entry = {
-    id: Date.now() + "-" + Math.random().toString(36).substring(2, 6),
+    user_id: currentUser.id,
     reference: reference || generateTxRef(),
     title: title,
     subtitle: subtitle,
@@ -1584,29 +1571,17 @@ async function recordPermanentTransaction(title, subtitle, amount, type, status,
     status: status || "completed",
     created_at: new Date().toISOString()
   };
-  const existing = readPermanentLocalTx();
-  existing.unshift(entry);
-  writePermanentLocalTx(existing);
-  if (sb && currentUser && !skipRemote) {
-    try {
-      await sb.from("transactions").insert({
-        user_id: currentUser.id,
-        reference: entry.reference,
-        title: entry.title,
-        subtitle: entry.subtitle,
-        amount: entry.amount,
-        type: entry.type,
-        status: entry.status,
-        created_at: entry.created_at
-      });
-    } catch (e) {}
+  const res = await sb.from("transactions").insert(entry).select("*").maybeSingle();
+  if (res.error) {
+    console.error("Supabase transaction insert failed:", res.error.message);
+    return null;
   }
   updateTxCountBadge();
-  return entry;
+  return res.data || entry;
 }
 function updateTxCountBadge() {
   const pill = document.getElementById("prof-tx-count-pill");
-  if (pill) pill.innerText = String(loadedTransactions.length || readPermanentLocalTx().length);
+  if (pill) pill.innerText = String(loadedTransactions.length);
 }
 function showInlinePin(prefix, onSaved) {
   const box = document.getElementById(prefix + "-inline-pin");
@@ -1646,16 +1621,10 @@ async function runDebit(pin, amountNgn, title, subtitle) {
   if (pin !== ((currentProfile && currentProfile.transaction_pin) || "")) return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
   if (walletBalance < amountNgn) return { ok: false, error: "Insufficient wallet balance." };
   const txRef = generateTxRef();
-  if (!sb) {
-    const nextBal = walletBalance - amountNgn;
-    setUserBalance(nextBal);
-    await recordPermanentTransaction(title, subtitle, amountNgn, "debit", "completed", txRef, false);
-    return { ok: true, balance: nextBal, reference: txRef };
-  }
+  if (!sb) return { ok: false, error: "Supabase connection is required for live transactions." };
   const res = await sb.rpc("process_wallet_debit", { p_pin: pin, p_amount_ngn: amountNgn, p_title: title, p_subtitle: subtitle });
   if (res.error || !res.data || !res.data.ok) return { ok: false, error: (res.error && res.error.message) || (res.data && res.data.error) || "Transaction failed." };
   const finalRef = res.data.reference || txRef;
-  await recordPermanentTransaction(title, subtitle, amountNgn, "debit", "completed", finalRef, true);
   return { ok: true, balance: res.data.balance, reference: finalRef };
 }
 function renderGasQuickChips() {
@@ -1816,10 +1785,12 @@ async function submitAirtime2Cash() {
   const amt = Number(document.getElementById("a2c-amount").value);
   if (!phone || phone.length < 10) return setStatus("a2c-status", "Enter sender phone number.", "var(--red)");
   if (!amt || amt < 500) return setStatus("a2c-status", "Minimum conversion is ₦500.", "var(--red)");
+  if (!sb || !currentUser) return setStatus("a2c-status", "Sign in to submit live request.", "var(--red)");
   const credit = amt * (Number(bits[1]) || 0.8);
-  await recordPermanentTransaction("Airtime 2 Cash (" + bits[0] + ")", "From " + phone, credit, "credit", "pending", generateTxRef(), false);
+  const saved = await recordPermanentTransaction("Airtime 2 Cash (" + bits[0] + ")", "From " + phone, credit, "credit", "pending", generateTxRef());
+  if (!saved) return setStatus("a2c-status", "Could not save request to Supabase.", "var(--red)");
   await loadTransactions(activeSyncToken);
-  setStatus("a2c-status", "Request logged permanently.", "var(--green)");
+  setStatus("a2c-status", "Request saved to Supabase.", "var(--green)");
 }
 function syncCablePlans() {
   const providerEl = document.getElementById("cable-provider");
@@ -1883,16 +1854,9 @@ async function submitJambOrder() {
 async function submitWalletDeposit() {
   const amt = Number(document.getElementById("fund-amount").value);
   if (!amt || amt < 100) return setStatus("fund-status", "Minimum deposit is ₦100.", "var(--red)");
-  const txRef = generateTxRef();
-  if (!sb) {
-    setUserBalance(walletBalance + amt);
-    await recordPermanentTransaction("Wallet Funding", "Bank Transfer Deposit", amt, "credit", "completed", txRef, false);
-    await loadTransactions(activeSyncToken);
-    return setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
-  }
+  if (!sb) return setStatus("fund-status", "Supabase connection is required for live deposits.", "var(--red)");
   const res = await sb.rpc("credit_user_wallet", { p_amount_ngn: amt, p_title: "Wallet Funding", p_subtitle: "Bank Transfer Deposit" });
   if (res.error || !res.data || !res.data.ok) return setStatus("fund-status", (res.error && res.error.message) || "Could not verify deposit.", "var(--red)");
-  await recordPermanentTransaction("Wallet Funding", "Bank Transfer Deposit", amt, "credit", "completed", res.data.reference || txRef, true);
   setUserBalance(res.data.balance);
   await loadTransactions(activeSyncToken);
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
@@ -1939,31 +1903,47 @@ async function loadTransactions(expectedToken) {
   const activeUid = currentUser && currentUser.id;
   const box = document.getElementById("history-list");
   const profBox = document.getElementById("profile-history-list");
-  const localRows = readPermanentLocalTx();
-  let remoteRows = [];
-  if (sb && activeUid) {
-    try {
-      const res = await sb.from("transactions").select("*").eq("user_id", activeUid).order("created_at", { ascending: false }).limit(200);
-      remoteRows = res.data || [];
-    } catch (e) {}
+
+  clearStaleLocalTxKeys(currentUser);
+
+  if (!sb || !activeUid) {
+    loadedTransactions = [];
+    updateTxCountBadge();
+    const emptyMsg = '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">Sign in to view live Supabase transactions.</p></div>';
+    if (box) box.innerHTML = emptyMsg;
+    if (profBox) profBox.innerHTML = emptyMsg;
+    return;
   }
-  if (tokenAtStart !== activeSyncToken || (currentUser && activeUid && currentUser.id !== activeUid)) return;
-  const combined = [];
-  const seen = new Set();
-  [].concat(remoteRows, localRows).forEach(function (tx) {
-    if (!tx) return;
-    const key = String(tx.reference || "") + "|" + String(tx.title || "") + "|" + String(tx.amount || 0) + "|" + String(tx.created_at || "");
-    if (!seen.has(key)) {
-      seen.add(key);
-      combined.push(tx);
-    }
-  });
-  combined.sort(function (a, b) {
-    return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
-  });
-  writePermanentLocalTx(combined);
-  loadedTransactions = combined.map(normalizeTransaction);
+
+  let remoteRows = [];
+  let queryError = null;
+  try {
+    const res = await sb
+      .from("transactions")
+      .select("*")
+      .eq("user_id", activeUid)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (res.error) queryError = res.error.message;
+    remoteRows = res.data || [];
+  } catch (e) {
+    queryError = (e && e.message) || "Could not load transactions.";
+  }
+
+  if (tokenAtStart !== activeSyncToken || (currentUser && currentUser.id !== activeUid)) return;
+
+  if (queryError) {
+    loadedTransactions = [];
+    updateTxCountBadge();
+    const errHtml = '<div class="task-card"><p style="font-size:13px;color:var(--red);text-align:center;">History sync error: ' + escapeHtml(queryError) + "</p></div>";
+    if (box) box.innerHTML = errHtml;
+    if (profBox) profBox.innerHTML = errHtml;
+    return;
+  }
+
+  loadedTransactions = remoteRows.map(normalizeTransaction);
   updateTxCountBadge();
+
   const html = renderTransactionItemsHtml(loadedTransactions);
   if (box) box.innerHTML = html;
   if (profBox) profBox.innerHTML = html;
