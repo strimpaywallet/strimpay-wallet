@@ -137,6 +137,7 @@ body {
 .crypto-estimate-equiv { color: var(--green); font-size: 14px; font-weight: 800; }
 .crypto-estimate-total { color: var(--cyan); font-size: 15px; font-weight: 900; }
 .full-action-btn { width: 100%; padding: 14px; border-radius: 13px; border: none; background: linear-gradient(135deg, var(--cyan), var(--cyan-2)); color: #ffffff; font-size: 13.5px; font-weight: 800; letter-spacing: 0.4px; cursor: pointer; }
+.full-action-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 .secondary-action-btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--card-2); color: var(--text-main); font-size: 13px; font-weight: 700; cursor: pointer; }
 .profile-status { font-size: 12.5px; font-weight: 700; margin-top: 10px; min-height: 18px; }
 .profile-hero-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); margin-bottom: 14px; }
@@ -296,13 +297,13 @@ body {
     </form>
     <form id="signup-form" style="display:none;" onsubmit="handleSignup(event)">
       <div class="form-group"><label>Full Name</label><input type="text" id="signup-fullname" required placeholder="Your full name"></div>
-      <div class="form-group"><label>Username (your referral code)</label><input type="text" id="signup-username" required placeholder="Choose a username"></div>
+      <div class="form-group"><label>Username (your referral code)</label><input type="text" id="signup-username" required placeholder="Choose a username" oninput="clearSignupUsernameError()"></div>
       <div class="form-group"><label>Referred By (optional)</label><input type="text" id="signup-referred-by" placeholder="Inviter username (optional)"></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" id="signup-phone" required placeholder="08012345678"></div>
       <div class="form-group"><label>Email Address</label><input type="email" id="signup-email" required placeholder="you@example.com"></div>
       <div class="form-group"><label>Password (min 6 chars)</label><input type="password" id="signup-password" minlength="6" required placeholder="Create a password"></div>
       <div class="form-group"><label>Confirm Password</label><input type="password" id="signup-confirm-password" minlength="6" required placeholder="Re-enter password"></div>
-      <button type="submit" class="full-action-btn">CREATE NEW ACCOUNT</button>
+      <button type="submit" id="signup-submit-btn" class="full-action-btn">CREATE NEW ACCOUNT</button>
       <div class="auth-link-row"><button type="button" class="auth-link" onclick="showForgotPassword('signup')">Forgot Password?</button></div>
       <p id="signup-status" class="profile-status" style="text-align:center;"></p>
     </form>
@@ -730,7 +731,7 @@ const PENDING_SIGNUP_KEY = "strimpay_pending_signup";
 const PERMANENT_TX_PREFIX = "strimpay_permanent_tx_";
 const NGN_PER_USD = 1365.27;
 const COIN_USD_RATES = { USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16, TON: 3.40, SOL: 62.85, PI: 0.55 };
-let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", pendingDebit = null, localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null, activeSyncToken = 0;
+let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", pendingDebit = null, localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null, activeSyncToken = 0, isSubmittingSignup = false;
 const GAS_COINS = [
   { coin: "USDT", sym: "USDT", net: "TRC20", defaultNet: "TRC20", color: "#26A17B", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>' },
   { coin: "ETH", sym: "ETH BASE", net: "Base", defaultNet: "Base", color: "#0052FF", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L6.5 12.3L12 15.5L17.5 12.3L12 3.5Z" fill="#FFFFFF"/><path d="M12 16.8L6.5 13.6L12 20.8L17.5 13.6L12 16.8Z" fill="#FFFFFF" fill-opacity="0.82"/></svg>' },
@@ -771,6 +772,10 @@ function setStatus(id, msg, color) {
   if (!el) return;
   el.style.color = color || "var(--cyan)";
   el.innerText = msg;
+}
+function clearSignupUsernameError() {
+  const el = document.getElementById("signup-status");
+  if (el && el.innerText === "Username already taken") el.innerText = "";
 }
 function setQuickAmount(inputId, val, cb) {
   const el = document.getElementById(inputId);
@@ -833,9 +838,7 @@ function clearPreviousAccountState(nextUserId) {
     localStorage.removeItem("strimpay_local_referrals");
   }
 }
-function readPermanentLocalTx() {
-  return [];
-}
+function readPermanentLocalTx() { return []; }
 function writePermanentLocalTx() {}
 function buildMergedProfile(user, profileData) {
   const meta = (user && user.user_metadata) || {};
@@ -914,19 +917,14 @@ function dataUrlToBlob(dataUrl) {
   const binary = atob(parts[1] || "");
   const len = binary.length;
   const bytes = new Uint8Array(len);
-  for (let i = 0; i < len; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
+  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
   return new Blob([bytes], { type: mime });
 }
 async function uploadProfileMediaToStorage(kind, dataUrl) {
   if (!sb || !currentUser || !currentUser.id) return "";
   const blob = dataUrlToBlob(dataUrl);
   const filePath = currentUser.id + "/" + kind + ".jpg";
-  const up = await sb.storage.from("avatars").upload(filePath, blob, {
-    contentType: "image/jpeg",
-    upsert: true
-  });
+  const up = await sb.storage.from("avatars").upload(filePath, blob, { contentType: "image/jpeg", upsert: true });
   if (up.error) throw up.error;
   const pub = sb.storage.from("avatars").getPublicUrl(filePath);
   const baseUrl = (pub && pub.data && pub.data.publicUrl) || "";
@@ -1042,12 +1040,8 @@ function subscribeRealtimeSync(userId) {
   if (!sb || !userId) return;
   realtimeChannel = sb
     .channel("strimpay-sync-" + userId)
-    .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: "user_id=eq." + userId }, function () {
-      loadTransactions(activeSyncToken);
-    })
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "support_messages", filter: "user_id=eq." + userId }, function () {
-      loadSupportMessages();
-    })
+    .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: "user_id=eq." + userId }, function () { loadTransactions(activeSyncToken); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "support_messages", filter: "user_id=eq." + userId }, function () { loadSupportMessages(); })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: "id=eq." + userId }, function (payload) {
       if (payload && payload.new) {
         const nextBal = typeof payload.new.balance === "number" ? payload.new.balance : Number(payload.new.balance || 0);
@@ -1205,12 +1199,8 @@ async function handleDeleteAccount() {
   if (sb && currentUser) {
     try {
       const rpcRes = await sb.rpc("delete_user_account");
-      if (rpcRes && rpcRes.error) {
-        return setStatus("delete-account-status", rpcRes.error.message || "Could not delete account.", "var(--red)");
-      }
-      if (rpcRes && rpcRes.data && rpcRes.data.ok === false) {
-        return setStatus("delete-account-status", rpcRes.data.error || "Could not delete account.", "var(--red)");
-      }
+      if (rpcRes && rpcRes.error) return setStatus("delete-account-status", rpcRes.error.message || "Could not delete account.", "var(--red)");
+      if (rpcRes && rpcRes.data && rpcRes.data.ok === false) return setStatus("delete-account-status", rpcRes.data.error || "Could not delete account.", "var(--red)");
     } catch (e) {
       return setStatus("delete-account-status", (e && e.message) || "Delete RPC failed.", "var(--red)");
     }
@@ -1389,6 +1379,24 @@ async function handleAuthEvent(event, session) {
     await adoptSession(session.user);
   }
 }
+async function checkUsernameAvailable(username) {
+  const cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, "");
+  if (!cleanUser) return { ok: false, available: false, error: "Please enter a username." };
+  if (!sb) {
+    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+    const taken = Boolean(saved && String(saved.username || "").toLowerCase() === cleanUser);
+    return { ok: true, available: !taken };
+  }
+  try {
+    const rpcRes = await sb.rpc("is_username_available", { p_username: cleanUser });
+    if (!rpcRes.error && typeof rpcRes.data === "boolean") {
+      return { ok: true, available: rpcRes.data };
+    }
+  } catch (e) {}
+  const r = await sb.from("profiles").select("id").ilike("username", cleanUser).maybeSingle();
+  if (r.error) return { ok: false, available: false, error: "Could not verify username right now. Please try again." };
+  return { ok: true, available: !r.data };
+}
 async function checkDuplicateAccount(email, username, phone) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, "");
@@ -1403,7 +1411,6 @@ async function checkDuplicateAccount(email, username, phone) {
     return null;
   }
   if (cleanEmail) { const r = await sb.from("profiles").select("id").ilike("email", cleanEmail).maybeSingle(); if (r.data) return "Email already registered"; }
-  if (cleanUser) { const r = await sb.from("profiles").select("id").ilike("username", cleanUser).maybeSingle(); if (r.data) return "Username already taken"; }
   if (cleanPhone) { const r = await sb.from("profiles").select("id").eq("phone", cleanPhone).maybeSingle(); if (r.data) return "Phone number already registered"; }
   return null;
 }
@@ -1444,53 +1451,83 @@ async function handleLogin(event) {
 }
 async function handleSignup(event) {
   event.preventDefault();
+  if (isSubmittingSignup) return;
   const fullName = document.getElementById("signup-fullname").value.trim();
-  const username = document.getElementById("signup-username").value.trim().replace(/^@+/, "");
+  const username = document.getElementById("signup-username").value.trim().replace(/^@+/, "").toLowerCase();
   const referredBy = document.getElementById("signup-referred-by").value.trim().replace(/^@+/, "");
   const phone = document.getElementById("signup-phone").value.trim();
   const email = document.getElementById("signup-email").value.trim().toLowerCase();
   const password = document.getElementById("signup-password").value;
   const confirmPassword = document.getElementById("signup-confirm-password").value;
+  const submitBtn = document.getElementById("signup-submit-btn");
+
   if (!fullName) return setStatus("signup-status", "Full name is required.", "var(--red)");
   if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) return setStatus("signup-status", "Username must be 3-20 characters.", "var(--red)");
   if (!/^\+?\d{10,15}$/.test(phone)) return setStatus("signup-status", "Enter a valid phone number.", "var(--red)");
   if (password !== confirmPassword) return setStatus("signup-status", "Passwords do not match.", "var(--red)");
-  const duplicateMsg = await checkDuplicateAccount(email, username, phone);
-  if (duplicateMsg) return setStatus("signup-status", duplicateMsg, "var(--red)");
-  intentionalLogout = false;
-  localStorage.removeItem("strimpay_local_signed_out");
-  if (!sb) {
-    const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy || null, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" };
-    persistProfile(newProfile);
-    openOnHome = true;
-    await loadUserProfile({ id: newProfile.id, email: email }, true);
-    return;
-  }
-  let referredByUuid = null;
-  if (referredBy) {
-    try {
-      const refLookup = await sb.rpc("resolve_referrer_id", { p_username: referredBy });
-      if (refLookup && refLookup.data) referredByUuid = refLookup.data;
-    } catch (e) {}
-  }
-  const signupPayload = {
-    full_name: fullName,
-    username: username,
-    phone: phone,
-    email: email,
-    referred_by: referredByUuid
-  };
-  localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(signupPayload));
-  persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" }));
 
-  const signed = await sb.auth.signUp({ email: email, password: password, options: { data: signupPayload } });
-  if (signed.error) return setStatus("signup-status", signed.error.message || "Could not create account.", "var(--red)");
-  if (signed.data && signed.data.user && signed.data.session) {
-    await sb.from("profiles").upsert({ id: signed.data.user.id, full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByUuid, transaction_pin: "", balance: 0 });
-    localStorage.removeItem(PENDING_SIGNUP_KEY);
-    openOnHome = true;
-    await loadUserProfile(signed.data.user, true);
-  } else setStatus("signup-status", "Account created. Check your email, then sign in.", "var(--green)");
+  isSubmittingSignup = true;
+  if (submitBtn) submitBtn.disabled = true;
+  setStatus("signup-status", "Checking username availability...", "var(--cyan)");
+
+  try {
+    const userCheck = await checkUsernameAvailable(username);
+    if (!userCheck.ok) return setStatus("signup-status", userCheck.error || "Could not verify username.", "var(--red)");
+    if (!userCheck.available) return setStatus("signup-status", "Username already taken", "var(--red)");
+
+    const duplicateMsg = await checkDuplicateAccount(email, username, phone);
+    if (duplicateMsg) return setStatus("signup-status", duplicateMsg, "var(--red)");
+
+    intentionalLogout = false;
+    localStorage.removeItem("strimpay_local_signed_out");
+    if (!sb) {
+      const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy || null, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" };
+      persistProfile(newProfile);
+      openOnHome = true;
+      await loadUserProfile({ id: newProfile.id, email: email }, true);
+      return;
+    }
+
+    let referredByUuid = null;
+    if (referredBy) {
+      try {
+        const refLookup = await sb.rpc("resolve_referrer_id", { p_username: referredBy });
+        if (refLookup && refLookup.data) referredByUuid = refLookup.data;
+      } catch (e) {}
+    }
+
+    const signupPayload = {
+      full_name: fullName,
+      username: username,
+      phone: phone,
+      email: email,
+      referred_by: referredByUuid
+    };
+    localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(signupPayload));
+    persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" }));
+
+    const signed = await sb.auth.signUp({ email: email, password: password, options: { data: signupPayload } });
+    if (signed.error) {
+      const errMsg = String(signed.error.message || "Could not create account.");
+      if (/username|unique|duplicate/i.test(errMsg)) return setStatus("signup-status", "Username already taken", "var(--red)");
+      return setStatus("signup-status", errMsg, "var(--red)");
+    }
+
+    if (signed.data && signed.data.user && signed.data.session) {
+      const upRes = await sb.from("profiles").upsert({ id: signed.data.user.id, full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByUuid, transaction_pin: "", balance: 0 });
+      if (upRes && upRes.error && /username|unique|duplicate/i.test(upRes.error.message || "")) {
+        return setStatus("signup-status", "Username already taken", "var(--red)");
+      }
+      localStorage.removeItem(PENDING_SIGNUP_KEY);
+      openOnHome = true;
+      await loadUserProfile(signed.data.user, true);
+    } else {
+      setStatus("signup-status", "Account created. Check your email, then sign in.", "var(--green)");
+    }
+  } finally {
+    isSubmittingSignup = false;
+    if (submitBtn) submitBtn.disabled = false;
+  }
 }
 async function handleForgotPassword(event) {
   event.preventDefault();
@@ -1572,10 +1609,7 @@ async function recordPermanentTransaction(title, subtitle, amount, type, status,
     created_at: new Date().toISOString()
   };
   const res = await sb.from("transactions").insert(entry).select("*").maybeSingle();
-  if (res.error) {
-    console.error("Supabase transaction insert failed:", res.error.message);
-    return null;
-  }
+  if (res.error) { console.error("Supabase transaction insert failed:", res.error.message); return null; }
   updateTxCountBadge();
   return res.data || entry;
 }
@@ -1883,9 +1917,7 @@ function normalizeTransaction(tx, index) {
   return { id: tx.id == null ? index : tx.id, reference: tx.reference || tx.ref || ("SP-TX-" + String(tx.id || index + 1).slice(-8).toUpperCase()), title: tx.title || "Transaction", subtitle: tx.subtitle || "StrimPay Wallet Transaction", amount: Number(tx.amount || 0), type: isCredit ? "credit" : "debit", status: rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1), created_at: tx.created_at || new Date().toISOString() };
 }
 function findTransactionByRef(ref) {
-  return loadedTransactions.find(function (tx) {
-    return String(tx.reference) === String(ref);
-  });
+  return loadedTransactions.find(function (tx) { return String(tx.reference) === String(ref); });
 }
 function openTransactionReceiptByRef(ref) {
   const tx = findTransactionByRef(ref);
@@ -1918,12 +1950,7 @@ async function loadTransactions(expectedToken) {
   let remoteRows = [];
   let queryError = null;
   try {
-    const res = await sb
-      .from("transactions")
-      .select("*")
-      .eq("user_id", activeUid)
-      .order("created_at", { ascending: false })
-      .limit(200);
+    const res = await sb.from("transactions").select("*").eq("user_id", activeUid).order("created_at", { ascending: false }).limit(200);
     if (res.error) queryError = res.error.message;
     remoteRows = res.data || [];
   } catch (e) {
@@ -1949,9 +1976,7 @@ async function loadTransactions(expectedToken) {
   if (profBox) profBox.innerHTML = html;
 }
 function openTransactionReceipt(txOrIndex) {
-  const tx = typeof txOrIndex === "object" && txOrIndex !== null
-    ? txOrIndex
-    : loadedTransactions[txOrIndex];
+  const tx = typeof txOrIndex === "object" && txOrIndex !== null ? txOrIndex : loadedTransactions[txOrIndex];
   if (!tx) return;
   activeReceiptTx = tx;
   const isCredit = tx.type === "credit";
@@ -2017,11 +2042,7 @@ async function loadSupportMessages() {
     box.innerHTML = '<div class="chat-msg chat-admin">Please sign in to chat with StrimPay support.</div>';
     return;
   }
-  const res = await sb
-    .from("support_messages")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: true });
+  const res = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true });
   if (res.error) {
     box.innerHTML = '<div class="chat-msg chat-admin">Could not load messages: ' + escapeHtml(res.error.message) + '</div>';
     return;
@@ -2038,16 +2059,9 @@ async function sendSupportMessage() {
   if (!text) return;
   if (!sb || !currentUser) return;
   input.disabled = true;
-  const res = await sb.from("support_messages").insert({
-    user_id: currentUser.id,
-    sender: "user",
-    message: text
-  });
+  const res = await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: text });
   input.disabled = false;
-  if (res.error) {
-    alert("Message failed to send: " + res.error.message);
-    return;
-  }
+  if (res.error) { alert("Message failed to send: " + res.error.message); return; }
   input.value = "";
   await loadSupportMessages();
 }
