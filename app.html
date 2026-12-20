@@ -141,10 +141,6 @@ body {
 .field-error.active { display: block; }
 .form-group input.input-error { border-color: var(--red) !important; }
 .pin-entry { letter-spacing: 8px; font-weight: 900; text-align: center; font-size: 18px !important; }
-.inline-pin-box { display: none; background: var(--card-2); border: 1px solid rgba(0, 210, 255, 0.35); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
-.inline-pin-box.active { display: block; }
-.inline-pin-title { font-size: 12.5px; font-weight: 800; color: var(--cyan); margin-bottom: 4px; }
-.inline-pin-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 10px; }
 .quick-amt-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
 .amt-chip { background: var(--card-2); border: 1px solid var(--border); color: var(--text-main); border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .amt-chip:hover { border-color: var(--cyan); color: var(--cyan); }
@@ -198,7 +194,6 @@ body {
 .otp-reset-box { background: var(--card-2); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
 .otp-reset-box.active { display: block; }
 
-/* Clean Security Hub & Pill Sub-Panels */
 .sec-card-list { display: flex; flex-direction: column; gap: 12px; }
 .sec-row-card {
   width: 100%;
@@ -285,6 +280,24 @@ body {
 .receipt-row-label { color: var(--muted); font-weight: 600; flex-shrink: 0; }
 .receipt-row-val { color: var(--text-main); font-weight: 800; text-align: right; word-break: break-word; }
 .receipt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Checkout PIN Modal */
+.pin-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 16, 0.78); backdrop-filter: blur(6px); z-index: 700; display: none; align-items: flex-end; justify-content: center; padding: 14px; }
+.pin-modal-backdrop.active { display: flex; }
+.pin-modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 20px 18px 22px; box-shadow: var(--shadow); animation: fadeIn 0.16s ease; }
+.pin-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.pin-modal-title { font-size: 16px; font-weight: 900; color: var(--text-main); }
+.pin-modal-summary { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+.pin-modal-amount { font-size: 20px; font-weight: 900; color: var(--cyan); }
+.pin-modal-sub { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+.pin-modal-dots { display: flex; justify-content: center; gap: 10px; margin: 12px 0 8px; }
+.pin-modal-dot { width: 44px; height: 50px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 900; color: var(--text-main); }
+.pin-modal-dot.active { border-color: var(--cyan); }
+.pin-modal-keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+.pin-modal-key { height: 54px; border-radius: 14px; border: 1px solid var(--border); background: var(--card-2); color: var(--text-main); font-size: 20px; font-weight: 800; cursor: pointer; }
+.pin-modal-key:active { transform: scale(0.97); border-color: var(--cyan); }
+.pin-modal-key.confirm { background: linear-gradient(135deg, var(--cyan), var(--cyan-2)); color: #ffffff; border: none; font-size: 14px; }
+
 .chat-box { height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 12px; background: var(--card-2); border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; }
 .chat-msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
 .chat-user { align-self: flex-end; background: var(--cyan-2); color: #fff; }
@@ -482,8 +495,6 @@ body {
         <div class="crypto-estimate-row"><span>Service Fee</span><strong>₦50</strong></div>
         <div class="crypto-estimate-row"><span>Total Debit</span><strong class="crypto-estimate-total" id="gas-total">₦0.00</strong></div>
       </div>
-      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="gas-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
-      <div class="inline-pin-box" id="gas-inline-pin"><div class="inline-pin-title">Set your 4-digit Transaction PIN</div><div class="inline-pin-sub">Create one now to continue.</div><input type="password" id="gas-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitGasOrder()">SEND GAS NOW</button>
       <p id="gas-status" class="profile-status" style="text-align:center;"></p>
     </div>
@@ -500,8 +511,6 @@ body {
         <button type="button" class="amt-chip" onclick="setQuickAmount('airtime-amount', 500)">₦500</button>
         <button type="button" class="amt-chip" onclick="setQuickAmount('airtime-amount', 1000)">₦1,000</button>
       </div>
-      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="airtime-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
-      <div class="inline-pin-box" id="airtime-inline-pin"><div class="inline-pin-title">Set your 4-digit Transaction PIN</div><input type="password" id="airtime-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitAirtimeOrder()">BUY AIRTIME</button>
       <p id="airtime-status" class="profile-status" style="text-align:center;"></p>
     </div>
@@ -512,8 +521,6 @@ body {
       <div class="form-group"><label>Network</label><select id="data-network" onchange="syncDataPlans()"><option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option></select></div>
       <div class="form-group"><label>Data Bundle</label><select id="data-plan"></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" id="data-phone" placeholder="08012345678"></div>
-      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="data-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
-      <div class="inline-pin-box" id="data-inline-pin"><div class="inline-pin-title">Set your 4-digit Transaction PIN</div><input type="password" id="data-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitDataOrder()">PURCHASE DATA</button>
       <p id="data-status" class="profile-status" style="text-align:center;"></p>
     </div>
@@ -525,8 +532,6 @@ body {
       <div class="form-group"><label>Denomination</label><select id="epin-denom" onchange="updateEpinTotal()"><option value="100">₦100 Voucher</option><option value="200">₦200 Voucher</option><option value="500">₦500 Voucher</option><option value="1000">₦1,000 Voucher</option></select></div>
       <div class="form-group"><label>Quantity (1 – 20)</label><input type="number" id="epin-qty" min="1" max="20" value="1" oninput="updateEpinTotal()"></div>
       <div class="crypto-estimate" style="margin-bottom:14px;"><div class="crypto-estimate-row"><span>Total Cost</span><strong class="crypto-estimate-total" id="epin-total">₦100</strong></div></div>
-      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="epin-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
-      <div class="inline-pin-box" id="epin-inline-pin"><div class="inline-pin-title">Set your 4-digit Transaction PIN</div><input type="password" id="epin-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitEpinOrder()">GENERATE ePINs</button>
       <p id="epin-status" class="profile-status" style="text-align:center;"></p>
       <div id="epin-output" style="margin-top:12px;"></div>
@@ -549,8 +554,6 @@ body {
       <div class="form-group"><label>Provider</label><select id="cable-provider" onchange="syncCablePlans()"><option value="DSTV">DSTV</option><option value="GOtv">GOtv</option><option value="StarTimes">StarTimes</option></select></div>
       <div class="form-group"><label>Smartcard / IUC Number</label><input type="text" id="cable-iuc" inputmode="numeric" placeholder="Enter IUC / Smartcard number"></div>
       <div class="form-group"><label>Bouquet / Plan</label><select id="cable-plan"></select></div>
-      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="cable-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
-      <div class="inline-pin-box" id="cable-inline-pin"><div class="inline-pin-title">Set your 4-digit Transaction PIN</div><input type="password" id="cable-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitCableTvOrder()">PAY SUBSCRIPTION</button>
       <p id="cable-status" class="profile-status" style="text-align:center;"></p>
     </div>
@@ -562,8 +565,6 @@ body {
       <div class="form-group"><label>Meter Type</label><select id="elec-type"><option value="Prepaid">Prepaid</option><option value="Postpaid">Postpaid</option></select></div>
       <div class="form-group"><label>Meter Number</label><input type="text" id="elec-meter" inputmode="numeric" placeholder="Enter meter number"></div>
       <div class="form-group"><label>Amount (₦)</label><input type="number" id="elec-amount" min="1000" placeholder="Minimum ₦1,000"></div>
-      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="elec-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
-      <div class="inline-pin-box" id="elec-inline-pin"><div class="inline-pin-title">Set your 4-digit Transaction PIN</div><input type="password" id="elec-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitElectricityOrder()">PAY ELECTRICITY</button>
       <p id="elec-status" class="profile-status" style="text-align:center;"></p>
     </div>
@@ -575,8 +576,6 @@ body {
       <div class="form-group"><label>JAMB Profile Code</label><input type="text" id="jamb-profile-code" placeholder="Enter 10-character profile code"></div>
       <div class="form-group"><label>Candidate Phone Number</label><input type="tel" id="jamb-phone" placeholder="08012345678"></div>
       <div class="crypto-estimate" style="margin-bottom:14px;"><div class="crypto-estimate-row"><span>Amount Payable</span><strong class="crypto-estimate-total" id="jamb-total">₦7,700</strong></div></div>
-      <div class="form-group"><label>Transaction PIN (4 digits)</label><input type="password" id="jamb-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
-      <div class="inline-pin-box" id="jamb-inline-pin"><div class="inline-pin-title">Set your 4-digit Transaction PIN</div><input type="password" id="jamb-inline-pin-input" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
       <button class="full-action-btn" onclick="submitJambOrder()">PURCHASE JAMB PIN</button>
       <p id="jamb-status" class="profile-status" style="text-align:center;"></p>
     </div>
@@ -621,6 +620,38 @@ body {
       <p id="receipt-status-msg" class="profile-status" style="text-align:center;"></p>
     </div>
   </div>
+
+  <!-- Transaction PIN Checkout Modal -->
+  <div class="pin-modal-backdrop" id="tx-pin-modal">
+    <div class="pin-modal-card">
+      <div class="pin-modal-head">
+        <span class="pin-modal-title" id="tx-pin-modal-title">Authorize Transaction</span>
+        <button type="button" class="receipt-close-btn" onclick="closeTxPinModal()">Cancel</button>
+      </div>
+      <div class="pin-modal-summary">
+        <div class="pin-modal-amount" id="tx-pin-modal-amount">₦0.00</div>
+        <div class="pin-modal-sub" id="tx-pin-modal-sub">Confirm payment</div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);text-align:center;" id="tx-pin-modal-hint">Enter your 4-digit Transaction PIN</p>
+      <div class="pin-modal-dots" id="tx-pin-modal-dots"></div>
+      <p id="tx-pin-modal-error" class="profile-status" style="text-align:center;margin-top:4px;"></p>
+      <div class="pin-modal-keypad">
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('1')">1</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('2')">2</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('3')">3</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('4')">4</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('5')">5</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('6')">6</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('7')">7</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('8')">8</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('9')">9</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyBack()">Del</button>
+        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('0')">0</button>
+        <button type="button" class="pin-modal-key confirm" onclick="txPinKeySubmit()">Pay</button>
+      </div>
+    </div>
+  </div>
+
   <main class="page-view" id="account-screen">
     <section class="profile-hero-card">
       <div class="profile-banner" id="profile-banner-bg">
@@ -676,7 +707,7 @@ body {
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-settings')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(168,85,247,0.14);color:#a855f7;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </div>
             <div><div class="profile-menu-title">Settings</div><div class="profile-menu-sub">Theme, balance privacy and lock</div></div>
           </div>
@@ -816,7 +847,7 @@ body {
       <div class="sec-row-card" style="cursor:default;">
         <div>
           <div class="sec-row-title">PIN Status</div>
-          <div class="sec-row-sub enabled" id="pin-toggle-label">Enabled</div>
+          <div class="sec-row-sub" id="pin-toggle-label">Not set</div>
         </div>
         <label class="toggle-switch">
           <input type="checkbox" id="toggle-pin-enabled" onchange="toggleSecurityFlag('pin', this.checked)">
@@ -825,15 +856,15 @@ body {
       </div>
 
       <div class="sec-center-head">
-        <h3>Change Transaction PIN</h3>
-        <p>Enter your old PIN (if any) and create a new one</p>
+        <h3>Set or Change Transaction PIN</h3>
+        <p>Enter your old PIN (if already set) and create a 4-digit PIN</p>
       </div>
 
-      <input type="password" id="old-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Old PIN">
-      <input type="password" id="new-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="New PIN">
+      <input type="password" id="old-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Old PIN (if set)">
+      <input type="password" id="new-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="New 4-Digit PIN">
       <input type="password" id="confirm-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Confirm PIN">
 
-      <button type="button" class="sec-pill-btn" onclick="updateTransactionPin()">Change PIN</button>
+      <button type="button" class="sec-pill-btn" onclick="updateTransactionPin()">Save PIN</button>
       <p id="pin-status" class="profile-status" style="text-align:center;"></p>
 
       <div class="sec-forgot-wrap">
@@ -851,7 +882,7 @@ body {
       <div class="sec-row-card" style="cursor:default;">
         <div>
           <div class="sec-row-title">Passcode Status</div>
-          <div class="sec-row-sub enabled" id="passcode-toggle-label">Enabled</div>
+          <div class="sec-row-sub" id="passcode-toggle-label">Not set</div>
         </div>
         <label class="toggle-switch">
           <input type="checkbox" id="toggle-passcode-enabled" onchange="toggleSecurityFlag('passcode', this.checked)">
@@ -860,15 +891,15 @@ body {
       </div>
 
       <div class="sec-center-head">
-        <h3>Change App Passcode</h3>
-        <p>Enter your old 6-digit passcode (if any) and create a new one</p>
+        <h3>Set or Change App Passcode</h3>
+        <p>Enter your old 6-digit passcode (if already set) and create a new one</p>
       </div>
 
-      <input type="password" id="old-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Old Passcode">
+      <input type="password" id="old-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Old Passcode (if set)">
       <input type="password" id="new-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="New 6-Digit Passcode">
       <input type="password" id="confirm-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Confirm Passcode">
 
-      <button type="button" class="sec-pill-btn" onclick="updateAppLockPasscodeFromProfile()">Change Passcode</button>
+      <button type="button" class="sec-pill-btn" onclick="updateAppLockPasscodeFromProfile()">Save Passcode</button>
       <p id="passcode-profile-status" class="profile-status" style="text-align:center;"></p>
 
       <div class="sec-forgot-wrap">
@@ -927,7 +958,7 @@ body {
       <div class="task-card">
         <div class="setting-row"><div><div class="list-title">Light Mode Theme</div><div class="list-sub">Switch between dark and light</div></div><label class="toggle-switch"><input type="checkbox" id="setting-light-mode" onchange="toggleTheme()"><span class="toggle-slider"></span></label></div>
         <div class="setting-row"><div><div class="list-title">Hide Wallet Balance</div><div class="list-sub">Mask Naira balance on home</div></div><label class="toggle-switch"><input type="checkbox" id="setting-hide-balance" onchange="toggleBalanceVisibility()"><span class="toggle-slider"></span></label></div>
-        <div class="setting-row"><div><div class="list-title">4-Second Exit Lock</div><div class="list-sub">Passcode after leaving for 4s</div></div><span class="count-pill">ACTIVE</span></div>
+        <div class="setting-row"><div><div class="list-title">4-Second Exit Lock</div><div class="list-sub">Passcode after leaving for 4s (only if set)</div></div><span class="count-pill">ACTIVE</span></div>
       </div>
     </div>
 
@@ -1045,7 +1076,12 @@ const PENDING_SIGNUP_KEY = "strimpay_pending_signup";
 const PERMANENT_TX_PREFIX = "strimpay_permanent_tx_";
 const NGN_PER_USD = 1365.27;
 const COIN_USD_RATES = { USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16, TON: 3.40, SOL: 62.85, PI: 0.55 };
-let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", pendingDebit = null, localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null, activeSyncToken = 0, isSubmittingSignup = false;
+let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null, activeSyncToken = 0, isSubmittingSignup = false;
+
+// Checkout PIN modal state
+let txPinSession = null;
+let txPinBuffer = "";
+
 const GAS_COINS = [
   { coin: "USDT", sym: "USDT", net: "TRC20", defaultNet: "TRC20", color: "#26A17B", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>' },
   { coin: "ETH", sym: "ETH BASE", net: "Base", defaultNet: "Base", color: "#0052FF", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L6.5 12.3L12 15.5L17.5 12.3L12 3.5Z" fill="#FFFFFF"/><path d="M12 16.8L6.5 13.6L12 20.8L17.5 13.6L12 16.8Z" fill="#FFFFFF" fill-opacity="0.82"/></svg>' },
@@ -1075,6 +1111,7 @@ const CABLE_PLANS = {
   GOtv: [{ label: "GOtv Smallie — ₦1,575", price: 1575 },{ label: "GOtv Jinja — ₦3,300", price: 3300 },{ label: "GOtv Jolli — ₦4,850", price: 4850 },{ label: "GOtv Max — ₦7,200", price: 7200 }],
   StarTimes: [{ label: "Nova Weekly — ₦1,200", price: 1200 },{ label: "Basic Monthly — ₦3,700", price: 3700 },{ label: "Smart Monthly — ₦4,700", price: 4700 }]
 };
+
 function escapeHtml(str) { return String(str == null ? "" : str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\u0022/g, "&quot;"); }
 function formatNaira(amount) { return "₦" + Number(amount || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function setStatus(id, msg, color) { const el = document.getElementById(id); if (!el) return; el.style.color = color || "var(--cyan)"; el.innerText = msg; }
@@ -1091,6 +1128,7 @@ function clearSignupUsernameError() {
 }
 function setQuickAmount(inputId, val, cb) { const el = document.getElementById(inputId); if (el) el.value = val; if (typeof cb === "function") cb(); }
 function persistProfile(profileObj) { currentProfile = profileObj; if (profileObj) localStorage.setItem("strimpay_local_profile", JSON.stringify(profileObj)); }
+
 function getPendingSignupMeta(email) {
   try {
     const raw = JSON.parse(localStorage.getItem(PENDING_SIGNUP_KEY) || "null");
@@ -1102,10 +1140,50 @@ function getPendingSignupMeta(email) {
 function getUserScopeId(userOrProfile) {
   const uid = (userOrProfile && userOrProfile.id) || (currentUser && currentUser.id) || (currentProfile && currentProfile.id);
   const email = (userOrProfile && userOrProfile.email) || (currentUser && currentUser.email) || (currentProfile && currentProfile.email) || "";
-  return uid ? String(uid) : (email ? String(email).toLowerCase() : "default");
+  if (uid && String(uid) !== "local-user") return String(uid);
+  return email ? String(email).toLowerCase() : "";
 }
-function getUserTxStorageKey(userOrProfile) { return PERMANENT_TX_PREFIX + getUserScopeId(userOrProfile); }
-function getUserMediaKey(kind, userOrProfile) { return "strimpay_" + kind + "_img_" + getUserScopeId(userOrProfile); }
+function getScopedKey(prefix, userOrProfile) {
+  const scope = getUserScopeId(userOrProfile);
+  return scope ? (prefix + scope) : "";
+}
+function getUserTxStorageKey(userOrProfile) { return PERMANENT_TX_PREFIX + (getUserScopeId(userOrProfile) || "default"); }
+function getUserMediaKey(kind, userOrProfile) { return "strimpay_" + kind + "_img_" + (getUserScopeId(userOrProfile) || "default"); }
+
+// Strictly per-user security keys so accounts never bleed into each other
+function getScopedPasscode(userOrProfile) {
+  const key = getScopedKey("strimpay_app_passcode_", userOrProfile);
+  const localVal = key ? (localStorage.getItem(key) || "") : "";
+  const profileVal = (currentProfile && currentProfile.id === (userOrProfile && userOrProfile.id || currentUser && currentUser.id) && currentProfile.app_passcode) ? String(currentProfile.app_passcode) : "";
+  return profileVal || localVal || "";
+}
+function setScopedPasscode(passcode, userOrProfile) {
+  const key = getScopedKey("strimpay_app_passcode_", userOrProfile);
+  if (key) localStorage.setItem(key, passcode);
+  if (currentProfile) { currentProfile.app_passcode = passcode; persistProfile(currentProfile); }
+}
+function getScopedSecurityFlag(kind, userOrProfile) {
+  const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile);
+  return key ? localStorage.getItem(key) : null;
+}
+function setScopedSecurityFlag(kind, enabled, userOrProfile) {
+  const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile);
+  if (key) localStorage.setItem(key, enabled ? "1" : "0");
+}
+function getScopedBioFlag(kind, userOrProfile) {
+  const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile);
+  return key ? localStorage.getItem(key) === "1" : false;
+}
+function setScopedBioFlag(kind, enabled, userOrProfile) {
+  const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile);
+  if (key) localStorage.setItem(key, enabled ? "1" : "0");
+}
+function clearGlobalLegacySecurityKeys() {
+  ["strimpay_app_passcode", "strimpay_passcode_enabled", "strimpay_pin_enabled", "strimpay_bio_login", "strimpay_bio_tx"].forEach(function (k) {
+    localStorage.removeItem(k);
+  });
+}
+
 function clearStaleLocalTxKeys(userOrProfile) {
   localStorage.removeItem("strimpay_local_tx");
   localStorage.removeItem(getUserTxStorageKey(userOrProfile));
@@ -1115,7 +1193,8 @@ function clearPreviousAccountState(nextUserId) {
   const prevId = (currentUser && currentUser.id) || (currentProfile && currentProfile.id);
   const isDifferentUser = Boolean(prevId && nextUserId && String(prevId) !== String(nextUserId));
   clearStaleLocalTxKeys(currentUser);
-  loadedTransactions = []; currentProfile = null; walletBalance = 0; pendingDebit = null; activeReceiptTx = null;
+  clearGlobalLegacySecurityKeys();
+  loadedTransactions = []; currentProfile = null; walletBalance = 0; activeReceiptTx = null; closeTxPinModal();
   const histBox = document.getElementById("history-list");
   const profHistBox = document.getElementById("profile-history-list");
   if (histBox) histBox.innerHTML = "";
@@ -1144,6 +1223,7 @@ function buildMergedProfile(user, profileData) {
   const balance = profileData && typeof profileData.balance === "number" ? profileData.balance : (typeof base.balance === "number" ? base.balance : 0);
   const scopedAvatar = localStorage.getItem(getUserMediaKey("avatar", user)) || "";
   const scopedBanner = localStorage.getItem(getUserMediaKey("banner", user)) || "";
+  const scopedPass = getScopedPasscode(user);
   return Object.assign({}, base, {
     id: (user && user.id) || base.id || "local-user",
     full_name: String(rawFullName).trim(),
@@ -1153,12 +1233,12 @@ function buildMergedProfile(user, profileData) {
     referred_by: referredBy,
     balance: balance,
     transaction_pin: (profileData && profileData.transaction_pin) || (sameUserAsLocal ? base.transaction_pin : "") || "",
-    app_passcode: (profileData && profileData.app_passcode) || (sameUserAsLocal ? base.app_passcode : "") || "",
+    app_passcode: (profileData && profileData.app_passcode) || scopedPass || "",
     avatar_url: (profileData && profileData.avatar_url) || (sameUserAsLocal && savedLocal.avatar_url) || scopedAvatar || "",
     banner_url: (profileData && profileData.banner_url) || (sameUserAsLocal && savedLocal.banner_url) || scopedBanner || ""
   });
 }
-function getStoredAppPasscode() { return (currentProfile && currentProfile.app_passcode) ? String(currentProfile.app_passcode) : (localStorage.getItem("strimpay_app_passcode") || ""); }
+
 async function invokeSetSecurityPin(payload) {
   if (!sb || !currentUser) return { ok: false, error: "Sign in required to update security credentials." };
   const { data, error } = await sb.functions.invoke("set-security-pin", { body: payload });
@@ -1169,8 +1249,8 @@ async function invokeSetSecurityPin(payload) {
 async function saveAppPasscode(newPasscode) {
   if (!/^\d{6}$/.test(newPasscode)) return { ok: false, error: "Passcode must be 6 digits." };
   if (sb && currentUser) { const res = await invokeSetSecurityPin({ app_passcode: newPasscode }); if (!res.ok) return res; }
-  localStorage.setItem("strimpay_app_passcode", newPasscode);
-  if (currentProfile) { currentProfile.app_passcode = newPasscode; persistProfile(currentProfile); }
+  setScopedPasscode(newPasscode, currentUser);
+  setScopedSecurityFlag("passcode", true, currentUser);
   return { ok: true };
 }
 function setUserBalance(bal) { walletBalance = Number(bal || 0); renderBalance(); if (currentProfile) { currentProfile.balance = walletBalance; persistProfile(currentProfile); } }
@@ -1356,11 +1436,14 @@ async function saveAccountDetails() {
   syncHeaderAndHeroIdentity(); loadReferralStats();
   setStatus("acct-details-status", "Full name and username updated!", "var(--green)");
 }
+
 function syncSecurityHubUI() {
   const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
-  const hasPass = Boolean(getStoredAppPasscode());
-  const pinEnabled = localStorage.getItem("strimpay_pin_enabled") !== "0" && hasPin;
-  const passEnabled = localStorage.getItem("strimpay_passcode_enabled") !== "0" && hasPass;
+  const hasPass = Boolean(getScopedPasscode(currentUser));
+  const pinFlag = getScopedSecurityFlag("pin", currentUser);
+  const passFlag = getScopedSecurityFlag("passcode", currentUser);
+  const pinEnabled = hasPin && (pinFlag !== "0");
+  const passEnabled = hasPass && (passFlag !== "0");
 
   const pinLbl = document.getElementById("sec-pin-status-label");
   if (pinLbl) {
@@ -1377,7 +1460,7 @@ function syncSecurityHubUI() {
   const pinToggleLbl = document.getElementById("pin-toggle-label");
   if (pinToggle) pinToggle.checked = pinEnabled;
   if (pinToggleLbl) {
-    pinToggleLbl.innerText = pinEnabled ? "Enabled" : "Disabled";
+    pinToggleLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set");
     pinToggleLbl.classList.toggle("enabled", pinEnabled);
   }
 
@@ -1385,24 +1468,32 @@ function syncSecurityHubUI() {
   const passToggleLbl = document.getElementById("passcode-toggle-label");
   if (passToggle) passToggle.checked = passEnabled;
   if (passToggleLbl) {
-    passToggleLbl.innerText = passEnabled ? "Enabled" : "Disabled";
+    passToggleLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set");
     passToggleLbl.classList.toggle("enabled", passEnabled);
   }
 
   const bioLogin = document.getElementById("toggle-bio-login");
   const bioTx = document.getElementById("toggle-bio-tx");
-  if (bioLogin) bioLogin.checked = localStorage.getItem("strimpay_bio_login") === "1";
-  if (bioTx) bioTx.checked = localStorage.getItem("strimpay_bio_tx") === "1";
+  if (bioLogin) bioLogin.checked = getScopedBioFlag("login", currentUser);
+  if (bioTx) bioTx.checked = getScopedBioFlag("tx", currentUser);
 }
 function toggleSecurityFlag(kind, enabled) {
-  localStorage.setItem(kind === "pin" ? "strimpay_pin_enabled" : "strimpay_passcode_enabled", enabled ? "1" : "0");
+  if (kind === "pin" && !(currentProfile && currentProfile.transaction_pin)) {
+    syncSecurityHubUI();
+    return setStatus("pin-status", "Set a 4-digit PIN below first.", "var(--amber)");
+  }
+  if (kind === "passcode" && !getScopedPasscode(currentUser)) {
+    syncSecurityHubUI();
+    return setStatus("passcode-profile-status", "Set a 6-digit passcode below first.", "var(--amber)");
+  }
+  setScopedSecurityFlag(kind, enabled, currentUser);
   syncSecurityHubUI();
 }
 function toggleBiometricPref(kind, enabled) {
-  localStorage.setItem(kind === "login" ? "strimpay_bio_login" : "strimpay_bio_tx", enabled ? "1" : "0");
+  setScopedBioFlag(kind, enabled, currentUser);
   setStatus(
     "security-hub-status",
-    enabled ? "Biometric preference saved (device prompt enabled when supported)." : "Biometric preference turned off.",
+    enabled ? "Biometric preference saved for this account." : "Biometric preference turned off.",
     "var(--cyan)"
   );
 }
@@ -1419,7 +1510,7 @@ async function updateAppLockPasscodeFromProfile() {
   const oldPass = oldPassEl ? oldPassEl.value.trim() : "";
   const newPass = newPassEl ? newPassEl.value.trim() : "";
   const confirmPass = confirmPassEl ? confirmPassEl.value.trim() : "";
-  const currentPass = getStoredAppPasscode();
+  const currentPass = getScopedPasscode(currentUser);
 
   if (currentPass && oldPass !== currentPass) {
     return setStatus("passcode-profile-status", "Old passcode is incorrect.", "var(--red)");
@@ -1435,10 +1526,9 @@ async function updateAppLockPasscodeFromProfile() {
   const res = await saveAppPasscode(newPass);
   if (!res.ok) return setStatus("passcode-profile-status", res.error || "Could not update passcode.", "var(--red)");
 
-  localStorage.setItem("strimpay_passcode_enabled", "1");
   [oldPassEl, newPassEl, confirmPassEl].forEach(function (el) { if (el) el.value = ""; });
   syncSecurityHubUI();
-  setStatus("passcode-profile-status", "6-digit App Passcode updated!", "var(--green)");
+  setStatus("passcode-profile-status", "6-digit App Passcode saved!", "var(--green)");
 }
 async function updateAccountPasswordFromSecurity() {
   const newPassword = (document.getElementById("sec-new-password") || {}).value || "";
@@ -1488,8 +1578,8 @@ async function verifyOtpAndResetSecurity() {
   } else if (otp !== localOtpCode) return setStatus("security-otp-status", "Invalid local preview OTP.", "var(--red)");
   const payload = {}; if (needPasscode) payload.app_passcode = newPasscode; if (needPin) payload.tx_pin = newPin;
   if (sb && currentUser) { const fnRes = await invokeSetSecurityPin(payload); if (!fnRes.ok) return setStatus("security-otp-status", fnRes.error || "Could not save credentials.", "var(--red)"); }
-  if (needPasscode) { localStorage.setItem("strimpay_app_passcode", newPasscode); localStorage.setItem("strimpay_passcode_enabled", "1"); if (currentProfile) currentProfile.app_passcode = newPasscode; }
-  if (needPin && currentProfile) { currentProfile.transaction_pin = newPin; localStorage.setItem("strimpay_pin_enabled", "1"); }
+  if (needPasscode) { setScopedPasscode(newPasscode, currentUser); setScopedSecurityFlag("passcode", true, currentUser); }
+  if (needPin && currentProfile) { currentProfile.transaction_pin = newPin; setScopedSecurityFlag("pin", true, currentUser); }
   if (currentProfile) persistProfile(currentProfile);
   localOtpCode = "";
   ["otp-code-input", "otp-new-passcode", "otp-new-pin"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
@@ -1517,6 +1607,9 @@ async function handleDeleteAccount() {
   if (confirmWord !== "DELETE") return setStatus("delete-account-status", "Type DELETE in capital letters.", "var(--red)");
   const scopeAvatarKey = getUserMediaKey("avatar");
   const scopeBannerKey = getUserMediaKey("banner");
+  const scopePassKey = getScopedKey("strimpay_app_passcode_", currentUser);
+  const scopePinFlag = getScopedKey("strimpay_pin_enabled_", currentUser);
+  const scopePassFlag = getScopedKey("strimpay_passcode_enabled_", currentUser);
   setStatus("delete-account-status", "Deleting account...", "var(--amber)");
   if (sb && currentUser) {
     try {
@@ -1527,8 +1620,8 @@ async function handleDeleteAccount() {
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
   }
   unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false;
-  clearStaleLocalTxKeys(currentUser);
-  ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeAvatarKey,scopeBannerKey].forEach(function (k) { localStorage.removeItem(k); });
+  clearStaleLocalTxKeys(currentUser); clearGlobalLegacySecurityKeys();
+  ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeAvatarKey,scopeBannerKey,scopePassKey,scopePinFlag,scopePassFlag].forEach(function (k) { if (k) localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
 function switchAuthTab(mode) {
@@ -1549,6 +1642,7 @@ function showForgotPassword(fromTab) {
 }
 function cancelForgotPassword() { switchAuthTab(forgotReturnTab); }
 function hideBootSplash() { const el = document.getElementById("boot-splash"); if (el) el.classList.add("hidden"); }
+
 function showAuthenticatedApp(user, profileData) {
   currentUser = user;
   persistProfile(buildMergedProfile(user, profileData));
@@ -1568,12 +1662,14 @@ function showAuthenticatedApp(user, profileData) {
   const persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
   const persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
   sessionStorage.removeItem(AWAY_STORAGE_KEY); leftAppAt = null;
-  if (!fresh && (persistedLock || (persistedLeftAt > 0 && (Date.now() - persistedLeftAt) >= AWAY_LOCK_MS))) lockApp("Session Locked");
+  // Only lock if this user actually has a passcode set
+  const hasPass = Boolean(getScopedPasscode(user));
+  if (!fresh && hasPass && (persistedLock || (persistedLeftAt > 0 && (Date.now() - persistedLeftAt) >= AWAY_LOCK_MS))) lockApp("Session Locked");
   else if (!isAppLocked) resetInactivityTimer();
 }
 function showLoggedOutScreen() {
   activeSyncToken++; unsubscribeRealtimeSync(); clearTimeout(signOutDebounceTimer); clearPreviousAccountState(null);
-  currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt();
+  currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt(); closeTxPinModal();
   sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY);
   clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
   document.body.style.overflow = "";
@@ -1703,6 +1799,7 @@ async function handleLogin(event) {
   const password = document.getElementById("login-password").value;
   if (!identifier) return setStatus("login-status", "Enter your email or username.", "var(--red)");
   intentionalLogout = false; openOnHome = true; localStorage.removeItem("strimpay_local_signed_out");
+  clearGlobalLegacySecurityKeys();
   setStatus("login-status", "Signing in...", "var(--cyan)");
   if (!sb) {
     const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
@@ -1714,7 +1811,7 @@ async function handleLogin(event) {
     }
     const cleanPrefix = identifier.split("@")[0].replace(/^@+/, "");
     const userObj = { id: "local-" + Date.now(), email: identifier };
-    persistProfile({ id: userObj.id, full_name: cleanPrefix, username: cleanPrefix, email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" });
+    persistProfile({ id: userObj.id, full_name: cleanPrefix, username: cleanPrefix, email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", app_passcode: "" });
     await loadUserProfile(userObj, true); return;
   }
   let email = identifier;
@@ -1755,15 +1852,16 @@ async function handleSignup(event) {
       return setStatus("signup-status", duplicateMsg, "var(--red)");
     }
     intentionalLogout = false; localStorage.removeItem("strimpay_local_signed_out");
+    clearGlobalLegacySecurityKeys();
     if (!sb) {
-      const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy || null, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" };
+      const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy || null, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", app_passcode: "" };
       persistProfile(newProfile); openOnHome = true; await loadUserProfile({ id: newProfile.id, email: email }, true); return;
     }
     let referredByUuid = null;
     if (referredBy) { try { const refLookup = await sb.rpc("resolve_referrer_id", { p_username: referredBy }); if (refLookup && refLookup.data) referredByUuid = refLookup.data; } catch (e) {} }
     const signupPayload = { full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByUuid };
     localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(signupPayload));
-    persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", app_passcode: localStorage.getItem("strimpay_app_passcode") || "" }));
+    persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", app_passcode: "" }));
     const signed = await sb.auth.signUp({ email: email, password: password, options: { data: signupPayload } });
     if (signed.error) {
       const errMsg = String(signed.error.message || "Could not create account.");
@@ -1837,32 +1935,102 @@ async function recordPermanentTransaction(title, subtitle, amount, type, status,
   updateTxCountBadge(); return res.data || entry;
 }
 function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length); }
-function showInlinePin(prefix, onSaved) {
-  const box = document.getElementById(prefix + "-inline-pin"); const input = document.getElementById(prefix + "-inline-pin-input"); if (!box || !input) return;
-  box.classList.add("active"); input.value = ""; input.focus(); pendingDebit = { prefix: prefix, onSaved: onSaved };
-  const handler = async function () { const val = input.value.trim(); if (!/^\d{4}$/.test(val)) return; input.removeEventListener("input", handler); await savePinAndContinue(prefix, val); };
-  input.addEventListener("input", handler);
+
+// Checkout PIN Modal flow (triggered on Buy / Send)
+function openTxPinModal(config) {
+  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
+  txPinSession = Object.assign({}, config, {
+    mode: hasPin ? "verify" : "create",
+    firstPin: ""
+  });
+  txPinBuffer = "";
+  document.getElementById("tx-pin-modal-title").innerText = hasPin ? "Authorize Transaction" : "Create 4-Digit Transaction PIN";
+  document.getElementById("tx-pin-modal-amount").innerText = formatNaira(config.amountNgn);
+  document.getElementById("tx-pin-modal-sub").innerText = config.title + " • " + config.subtitle;
+  document.getElementById("tx-pin-modal-hint").innerText = hasPin
+    ? "Enter your 4-digit Transaction PIN to complete payment"
+    : "No PIN set yet — enter a 4-digit PIN to set & authorize";
+  setStatus("tx-pin-modal-error", "", "var(--red)");
+  renderTxPinDots();
+  document.getElementById("tx-pin-modal").classList.add("active");
+  document.body.style.overflow = "hidden";
 }
-async function savePinAndContinue(prefix, pin) {
-  if (!currentProfile) return;
-  if (sb && currentUser) {
-    const res = await invokeSetSecurityPin({ tx_pin: pin });
-    if (!res.ok) { const statusEl = document.getElementById(prefix + "-status"); if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = res.error || "Could not save PIN."; } return; }
+function closeTxPinModal() {
+  const modal = document.getElementById("tx-pin-modal");
+  if (modal) modal.classList.remove("active");
+  if (!isAppLocked) document.body.style.overflow = "";
+  txPinSession = null;
+  txPinBuffer = "";
+}
+function renderTxPinDots() {
+  const box = document.getElementById("tx-pin-modal-dots");
+  if (!box) return;
+  box.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const dot = document.createElement("div");
+    dot.className = "pin-modal-dot" + (i === txPinBuffer.length ? " active" : "");
+    dot.innerText = i < txPinBuffer.length ? "•" : "";
+    box.appendChild(dot);
   }
-  currentProfile.transaction_pin = pin; persistProfile(currentProfile);
-  localStorage.setItem("strimpay_pin_enabled", "1");
-  syncSecurityHubUI();
-  const box = document.getElementById(prefix + "-inline-pin"); if (box) box.classList.remove("active");
-  const cb = pendingDebit && pendingDebit.onSaved; pendingDebit = null;
-  if (typeof cb === "function") await cb(pin);
 }
-async function performWalletDebit(pin, amountNgn, title, subtitle, prefix) {
-  if (!(currentProfile && currentProfile.transaction_pin)) {
-    if (prefix) { showInlinePin(prefix, async function (newPin) { await runDebit(newPin, amountNgn, title, subtitle); }); return { ok: false, awaitingPin: true }; }
-    return { ok: false, error: "Please set your 4-digit Transaction PIN first." };
+function txPinKeyPress(num) {
+  if (!txPinSession || txPinBuffer.length >= 4) return;
+  txPinBuffer += num;
+  setStatus("tx-pin-modal-error", "", "var(--red)");
+  renderTxPinDots();
+  if (txPinBuffer.length === 4) setTimeout(txPinKeySubmit, 160);
+}
+function txPinKeyBack() {
+  if (!txPinSession || !txPinBuffer.length) return;
+  txPinBuffer = txPinBuffer.slice(0, -1);
+  renderTxPinDots();
+}
+async function txPinKeySubmit() {
+  if (!txPinSession) return;
+  if (txPinBuffer.length !== 4) {
+    return setStatus("tx-pin-modal-error", "Enter all 4 digits.", "var(--red)");
   }
-  return runDebit(pin, amountNgn, title, subtitle);
+
+  if (txPinSession.mode === "create") {
+    if (!txPinSession.firstPin) {
+      txPinSession.firstPin = txPinBuffer;
+      txPinBuffer = "";
+      renderTxPinDots();
+      document.getElementById("tx-pin-modal-hint").innerText = "Re-enter your 4-digit PIN to confirm";
+      return;
+    }
+    if (txPinBuffer !== txPinSession.firstPin) {
+      txPinSession.firstPin = "";
+      txPinBuffer = "";
+      renderTxPinDots();
+      document.getElementById("tx-pin-modal-hint").innerText = "PINs did not match — enter a 4-digit PIN";
+      return setStatus("tx-pin-modal-error", "PINs do not match.", "var(--red)");
+    }
+    const newPin = txPinBuffer;
+    setStatus("tx-pin-modal-error", "Saving PIN...", "var(--cyan)");
+    if (sb && currentUser) {
+      const saveRes = await invokeSetSecurityPin({ tx_pin: newPin });
+      if (!saveRes.ok) return setStatus("tx-pin-modal-error", saveRes.error || "Could not save PIN.", "var(--red)");
+    }
+    if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
+    setScopedSecurityFlag("pin", true, currentUser);
+    syncSecurityHubUI();
+    txPinSession.mode = "verify";
+  }
+
+  const pinToUse = txPinBuffer;
+  const sessionCopy = txPinSession;
+  setStatus("tx-pin-modal-error", "Processing...", "var(--cyan)");
+  const debitRes = await runDebit(pinToUse, sessionCopy.amountNgn, sessionCopy.title, sessionCopy.subtitle);
+  if (!debitRes.ok) {
+    txPinBuffer = "";
+    renderTxPinDots();
+    return setStatus("tx-pin-modal-error", debitRes.error || "Incorrect PIN.", "var(--red)");
+  }
+  closeTxPinModal();
+  if (typeof sessionCopy.onSuccess === "function") await sessionCopy.onSuccess(debitRes);
 }
+
 async function runDebit(pin, amountNgn, title, subtitle) {
   if (pin !== ((currentProfile && currentProfile.transaction_pin) || "")) return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
   if (walletBalance < amountNgn) return { ok: false, error: "Insufficient wallet balance." };
@@ -1872,6 +2040,7 @@ async function runDebit(pin, amountNgn, title, subtitle) {
   if (res.error || !res.data || !res.data.ok) return { ok: false, error: (res.error && res.error.message) || (res.data && res.data.error) || "Transaction failed." };
   return { ok: true, balance: res.data.balance, reference: res.data.reference || txRef };
 }
+
 function renderGasQuickChips() {
   const row = document.getElementById("gas-quick-chips"); if (!row) return;
   const vals = gasInputUnit === "USDT" ? [1, 2, 5, 10] : [500, 1000, 2500, 5000];
@@ -1910,55 +2079,79 @@ function updateGasEstimate() {
   }
   document.getElementById("gas-total").innerText = c.rawAmt > 0 ? formatNaira(c.totalDebitNgn) : "₦0.00";
 }
-async function submitGasOrder() {
-  const coin = document.getElementById("gas-coin").value, network = document.getElementById("gas-network").value, address = document.getElementById("gas-address").value.trim(), pin = document.getElementById("gas-pin").value, c = getGasCalculation();
+
+function submitGasOrder() {
+  const coin = document.getElementById("gas-coin").value, network = document.getElementById("gas-network").value, address = document.getElementById("gas-address").value.trim(), c = getGasCalculation();
   if (!address || address.length < 10) return setStatus("gas-status", "Enter a valid wallet address.", "var(--red)");
   if (!c.rawAmt || c.amountNgn < 200) return setStatus("gas-status", "Minimum gas purchase is ₦200 equivalent.", "var(--red)");
   const formattedCoin = formatCoinQty(c.coinQty, coin);
-  const res = await performWalletDebit(pin, c.totalDebitNgn, "Gas Fee (" + formattedCoin + ")", network + " • " + formatNaira(c.amountNgn) + " to " + address, "gas");
-  if (res.awaitingPin) return setStatus("gas-status", "Create your 4-digit PIN to continue.", "var(--amber)");
-  if (!res.ok) return setStatus("gas-status", res.error, "var(--red)");
-  document.getElementById("gas-pin").value = ""; setUserBalance(res.balance); await loadTransactions(activeSyncToken);
-  setStatus("gas-status", formattedCoin + " dispatched.", "var(--green)");
+  const title = "Gas Fee (" + formattedCoin + ")";
+  const subtitle = network + " • " + formatNaira(c.amountNgn) + " to " + address;
+  openTxPinModal({
+    amountNgn: c.totalDebitNgn,
+    title: title,
+    subtitle: subtitle,
+    onSuccess: async function (res) {
+      setUserBalance(res.balance);
+      await loadTransactions(activeSyncToken);
+      setStatus("gas-status", formattedCoin + " dispatched.", "var(--green)");
+    }
+  });
 }
-async function submitAirtimeOrder() {
-  const network = document.getElementById("airtime-network").value, phone = document.getElementById("airtime-phone").value.trim(), amt = Number(document.getElementById("airtime-amount").value), pin = document.getElementById("airtime-pin").value;
+function submitAirtimeOrder() {
+  const network = document.getElementById("airtime-network").value, phone = document.getElementById("airtime-phone").value.trim(), amt = Number(document.getElementById("airtime-amount").value);
   if (!phone || phone.length < 10) return setStatus("airtime-status", "Enter a valid phone number.", "var(--red)");
   if (!amt || amt < 50) return setStatus("airtime-status", "Minimum airtime is ₦50.", "var(--red)");
-  const res = await performWalletDebit(pin, amt, network + " Airtime", "Phone: " + phone, "airtime");
-  if (res.awaitingPin) return setStatus("airtime-status", "Create your 4-digit PIN to continue.", "var(--amber)");
-  if (!res.ok) return setStatus("airtime-status", res.error, "var(--red)");
-  document.getElementById("airtime-pin").value = ""; setUserBalance(res.balance); await loadTransactions(activeSyncToken);
-  setStatus("airtime-status", network + " ₦" + amt + " sent.", "var(--green)");
+  openTxPinModal({
+    amountNgn: amt,
+    title: network + " Airtime",
+    subtitle: "Phone: " + phone,
+    onSuccess: async function (res) {
+      setUserBalance(res.balance);
+      await loadTransactions(activeSyncToken);
+      setStatus("airtime-status", network + " ₦" + amt + " sent.", "var(--green)");
+    }
+  });
 }
 function syncDataPlans() {
   const select = document.getElementById("data-plan"); if (!select) return;
   const plans = DATA_PLANS[(document.getElementById("data-network") || {}).value || "MTN"] || DATA_PLANS.MTN;
   select.innerHTML = plans.map(function (p) { return '<option value="' + escapeHtml(p.label) + "|" + p.price + '">' + escapeHtml(p.label) + "</option>"; }).join("");
 }
-async function submitDataOrder() {
-  const net = document.getElementById("data-network").value, parts = document.getElementById("data-plan").value.split("|"), phone = document.getElementById("data-phone").value.trim(), pin = document.getElementById("data-pin").value;
+function submitDataOrder() {
+  const net = document.getElementById("data-network").value, parts = document.getElementById("data-plan").value.split("|"), phone = document.getElementById("data-phone").value.trim();
   if (!phone || phone.length < 10) return setStatus("data-status", "Enter a valid phone number.", "var(--red)");
-  const res = await performWalletDebit(pin, Number(parts[1]), net + " Data", parts[0] + " • " + phone, "data");
-  if (res.awaitingPin) return setStatus("data-status", "Create your 4-digit PIN to continue.", "var(--amber)");
-  if (!res.ok) return setStatus("data-status", res.error, "var(--red)");
-  document.getElementById("data-pin").value = ""; setUserBalance(res.balance); await loadTransactions(activeSyncToken);
-  setStatus("data-status", "Data activated.", "var(--green)");
+  const price = Number(parts[1]);
+  openTxPinModal({
+    amountNgn: price,
+    title: net + " Data",
+    subtitle: parts[0] + " • " + phone,
+    onSuccess: async function (res) {
+      setUserBalance(res.balance);
+      await loadTransactions(activeSyncToken);
+      setStatus("data-status", "Data activated.", "var(--green)");
+    }
+  });
 }
 function updateEpinTotal() {
   const denom = Number((document.getElementById("epin-denom") || {}).value || 100);
   const qty = Math.min(20, Math.max(1, Number((document.getElementById("epin-qty") || {}).value || 1)));
   const el = document.getElementById("epin-total"); if (el) el.innerText = formatNaira(denom * qty);
 }
-async function submitEpinOrder() {
-  const net = document.getElementById("epin-network").value, denom = Number(document.getElementById("epin-denom").value), qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty").value))), pin = document.getElementById("epin-pin").value;
+function submitEpinOrder() {
+  const net = document.getElementById("epin-network").value, denom = Number(document.getElementById("epin-denom").value), qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty").value)));
   const pins = []; for (let i = 0; i < qty; i++) { const r = function () { return Math.floor(1000 + Math.random() * 9000); }; pins.push(r() + "-" + r() + "-" + r() + "-" + r()); }
-  const res = await performWalletDebit(pin, denom * qty, net + " Recharge ePIN", "₦" + denom + " x " + qty, "epin");
-  if (res.awaitingPin) return setStatus("epin-status", "Create your 4-digit PIN to continue.", "var(--amber)");
-  if (!res.ok) return setStatus("epin-status", res.error, "var(--red)");
-  document.getElementById("epin-pin").value = ""; setUserBalance(res.balance); await loadTransactions(activeSyncToken);
-  setStatus("epin-status", qty + " ePIN(s) generated.", "var(--green)");
-  document.getElementById("epin-output").innerHTML = pins.map(function (code, i) { return '<div class="list-item"><div><div class="list-title">' + escapeHtml(net) + " ₦" + denom + " #" + (i + 1) + '</div><div class="list-sub">' + code + "</div></div></div>"; }).join("");
+  openTxPinModal({
+    amountNgn: denom * qty,
+    title: net + " Recharge ePIN",
+    subtitle: "₦" + denom + " x " + qty,
+    onSuccess: async function (res) {
+      setUserBalance(res.balance);
+      await loadTransactions(activeSyncToken);
+      setStatus("epin-status", qty + " ePIN(s) generated.", "var(--green)");
+      document.getElementById("epin-output").innerHTML = pins.map(function (code, i) { return '<div class="list-item"><div><div class="list-title">' + escapeHtml(net) + " ₦" + denom + " #" + (i + 1) + '</div><div class="list-sub">' + code + "</div></div></div>"; }).join("");
+    }
+  });
 }
 function updateA2cEstimate() {
   const bits = ((document.getElementById("a2c-network") || {}).value || "MTN|0.8").split("|");
@@ -1980,38 +2173,53 @@ function syncCablePlans() {
   const plans = CABLE_PLANS[(document.getElementById("cable-provider") || {}).value || "DSTV"] || CABLE_PLANS.DSTV;
   select.innerHTML = plans.map(function (p) { return '<option value="' + escapeHtml(p.label) + "|" + p.price + '">' + escapeHtml(p.label) + "</option>"; }).join("");
 }
-async function submitCableTvOrder() {
-  const provider = document.getElementById("cable-provider").value, iuc = document.getElementById("cable-iuc").value.trim(), parts = document.getElementById("cable-plan").value.split("|"), pin = document.getElementById("cable-pin").value;
+function submitCableTvOrder() {
+  const provider = document.getElementById("cable-provider").value, iuc = document.getElementById("cable-iuc").value.trim(), parts = document.getElementById("cable-plan").value.split("|");
   if (!iuc || iuc.length < 6) return setStatus("cable-status", "Enter a valid IUC number.", "var(--red)");
-  const res = await performWalletDebit(pin, Number(parts[1]), "Cable TV (" + provider + ")", parts[0] + " • " + iuc, "cable");
-  if (res.awaitingPin) return setStatus("cable-status", "Create your 4-digit PIN to continue.", "var(--amber)");
-  if (!res.ok) return setStatus("cable-status", res.error, "var(--red)");
-  document.getElementById("cable-pin").value = ""; setUserBalance(res.balance); await loadTransactions(activeSyncToken);
-  setStatus("cable-status", provider + " renewed.", "var(--green)");
+  openTxPinModal({
+    amountNgn: Number(parts[1]),
+    title: "Cable TV (" + provider + ")",
+    subtitle: parts[0] + " • " + iuc,
+    onSuccess: async function (res) {
+      setUserBalance(res.balance);
+      await loadTransactions(activeSyncToken);
+      setStatus("cable-status", provider + " renewed.", "var(--green)");
+    }
+  });
 }
-async function submitElectricityOrder() {
-  const disco = document.getElementById("elec-disco").value, mType = document.getElementById("elec-type").value, meter = document.getElementById("elec-meter").value.trim(), amt = Number(document.getElementById("elec-amount").value), pin = document.getElementById("elec-pin").value;
+function submitElectricityOrder() {
+  const disco = document.getElementById("elec-disco").value, mType = document.getElementById("elec-type").value, meter = document.getElementById("elec-meter").value.trim(), amt = Number(document.getElementById("elec-amount").value);
   if (!meter || meter.length < 6) return setStatus("elec-status", "Enter a valid meter number.", "var(--red)");
   if (!amt || amt < 1000) return setStatus("elec-status", "Minimum is ₦1,000.", "var(--red)");
-  const res = await performWalletDebit(pin, amt, disco + " (" + mType + ")", "Meter: " + meter, "elec");
-  if (res.awaitingPin) return setStatus("elec-status", "Create your 4-digit PIN to continue.", "var(--amber)");
-  if (!res.ok) return setStatus("elec-status", res.error, "var(--red)");
-  document.getElementById("elec-pin").value = ""; setUserBalance(res.balance); await loadTransactions(activeSyncToken);
-  setStatus("elec-status", "Token generated.", "var(--green)");
+  openTxPinModal({
+    amountNgn: amt,
+    title: disco + " (" + mType + ")",
+    subtitle: "Meter: " + meter,
+    onSuccess: async function (res) {
+      setUserBalance(res.balance);
+      await loadTransactions(activeSyncToken);
+      setStatus("elec-status", "Token generated.", "var(--green)");
+    }
+  });
 }
 function calculateJambTotal() {
   const price = Number(((document.getElementById("jamb-type") || {}).value || "UTME PIN (With Mock)|7700").split("|")[1]) || 7700;
   const el = document.getElementById("jamb-total"); if (el) el.innerText = formatNaira(price); return price;
 }
-async function submitJambOrder() {
-  const parts = document.getElementById("jamb-type").value.split("|"), code = document.getElementById("jamb-profile-code").value.trim(), phone = document.getElementById("jamb-phone").value.trim(), pin = document.getElementById("jamb-pin").value;
+function submitJambOrder() {
+  const parts = document.getElementById("jamb-type").value.split("|"), code = document.getElementById("jamb-profile-code").value.trim(), phone = document.getElementById("jamb-phone").value.trim();
   if (!code || code.length < 8) return setStatus("jamb-status", "Enter a valid JAMB Profile Code.", "var(--red)");
   if (!phone || phone.length < 10) return setStatus("jamb-status", "Enter a valid phone number.", "var(--red)");
-  const res = await performWalletDebit(pin, Number(parts[1]), "JAMB — " + parts[0], "Profile: " + code + " • " + phone, "jamb");
-  if (res.awaitingPin) return setStatus("jamb-status", "Create your 4-digit PIN to continue.", "var(--amber)");
-  if (!res.ok) return setStatus("jamb-status", res.error, "var(--red)");
-  document.getElementById("jamb-pin").value = ""; setUserBalance(res.balance); await loadTransactions(activeSyncToken);
-  setStatus("jamb-status", parts[0] + " generated.", "var(--green)");
+  openTxPinModal({
+    amountNgn: Number(parts[1]),
+    title: "JAMB — " + parts[0],
+    subtitle: "Profile: " + code + " • " + phone,
+    onSuccess: async function (res) {
+      setUserBalance(res.balance);
+      await loadTransactions(activeSyncToken);
+      setStatus("jamb-status", parts[0] + " generated.", "var(--green)");
+    }
+  });
 }
 async function submitWalletDeposit() {
   const amt = Number(document.getElementById("fund-amount").value);
@@ -2044,10 +2252,10 @@ async function updateTransactionPin() {
   setStatus("pin-status", "Saving PIN...", "var(--cyan)");
   if (sb && currentUser) { const res = await invokeSetSecurityPin({ tx_pin: newPin }); if (!res.ok) return setStatus("pin-status", res.error || "Could not update PIN.", "var(--red)"); }
   if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
-  localStorage.setItem("strimpay_pin_enabled", "1");
+  setScopedSecurityFlag("pin", true, currentUser);
   [oldPinEl, newPinEl, confirmPinEl].forEach(function (el) { if (el) el.value = ""; });
   syncSecurityHubUI();
-  setStatus("pin-status", "4-digit Transaction PIN updated.", "var(--green)");
+  setStatus("pin-status", "4-digit Transaction PIN saved.", "var(--green)");
 }
 function formatTxTimestamp(isoStr) {
   if (!isoStr) return new Date().toLocaleString("en-NG");
@@ -2135,17 +2343,23 @@ async function sendSupportMessage() {
   input.value = ""; await loadSupportMessages();
 }
 function copyReferralLink() { const text = document.getElementById("referral-link-text").innerText; if (navigator.clipboard) navigator.clipboard.writeText(text); setStatus("ref-copy-status", "Referral link copied.", "var(--green)"); }
+
 function lockApp(reason) {
-  if (!currentUser) return; closeTransactionReceipt(); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
+  if (!currentUser) return;
+  const saved = getScopedPasscode(currentUser);
+  const passFlag = getScopedSecurityFlag("passcode", currentUser);
+  // Only lock if user explicitly set a passcode and didn't disable it
+  if (!saved || passFlag === "0") return;
+  closeTransactionReceipt(); closeTxPinModal(); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
   sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); isAppLocked = true; document.body.style.overflow = "hidden";
   document.getElementById("lock-overlay").classList.add("active");
   const badge = document.getElementById("lock-reason-badge"); if (badge) badge.innerText = reason || "Session Locked";
-  closeLockForgotPasscode(); lockPasscode = ""; const saved = getStoredAppPasscode(); lockIsCreating = !saved;
-  document.getElementById("lock-title").innerText = saved ? "Enter your passcode" : "Create a passcode";
-  document.getElementById("lock-subtitle-text").innerText = saved ? "Enter your 6 digit passcode" : "Set a 6 digit passcode to unlock";
+  closeLockForgotPasscode(); lockPasscode = ""; lockIsCreating = false;
+  document.getElementById("lock-title").innerText = "Enter your passcode";
+  document.getElementById("lock-subtitle-text").innerText = "Enter your 6 digit passcode";
   renderLockDots(PASSCODE_LENGTH); updateLockDotsUI();
 }
-function handleUserAway() { if (!currentUser || leftAppAt !== null || intentionalLogout) return; leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); clearTimeout(inactivityTimer); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (leftAppAt !== null) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
+function handleUserAway() { if (!currentUser || leftAppAt !== null || intentionalLogout) return; if (!getScopedPasscode(currentUser)) return; leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); clearTimeout(inactivityTimer); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (leftAppAt !== null) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
 function handleUserReturn() {
   if (!currentUser) return; clearTimeout(awayTimeout);
   const storedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
@@ -2162,8 +2376,8 @@ function lockKeyBack() { if (lockPasscode.length) { lockPasscode = lockPasscode.
 async function lockKeySubmit() {
   const statusEl = document.getElementById("lock-status");
   if (lockPasscode.length !== PASSCODE_LENGTH) { if (statusEl) statusEl.innerText = "Enter all 6 digits"; return; }
-  const saved = getStoredAppPasscode();
-  if (lockIsCreating || !saved) { const res = await saveAppPasscode(lockPasscode); if (!res.ok) { if (statusEl) statusEl.innerText = res.error || "Could not save passcode."; lockPasscode = ""; updateLockDotsUI(); return; } localStorage.setItem("strimpay_passcode_enabled", "1"); syncSecurityHubUI(); setTimeout(unlockAppSuccess, 400); return; }
+  const saved = getScopedPasscode(currentUser);
+  if (!saved) { unlockAppSuccess(); return; }
   if (lockPasscode === saved) unlockAppSuccess();
   else { if (statusEl) statusEl.innerText = "Incorrect passcode."; lockPasscode = ""; updateLockDotsUI(); }
 }
@@ -2181,11 +2395,17 @@ async function handleLockPasscodeReset(event) {
     if (auth.error) return setStatus("lock-reset-status", "Account password is incorrect.", "var(--red)");
   }
   const res = await saveAppPasscode(newPin); if (!res.ok) return setStatus("lock-reset-status", res.error || "Could not update passcode.", "var(--red)");
-  localStorage.setItem("strimpay_passcode_enabled", "1"); syncSecurityHubUI();
+  syncSecurityHubUI();
   setTimeout(unlockAppSuccess, 400);
 }
-async function logoutUser() { unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false; clearTimeout(signOutDebounceTimer); isAppLocked = false; if (sb) { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} } showLoggedOutScreen(); }
+async function logoutUser() {
+  unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false; clearTimeout(signOutDebounceTimer); isAppLocked = false;
+  clearGlobalLegacySecurityKeys();
+  if (sb) { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} }
+  showLoggedOutScreen();
+}
 async function initApp() {
+  clearGlobalLegacySecurityKeys();
   if (localStorage.getItem("strimpay_theme") === "light") document.body.classList.add("light-mode");
   balanceHidden = localStorage.getItem("strimpay_hide_balance") === "1";
   const eyeBtn = document.getElementById("toggle-bal-btn"); if (eyeBtn) eyeBtn.innerText = balanceHidden ? "SHOW" : "HIDE";
