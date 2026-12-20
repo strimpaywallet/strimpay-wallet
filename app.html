@@ -197,6 +197,70 @@ body {
 .referral-stat-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 3px; }
 .otp-reset-box { background: var(--card-2); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
 .otp-reset-box.active { display: block; }
+
+/* Clean Security Hub & Pill Sub-Panels */
+.sec-card-list { display: flex; flex-direction: column; gap: 12px; }
+.sec-row-card {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.sec-row-card:active { transform: scale(0.99); }
+.sec-row-card:hover { border-color: var(--cyan); }
+.sec-row-title { font-size: 15px; font-weight: 800; color: var(--text-main); }
+.sec-row-sub { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.sec-row-sub.enabled { color: var(--green); }
+.sec-chevron { width: 18px; height: 18px; color: var(--cyan); flex-shrink: 0; }
+.sec-center-head { text-align: center; margin: 18px 0 22px; }
+.sec-center-head h3 { font-size: 19px; font-weight: 900; color: var(--text-main); margin-bottom: 6px; }
+.sec-center-head p { font-size: 13px; color: var(--muted); font-weight: 500; }
+.sec-pill-input {
+  width: 100%;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  border-radius: 999px;
+  padding: 15px 20px;
+  font-size: 14.5px;
+  font-family: inherit;
+  outline: none;
+  margin-bottom: 13px;
+}
+.sec-pill-input:focus { border-color: var(--cyan); }
+.sec-pill-btn {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 15px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--cyan), var(--cyan-2));
+  cursor: pointer;
+  margin-top: 8px;
+}
+.sec-pill-btn:active { transform: scale(0.99); }
+.sec-forgot-wrap { text-align: center; margin-top: 18px; }
+.sec-forgot-btn {
+  background: none;
+  border: none;
+  color: var(--cyan);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
 .list-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .tx-item { cursor: pointer; }
 .tx-item:hover { border-color: var(--cyan); }
@@ -685,20 +749,168 @@ body {
       <div id="profile-history-list"></div>
     </div>
 
+    <!-- Security Main Menu -->
     <div class="profile-panel" id="panel-security">
-      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button><div class="full-page-header" style="padding:0;">SECURITY</div></div>
-      <div class="task-card">
-        <div class="form-group"><label>New 6-Digit Passcode</label><input type="password" id="new-app-passcode" class="pin-entry" maxlength="6" inputmode="numeric" placeholder="••••••"></div>
-        <button type="button" class="full-action-btn" onclick="updateAppLockPasscodeFromProfile()">UPDATE 6-DIGIT PASSCODE</button>
-        <p id="passcode-profile-status" class="profile-status"></p>
+      <div class="subpage-topbar">
+        <button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button>
+        <div class="full-page-header" style="padding:0;">SECURITY</div>
       </div>
-      <div class="task-card">
-        <div class="form-group"><label>New 4-Digit Transaction PIN</label><input type="password" id="new-tx-pin" class="pin-entry" maxlength="4" inputmode="numeric" placeholder="••••"></div>
-        <button type="button" class="full-action-btn" onclick="updateTransactionPin()">UPDATE 4-DIGIT PIN</button>
-        <p id="pin-status" class="profile-status"></p>
+
+      <div class="sec-card-list">
+        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-password')">
+          <div>
+            <div class="sec-row-title">Change password</div>
+          </div>
+          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-passcode')">
+          <div>
+            <div class="sec-row-title">App Passcode</div>
+            <div class="sec-row-sub" id="sec-passcode-status-label">Not set</div>
+          </div>
+          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-pin')">
+          <div>
+            <div class="sec-row-title">Transaction PIN</div>
+            <div class="sec-row-sub" id="sec-pin-status-label">Not set</div>
+          </div>
+          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+
+        <div class="sec-row-card" style="cursor:default;">
+          <div>
+            <div class="sec-row-title">Biometric Login</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-bio-login" onchange="toggleBiometricPref('login', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="sec-row-card" style="cursor:default;">
+          <div>
+            <div class="sec-row-title">Biometric Transactions</div>
+            <div class="sec-row-sub">Use Face/Touch ID instead of PIN</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="toggle-bio-tx" onchange="toggleBiometricPref('tx', this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
       </div>
+
+      <button type="button" class="secondary-action-btn" style="margin-top:16px;" onclick="lockApp('Manual Lock')">LOCK APP NOW</button>
+      <p id="security-hub-status" class="profile-status" style="text-align:center;"></p>
+    </div>
+
+    <!-- Sub-Panel: Transaction PIN -->
+    <div class="profile-panel" id="panel-security-pin">
+      <div class="subpage-topbar">
+        <button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button>
+        <div class="full-page-header" style="padding:0;">TRANSACTION PIN</div>
+      </div>
+
+      <div class="sec-row-card" style="cursor:default;">
+        <div>
+          <div class="sec-row-title">PIN Status</div>
+          <div class="sec-row-sub enabled" id="pin-toggle-label">Enabled</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggle-pin-enabled" onchange="toggleSecurityFlag('pin', this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="sec-center-head">
+        <h3>Change Transaction PIN</h3>
+        <p>Enter your old PIN (if any) and create a new one</p>
+      </div>
+
+      <input type="password" id="old-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Old PIN">
+      <input type="password" id="new-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="New PIN">
+      <input type="password" id="confirm-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Confirm PIN">
+
+      <button type="button" class="sec-pill-btn" onclick="updateTransactionPin()">Change PIN</button>
+      <p id="pin-status" class="profile-status" style="text-align:center;"></p>
+
+      <div class="sec-forgot-wrap">
+        <button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('pin')">Forgot PIN?</button>
+      </div>
+    </div>
+
+    <!-- Sub-Panel: 6-Digit App Passcode -->
+    <div class="profile-panel" id="panel-security-passcode">
+      <div class="subpage-topbar">
+        <button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button>
+        <div class="full-page-header" style="padding:0;">APP PASSCODE</div>
+      </div>
+
+      <div class="sec-row-card" style="cursor:default;">
+        <div>
+          <div class="sec-row-title">Passcode Status</div>
+          <div class="sec-row-sub enabled" id="passcode-toggle-label">Enabled</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggle-passcode-enabled" onchange="toggleSecurityFlag('passcode', this.checked)">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="sec-center-head">
+        <h3>Change App Passcode</h3>
+        <p>Enter your old 6-digit passcode (if any) and create a new one</p>
+      </div>
+
+      <input type="password" id="old-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Old Passcode">
+      <input type="password" id="new-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="New 6-Digit Passcode">
+      <input type="password" id="confirm-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Confirm Passcode">
+
+      <button type="button" class="sec-pill-btn" onclick="updateAppLockPasscodeFromProfile()">Change Passcode</button>
+      <p id="passcode-profile-status" class="profile-status" style="text-align:center;"></p>
+
+      <div class="sec-forgot-wrap">
+        <button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('passcode')">Forgot passcode?</button>
+      </div>
+    </div>
+
+    <!-- Sub-Panel: Change Password -->
+    <div class="profile-panel" id="panel-security-password">
+      <div class="subpage-topbar">
+        <button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button>
+        <div class="full-page-header" style="padding:0;">CHANGE PASSWORD</div>
+      </div>
+
+      <div class="sec-center-head">
+        <h3>Change Account Password</h3>
+        <p>Choose a strong password (minimum 6 characters)</p>
+      </div>
+
+      <input type="password" id="sec-new-password" class="sec-pill-input" minlength="6" placeholder="New Password">
+      <input type="password" id="sec-confirm-password" class="sec-pill-input" minlength="6" placeholder="Confirm New Password">
+
+      <button type="button" class="sec-pill-btn" onclick="updateAccountPasswordFromSecurity()">Update Password</button>
+      <p id="sec-password-status" class="profile-status" style="text-align:center;"></p>
+    </div>
+
+    <!-- Sub-Panel: Email OTP Reset -->
+    <div class="profile-panel" id="panel-security-otp">
+      <div class="subpage-topbar">
+        <button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button>
+        <div class="full-page-header" style="padding:0;">EMAIL OTP RESET</div>
+      </div>
+
       <div class="task-card">
-        <div class="form-group"><label>Select What to Reset</label><select id="otp-reset-target"><option value="both">Both 6-Digit Passcode & 4-Digit PIN</option><option value="passcode">6-Digit App Passcode Only</option><option value="pin">4-Digit Transaction PIN Only</option></select></div>
+        <div class="form-group">
+          <label>Select What to Reset</label>
+          <select id="otp-reset-target" onchange="syncOtpTargetFields()">
+            <option value="both">Both 6-Digit Passcode & 4-Digit PIN</option>
+            <option value="passcode">6-Digit App Passcode Only</option>
+            <option value="pin">4-Digit Transaction PIN Only</option>
+          </select>
+        </div>
         <button type="button" class="secondary-action-btn" onclick="sendSecurityEmailOtp()">SEND EMAIL OTP CODE</button>
         <div class="otp-reset-box" id="otp-reset-box">
           <div class="form-group"><label>Enter Email OTP Code</label><input type="text" id="otp-code-input" maxlength="8" inputmode="numeric"></div>
@@ -708,7 +920,6 @@ body {
         </div>
         <p id="security-otp-status" class="profile-status"></p>
       </div>
-      <button type="button" class="secondary-action-btn" onclick="lockApp('Manual Lock')">LOCK APP NOW</button>
     </div>
 
     <div class="profile-panel" id="panel-settings">
@@ -912,6 +1123,7 @@ function clearPreviousAccountState(nextUserId) {
   renderBalance(); updateTxCountBadge();
   if (isDifferentUser) {
     localStorage.removeItem("strimpay_local_profile");
+    localStorage.removeItem("strimpay_local_bens");
     localStorage.removeItem("strimpay_local_chat");
     localStorage.removeItem("strimpay_local_referrals");
   }
@@ -1100,7 +1312,8 @@ function openProfilePanel(panelId) {
   if (panelId === "panel-account-details") renderProfileHub();
   if (panelId === "panel-profile-history") loadTransactions(activeSyncToken);
   if (panelId === "panel-referrals") loadReferralStats();
-  if (panelId === "panel-security") syncOtpTargetFields();
+  if (panelId === "panel-security" || panelId === "panel-security-pin" || panelId === "panel-security-passcode") syncSecurityHubUI();
+  if (panelId === "panel-security-otp") syncOtpTargetFields();
 }
 function closeProfilePanels() {
   document.querySelectorAll(".profile-panel").forEach(function (p) { p.classList.remove("active"); });
@@ -1108,6 +1321,7 @@ function closeProfilePanels() {
 }
 function renderProfileHub() {
   syncHeaderAndHeroIdentity();
+  syncSecurityHubUI();
   if (!currentProfile) return;
   const fullName = currentProfile.full_name || "User";
   const username = ((currentProfile.username) || "user").replace(/^@+/, "");
@@ -1142,14 +1356,105 @@ async function saveAccountDetails() {
   syncHeaderAndHeroIdentity(); loadReferralStats();
   setStatus("acct-details-status", "Full name and username updated!", "var(--green)");
 }
+function syncSecurityHubUI() {
+  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
+  const hasPass = Boolean(getStoredAppPasscode());
+  const pinEnabled = localStorage.getItem("strimpay_pin_enabled") !== "0" && hasPin;
+  const passEnabled = localStorage.getItem("strimpay_passcode_enabled") !== "0" && hasPass;
+
+  const pinLbl = document.getElementById("sec-pin-status-label");
+  if (pinLbl) {
+    pinLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set");
+    pinLbl.classList.toggle("enabled", pinEnabled);
+  }
+  const passLbl = document.getElementById("sec-passcode-status-label");
+  if (passLbl) {
+    passLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set");
+    passLbl.classList.toggle("enabled", passEnabled);
+  }
+
+  const pinToggle = document.getElementById("toggle-pin-enabled");
+  const pinToggleLbl = document.getElementById("pin-toggle-label");
+  if (pinToggle) pinToggle.checked = pinEnabled;
+  if (pinToggleLbl) {
+    pinToggleLbl.innerText = pinEnabled ? "Enabled" : "Disabled";
+    pinToggleLbl.classList.toggle("enabled", pinEnabled);
+  }
+
+  const passToggle = document.getElementById("toggle-passcode-enabled");
+  const passToggleLbl = document.getElementById("passcode-toggle-label");
+  if (passToggle) passToggle.checked = passEnabled;
+  if (passToggleLbl) {
+    passToggleLbl.innerText = passEnabled ? "Enabled" : "Disabled";
+    passToggleLbl.classList.toggle("enabled", passEnabled);
+  }
+
+  const bioLogin = document.getElementById("toggle-bio-login");
+  const bioTx = document.getElementById("toggle-bio-tx");
+  if (bioLogin) bioLogin.checked = localStorage.getItem("strimpay_bio_login") === "1";
+  if (bioTx) bioTx.checked = localStorage.getItem("strimpay_bio_tx") === "1";
+}
+function toggleSecurityFlag(kind, enabled) {
+  localStorage.setItem(kind === "pin" ? "strimpay_pin_enabled" : "strimpay_passcode_enabled", enabled ? "1" : "0");
+  syncSecurityHubUI();
+}
+function toggleBiometricPref(kind, enabled) {
+  localStorage.setItem(kind === "login" ? "strimpay_bio_login" : "strimpay_bio_tx", enabled ? "1" : "0");
+  setStatus(
+    "security-hub-status",
+    enabled ? "Biometric preference saved (device prompt enabled when supported)." : "Biometric preference turned off.",
+    "var(--cyan)"
+  );
+}
+function openSecurityOtpReset(target) {
+  openProfilePanel("panel-security-otp");
+  const sel = document.getElementById("otp-reset-target");
+  if (sel && target) sel.value = target;
+  syncOtpTargetFields();
+}
 async function updateAppLockPasscodeFromProfile() {
-  const newPass = document.getElementById("new-app-passcode").value.trim();
-  if (!/^\d{6}$/.test(newPass)) return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
+  const oldPassEl = document.getElementById("old-app-passcode");
+  const newPassEl = document.getElementById("new-app-passcode");
+  const confirmPassEl = document.getElementById("confirm-app-passcode");
+  const oldPass = oldPassEl ? oldPassEl.value.trim() : "";
+  const newPass = newPassEl ? newPassEl.value.trim() : "";
+  const confirmPass = confirmPassEl ? confirmPassEl.value.trim() : "";
+  const currentPass = getStoredAppPasscode();
+
+  if (currentPass && oldPass !== currentPass) {
+    return setStatus("passcode-profile-status", "Old passcode is incorrect.", "var(--red)");
+  }
+  if (!/^\d{6}$/.test(newPass)) {
+    return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
+  }
+  if (newPass !== confirmPass) {
+    return setStatus("passcode-profile-status", "Passcodes do not match.", "var(--red)");
+  }
+
   setStatus("passcode-profile-status", "Saving passcode...", "var(--cyan)");
   const res = await saveAppPasscode(newPass);
   if (!res.ok) return setStatus("passcode-profile-status", res.error || "Could not update passcode.", "var(--red)");
-  document.getElementById("new-app-passcode").value = "";
-  setStatus("passcode-profile-status", "6-digit app lock passcode updated!", "var(--green)");
+
+  localStorage.setItem("strimpay_passcode_enabled", "1");
+  [oldPassEl, newPassEl, confirmPassEl].forEach(function (el) { if (el) el.value = ""; });
+  syncSecurityHubUI();
+  setStatus("passcode-profile-status", "6-digit App Passcode updated!", "var(--green)");
+}
+async function updateAccountPasswordFromSecurity() {
+  const newPassword = (document.getElementById("sec-new-password") || {}).value || "";
+  const confirmPassword = (document.getElementById("sec-confirm-password") || {}).value || "";
+  if (newPassword.length < 6) return setStatus("sec-password-status", "Password must be at least 6 characters.", "var(--red)");
+  if (newPassword !== confirmPassword) return setStatus("sec-password-status", "Passwords do not match.", "var(--red)");
+
+  setStatus("sec-password-status", "Updating password...", "var(--cyan)");
+  if (sb && currentUser) {
+    const res = await sb.auth.updateUser({ password: newPassword });
+    if (res.error) return setStatus("sec-password-status", res.error.message || "Could not update password.", "var(--red)");
+  }
+  ["sec-new-password", "sec-confirm-password"].forEach(function (id) {
+    const el = document.getElementById(id); if (el) el.value = "";
+  });
+  setStatus("sec-password-status", "Account password updated!", "var(--green)");
 }
 function syncOtpTargetFields() {
   const sel = document.getElementById("otp-reset-target"); const target = sel ? sel.value : "both";
@@ -1183,10 +1488,13 @@ async function verifyOtpAndResetSecurity() {
   } else if (otp !== localOtpCode) return setStatus("security-otp-status", "Invalid local preview OTP.", "var(--red)");
   const payload = {}; if (needPasscode) payload.app_passcode = newPasscode; if (needPin) payload.tx_pin = newPin;
   if (sb && currentUser) { const fnRes = await invokeSetSecurityPin(payload); if (!fnRes.ok) return setStatus("security-otp-status", fnRes.error || "Could not save credentials.", "var(--red)"); }
-  if (needPasscode) { localStorage.setItem("strimpay_app_passcode", newPasscode); if (currentProfile) currentProfile.app_passcode = newPasscode; }
-  if (needPin && currentProfile) currentProfile.transaction_pin = newPin;
+  if (needPasscode) { localStorage.setItem("strimpay_app_passcode", newPasscode); localStorage.setItem("strimpay_passcode_enabled", "1"); if (currentProfile) currentProfile.app_passcode = newPasscode; }
+  if (needPin && currentProfile) { currentProfile.transaction_pin = newPin; localStorage.setItem("strimpay_pin_enabled", "1"); }
   if (currentProfile) persistProfile(currentProfile);
-  localOtpCode = ""; setStatus("security-otp-status", "Verified and saved!", "var(--green)");
+  localOtpCode = "";
+  ["otp-code-input", "otp-new-passcode", "otp-new-pin"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
+  syncSecurityHubUI();
+  setStatus("security-otp-status", "Verified and saved!", "var(--green)");
 }
 async function loadReferralStats() {
   const code = ((currentProfile && (currentProfile.username || currentProfile.referral_code)) || String((currentUser && currentUser.id) || "STRIM").slice(0, 8).toUpperCase()).replace(/^@+/, "");
@@ -1542,6 +1850,8 @@ async function savePinAndContinue(prefix, pin) {
     if (!res.ok) { const statusEl = document.getElementById(prefix + "-status"); if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = res.error || "Could not save PIN."; } return; }
   }
   currentProfile.transaction_pin = pin; persistProfile(currentProfile);
+  localStorage.setItem("strimpay_pin_enabled", "1");
+  syncSecurityHubUI();
   const box = document.getElementById(prefix + "-inline-pin"); if (box) box.classList.remove("active");
   const cb = pendingDebit && pendingDebit.onSaved; pendingDebit = null;
   if (typeof cb === "function") await cb(pin);
@@ -1713,12 +2023,31 @@ async function submitWalletDeposit() {
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
 }
 async function updateTransactionPin() {
-  const newPin = document.getElementById("new-tx-pin").value;
-  if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be 4 digits.", "var(--red)");
+  const oldPinEl = document.getElementById("old-tx-pin");
+  const newPinEl = document.getElementById("new-tx-pin");
+  const confirmPinEl = document.getElementById("confirm-tx-pin");
+  const oldPin = oldPinEl ? oldPinEl.value.trim() : "";
+  const newPin = newPinEl ? newPinEl.value.trim() : "";
+  const confirmPin = confirmPinEl ? confirmPinEl.value.trim() : "";
+  const currentPin = (currentProfile && currentProfile.transaction_pin) || "";
+
+  if (currentPin && oldPin !== currentPin) {
+    return setStatus("pin-status", "Old PIN is incorrect.", "var(--red)");
+  }
+  if (!/^\d{4}$/.test(newPin)) {
+    return setStatus("pin-status", "New PIN must be exactly 4 digits.", "var(--red)");
+  }
+  if (newPin !== confirmPin) {
+    return setStatus("pin-status", "New PIN and Confirm PIN do not match.", "var(--red)");
+  }
+
   setStatus("pin-status", "Saving PIN...", "var(--cyan)");
   if (sb && currentUser) { const res = await invokeSetSecurityPin({ tx_pin: newPin }); if (!res.ok) return setStatus("pin-status", res.error || "Could not update PIN.", "var(--red)"); }
   if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
-  document.getElementById("new-tx-pin").value = ""; setStatus("pin-status", "4-digit Transaction PIN updated.", "var(--green)");
+  localStorage.setItem("strimpay_pin_enabled", "1");
+  [oldPinEl, newPinEl, confirmPinEl].forEach(function (el) { if (el) el.value = ""; });
+  syncSecurityHubUI();
+  setStatus("pin-status", "4-digit Transaction PIN updated.", "var(--green)");
 }
 function formatTxTimestamp(isoStr) {
   if (!isoStr) return new Date().toLocaleString("en-NG");
@@ -1834,7 +2163,7 @@ async function lockKeySubmit() {
   const statusEl = document.getElementById("lock-status");
   if (lockPasscode.length !== PASSCODE_LENGTH) { if (statusEl) statusEl.innerText = "Enter all 6 digits"; return; }
   const saved = getStoredAppPasscode();
-  if (lockIsCreating || !saved) { const res = await saveAppPasscode(lockPasscode); if (!res.ok) { if (statusEl) statusEl.innerText = res.error || "Could not save passcode."; lockPasscode = ""; updateLockDotsUI(); return; } setTimeout(unlockAppSuccess, 400); return; }
+  if (lockIsCreating || !saved) { const res = await saveAppPasscode(lockPasscode); if (!res.ok) { if (statusEl) statusEl.innerText = res.error || "Could not save passcode."; lockPasscode = ""; updateLockDotsUI(); return; } localStorage.setItem("strimpay_passcode_enabled", "1"); syncSecurityHubUI(); setTimeout(unlockAppSuccess, 400); return; }
   if (lockPasscode === saved) unlockAppSuccess();
   else { if (statusEl) statusEl.innerText = "Incorrect passcode."; lockPasscode = ""; updateLockDotsUI(); }
 }
@@ -1852,6 +2181,7 @@ async function handleLockPasscodeReset(event) {
     if (auth.error) return setStatus("lock-reset-status", "Account password is incorrect.", "var(--red)");
   }
   const res = await saveAppPasscode(newPin); if (!res.ok) return setStatus("lock-reset-status", res.error || "Could not update passcode.", "var(--red)");
+  localStorage.setItem("strimpay_passcode_enabled", "1"); syncSecurityHubUI();
   setTimeout(unlockAppSuccess, 400);
 }
 async function logoutUser() { unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false; clearTimeout(signOutDebounceTimer); isAppLocked = false; if (sb) { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} } showLoggedOutScreen(); }
@@ -1859,7 +2189,7 @@ async function initApp() {
   if (localStorage.getItem("strimpay_theme") === "light") document.body.classList.add("light-mode");
   balanceHidden = localStorage.getItem("strimpay_hide_balance") === "1";
   const eyeBtn = document.getElementById("toggle-bal-btn"); if (eyeBtn) eyeBtn.innerText = balanceHidden ? "SHOW" : "HIDE";
-  renderBalance(); renderHomeCoins(); syncGasNetworks("TRC20"); renderGasQuickChips(); updateGasEstimate(); syncDataPlans(); syncCablePlans(); calculateJambTotal(); updateA2cEstimate(); syncOtpTargetFields();
+  renderBalance(); renderHomeCoins(); syncGasNetworks("TRC20"); renderGasQuickChips(); updateGasEstimate(); syncDataPlans(); syncCablePlans(); calculateJambTotal(); updateA2cEstimate(); syncOtpTargetFields(); syncSecurityHubUI();
   document.addEventListener("visibilitychange", function () { if (document.hidden) handleUserAway(); else handleUserReturn(); });
   ["click", "keydown", "touchstart", "scroll"].forEach(function (evt) { window.addEventListener(evt, resetInactivityTimer, { passive: true }); });
   if (sb) {
