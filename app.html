@@ -707,7 +707,7 @@ body {
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-settings')">
           <div class="profile-menu-left">
             <div class="profile-menu-icon" style="background:rgba(168,85,247,0.14);color:#a855f7;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l-.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </div>
             <div><div class="profile-menu-title">Settings</div><div class="profile-menu-sub">Theme, balance privacy and lock</div></div>
           </div>
@@ -1150,7 +1150,6 @@ function getScopedKey(prefix, userOrProfile) {
 function getUserTxStorageKey(userOrProfile) { return PERMANENT_TX_PREFIX + (getUserScopeId(userOrProfile) || "default"); }
 function getUserMediaKey(kind, userOrProfile) { return "strimpay_" + kind + "_img_" + (getUserScopeId(userOrProfile) || "default"); }
 
-// Strictly per-user security keys so accounts never bleed into each other
 function getScopedPasscode(userOrProfile) {
   const key = getScopedKey("strimpay_app_passcode_", userOrProfile);
   const localVal = key ? (localStorage.getItem(key) || "") : "";
@@ -1242,7 +1241,16 @@ function buildMergedProfile(user, profileData) {
 async function invokeSetSecurityPin(payload) {
   if (!sb || !currentUser) return { ok: false, error: "Sign in required to update security credentials." };
   const { data, error } = await sb.functions.invoke("set-security-pin", { body: payload });
-  if (error) return { ok: false, error: error.message || "Edge Function request failed." };
+  if (error) {
+    let detail = error.message || "Edge Function request failed.";
+    try {
+      if (error.context && typeof error.context.json === "function") {
+        const body = await error.context.json();
+        if (body && body.error) detail = body.error;
+      }
+    } catch (_) {}
+    return { ok: false, error: detail };
+  }
   if (!data || data.ok !== true) return { ok: false, error: (data && data.error) || "Could not save security credentials." };
   return { ok: true };
 }
@@ -1662,7 +1670,6 @@ function showAuthenticatedApp(user, profileData) {
   const persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
   const persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
   sessionStorage.removeItem(AWAY_STORAGE_KEY); leftAppAt = null;
-  // Only lock if this user actually has a passcode set
   const hasPass = Boolean(getScopedPasscode(user));
   if (!fresh && hasPass && (persistedLock || (persistedLeftAt > 0 && (Date.now() - persistedLeftAt) >= AWAY_LOCK_MS))) lockApp("Session Locked");
   else if (!isAppLocked) resetInactivityTimer();
@@ -1936,7 +1943,6 @@ async function recordPermanentTransaction(title, subtitle, amount, type, status,
 }
 function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length); }
 
-// Checkout PIN Modal flow (triggered on Buy / Send)
 function openTxPinModal(config) {
   const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
   txPinSession = Object.assign({}, config, {
@@ -2010,7 +2016,12 @@ async function txPinKeySubmit() {
     setStatus("tx-pin-modal-error", "Saving PIN...", "var(--cyan)");
     if (sb && currentUser) {
       const saveRes = await invokeSetSecurityPin({ tx_pin: newPin });
-      if (!saveRes.ok) return setStatus("tx-pin-modal-error", saveRes.error || "Could not save PIN.", "var(--red)");
+      if (!saveRes.ok) {
+        txPinSession.firstPin = "";
+        txPinBuffer = "";
+        renderTxPinDots();
+        return setStatus("tx-pin-modal-error", saveRes.error || "Could not save PIN.", "var(--red)");
+      }
     }
     if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
     setScopedSecurityFlag("pin", true, currentUser);
@@ -2348,7 +2359,6 @@ function lockApp(reason) {
   if (!currentUser) return;
   const saved = getScopedPasscode(currentUser);
   const passFlag = getScopedSecurityFlag("passcode", currentUser);
-  // Only lock if user explicitly set a passcode and didn't disable it
   if (!saved || passFlag === "0") return;
   closeTransactionReceipt(); closeTxPinModal(); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
   sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); isAppLocked = true; document.body.style.overflow = "hidden";
