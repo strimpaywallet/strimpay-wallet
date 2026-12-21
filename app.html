@@ -984,6 +984,9 @@ function setScopedSecurityFlag(kind, enabled, userOrProfile) {
 function isTransactionPinEnabled() {
   const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
   if (!hasPin) return false;
+  if (typeof currentProfile.transaction_pin_enabled === "boolean") {
+    return currentProfile.transaction_pin_enabled;
+  }
   return getScopedSecurityFlag("pin", currentUser) !== "0";
 }
 function getScopedBioFlag(kind, userOrProfile) {
@@ -1124,6 +1127,9 @@ function buildMergedProfile(user, profileData) {
   const scopedAvatar = localStorage.getItem(getUserMediaKey("avatar", user)) || "";
   const scopedBanner = localStorage.getItem(getUserMediaKey("banner", user)) || "";
   const scopedPass = getScopedPasscode(user);
+  const pinEnabledFromDb = profileData && typeof profileData.transaction_pin_enabled === "boolean"
+    ? profileData.transaction_pin_enabled
+    : (typeof base.transaction_pin_enabled === "boolean" ? base.transaction_pin_enabled : true);
   return Object.assign({}, base, {
     id: (user && user.id) || base.id || "local-user",
     full_name: String(rawFullName).trim(),
@@ -1133,6 +1139,7 @@ function buildMergedProfile(user, profileData) {
     referred_by: referredBy,
     balance: balance,
     transaction_pin: (profileData && profileData.transaction_pin) || (sameUserAsLocal ? base.transaction_pin : "") || "",
+    transaction_pin_enabled: pinEnabledFromDb,
     app_passcode: (profileData && profileData.app_passcode) || scopedPass || "",
     avatar_url: (profileData && profileData.avatar_url) || (sameUserAsLocal && savedLocal.avatar_url) || scopedAvatar || "",
     banner_url: (profileData && profileData.banner_url) || (sameUserAsLocal && savedLocal.banner_url) || scopedBanner || ""
@@ -1371,7 +1378,7 @@ function syncSecurityHubUI() {
   if (bioTx) bioTx.checked = getScopedBioFlag("tx", currentUser);
   syncLockBiometricButton();
 }
-function toggleSecurityFlag(kind, enabled) {
+async function toggleSecurityFlag(kind, enabled) {
   if (kind === "pin" && !(currentProfile && currentProfile.transaction_pin)) {
     syncSecurityHubUI();
     return setStatus("pin-status", "Set a 4-digit PIN below first.", "var(--amber)");
@@ -1380,10 +1387,27 @@ function toggleSecurityFlag(kind, enabled) {
     syncSecurityHubUI();
     return setStatus("passcode-profile-status", "Set a 6-digit passcode below first.", "var(--amber)");
   }
+  if (kind === "pin" && sb && currentUser) {
+    const res = await invokeSetSecurityPin({ tx_pin_enabled: Boolean(enabled) });
+    if (!res.ok) {
+      syncSecurityHubUI();
+      return setStatus("pin-status", res.error || "Could not update PIN status.", "var(--red)");
+    }
+    if (currentProfile) {
+      currentProfile.transaction_pin_enabled = Boolean(enabled);
+      persistProfile(currentProfile);
+    }
+  }
   setScopedSecurityFlag(kind, enabled, currentUser);
   syncSecurityHubUI();
   if (kind === "pin") {
-    setStatus("pin-status", enabled ? "Transaction PIN enabled for payments." : "Transaction PIN disabled — payments will prompt you to enable it.", enabled ? "var(--green)" : "var(--amber)");
+    setStatus(
+      "pin-status",
+      enabled
+        ? "Transaction PIN enabled for payments."
+        : "Transaction PIN disabled — payments will prompt you to enable it.",
+      enabled ? "var(--green)" : "var(--amber)"
+    );
   }
 }
 async function toggleBiometricPref(kind, enabled) {
@@ -1485,7 +1509,7 @@ async function verifyOtpAndResetSecurity() {
   const payload = {}; if (needPasscode) payload.app_passcode = newPasscode; if (needPin) payload.tx_pin = newPin;
   if (sb && currentUser) { const fnRes = await invokeSetSecurityPin(payload); if (!fnRes.ok) return setStatus("security-otp-status", fnRes.error || "Could not save credentials.", "var(--red)"); }
   if (needPasscode) { setScopedPasscode(newPasscode, currentUser); setScopedSecurityFlag("passcode", true, currentUser); }
-  if (needPin && currentProfile) { currentProfile.transaction_pin = newPin; setScopedSecurityFlag("pin", true, currentUser); }
+  if (needPin && currentProfile) { currentProfile.transaction_pin = newPin; currentProfile.transaction_pin_enabled = true; setScopedSecurityFlag("pin", true, currentUser); }
   if (currentProfile) persistProfile(currentProfile);
   localOtpCode = "";
   ["otp-code-input", "otp-new-passcode", "otp-new-pin"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
@@ -1718,7 +1742,7 @@ async function handleLogin(event) {
     }
     const cleanPrefix = identifier.split("@")[0].replace(/^@+/, "");
     const userObj = { id: "local-" + Date.now(), email: identifier };
-    persistProfile({ id: userObj.id, full_name: cleanPrefix, username: cleanPrefix, email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", app_passcode: "" });
+    persistProfile({ id: userObj.id, full_name: cleanPrefix, username: cleanPrefix, email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", transaction_pin_enabled: true, app_passcode: "" });
     await loadUserProfile(userObj, true); return;
   }
   let email = identifier;
@@ -1761,14 +1785,14 @@ async function handleSignup(event) {
     intentionalLogout = false; localStorage.removeItem("strimpay_local_signed_out");
     clearGlobalLegacySecurityKeys();
     if (!sb) {
-      const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy || null, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", app_passcode: "" };
+      const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy || null, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", transaction_pin_enabled: true, app_passcode: "" };
       persistProfile(newProfile); openOnHome = true; await loadUserProfile({ id: newProfile.id, email: email }, true); return;
     }
     let referredByUuid = null;
     if (referredBy) { try { const refLookup = await sb.rpc("resolve_referrer_id", { p_username: referredBy }); if (refLookup && refLookup.data) referredByUuid = refLookup.data; } catch (e) {} }
     const signupPayload = { full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByUuid };
     localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(signupPayload));
-    persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", app_passcode: "" }));
+    persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", transaction_pin_enabled: true, app_passcode: "" }));
     const signed = await sb.auth.signUp({ email: email, password: password, options: { data: signupPayload } });
     if (signed.error) {
       const errMsg = String(signed.error.message || "Could not create account.");
@@ -1971,7 +1995,7 @@ async function txPinKeySubmit() {
         return setStatus("tx-pin-modal-error", saveRes.error || "Could not save PIN.", "var(--red)");
       }
     }
-    if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
+    if (currentProfile) { currentProfile.transaction_pin = newPin; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
     setScopedSecurityFlag("pin", true, currentUser);
     syncSecurityHubUI();
     txPinSession.mode = "verify";
@@ -2157,7 +2181,7 @@ async function updateTransactionPin() {
   if (newPin !== confirmPin) return setStatus("pin-status", "New PIN and Confirm PIN do not match.", "var(--red)");
   setStatus("pin-status", "Saving PIN...", "var(--cyan)");
   if (sb && currentUser) { const res = await invokeSetSecurityPin({ tx_pin: newPin }); if (!res.ok) return setStatus("pin-status", res.error || "Could not update PIN.", "var(--red)"); }
-  if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
+  if (currentProfile) { currentProfile.transaction_pin = newPin; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
   setScopedSecurityFlag("pin", true, currentUser);
   [oldPinEl, newPinEl, confirmPinEl].forEach(function (el) { if (el) el.value = ""; });
   syncSecurityHubUI();
