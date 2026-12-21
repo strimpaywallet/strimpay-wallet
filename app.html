@@ -110,20 +110,7 @@ body {
 .coin-net { font-size: 11px; color: var(--muted); font-weight: 600; }
 .coin-tag { font-size: 11px; font-weight: 800; color: var(--cyan); flex-shrink: 0; }
 .subpage-topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
-.back-icon-btn {
-  background: var(--card);
-  border: 1px solid var(--border);
-  color: var(--text-main);
-  padding: 8px 13px;
-  border-radius: 11px;
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
+.back-icon-btn { background: var(--card); border: 1px solid var(--border); color: var(--text-main); padding: 8px 13px; border-radius: 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .back-icon-btn:hover { border-color: var(--cyan); color: var(--cyan); }
 .full-page-header { font-size: 15.5px; font-weight: 900; letter-spacing: 0.5px; color: var(--text-main); padding: 4px 0 14px; text-align: right; }
 .task-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
@@ -193,23 +180,8 @@ body {
 .referral-stat-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-top: 3px; }
 .otp-reset-box { background: var(--card-2); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 14px; padding: 14px; margin-top: 12px; display: none; }
 .otp-reset-box.active { display: block; }
-
 .sec-card-list { display: flex; flex-direction: column; gap: 12px; }
-.sec-row-card {
-  width: 100%;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-  transition: transform 0.12s ease, border-color 0.12s ease;
-}
+.sec-row-card { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06); transition: transform 0.12s ease, border-color 0.12s ease; }
 .sec-row-card:active { transform: scale(0.99); }
 .sec-row-card:hover { border-color: var(--cyan); }
 .sec-row-title { font-size: 15px; font-weight: 800; color: var(--text-main); }
@@ -219,43 +191,12 @@ body {
 .sec-center-head { text-align: center; margin: 18px 0 22px; }
 .sec-center-head h3 { font-size: 19px; font-weight: 900; color: var(--text-main); margin-bottom: 6px; }
 .sec-center-head p { font-size: 13px; color: var(--muted); font-weight: 500; }
-.sec-pill-input {
-  width: 100%;
-  background: var(--card-2);
-  border: 1px solid var(--border);
-  color: var(--text-main);
-  border-radius: 999px;
-  padding: 15px 20px;
-  font-size: 14.5px;
-  font-family: inherit;
-  outline: none;
-  margin-bottom: 13px;
-}
+.sec-pill-input { width: 100%; background: var(--card-2); border: 1px solid var(--border); color: var(--text-main); border-radius: 999px; padding: 15px 20px; font-size: 14.5px; font-family: inherit; outline: none; margin-bottom: 13px; }
 .sec-pill-input:focus { border-color: var(--cyan); }
-.sec-pill-btn {
-  width: 100%;
-  border: none;
-  border-radius: 999px;
-  padding: 15px;
-  font-size: 15px;
-  font-weight: 800;
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--cyan), var(--cyan-2));
-  cursor: pointer;
-  margin-top: 8px;
-}
+.sec-pill-btn { width: 100%; border: none; border-radius: 999px; padding: 15px; font-size: 15px; font-weight: 800; color: #ffffff; background: linear-gradient(135deg, var(--cyan), var(--cyan-2)); cursor: pointer; margin-top: 8px; }
 .sec-pill-btn:active { transform: scale(0.99); }
 .sec-forgot-wrap { text-align: center; margin-top: 18px; }
-.sec-forgot-btn {
-  background: none;
-  border: none;
-  color: var(--cyan);
-  font-size: 13.5px;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 4px 8px;
-}
-
+.sec-forgot-btn { background: none; border: none; color: var(--cyan); font-size: 13.5px; font-weight: 700; cursor: pointer; padding: 4px 8px; }
 .list-item { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .tx-item { cursor: pointer; }
 .tx-item:hover { border-color: var(--cyan); }
@@ -280,8 +221,6 @@ body {
 .receipt-row-label { color: var(--muted); font-weight: 600; flex-shrink: 0; }
 .receipt-row-val { color: var(--text-main); font-weight: 800; text-align: right; word-break: break-word; }
 .receipt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-/* Checkout PIN Modal */
 .pin-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 16, 0.78); backdrop-filter: blur(6px); z-index: 700; display: none; align-items: flex-end; justify-content: center; padding: 14px; }
 .pin-modal-backdrop.active { display: flex; }
 .pin-modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 20px 18px 22px; box-shadow: var(--shadow); animation: fadeIn 0.16s ease; }
@@ -297,49 +236,14 @@ body {
 .pin-modal-key { height: 54px; border-radius: 14px; border: 1px solid var(--border); background: var(--card-2); color: var(--text-main); font-size: 20px; font-weight: 800; cursor: pointer; }
 .pin-modal-key:active { transform: scale(0.97); border-color: var(--cyan); }
 .pin-modal-key.confirm { background: linear-gradient(135deg, var(--cyan), var(--cyan-2)); color: #ffffff; border: none; font-size: 14px; }
-
 .chat-box { height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 12px; background: var(--card-2); border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; }
 .chat-msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
 .chat-user { align-self: flex-end; background: var(--cyan-2); color: #fff; }
 .chat-admin { align-self: flex-start; background: var(--card); border: 1px solid var(--border); color: var(--text-main); }
 .chat-input-row { display: flex; gap: 8px; }
 .chat-input-row input { flex: 1; background: var(--card-2); border: 1px solid var(--border); color: var(--text-main); border-radius: 12px; padding: 11px 13px; font-size: 13.5px; }
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 480px;
-  height: 68px;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16);
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  align-items: center;
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-  z-index: 60;
-}
-.nav-item {
-  background: transparent;
-  border: none;
-  color: var(--muted);
-  font-size: 10.5px;
-  font-weight: 700;
-  line-height: 1.15;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 6px 2px;
-  border-radius: 12px;
-  cursor: pointer;
-  white-space: nowrap;
-  min-width: 0;
-  transition: color 0.15s ease, background 0.15s ease;
-}
+.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; height: 68px; background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.16); display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)); z-index: 60; }
+.nav-item { background: transparent; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700; line-height: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 2px; border-radius: 12px; cursor: pointer; white-space: nowrap; min-width: 0; transition: color 0.15s ease, background 0.15s ease; }
 .nav-item svg { width: 20px; height: 20px; flex-shrink: 0; }
 .nav-item.active { color: var(--cyan); background: rgba(0, 210, 255, 0.08); }
 .lock-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: var(--bg); z-index: 1000; display: none; flex-direction: column; padding: 20px; overflow-y: auto; touch-action: manipulation; user-select: none; }
@@ -360,6 +264,8 @@ body {
 .lock-key:active { background: var(--card-2); }
 .lock-key-enter { background: #fde047; color: #000; }
 .lock-key-back { background: var(--card-2); }
+.lock-bio-btn { display: none; margin: 0 auto 14px; padding: 11px 18px; border-radius: 999px; border: 1px solid rgba(0, 210, 255, 0.35); background: rgba(0, 210, 255, 0.12); color: var(--cyan); font-size: 13px; font-weight: 800; cursor: pointer; }
+.lock-bio-btn.visible { display: inline-flex; align-items: center; gap: 8px; }
 .lock-forgot { text-align: center; margin-top: auto; padding-top: 8px; padding-bottom: 14px; }
 .lock-forgot button { background: none; border: none; color: var(--amber); font-size: 14px; font-weight: 700; cursor: pointer; }
 .lock-status-msg { text-align: center; font-size: 13px; font-weight: 700; color: var(--red); min-height: 20px; margin-bottom: 10px; }
@@ -632,7 +538,7 @@ body {
         <div class="pin-modal-amount" id="tx-pin-modal-amount">₦0.00</div>
         <div class="pin-modal-sub" id="tx-pin-modal-sub">Confirm payment</div>
       </div>
-      <p style="font-size:12.5px;color:var(--muted);text-align:center;" id="tx-pin-modal-hint">Enter your 4-digit Transaction PIN</p>
+      <p style="font-size:12.5px;color:var(--muted);text-align:center;" id="tx-pin-modal-hint">Enter your 4-digit Transaction PIN, then tap Pay</p>
       <div class="pin-modal-dots" id="tx-pin-modal-dots"></div>
       <p id="tx-pin-modal-error" class="profile-status" style="text-align:center;margin-top:4px;"></p>
       <div class="pin-modal-keypad">
@@ -676,79 +582,56 @@ body {
       <div class="profile-menu-list">
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-account-details')">
           <div class="profile-menu-left">
-            <div class="profile-menu-icon" style="background:rgba(0,210,255,0.14);color:#00d2ff;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </div>
+            <div class="profile-menu-icon" style="background:rgba(0,210,255,0.14);color:#00d2ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
             <div><div class="profile-menu-title">Account Details</div><div class="profile-menu-sub">Full name, username, contact and bank</div></div>
           </div>
           <div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
         </button>
-
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-profile-history')">
           <div class="profile-menu-left">
-            <div class="profile-menu-icon" style="background:rgba(16,185,129,0.14);color:#10b981;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-            </div>
+            <div class="profile-menu-icon" style="background:rgba(16,185,129,0.14);color:#10b981;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div>
             <div><div class="profile-menu-title">Transaction History</div><div class="profile-menu-sub">Permanent record of all wallet & bill activity</div></div>
           </div>
           <div class="profile-menu-right"><span class="count-pill" id="prof-tx-count-pill">0</span><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
         </button>
-
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-security')">
           <div class="profile-menu-left">
-            <div class="profile-menu-icon" style="background:rgba(245,158,11,0.14);color:#f59e0b;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </div>
-            <div><div class="profile-menu-title">Security</div><div class="profile-menu-sub">Passcode, PIN and email OTP</div></div>
+            <div class="profile-menu-icon" style="background:rgba(245,158,11,0.14);color:#f59e0b;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+            <div><div class="profile-menu-title">Security</div><div class="profile-menu-sub">Passcode, PIN, biometrics and email OTP</div></div>
           </div>
           <div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
         </button>
-
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-settings')">
           <div class="profile-menu-left">
-            <div class="profile-menu-icon" style="background:rgba(168,85,247,0.14);color:#a855f7;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            </div>
+            <div class="profile-menu-icon" style="background:rgba(168,85,247,0.14);color:#a855f7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
             <div><div class="profile-menu-title">Settings</div><div class="profile-menu-sub">Theme, balance privacy and lock</div></div>
           </div>
           <div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
         </button>
-
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-referrals')">
           <div class="profile-menu-left">
-            <div class="profile-menu-icon" style="background:rgba(59,130,246,0.14);color:#3b82f6;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            </div>
+            <div class="profile-menu-icon" style="background:rgba(59,130,246,0.14);color:#3b82f6;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
             <div><div class="profile-menu-title">Referrals & Invites</div><div class="profile-menu-sub">Invite link and invited count</div></div>
           </div>
           <div class="profile-menu-right"><span class="count-pill" id="ref-count-pill">0 invited</span><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
         </button>
-
         <button type="button" class="profile-menu-item" onclick="showScreen('support-screen')">
           <div class="profile-menu-left">
-            <div class="profile-menu-icon" style="background:rgba(20,184,166,0.14);color:#14b8a6;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </div>
+            <div class="profile-menu-icon" style="background:rgba(20,184,166,0.14);color:#14b8a6;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
             <div><div class="profile-menu-title">Support</div><div class="profile-menu-sub">Chat with StrimPay admin</div></div>
           </div>
           <div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
         </button>
-
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-delete-account')">
           <div class="profile-menu-left">
-            <div class="profile-menu-icon" style="background:rgba(239,68,68,0.14);color:#ef4444;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-            </div>
+            <div class="profile-menu-icon" style="background:rgba(239,68,68,0.14);color:#ef4444;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></div>
             <div><div class="profile-menu-title" style="color:var(--red);">Delete Account</div><div class="profile-menu-sub">Permanently remove your profile</div></div>
           </div>
           <div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
         </button>
-
         <button type="button" class="profile-menu-item" onclick="logoutUser()">
           <div class="profile-menu-left">
-            <div class="profile-menu-icon" style="background:rgba(148,163,184,0.16);color:#cbd5e1;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            </div>
+            <div class="profile-menu-icon" style="background:rgba(148,163,184,0.16);color:#cbd5e1;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
             <div><div class="profile-menu-title">Log Out</div><div class="profile-menu-sub">Sign out of your session</div></div>
           </div>
           <div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div>
@@ -780,168 +663,71 @@ body {
       <div id="profile-history-list"></div>
     </div>
 
-    <!-- Security Main Menu -->
     <div class="profile-panel" id="panel-security">
-      <div class="subpage-topbar">
-        <button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button>
-        <div class="full-page-header" style="padding:0;">SECURITY</div>
-      </div>
-
+      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button><div class="full-page-header" style="padding:0;">SECURITY</div></div>
       <div class="sec-card-list">
-        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-password')">
-          <div>
-            <div class="sec-row-title">Change password</div>
-          </div>
-          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-
-        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-passcode')">
-          <div>
-            <div class="sec-row-title">App Passcode</div>
-            <div class="sec-row-sub" id="sec-passcode-status-label">Not set</div>
-          </div>
-          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-
-        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-pin')">
-          <div>
-            <div class="sec-row-title">Transaction PIN</div>
-            <div class="sec-row-sub" id="sec-pin-status-label">Not set</div>
-          </div>
-          <svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
-
+        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-password')"><div><div class="sec-row-title">Change password</div></div><svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-passcode')"><div><div class="sec-row-title">App Passcode</div><div class="sec-row-sub" id="sec-passcode-status-label">Not set</div></div><svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-pin')"><div><div class="sec-row-title">Transaction PIN</div><div class="sec-row-sub" id="sec-pin-status-label">Not set</div></div><svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg></button>
         <div class="sec-row-card" style="cursor:default;">
           <div>
             <div class="sec-row-title">Biometric Login</div>
+            <div class="sec-row-sub" id="sec-bio-login-sub">Passkey / Face ID / Fingerprint</div>
           </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="toggle-bio-login" onchange="toggleBiometricPref('login', this.checked)">
-            <span class="toggle-slider"></span>
-          </label>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-bio-login" onchange="toggleBiometricPref('login', this.checked)"><span class="toggle-slider"></span></label>
         </div>
-
         <div class="sec-row-card" style="cursor:default;">
-          <div>
-            <div class="sec-row-title">Biometric Transactions</div>
-            <div class="sec-row-sub">Use Face/Touch ID instead of PIN</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="toggle-bio-tx" onchange="toggleBiometricPref('tx', this.checked)">
-            <span class="toggle-slider"></span>
-          </label>
+          <div><div class="sec-row-title">Biometric Transactions</div><div class="sec-row-sub">Use Face/Touch ID instead of PIN</div></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggle-bio-tx" onchange="toggleBiometricPref('tx', this.checked)"><span class="toggle-slider"></span></label>
         </div>
       </div>
-
       <button type="button" class="secondary-action-btn" style="margin-top:16px;" onclick="lockApp('Manual Lock')">LOCK APP NOW</button>
       <p id="security-hub-status" class="profile-status" style="text-align:center;"></p>
     </div>
 
-    <!-- Sub-Panel: Transaction PIN -->
     <div class="profile-panel" id="panel-security-pin">
-      <div class="subpage-topbar">
-        <button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button>
-        <div class="full-page-header" style="padding:0;">TRANSACTION PIN</div>
-      </div>
-
+      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">TRANSACTION PIN</div></div>
       <div class="sec-row-card" style="cursor:default;">
-        <div>
-          <div class="sec-row-title">PIN Status</div>
-          <div class="sec-row-sub" id="pin-toggle-label">Not set</div>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="toggle-pin-enabled" onchange="toggleSecurityFlag('pin', this.checked)">
-          <span class="toggle-slider"></span>
-        </label>
+        <div><div class="sec-row-title">PIN Status</div><div class="sec-row-sub" id="pin-toggle-label">Not set</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="toggle-pin-enabled" onchange="toggleSecurityFlag('pin', this.checked)"><span class="toggle-slider"></span></label>
       </div>
-
-      <div class="sec-center-head">
-        <h3>Set or Change Transaction PIN</h3>
-        <p>Enter your old PIN (if already set) and create a 4-digit PIN</p>
-      </div>
-
+      <div class="sec-center-head"><h3>Set or Change Transaction PIN</h3><p>Enter your old PIN (if already set) and create a 4-digit PIN</p></div>
       <input type="password" id="old-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Old PIN (if set)">
       <input type="password" id="new-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="New 4-Digit PIN">
       <input type="password" id="confirm-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Confirm PIN">
-
       <button type="button" class="sec-pill-btn" onclick="updateTransactionPin()">Save PIN</button>
       <p id="pin-status" class="profile-status" style="text-align:center;"></p>
-
-      <div class="sec-forgot-wrap">
-        <button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('pin')">Forgot PIN?</button>
-      </div>
+      <div class="sec-forgot-wrap"><button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('pin')">Forgot PIN?</button></div>
     </div>
 
-    <!-- Sub-Panel: 6-Digit App Passcode -->
     <div class="profile-panel" id="panel-security-passcode">
-      <div class="subpage-topbar">
-        <button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button>
-        <div class="full-page-header" style="padding:0;">APP PASSCODE</div>
-      </div>
-
+      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">APP PASSCODE</div></div>
       <div class="sec-row-card" style="cursor:default;">
-        <div>
-          <div class="sec-row-title">Passcode Status</div>
-          <div class="sec-row-sub" id="passcode-toggle-label">Not set</div>
-        </div>
-        <label class="toggle-switch">
-          <input type="checkbox" id="toggle-passcode-enabled" onchange="toggleSecurityFlag('passcode', this.checked)">
-          <span class="toggle-slider"></span>
-        </label>
+        <div><div class="sec-row-title">Passcode Status</div><div class="sec-row-sub" id="passcode-toggle-label">Not set</div></div>
+        <label class="toggle-switch"><input type="checkbox" id="toggle-passcode-enabled" onchange="toggleSecurityFlag('passcode', this.checked)"><span class="toggle-slider"></span></label>
       </div>
-
-      <div class="sec-center-head">
-        <h3>Set or Change App Passcode</h3>
-        <p>Enter your old 6-digit passcode (if already set) and create a new one</p>
-      </div>
-
+      <div class="sec-center-head"><h3>Set or Change App Passcode</h3><p>Enter your old 6-digit passcode (if already set) and create a new one</p></div>
       <input type="password" id="old-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Old Passcode (if set)">
       <input type="password" id="new-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="New 6-Digit Passcode">
       <input type="password" id="confirm-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Confirm Passcode">
-
       <button type="button" class="sec-pill-btn" onclick="updateAppLockPasscodeFromProfile()">Save Passcode</button>
       <p id="passcode-profile-status" class="profile-status" style="text-align:center;"></p>
-
-      <div class="sec-forgot-wrap">
-        <button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('passcode')">Forgot passcode?</button>
-      </div>
+      <div class="sec-forgot-wrap"><button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('passcode')">Forgot passcode?</button></div>
     </div>
 
-    <!-- Sub-Panel: Change Password -->
     <div class="profile-panel" id="panel-security-password">
-      <div class="subpage-topbar">
-        <button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button>
-        <div class="full-page-header" style="padding:0;">CHANGE PASSWORD</div>
-      </div>
-
-      <div class="sec-center-head">
-        <h3>Change Account Password</h3>
-        <p>Choose a strong password (minimum 6 characters)</p>
-      </div>
-
+      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">CHANGE PASSWORD</div></div>
+      <div class="sec-center-head"><h3>Change Account Password</h3><p>Choose a strong password (minimum 6 characters)</p></div>
       <input type="password" id="sec-new-password" class="sec-pill-input" minlength="6" placeholder="New Password">
       <input type="password" id="sec-confirm-password" class="sec-pill-input" minlength="6" placeholder="Confirm New Password">
-
       <button type="button" class="sec-pill-btn" onclick="updateAccountPasswordFromSecurity()">Update Password</button>
       <p id="sec-password-status" class="profile-status" style="text-align:center;"></p>
     </div>
 
-    <!-- Sub-Panel: Email OTP Reset -->
     <div class="profile-panel" id="panel-security-otp">
-      <div class="subpage-topbar">
-        <button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button>
-        <div class="full-page-header" style="padding:0;">EMAIL OTP RESET</div>
-      </div>
-
+      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">EMAIL OTP RESET</div></div>
       <div class="task-card">
-        <div class="form-group">
-          <label>Select What to Reset</label>
-          <select id="otp-reset-target" onchange="syncOtpTargetFields()">
-            <option value="both">Both 6-Digit Passcode & 4-Digit PIN</option>
-            <option value="passcode">6-Digit App Passcode Only</option>
-            <option value="pin">4-Digit Transaction PIN Only</option>
-          </select>
-        </div>
+        <div class="form-group"><label>Select What to Reset</label><select id="otp-reset-target" onchange="syncOtpTargetFields()"><option value="both">Both 6-Digit Passcode & 4-Digit PIN</option><option value="passcode">6-Digit App Passcode Only</option><option value="pin">4-Digit Transaction PIN Only</option></select></div>
         <button type="button" class="secondary-action-btn" onclick="sendSecurityEmailOtp()">SEND EMAIL OTP CODE</button>
         <div class="otp-reset-box" id="otp-reset-box">
           <div class="form-group"><label>Enter Email OTP Code</label><input type="text" id="otp-code-input" maxlength="8" inputmode="numeric"></div>
@@ -999,26 +785,11 @@ body {
   </main>
 
   <nav class="bottom-nav" aria-label="Primary Navigation">
-    <button type="button" class="nav-item active" onclick="showScreen('home-screen', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-      <span>Home</span>
-    </button>
-    <button type="button" class="nav-item" onclick="showScreen('services-screen', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-      <span>Services</span>
-    </button>
-    <button type="button" class="nav-item" onclick="showScreen('gas-screen', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.5C8.5 7 6 9.8 6 13.5a6 6 0 0 0 12 0C18 9.8 15.5 7 12 2.5z"/></svg>
-      <span>Buy Gas</span>
-    </button>
-    <button type="button" class="nav-item" onclick="showScreen('history-screen', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-      <span>History</span>
-    </button>
-    <button type="button" class="nav-item" onclick="showScreen('account-screen', this)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Profile</span>
-    </button>
+    <button type="button" class="nav-item active" onclick="showScreen('home-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg><span>Home</span></button>
+    <button type="button" class="nav-item" onclick="showScreen('services-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Services</span></button>
+    <button type="button" class="nav-item" onclick="showScreen('gas-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.5C8.5 7 6 9.8 6 13.5a6 6 0 0 0 12 0C18 9.8 15.5 7 12 2.5z"/></svg><span>Buy Gas</span></button>
+    <button type="button" class="nav-item" onclick="showScreen('history-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>History</span></button>
+    <button type="button" class="nav-item" onclick="showScreen('account-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
   </nav>
 </div>
 
@@ -1034,6 +805,9 @@ body {
     </div>
     <div class="lock-dots-container" id="lock-dots-container"></div>
     <p class="lock-status-msg" id="lock-status"></p>
+    <div style="text-align:center;">
+      <button type="button" class="lock-bio-btn" id="lock-bio-btn" onclick="unlockWithBiometrics()">Use Face / Touch ID</button>
+    </div>
     <div class="lock-keypad">
       <button type="button" class="lock-key" onclick="lockKeyPress('1')">1</button>
       <button type="button" class="lock-key" onclick="lockKeyPress('2')">2</button>
@@ -1078,7 +852,6 @@ const NGN_PER_USD = 1365.27;
 const COIN_USD_RATES = { USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16, TON: 3.40, SOL: 62.85, PI: 0.55 };
 let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null, activeSyncToken = 0, isSubmittingSignup = false;
 
-// Checkout PIN modal state
 let txPinSession = null;
 let txPinBuffer = "";
 
@@ -1153,7 +926,7 @@ function getUserMediaKey(kind, userOrProfile) { return "strimpay_" + kind + "_im
 function getScopedPasscode(userOrProfile) {
   const key = getScopedKey("strimpay_app_passcode_", userOrProfile);
   const localVal = key ? (localStorage.getItem(key) || "") : "";
-  const profileVal = (currentProfile && currentProfile.id === (userOrProfile && userOrProfile.id || currentUser && currentUser.id) && currentProfile.app_passcode) ? String(currentProfile.app_passcode) : "";
+  const profileVal = (currentProfile && currentProfile.id === ((userOrProfile && userOrProfile.id) || (currentUser && currentUser.id)) && currentProfile.app_passcode) ? String(currentProfile.app_passcode) : "";
   return profileVal || localVal || "";
 }
 function setScopedPasscode(passcode, userOrProfile) {
@@ -1169,6 +942,11 @@ function setScopedSecurityFlag(kind, enabled, userOrProfile) {
   const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile);
   if (key) localStorage.setItem(key, enabled ? "1" : "0");
 }
+function isTransactionPinEnabled() {
+  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
+  if (!hasPin) return false;
+  return getScopedSecurityFlag("pin", currentUser) !== "0";
+}
 function getScopedBioFlag(kind, userOrProfile) {
   const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile);
   return key ? localStorage.getItem(key) === "1" : false;
@@ -1177,12 +955,96 @@ function setScopedBioFlag(kind, enabled, userOrProfile) {
   const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile);
   if (key) localStorage.setItem(key, enabled ? "1" : "0");
 }
-function clearGlobalLegacySecurityKeys() {
-  ["strimpay_app_passcode", "strimpay_passcode_enabled", "strimpay_pin_enabled", "strimpay_bio_login", "strimpay_bio_tx"].forEach(function (k) {
-    localStorage.removeItem(k);
+function getBioCredentialId(userOrProfile) {
+  const key = getScopedKey("strimpay_webauthn_cred_", userOrProfile);
+  return key ? (localStorage.getItem(key) || "") : "";
+}
+function setBioCredentialId(credId, userOrProfile) {
+  const key = getScopedKey("strimpay_webauthn_cred_", userOrProfile);
+  if (!key) return;
+  if (credId) localStorage.setItem(key, credId);
+  else localStorage.removeItem(key);
+}
+function bytesToBase64Url(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function base64UrlToBytes(str) {
+  const pad = str.length % 4 === 0 ? "" : "=".repeat(4 - (str.length % 4));
+  const bin = atob((str + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function isWebAuthnAvailable() {
+  return Boolean(window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.create === "function" && typeof navigator.credentials.get === "function");
+}
+async function enrollBiometricLogin() {
+  if (!isWebAuthnAvailable()) {
+    return { ok: false, error: "Biometrics / Passkeys are not supported on this browser or device." };
+  }
+  const challenge = crypto.getRandomValues(new Uint8Array(32));
+  const userIdBytes = new TextEncoder().encode(getUserScopeId(currentUser) || "strimpay-user");
+  const username = (currentProfile && currentProfile.username) || (currentUser && currentUser.email) || "StrimPay User";
+  const cred = await navigator.credentials.create({
+    publicKey: {
+      rp: { name: "StrimPay" },
+      user: { id: userIdBytes, name: username, displayName: username },
+      challenge: challenge,
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+      timeout: 60000
+    }
   });
+  if (!cred || !cred.rawId) return { ok: false, error: "Biometric enrollment was cancelled." };
+  const credId = bytesToBase64Url(cred.rawId);
+  setBioCredentialId(credId, currentUser);
+  return { ok: true, credId: credId };
+}
+async function verifyBiometricLogin() {
+  const credId = getBioCredentialId(currentUser);
+  if (!isWebAuthnAvailable() || !credId) {
+    return { ok: false, error: "No biometric passkey enrolled on this device." };
+  }
+  const challenge = crypto.getRandomValues(new Uint8Array(32));
+  const assertion = await navigator.credentials.get({
+    publicKey: {
+      challenge: challenge,
+      allowCredentials: [{ type: "public-key", id: base64UrlToBytes(credId), transports: ["internal"] }],
+      userVerification: "required",
+      timeout: 60000
+    }
+  });
+  if (!assertion) return { ok: false, error: "Biometric verification failed." };
+  return { ok: true };
+}
+function syncLockBiometricButton() {
+  const btn = document.getElementById("lock-bio-btn");
+  if (!btn) return;
+  const enabled = getScopedBioFlag("login", currentUser) && Boolean(getBioCredentialId(currentUser)) && isWebAuthnAvailable();
+  btn.classList.toggle("visible", enabled);
+}
+async function unlockWithBiometrics() {
+  const statusEl = document.getElementById("lock-status");
+  if (statusEl) { statusEl.style.color = "var(--cyan)"; statusEl.innerText = "Verifying biometrics..."; }
+  try {
+    const res = await verifyBiometricLogin();
+    if (!res.ok) {
+      if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = res.error || "Biometric unlock failed."; }
+      return;
+    }
+    if (statusEl) statusEl.innerText = "";
+    unlockAppSuccess();
+  } catch (e) {
+    if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = (e && e.message) || "Biometric unlock cancelled."; }
+  }
 }
 
+function clearGlobalLegacySecurityKeys() {
+  ["strimpay_app_passcode", "strimpay_passcode_enabled", "strimpay_pin_enabled", "strimpay_bio_login", "strimpay_bio_tx"].forEach(function (k) { localStorage.removeItem(k); });
+}
 function clearStaleLocalTxKeys(userOrProfile) {
   localStorage.removeItem("strimpay_local_tx");
   localStorage.removeItem(getUserTxStorageKey(userOrProfile));
@@ -1243,12 +1105,7 @@ async function invokeSetSecurityPin(payload) {
   const { data, error } = await sb.functions.invoke("set-security-pin", { body: payload });
   if (error) {
     let detail = error.message || "Edge Function request failed.";
-    try {
-      if (error.context && typeof error.context.json === "function") {
-        const body = await error.context.json();
-        if (body && body.error) detail = body.error;
-      }
-    } catch (_) {}
+    try { if (error.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body && body.error) detail = body.error; } } catch (_) {}
     return { ok: false, error: detail };
   }
   if (!data || data.ok !== true) return { ok: false, error: (data && data.error) || "Could not save security credentials." };
@@ -1448,42 +1305,32 @@ async function saveAccountDetails() {
 function syncSecurityHubUI() {
   const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
   const hasPass = Boolean(getScopedPasscode(currentUser));
-  const pinFlag = getScopedSecurityFlag("pin", currentUser);
-  const passFlag = getScopedSecurityFlag("passcode", currentUser);
-  const pinEnabled = hasPin && (pinFlag !== "0");
-  const passEnabled = hasPass && (passFlag !== "0");
+  const pinEnabled = isTransactionPinEnabled();
+  const passEnabled = hasPass && (getScopedSecurityFlag("passcode", currentUser) !== "0");
+  const bioLoginEnabled = getScopedBioFlag("login", currentUser) && Boolean(getBioCredentialId(currentUser));
 
   const pinLbl = document.getElementById("sec-pin-status-label");
-  if (pinLbl) {
-    pinLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set");
-    pinLbl.classList.toggle("enabled", pinEnabled);
-  }
+  if (pinLbl) { pinLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set"); pinLbl.classList.toggle("enabled", pinEnabled); }
   const passLbl = document.getElementById("sec-passcode-status-label");
-  if (passLbl) {
-    passLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set");
-    passLbl.classList.toggle("enabled", passEnabled);
-  }
+  if (passLbl) { passLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set"); passLbl.classList.toggle("enabled", passEnabled); }
+  const bioLbl = document.getElementById("sec-bio-login-sub");
+  if (bioLbl) { bioLbl.innerText = bioLoginEnabled ? "Passkey enrolled for lock screen" : "Passkey / Face ID / Fingerprint"; bioLbl.classList.toggle("enabled", bioLoginEnabled); }
 
   const pinToggle = document.getElementById("toggle-pin-enabled");
   const pinToggleLbl = document.getElementById("pin-toggle-label");
   if (pinToggle) pinToggle.checked = pinEnabled;
-  if (pinToggleLbl) {
-    pinToggleLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set");
-    pinToggleLbl.classList.toggle("enabled", pinEnabled);
-  }
+  if (pinToggleLbl) { pinToggleLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set"); pinToggleLbl.classList.toggle("enabled", pinEnabled); }
 
   const passToggle = document.getElementById("toggle-passcode-enabled");
   const passToggleLbl = document.getElementById("passcode-toggle-label");
   if (passToggle) passToggle.checked = passEnabled;
-  if (passToggleLbl) {
-    passToggleLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set");
-    passToggleLbl.classList.toggle("enabled", passEnabled);
-  }
+  if (passToggleLbl) { passToggleLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set"); passToggleLbl.classList.toggle("enabled", passEnabled); }
 
   const bioLogin = document.getElementById("toggle-bio-login");
   const bioTx = document.getElementById("toggle-bio-tx");
   if (bioLogin) bioLogin.checked = getScopedBioFlag("login", currentUser);
   if (bioTx) bioTx.checked = getScopedBioFlag("tx", currentUser);
+  syncLockBiometricButton();
 }
 function toggleSecurityFlag(kind, enabled) {
   if (kind === "pin" && !(currentProfile && currentProfile.transaction_pin)) {
@@ -1496,14 +1343,38 @@ function toggleSecurityFlag(kind, enabled) {
   }
   setScopedSecurityFlag(kind, enabled, currentUser);
   syncSecurityHubUI();
+  if (kind === "pin") {
+    setStatus("pin-status", enabled ? "Transaction PIN enabled for payments." : "Transaction PIN disabled.", enabled ? "var(--green)" : "var(--amber)");
+  }
 }
-function toggleBiometricPref(kind, enabled) {
+async function toggleBiometricPref(kind, enabled) {
+  if (kind === "login") {
+    if (enabled) {
+      setStatus("security-hub-status", "Enrolling biometrics on this device...", "var(--cyan)");
+      try {
+        const res = await enrollBiometricLogin();
+        if (!res.ok) {
+          setScopedBioFlag("login", false, currentUser);
+          syncSecurityHubUI();
+          return setStatus("security-hub-status", res.error || "Biometric setup failed.", "var(--red)");
+        }
+        setScopedBioFlag("login", true, currentUser);
+        syncSecurityHubUI();
+        return setStatus("security-hub-status", "Biometric login enabled for this account!", "var(--green)");
+      } catch (e) {
+        setScopedBioFlag("login", false, currentUser);
+        syncSecurityHubUI();
+        return setStatus("security-hub-status", (e && e.message) || "Biometric setup cancelled.", "var(--red)");
+      }
+    } else {
+      setScopedBioFlag("login", false, currentUser);
+      setBioCredentialId("", currentUser);
+      syncSecurityHubUI();
+      return setStatus("security-hub-status", "Biometric login turned off.", "var(--cyan)");
+    }
+  }
   setScopedBioFlag(kind, enabled, currentUser);
-  setStatus(
-    "security-hub-status",
-    enabled ? "Biometric preference saved for this account." : "Biometric preference turned off.",
-    "var(--cyan)"
-  );
+  setStatus("security-hub-status", enabled ? "Biometric preference saved for this account." : "Biometric preference turned off.", "var(--cyan)");
 }
 function openSecurityOtpReset(target) {
   openProfilePanel("panel-security-otp");
@@ -1519,21 +1390,12 @@ async function updateAppLockPasscodeFromProfile() {
   const newPass = newPassEl ? newPassEl.value.trim() : "";
   const confirmPass = confirmPassEl ? confirmPassEl.value.trim() : "";
   const currentPass = getScopedPasscode(currentUser);
-
-  if (currentPass && oldPass !== currentPass) {
-    return setStatus("passcode-profile-status", "Old passcode is incorrect.", "var(--red)");
-  }
-  if (!/^\d{6}$/.test(newPass)) {
-    return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
-  }
-  if (newPass !== confirmPass) {
-    return setStatus("passcode-profile-status", "Passcodes do not match.", "var(--red)");
-  }
-
+  if (currentPass && oldPass !== currentPass) return setStatus("passcode-profile-status", "Old passcode is incorrect.", "var(--red)");
+  if (!/^\d{6}$/.test(newPass)) return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
+  if (newPass !== confirmPass) return setStatus("passcode-profile-status", "Passcodes do not match.", "var(--red)");
   setStatus("passcode-profile-status", "Saving passcode...", "var(--cyan)");
   const res = await saveAppPasscode(newPass);
   if (!res.ok) return setStatus("passcode-profile-status", res.error || "Could not update passcode.", "var(--red)");
-
   [oldPassEl, newPassEl, confirmPassEl].forEach(function (el) { if (el) el.value = ""; });
   syncSecurityHubUI();
   setStatus("passcode-profile-status", "6-digit App Passcode saved!", "var(--green)");
@@ -1543,15 +1405,12 @@ async function updateAccountPasswordFromSecurity() {
   const confirmPassword = (document.getElementById("sec-confirm-password") || {}).value || "";
   if (newPassword.length < 6) return setStatus("sec-password-status", "Password must be at least 6 characters.", "var(--red)");
   if (newPassword !== confirmPassword) return setStatus("sec-password-status", "Passwords do not match.", "var(--red)");
-
   setStatus("sec-password-status", "Updating password...", "var(--cyan)");
   if (sb && currentUser) {
     const res = await sb.auth.updateUser({ password: newPassword });
     if (res.error) return setStatus("sec-password-status", res.error.message || "Could not update password.", "var(--red)");
   }
-  ["sec-new-password", "sec-confirm-password"].forEach(function (id) {
-    const el = document.getElementById(id); if (el) el.value = "";
-  });
+  ["sec-new-password", "sec-confirm-password"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
   setStatus("sec-password-status", "Account password updated!", "var(--green)");
 }
 function syncOtpTargetFields() {
@@ -1618,6 +1477,8 @@ async function handleDeleteAccount() {
   const scopePassKey = getScopedKey("strimpay_app_passcode_", currentUser);
   const scopePinFlag = getScopedKey("strimpay_pin_enabled_", currentUser);
   const scopePassFlag = getScopedKey("strimpay_passcode_enabled_", currentUser);
+  const scopeBioFlag = getScopedKey("strimpay_bio_login_", currentUser);
+  const scopeCredKey = getScopedKey("strimpay_webauthn_cred_", currentUser);
   setStatus("delete-account-status", "Deleting account...", "var(--amber)");
   if (sb && currentUser) {
     try {
@@ -1629,7 +1490,7 @@ async function handleDeleteAccount() {
   }
   unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false;
   clearStaleLocalTxKeys(currentUser); clearGlobalLegacySecurityKeys();
-  ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeAvatarKey,scopeBannerKey,scopePassKey,scopePinFlag,scopePassFlag].forEach(function (k) { if (k) localStorage.removeItem(k); });
+  ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeAvatarKey,scopeBannerKey,scopePassKey,scopePinFlag,scopePassFlag,scopeBioFlag,scopeCredKey].forEach(function (k) { if (k) localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
 function switchAuthTab(mode) {
@@ -1943,19 +1804,28 @@ async function recordPermanentTransaction(title, subtitle, amount, type, status,
 }
 function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length); }
 
-function openTxPinModal(config) {
+async function openTxPinModal(config) {
   const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
-  txPinSession = Object.assign({}, config, {
-    mode: hasPin ? "verify" : "create",
-    firstPin: ""
-  });
+  const pinEnabled = isTransactionPinEnabled();
+
+  if (hasPin && !pinEnabled) {
+    const debitRes = await runDebit(null, config.amountNgn, config.title, config.subtitle, true);
+    if (!debitRes.ok) {
+      alert(debitRes.error || "Transaction failed.");
+      return;
+    }
+    if (typeof config.onSuccess === "function") await config.onSuccess(debitRes);
+    return;
+  }
+
+  txPinSession = Object.assign({}, config, { mode: hasPin ? "verify" : "create", firstPin: "" });
   txPinBuffer = "";
   document.getElementById("tx-pin-modal-title").innerText = hasPin ? "Authorize Transaction" : "Create 4-Digit Transaction PIN";
   document.getElementById("tx-pin-modal-amount").innerText = formatNaira(config.amountNgn);
   document.getElementById("tx-pin-modal-sub").innerText = config.title + " • " + config.subtitle;
   document.getElementById("tx-pin-modal-hint").innerText = hasPin
-    ? "Enter your 4-digit Transaction PIN to complete payment"
-    : "No PIN set yet — enter a 4-digit PIN to set & authorize";
+    ? "Enter your 4-digit Transaction PIN, then tap Pay"
+    : "No PIN set yet — enter a 4-digit PIN, then tap Pay";
   setStatus("tx-pin-modal-error", "", "var(--red)");
   renderTxPinDots();
   document.getElementById("tx-pin-modal").classList.add("active");
@@ -1984,7 +1854,6 @@ function txPinKeyPress(num) {
   txPinBuffer += num;
   setStatus("tx-pin-modal-error", "", "var(--red)");
   renderTxPinDots();
-  if (txPinBuffer.length === 4) setTimeout(txPinKeySubmit, 160);
 }
 function txPinKeyBack() {
   if (!txPinSession || !txPinBuffer.length) return;
@@ -1993,16 +1862,14 @@ function txPinKeyBack() {
 }
 async function txPinKeySubmit() {
   if (!txPinSession) return;
-  if (txPinBuffer.length !== 4) {
-    return setStatus("tx-pin-modal-error", "Enter all 4 digits.", "var(--red)");
-  }
+  if (txPinBuffer.length !== 4) return setStatus("tx-pin-modal-error", "Enter all 4 digits, then tap Pay.", "var(--red)");
 
   if (txPinSession.mode === "create") {
     if (!txPinSession.firstPin) {
       txPinSession.firstPin = txPinBuffer;
       txPinBuffer = "";
       renderTxPinDots();
-      document.getElementById("tx-pin-modal-hint").innerText = "Re-enter your 4-digit PIN to confirm";
+      document.getElementById("tx-pin-modal-hint").innerText = "Re-enter your 4-digit PIN, then tap Pay";
       return;
     }
     if (txPinBuffer !== txPinSession.firstPin) {
@@ -2017,9 +1884,7 @@ async function txPinKeySubmit() {
     if (sb && currentUser) {
       const saveRes = await invokeSetSecurityPin({ tx_pin: newPin });
       if (!saveRes.ok) {
-        txPinSession.firstPin = "";
-        txPinBuffer = "";
-        renderTxPinDots();
+        txPinSession.firstPin = ""; txPinBuffer = ""; renderTxPinDots();
         return setStatus("tx-pin-modal-error", saveRes.error || "Could not save PIN.", "var(--red)");
       }
     }
@@ -2032,7 +1897,7 @@ async function txPinKeySubmit() {
   const pinToUse = txPinBuffer;
   const sessionCopy = txPinSession;
   setStatus("tx-pin-modal-error", "Processing...", "var(--cyan)");
-  const debitRes = await runDebit(pinToUse, sessionCopy.amountNgn, sessionCopy.title, sessionCopy.subtitle);
+  const debitRes = await runDebit(pinToUse, sessionCopy.amountNgn, sessionCopy.title, sessionCopy.subtitle, false);
   if (!debitRes.ok) {
     txPinBuffer = "";
     renderTxPinDots();
@@ -2042,12 +1907,20 @@ async function txPinKeySubmit() {
   if (typeof sessionCopy.onSuccess === "function") await sessionCopy.onSuccess(debitRes);
 }
 
-async function runDebit(pin, amountNgn, title, subtitle) {
-  if (pin !== ((currentProfile && currentProfile.transaction_pin) || "")) return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
+async function runDebit(pin, amountNgn, title, subtitle, pinDisabledBypass) {
+  if (!pinDisabledBypass) {
+    if (pin !== ((currentProfile && currentProfile.transaction_pin) || "")) return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
+  }
   if (walletBalance < amountNgn) return { ok: false, error: "Insufficient wallet balance." };
   const txRef = generateTxRef();
   if (!sb) return { ok: false, error: "Supabase connection is required for live transactions." };
-  const res = await sb.rpc("process_wallet_debit", { p_pin: pin, p_amount_ngn: amountNgn, p_title: title, p_subtitle: subtitle });
+  const res = await sb.rpc("process_wallet_debit", {
+    p_pin: pinDisabledBypass ? null : pin,
+    p_amount_ngn: amountNgn,
+    p_title: title,
+    p_subtitle: subtitle,
+    p_pin_disabled: Boolean(pinDisabledBypass)
+  });
   if (res.error || !res.data || !res.data.ok) return { ok: false, error: (res.error && res.error.message) || (res.data && res.data.error) || "Transaction failed." };
   return { ok: true, balance: res.data.balance, reference: res.data.reference || txRef };
 }
@@ -2096,17 +1969,9 @@ function submitGasOrder() {
   if (!address || address.length < 10) return setStatus("gas-status", "Enter a valid wallet address.", "var(--red)");
   if (!c.rawAmt || c.amountNgn < 200) return setStatus("gas-status", "Minimum gas purchase is ₦200 equivalent.", "var(--red)");
   const formattedCoin = formatCoinQty(c.coinQty, coin);
-  const title = "Gas Fee (" + formattedCoin + ")";
-  const subtitle = network + " • " + formatNaira(c.amountNgn) + " to " + address;
   openTxPinModal({
-    amountNgn: c.totalDebitNgn,
-    title: title,
-    subtitle: subtitle,
-    onSuccess: async function (res) {
-      setUserBalance(res.balance);
-      await loadTransactions(activeSyncToken);
-      setStatus("gas-status", formattedCoin + " dispatched.", "var(--green)");
-    }
+    amountNgn: c.totalDebitNgn, title: "Gas Fee (" + formattedCoin + ")", subtitle: network + " • " + formatNaira(c.amountNgn) + " to " + address,
+    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("gas-status", formattedCoin + " dispatched.", "var(--green)"); }
   });
 }
 function submitAirtimeOrder() {
@@ -2114,14 +1979,8 @@ function submitAirtimeOrder() {
   if (!phone || phone.length < 10) return setStatus("airtime-status", "Enter a valid phone number.", "var(--red)");
   if (!amt || amt < 50) return setStatus("airtime-status", "Minimum airtime is ₦50.", "var(--red)");
   openTxPinModal({
-    amountNgn: amt,
-    title: network + " Airtime",
-    subtitle: "Phone: " + phone,
-    onSuccess: async function (res) {
-      setUserBalance(res.balance);
-      await loadTransactions(activeSyncToken);
-      setStatus("airtime-status", network + " ₦" + amt + " sent.", "var(--green)");
-    }
+    amountNgn: amt, title: network + " Airtime", subtitle: "Phone: " + phone,
+    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("airtime-status", network + " ₦" + amt + " sent.", "var(--green)"); }
   });
 }
 function syncDataPlans() {
@@ -2132,16 +1991,9 @@ function syncDataPlans() {
 function submitDataOrder() {
   const net = document.getElementById("data-network").value, parts = document.getElementById("data-plan").value.split("|"), phone = document.getElementById("data-phone").value.trim();
   if (!phone || phone.length < 10) return setStatus("data-status", "Enter a valid phone number.", "var(--red)");
-  const price = Number(parts[1]);
   openTxPinModal({
-    amountNgn: price,
-    title: net + " Data",
-    subtitle: parts[0] + " • " + phone,
-    onSuccess: async function (res) {
-      setUserBalance(res.balance);
-      await loadTransactions(activeSyncToken);
-      setStatus("data-status", "Data activated.", "var(--green)");
-    }
+    amountNgn: Number(parts[1]), title: net + " Data", subtitle: parts[0] + " • " + phone,
+    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("data-status", "Data activated.", "var(--green)"); }
   });
 }
 function updateEpinTotal() {
@@ -2153,12 +2005,9 @@ function submitEpinOrder() {
   const net = document.getElementById("epin-network").value, denom = Number(document.getElementById("epin-denom").value), qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty").value)));
   const pins = []; for (let i = 0; i < qty; i++) { const r = function () { return Math.floor(1000 + Math.random() * 9000); }; pins.push(r() + "-" + r() + "-" + r() + "-" + r()); }
   openTxPinModal({
-    amountNgn: denom * qty,
-    title: net + " Recharge ePIN",
-    subtitle: "₦" + denom + " x " + qty,
+    amountNgn: denom * qty, title: net + " Recharge ePIN", subtitle: "₦" + denom + " x " + qty,
     onSuccess: async function (res) {
-      setUserBalance(res.balance);
-      await loadTransactions(activeSyncToken);
+      setUserBalance(res.balance); await loadTransactions(activeSyncToken);
       setStatus("epin-status", qty + " ePIN(s) generated.", "var(--green)");
       document.getElementById("epin-output").innerHTML = pins.map(function (code, i) { return '<div class="list-item"><div><div class="list-title">' + escapeHtml(net) + " ₦" + denom + " #" + (i + 1) + '</div><div class="list-sub">' + code + "</div></div></div>"; }).join("");
     }
@@ -2188,14 +2037,8 @@ function submitCableTvOrder() {
   const provider = document.getElementById("cable-provider").value, iuc = document.getElementById("cable-iuc").value.trim(), parts = document.getElementById("cable-plan").value.split("|");
   if (!iuc || iuc.length < 6) return setStatus("cable-status", "Enter a valid IUC number.", "var(--red)");
   openTxPinModal({
-    amountNgn: Number(parts[1]),
-    title: "Cable TV (" + provider + ")",
-    subtitle: parts[0] + " • " + iuc,
-    onSuccess: async function (res) {
-      setUserBalance(res.balance);
-      await loadTransactions(activeSyncToken);
-      setStatus("cable-status", provider + " renewed.", "var(--green)");
-    }
+    amountNgn: Number(parts[1]), title: "Cable TV (" + provider + ")", subtitle: parts[0] + " • " + iuc,
+    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("cable-status", provider + " renewed.", "var(--green)"); }
   });
 }
 function submitElectricityOrder() {
@@ -2203,14 +2046,8 @@ function submitElectricityOrder() {
   if (!meter || meter.length < 6) return setStatus("elec-status", "Enter a valid meter number.", "var(--red)");
   if (!amt || amt < 1000) return setStatus("elec-status", "Minimum is ₦1,000.", "var(--red)");
   openTxPinModal({
-    amountNgn: amt,
-    title: disco + " (" + mType + ")",
-    subtitle: "Meter: " + meter,
-    onSuccess: async function (res) {
-      setUserBalance(res.balance);
-      await loadTransactions(activeSyncToken);
-      setStatus("elec-status", "Token generated.", "var(--green)");
-    }
+    amountNgn: amt, title: disco + " (" + mType + ")", subtitle: "Meter: " + meter,
+    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("elec-status", "Token generated.", "var(--green)"); }
   });
 }
 function calculateJambTotal() {
@@ -2222,14 +2059,8 @@ function submitJambOrder() {
   if (!code || code.length < 8) return setStatus("jamb-status", "Enter a valid JAMB Profile Code.", "var(--red)");
   if (!phone || phone.length < 10) return setStatus("jamb-status", "Enter a valid phone number.", "var(--red)");
   openTxPinModal({
-    amountNgn: Number(parts[1]),
-    title: "JAMB — " + parts[0],
-    subtitle: "Profile: " + code + " • " + phone,
-    onSuccess: async function (res) {
-      setUserBalance(res.balance);
-      await loadTransactions(activeSyncToken);
-      setStatus("jamb-status", parts[0] + " generated.", "var(--green)");
-    }
+    amountNgn: Number(parts[1]), title: "JAMB — " + parts[0], subtitle: "Profile: " + code + " • " + phone,
+    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("jamb-status", parts[0] + " generated.", "var(--green)"); }
   });
 }
 async function submitWalletDeposit() {
@@ -2242,24 +2073,12 @@ async function submitWalletDeposit() {
   setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
 }
 async function updateTransactionPin() {
-  const oldPinEl = document.getElementById("old-tx-pin");
-  const newPinEl = document.getElementById("new-tx-pin");
-  const confirmPinEl = document.getElementById("confirm-tx-pin");
-  const oldPin = oldPinEl ? oldPinEl.value.trim() : "";
-  const newPin = newPinEl ? newPinEl.value.trim() : "";
-  const confirmPin = confirmPinEl ? confirmPinEl.value.trim() : "";
+  const oldPinEl = document.getElementById("old-tx-pin"), newPinEl = document.getElementById("new-tx-pin"), confirmPinEl = document.getElementById("confirm-tx-pin");
+  const oldPin = oldPinEl ? oldPinEl.value.trim() : "", newPin = newPinEl ? newPinEl.value.trim() : "", confirmPin = confirmPinEl ? confirmPinEl.value.trim() : "";
   const currentPin = (currentProfile && currentProfile.transaction_pin) || "";
-
-  if (currentPin && oldPin !== currentPin) {
-    return setStatus("pin-status", "Old PIN is incorrect.", "var(--red)");
-  }
-  if (!/^\d{4}$/.test(newPin)) {
-    return setStatus("pin-status", "New PIN must be exactly 4 digits.", "var(--red)");
-  }
-  if (newPin !== confirmPin) {
-    return setStatus("pin-status", "New PIN and Confirm PIN do not match.", "var(--red)");
-  }
-
+  if (currentPin && oldPin !== currentPin) return setStatus("pin-status", "Old PIN is incorrect.", "var(--red)");
+  if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "New PIN must be exactly 4 digits.", "var(--red)");
+  if (newPin !== confirmPin) return setStatus("pin-status", "New PIN and Confirm PIN do not match.", "var(--red)");
   setStatus("pin-status", "Saving PIN...", "var(--cyan)");
   if (sb && currentUser) { const res = await invokeSetSecurityPin({ tx_pin: newPin }); if (!res.ok) return setStatus("pin-status", res.error || "Could not update PIN.", "var(--red)"); }
   if (currentProfile) { currentProfile.transaction_pin = newPin; persistProfile(currentProfile); }
@@ -2365,9 +2184,11 @@ function lockApp(reason) {
   document.getElementById("lock-overlay").classList.add("active");
   const badge = document.getElementById("lock-reason-badge"); if (badge) badge.innerText = reason || "Session Locked";
   closeLockForgotPasscode(); lockPasscode = ""; lockIsCreating = false;
+  const statusEl = document.getElementById("lock-status"); if (statusEl) statusEl.innerText = "";
   document.getElementById("lock-title").innerText = "Enter your passcode";
   document.getElementById("lock-subtitle-text").innerText = "Enter your 6 digit passcode";
   renderLockDots(PASSCODE_LENGTH); updateLockDotsUI();
+  syncLockBiometricButton();
 }
 function handleUserAway() { if (!currentUser || leftAppAt !== null || intentionalLogout) return; if (!getScopedPasscode(currentUser)) return; leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); clearTimeout(inactivityTimer); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (leftAppAt !== null) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
 function handleUserReturn() {
@@ -2385,11 +2206,11 @@ function lockKeyPress(num) { if (lockPasscode.length < PASSCODE_LENGTH) { lockPa
 function lockKeyBack() { if (lockPasscode.length) { lockPasscode = lockPasscode.slice(0, -1); updateLockDotsUI(); } }
 async function lockKeySubmit() {
   const statusEl = document.getElementById("lock-status");
-  if (lockPasscode.length !== PASSCODE_LENGTH) { if (statusEl) statusEl.innerText = "Enter all 6 digits"; return; }
+  if (lockPasscode.length !== PASSCODE_LENGTH) { if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = "Enter all 6 digits"; } return; }
   const saved = getScopedPasscode(currentUser);
   if (!saved) { unlockAppSuccess(); return; }
   if (lockPasscode === saved) unlockAppSuccess();
-  else { if (statusEl) statusEl.innerText = "Incorrect passcode."; lockPasscode = ""; updateLockDotsUI(); }
+  else { if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = "Incorrect passcode."; } lockPasscode = ""; updateLockDotsUI(); }
 }
 function unlockAppSuccess() { isAppLocked = false; lockPasscode = ""; leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY); document.body.style.overflow = ""; document.getElementById("lock-overlay").classList.remove("active"); closeLockForgotPasscode(); resetInactivityTimer(); }
 function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); const pw = document.getElementById("lock-reset-password-group"); if (pw) pw.style.display = (sb && currentUser && currentUser.email) ? "block" : "none"; }
