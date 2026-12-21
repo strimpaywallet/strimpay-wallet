@@ -236,6 +236,45 @@ body {
 .pin-modal-key { height: 54px; border-radius: 14px; border: 1px solid var(--border); background: var(--card-2); color: var(--text-main); font-size: 20px; font-weight: 800; cursor: pointer; }
 .pin-modal-key:active { transform: scale(0.97); border-color: var(--cyan); }
 .pin-modal-key.confirm { background: linear-gradient(135deg, var(--cyan), var(--cyan-2)); color: #ffffff; border: none; font-size: 14px; }
+.pin-disabled-card {
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  margin: 12px 0 6px;
+}
+.pin-disabled-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--amber);
+  background: rgba(245, 158, 11, 0.16);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+.pin-disabled-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+.pin-disabled-copy {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.pin-disabled-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
 .chat-box { height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 12px; background: var(--card-2); border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; }
 .chat-msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
 .chat-user { align-self: flex-end; background: var(--cyan-2); color: #fff; }
@@ -1344,7 +1383,7 @@ function toggleSecurityFlag(kind, enabled) {
   setScopedSecurityFlag(kind, enabled, currentUser);
   syncSecurityHubUI();
   if (kind === "pin") {
-    setStatus("pin-status", enabled ? "Transaction PIN enabled for payments." : "Transaction PIN disabled.", enabled ? "var(--green)" : "var(--amber)");
+    setStatus("pin-status", enabled ? "Transaction PIN enabled for payments." : "Transaction PIN disabled — payments will prompt you to enable it.", enabled ? "var(--green)" : "var(--amber)");
   }
 }
 async function toggleBiometricPref(kind, enabled) {
@@ -1804,36 +1843,80 @@ async function recordPermanentTransaction(title, subtitle, amount, type, status,
 }
 function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length); }
 
+function goToTransactionPinSettings() {
+  closeTxPinModal();
+  showScreen("account-screen");
+  openProfilePanel("panel-security-pin");
+}
+
 async function openTxPinModal(config) {
   const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
   const pinEnabled = isTransactionPinEnabled();
 
+  txPinSession = Object.assign({}, config, { mode: hasPin ? "verify" : "create", firstPin: "" });
+  txPinBuffer = "";
+
+  const modal = document.getElementById("tx-pin-modal");
+  const titleEl = document.getElementById("tx-pin-modal-title");
+  const amtEl = document.getElementById("tx-pin-modal-amount");
+  const subEl = document.getElementById("tx-pin-modal-sub");
+  const hintEl = document.getElementById("tx-pin-modal-hint");
+  const dotsEl = document.getElementById("tx-pin-modal-dots");
+  const keypadEl = modal ? modal.querySelector(".pin-modal-keypad") : null;
+
+  amtEl.innerText = formatNaira(config.amountNgn);
+  subEl.innerText = config.title + " • " + config.subtitle;
+  setStatus("tx-pin-modal-error", "", "var(--red)");
+
+  const oldNotice = document.getElementById("tx-pin-disabled-notice");
+  if (oldNotice) oldNotice.remove();
+
   if (hasPin && !pinEnabled) {
-    const debitRes = await runDebit(null, config.amountNgn, config.title, config.subtitle, true);
-    if (!debitRes.ok) {
-      alert(debitRes.error || "Transaction failed.");
-      return;
-    }
-    if (typeof config.onSuccess === "function") await config.onSuccess(debitRes);
+    titleEl.innerText = "Transaction PIN Disabled";
+    hintEl.innerText = "";
+    dotsEl.style.display = "none";
+    if (keypadEl) keypadEl.style.display = "none";
+
+    const notice = document.createElement("div");
+    notice.id = "tx-pin-disabled-notice";
+    notice.className = "pin-disabled-card";
+    notice.innerHTML =
+      '<div class="pin-disabled-badge">PIN Required</div>' +
+      '<div class="pin-disabled-title">Enable your Transaction PIN to confirm pay</div>' +
+      '<div class="pin-disabled-copy">For your protection, payments cannot go through while your Transaction PIN is disabled. Turn it back on in Security to continue.</div>' +
+      '<div class="pin-disabled-actions">' +
+        '<button type="button" class="secondary-action-btn" onclick="closeTxPinModal()">Cancel</button>' +
+        '<button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="goToTransactionPinSettings()">Enable in Security</button>' +
+      '</div>';
+    dotsEl.parentNode.insertBefore(notice, dotsEl);
+
+    modal.classList.add("active");
+    document.body.style.overflow = "hidden";
     return;
   }
 
-  txPinSession = Object.assign({}, config, { mode: hasPin ? "verify" : "create", firstPin: "" });
-  txPinBuffer = "";
-  document.getElementById("tx-pin-modal-title").innerText = hasPin ? "Authorize Transaction" : "Create 4-Digit Transaction PIN";
-  document.getElementById("tx-pin-modal-amount").innerText = formatNaira(config.amountNgn);
-  document.getElementById("tx-pin-modal-sub").innerText = config.title + " • " + config.subtitle;
-  document.getElementById("tx-pin-modal-hint").innerText = hasPin
+  dotsEl.style.display = "flex";
+  if (keypadEl) keypadEl.style.display = "grid";
+  titleEl.innerText = hasPin ? "Authorize Transaction" : "Create 4-Digit Transaction PIN";
+  hintEl.innerText = hasPin
     ? "Enter your 4-digit Transaction PIN, then tap Pay"
     : "No PIN set yet — enter a 4-digit PIN, then tap Pay";
-  setStatus("tx-pin-modal-error", "", "var(--red)");
+
   renderTxPinDots();
-  document.getElementById("tx-pin-modal").classList.add("active");
+  modal.classList.add("active");
   document.body.style.overflow = "hidden";
 }
 function closeTxPinModal() {
   const modal = document.getElementById("tx-pin-modal");
-  if (modal) modal.classList.remove("active");
+  if (modal) {
+    modal.classList.remove("active");
+    const notice = document.getElementById("tx-pin-disabled-notice");
+    if (notice) notice.remove();
+    const dotsEl = document.getElementById("tx-pin-modal-dots");
+    const keypadEl = modal.querySelector(".pin-modal-keypad");
+    if (dotsEl) dotsEl.style.display = "flex";
+    if (keypadEl) keypadEl.style.display = "grid";
+  }
   if (!isAppLocked) document.body.style.overflow = "";
   txPinSession = null;
   txPinBuffer = "";
@@ -1897,7 +1980,7 @@ async function txPinKeySubmit() {
   const pinToUse = txPinBuffer;
   const sessionCopy = txPinSession;
   setStatus("tx-pin-modal-error", "Processing...", "var(--cyan)");
-  const debitRes = await runDebit(pinToUse, sessionCopy.amountNgn, sessionCopy.title, sessionCopy.subtitle, false);
+  const debitRes = await runDebit(pinToUse, sessionCopy.amountNgn, sessionCopy.title, sessionCopy.subtitle);
   if (!debitRes.ok) {
     txPinBuffer = "";
     renderTxPinDots();
@@ -1907,20 +1990,13 @@ async function txPinKeySubmit() {
   if (typeof sessionCopy.onSuccess === "function") await sessionCopy.onSuccess(debitRes);
 }
 
-async function runDebit(pin, amountNgn, title, subtitle, pinDisabledBypass) {
-  if (!pinDisabledBypass) {
-    if (pin !== ((currentProfile && currentProfile.transaction_pin) || "")) return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
-  }
+async function runDebit(pin, amountNgn, title, subtitle) {
+  if (!isTransactionPinEnabled()) return { ok: false, error: "Enable your Transaction PIN in Security to confirm pay." };
+  if (pin !== ((currentProfile && currentProfile.transaction_pin) || "")) return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
   if (walletBalance < amountNgn) return { ok: false, error: "Insufficient wallet balance." };
   const txRef = generateTxRef();
   if (!sb) return { ok: false, error: "Supabase connection is required for live transactions." };
-  const res = await sb.rpc("process_wallet_debit", {
-    p_pin: pinDisabledBypass ? null : pin,
-    p_amount_ngn: amountNgn,
-    p_title: title,
-    p_subtitle: subtitle,
-    p_pin_disabled: Boolean(pinDisabledBypass)
-  });
+  const res = await sb.rpc("process_wallet_debit", { p_pin: pin, p_amount_ngn: amountNgn, p_title: title, p_subtitle: subtitle });
   if (res.error || !res.data || !res.data.ok) return { ok: false, error: (res.error && res.error.message) || (res.data && res.data.error) || "Transaction failed." };
   return { ok: true, balance: res.data.balance, reference: res.data.reference || txRef };
 }
