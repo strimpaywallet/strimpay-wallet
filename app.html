@@ -597,6 +597,37 @@ body {
     </div>
   </div>
 
+  <!-- Enter PIN to Enable / Disable Transaction PIN Toggle Modal -->
+  <div class="pin-modal-backdrop" id="pin-toggle-modal">
+    <div class="pin-modal-card">
+      <div class="pin-modal-head">
+        <span class="pin-modal-title" id="pin-toggle-modal-title">Verify Transaction PIN</span>
+        <button type="button" class="receipt-close-btn" onclick="closePinToggleModal()">Cancel</button>
+      </div>
+      <div class="pin-modal-summary">
+        <div class="pin-modal-amount" id="pin-toggle-modal-action">Disable Transaction PIN</div>
+        <div class="pin-modal-sub" id="pin-toggle-modal-sub">Enter your 4-digit PIN to disable Transaction PIN</div>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);text-align:center;" id="pin-toggle-modal-hint">Tap your 4-digit PIN, then confirm</p>
+      <div class="pin-modal-dots" id="pin-toggle-modal-dots"></div>
+      <p id="pin-toggle-modal-error" class="profile-status" style="text-align:center;margin-top:4px;"></p>
+      <div class="pin-modal-keypad">
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('1')">1</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('2')">2</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('3')">3</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('4')">4</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('5')">5</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('6')">6</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('7')">7</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('8')">8</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('9')">9</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyBack()">Del</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('0')">0</button>
+        <button type="button" class="pin-modal-key confirm" id="pin-toggle-confirm-btn" onclick="pinToggleSubmit()">Confirm</button>
+      </div>
+    </div>
+  </div>
+
   <main class="page-view" id="account-screen">
     <section class="profile-hero-card">
       <div class="profile-banner" id="profile-banner-bg">
@@ -728,7 +759,7 @@ body {
       <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">TRANSACTION PIN</div></div>
       <div class="sec-row-card" style="cursor:default;">
         <div><div class="sec-row-title">PIN Status</div><div class="sec-row-sub" id="pin-toggle-label">Not set</div></div>
-        <label class="toggle-switch"><input type="checkbox" id="toggle-pin-enabled" onchange="toggleSecurityFlag('pin', this.checked)"><span class="toggle-slider"></span></label>
+        <label class="toggle-switch"><input type="checkbox" id="toggle-pin-enabled" onchange="handlePinToggleClick(event)"><span class="toggle-slider"></span></label>
       </div>
       <div class="sec-center-head"><h3>Set or Change Transaction PIN</h3><p>Enter your old PIN (if already set) and create a 4-digit PIN</p></div>
       <input type="password" id="old-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Old PIN (if set)">
@@ -893,6 +924,8 @@ let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden 
 
 let txPinSession = null;
 let txPinBuffer = "";
+let pinToggleSession = null;
+let pinToggleBuffer = "";
 
 const GAS_COINS = [
   { coin: "USDT", sym: "USDT", net: "TRC20", defaultNet: "TRC20", color: "#26A17B", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>' },
@@ -1097,7 +1130,7 @@ function clearPreviousAccountState(nextUserId) {
   const isDifferentUser = Boolean(prevId && nextUserId && String(prevId) !== String(nextUserId));
   clearStaleLocalTxKeys(currentUser);
   clearGlobalLegacySecurityKeys();
-  loadedTransactions = []; currentProfile = null; walletBalance = 0; activeReceiptTx = null; closeTxPinModal();
+  loadedTransactions = []; currentProfile = null; walletBalance = 0; activeReceiptTx = null; closeTxPinModal(); closePinToggleModal();
   const histBox = document.getElementById("history-list");
   const profHistBox = document.getElementById("profile-history-list");
   if (histBox) histBox.innerHTML = "";
@@ -1378,10 +1411,112 @@ function syncSecurityHubUI() {
   if (bioTx) bioTx.checked = getScopedBioFlag("tx", currentUser);
   syncLockBiometricButton();
 }
-async function toggleSecurityFlag(kind, enabled) {
+
+function handlePinToggleClick(event) {
+  const checkbox = event && event.target ? event.target : document.getElementById("toggle-pin-enabled");
+  const desiredEnabled = Boolean(checkbox && checkbox.checked);
+  if (checkbox) checkbox.checked = isTransactionPinEnabled();
+
+  if (!(currentProfile && currentProfile.transaction_pin)) {
+    syncSecurityHubUI();
+    return setStatus("pin-status", "Set a 4-digit PIN below first before enabling or disabling.", "var(--amber)");
+  }
+  if (desiredEnabled === isTransactionPinEnabled()) return;
+  openPinToggleModal(desiredEnabled);
+}
+
+function openPinToggleModal(targetEnabled) {
+  pinToggleSession = { targetEnabled: Boolean(targetEnabled) };
+  pinToggleBuffer = "";
+
+  const isDisabling = !targetEnabled;
+  const titleEl = document.getElementById("pin-toggle-modal-title");
+  const actionEl = document.getElementById("pin-toggle-modal-action");
+  const subEl = document.getElementById("pin-toggle-modal-sub");
+  const hintEl = document.getElementById("pin-toggle-modal-hint");
+  const confirmBtn = document.getElementById("pin-toggle-confirm-btn");
+
+  if (titleEl) titleEl.innerText = isDisabling ? "Disable Transaction PIN" : "Enable Transaction PIN";
+  if (actionEl) {
+    actionEl.innerText = isDisabling ? "Turn PIN OFF" : "Turn PIN ON";
+    actionEl.style.color = isDisabling ? "var(--amber)" : "var(--green)";
+  }
+  if (subEl) {
+    subEl.innerText = isDisabling
+      ? "Enter your PIN to disable Transaction PIN"
+      : "Enter your PIN to enable Transaction PIN";
+  }
+  if (hintEl) hintEl.innerText = "Tap your 4-digit PIN, then tap Confirm";
+  if (confirmBtn) confirmBtn.innerText = isDisabling ? "Disable" : "Enable";
+  setStatus("pin-toggle-modal-error", "", "var(--red)");
+  renderPinToggleDots();
+
+  const modal = document.getElementById("pin-toggle-modal");
+  if (modal) modal.classList.add("active");
+  document.body.style.overflow = "hidden";
+}
+
+function closePinToggleModal() {
+  const modal = document.getElementById("pin-toggle-modal");
+  if (modal) modal.classList.remove("active");
+  if (!isAppLocked) document.body.style.overflow = "";
+  pinToggleSession = null;
+  pinToggleBuffer = "";
+  syncSecurityHubUI();
+}
+
+function renderPinToggleDots() {
+  const box = document.getElementById("pin-toggle-modal-dots");
+  if (!box) return;
+  box.innerHTML = "";
+  for (let i = 0; i < 4; i++) {
+    const dot = document.createElement("div");
+    dot.className = "pin-modal-dot" + (i === pinToggleBuffer.length ? " active" : "");
+    dot.innerText = i < pinToggleBuffer.length ? "•" : "";
+    box.appendChild(dot);
+  }
+}
+
+function pinToggleKeyPress(num) {
+  if (!pinToggleSession || pinToggleBuffer.length >= 4) return;
+  pinToggleBuffer += num;
+  setStatus("pin-toggle-modal-error", "", "var(--red)");
+  renderPinToggleDots();
+}
+
+function pinToggleKeyBack() {
+  if (!pinToggleSession || !pinToggleBuffer.length) return;
+  pinToggleBuffer = pinToggleBuffer.slice(0, -1);
+  renderPinToggleDots();
+}
+
+async function pinToggleSubmit() {
+  if (!pinToggleSession) return;
+  if (pinToggleBuffer.length !== 4) {
+    return setStatus("pin-toggle-modal-error", "Enter all 4 digits, then tap Confirm.", "var(--red)");
+  }
+  const savedPin = (currentProfile && currentProfile.transaction_pin) || "";
+  if (pinToggleBuffer !== savedPin) {
+    pinToggleBuffer = "";
+    renderPinToggleDots();
+    return setStatus("pin-toggle-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)");
+  }
+
+  const nextEnabled = pinToggleSession.targetEnabled;
+  setStatus("pin-toggle-modal-error", nextEnabled ? "Enabling PIN..." : "Disabling PIN...", "var(--cyan)");
+  await toggleSecurityFlag("pin", nextEnabled, true);
+  closePinToggleModal();
+}
+
+async function toggleSecurityFlag(kind, enabled, skipPinPrompt) {
   if (kind === "pin" && !(currentProfile && currentProfile.transaction_pin)) {
     syncSecurityHubUI();
     return setStatus("pin-status", "Set a 4-digit PIN below first.", "var(--amber)");
+  }
+  if (kind === "pin" && !skipPinPrompt) {
+    syncSecurityHubUI();
+    openPinToggleModal(Boolean(enabled));
+    return;
   }
   if (kind === "passcode" && !getScopedPasscode(currentUser)) {
     syncSecurityHubUI();
@@ -1600,7 +1735,7 @@ function showAuthenticatedApp(user, profileData) {
 }
 function showLoggedOutScreen() {
   activeSyncToken++; unsubscribeRealtimeSync(); clearTimeout(signOutDebounceTimer); clearPreviousAccountState(null);
-  currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt(); closeTxPinModal();
+  currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt(); closeTxPinModal(); closePinToggleModal();
   sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY);
   clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
   document.body.style.overflow = "";
@@ -2279,7 +2414,7 @@ function lockApp(reason) {
   const saved = getScopedPasscode(currentUser);
   const passFlag = getScopedSecurityFlag("passcode", currentUser);
   if (!saved || passFlag === "0") return;
-  closeTransactionReceipt(); closeTxPinModal(); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
+  closeTransactionReceipt(); closeTxPinModal(); closePinToggleModal(); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
   sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); isAppLocked = true; document.body.style.overflow = "hidden";
   document.getElementById("lock-overlay").classList.add("active");
   const badge = document.getElementById("lock-reason-badge"); if (badge) badge.innerText = reason || "Session Locked";
