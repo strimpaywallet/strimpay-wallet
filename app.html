@@ -114,6 +114,52 @@ body {
 .back-icon-btn:hover { border-color: var(--cyan); color: var(--cyan); }
 .full-page-header { font-size: 15.5px; font-weight: 900; letter-spacing: 0.5px; color: var(--text-main); padding: 4px 0 14px; text-align: right; }
 .task-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.brand-preview-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  margin-bottom: 14px;
+}
+.brand-logo-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+.brand-logo-title { font-size: 14px; font-weight: 900; color: var(--text-main); line-height: 1.2; }
+.brand-logo-sub { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.brand-chip-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  margin-bottom: 14px;
+}
+.brand-chip-strip.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.brand-chip-btn {
+  background: var(--card-2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 7px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--text-main);
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.brand-chip-btn.active { border-color: var(--cyan); background: rgba(0, 210, 255, 0.12); color: var(--cyan); }
+.brand-chip-dot { width: 22px; height: 22px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; color: #fff; }
 .form-group { margin-bottom: 14px; }
 .form-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .form-label-row label { margin-bottom: 0 !important; }
@@ -268,23 +314,9 @@ body {
   border-radius: 999px;
   margin-bottom: 10px;
 }
-.pin-disabled-title {
-  font-size: 15px;
-  font-weight: 900;
-  color: var(--text-main);
-  margin-bottom: 6px;
-}
-.pin-disabled-copy {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
-  margin-bottom: 14px;
-}
-.pin-disabled-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
+.pin-disabled-title { font-size: 15px; font-weight: 900; color: var(--text-main); margin-bottom: 6px; }
+.pin-disabled-copy { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin-bottom: 14px; }
+.pin-disabled-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .chat-box { height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 12px; background: var(--card-2); border-radius: 14px; border: 1px solid var(--border); margin-bottom: 12px; }
 .chat-msg { max-width: 82%; padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.4; }
 .chat-user { align-self: flex-end; background: var(--cyan-2); color: #fff; }
@@ -410,7 +442,7 @@ body {
     <div class="full-page-header" style="text-align:left;">ALL VTU & SERVICES</div>
     <div class="services-section-label">Telecom & Airtime</div>
     <div class="interactive-grid">
-      <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon" style="background:rgba(16,185,129,0.16);color:#10b981;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Airtime</div><div class="action-tile-sub">Instant VTU top-up</div></div></button>
+      <button class="action-tile" onclick="showScreen('airtime-screen')"><div class="action-tile-icon" style="background:rgba(16,185,129,0.16);color:#10b981;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Airtime</div><div class="action-tile-sub">MTN, Airtel, Glo, 9mobile</div></div></button>
       <button class="action-tile" onclick="showScreen('data-screen')"><div class="action-tile-icon" style="background:rgba(0,210,255,0.16);color:#00d2ff;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Buy Data</div><div class="action-tile-sub">SME, Gifting & CG</div></div></button>
       <button class="action-tile" onclick="showScreen('recharge-card-screen')"><div class="action-tile-icon" style="background:rgba(59,130,246,0.16);color:#3b82f6;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Recharge ePIN</div><div class="action-tile-sub">Print voucher PINs</div></div></button>
       <button class="action-tile" onclick="showScreen('airtime-cash-screen')"><div class="action-tile-icon" style="background:rgba(236,72,153,0.16);color:#ec4899;"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div class="action-tile-body"><div class="action-tile-title">Airtime 2 Cash</div><div class="action-tile-sub">Convert to Naira</div></div></button>
@@ -457,7 +489,9 @@ body {
   <main class="page-view" id="airtime-screen">
     <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Back</button><div class="full-page-header" style="padding:0;">BUY AIRTIME</div></div>
     <div class="task-card">
-      <div class="form-group"><label>Network</label><select id="airtime-network"><option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option></select></div>
+      <div class="brand-preview-banner" id="airtime-brand-banner"></div>
+      <div class="brand-chip-strip" id="airtime-brand-chips"></div>
+      <div class="form-group"><label>Network</label><select id="airtime-network" onchange="syncServiceBrandUI('airtime')"><option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" id="airtime-phone" placeholder="08012345678"></div>
       <div class="form-group"><label>Amount (₦)</label><input type="number" id="airtime-amount" min="50" placeholder="e.g. 500"></div>
       <div class="quick-amt-row">
@@ -473,7 +507,9 @@ body {
   <main class="page-view" id="data-screen">
     <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Back</button><div class="full-page-header" style="padding:0;">BUY DATA</div></div>
     <div class="task-card">
-      <div class="form-group"><label>Network</label><select id="data-network" onchange="syncDataPlans()"><option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option></select></div>
+      <div class="brand-preview-banner" id="data-brand-banner"></div>
+      <div class="brand-chip-strip" id="data-brand-chips"></div>
+      <div class="form-group"><label>Network</label><select id="data-network" onchange="syncDataPlans(); syncServiceBrandUI('data');"><option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option></select></div>
       <div class="form-group"><label>Data Bundle</label><select id="data-plan"></select></div>
       <div class="form-group"><label>Phone Number</label><input type="tel" id="data-phone" placeholder="08012345678"></div>
       <button class="full-action-btn" onclick="submitDataOrder()">PURCHASE DATA</button>
@@ -483,7 +519,9 @@ body {
   <main class="page-view" id="recharge-card-screen">
     <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Back</button><div class="full-page-header" style="padding:0;">RECHARGE CARD ePIN</div></div>
     <div class="task-card">
-      <div class="form-group"><label>Network</label><select id="epin-network"><option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option></select></div>
+      <div class="brand-preview-banner" id="epin-brand-banner"></div>
+      <div class="brand-chip-strip" id="epin-brand-chips"></div>
+      <div class="form-group"><label>Network</label><select id="epin-network" onchange="syncServiceBrandUI('epin')"><option value="MTN">MTN</option><option value="Airtel">Airtel</option><option value="Glo">Glo</option><option value="9mobile">9mobile</option></select></div>
       <div class="form-group"><label>Denomination</label><select id="epin-denom" onchange="updateEpinTotal()"><option value="100">₦100 Voucher</option><option value="200">₦200 Voucher</option><option value="500">₦500 Voucher</option><option value="1000">₦1,000 Voucher</option></select></div>
       <div class="form-group"><label>Quantity (1 – 20)</label><input type="number" id="epin-qty" min="1" max="20" value="1" oninput="updateEpinTotal()"></div>
       <div class="crypto-estimate" style="margin-bottom:14px;"><div class="crypto-estimate-row"><span>Total Cost</span><strong class="crypto-estimate-total" id="epin-total">₦100</strong></div></div>
@@ -495,7 +533,8 @@ body {
   <main class="page-view" id="airtime-cash-screen">
     <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Back</button><div class="full-page-header" style="padding:0;">AIRTIME 2 CASH</div></div>
     <div class="task-card">
-      <div class="form-group"><label>Network</label><select id="a2c-network" onchange="updateA2cEstimate()"><option value="MTN|0.8">MTN (80% Payout)</option><option value="Airtel|0.78">Airtel (78% Payout)</option><option value="Glo|0.75">Glo (75% Payout)</option><option value="9mobile|0.75">9mobile (75% Payout)</option></select></div>
+      <div class="brand-preview-banner" id="a2c-brand-banner"></div>
+      <div class="form-group"><label>Network</label><select id="a2c-network" onchange="updateA2cEstimate(); syncServiceBrandUI('a2c');"><option value="MTN|0.8">MTN (80% Payout)</option><option value="Airtel|0.78">Airtel (78% Payout)</option><option value="Glo|0.75">Glo (75% Payout)</option><option value="9mobile|0.75">9mobile (75% Payout)</option></select></div>
       <div class="form-group"><label>Sender Phone Number</label><input type="tel" id="a2c-phone" placeholder="Number sending the airtime"></div>
       <div class="form-group"><label>Airtime Amount (₦)</label><input type="number" id="a2c-amount" min="500" placeholder="Minimum ₦500" oninput="updateA2cEstimate()"></div>
       <div class="crypto-estimate" style="margin-bottom:14px;"><div class="crypto-estimate-row"><span id="a2c-rate-label">Wallet Credit (80%)</span><strong class="crypto-estimate-total" id="a2c-payout">₦0</strong></div></div>
@@ -506,7 +545,9 @@ body {
   <main class="page-view" id="cable-tv-screen">
     <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Back</button><div class="full-page-header" style="padding:0;">CABLE TV</div></div>
     <div class="task-card">
-      <div class="form-group"><label>Provider</label><select id="cable-provider" onchange="syncCablePlans()"><option value="DSTV">DSTV</option><option value="GOtv">GOtv</option><option value="StarTimes">StarTimes</option></select></div>
+      <div class="brand-preview-banner" id="cable-brand-banner"></div>
+      <div class="brand-chip-strip cols-3" id="cable-brand-chips"></div>
+      <div class="form-group"><label>Provider</label><select id="cable-provider" onchange="syncCablePlans(); syncServiceBrandUI('cable');"><option value="DSTV">DSTV</option><option value="GOtv">GOtv</option><option value="StarTimes">StarTimes</option></select></div>
       <div class="form-group"><label>Smartcard / IUC Number</label><input type="text" id="cable-iuc" inputmode="numeric" placeholder="Enter IUC / Smartcard number"></div>
       <div class="form-group"><label>Bouquet / Plan</label><select id="cable-plan"></select></div>
       <button class="full-action-btn" onclick="submitCableTvOrder()">PAY SUBSCRIPTION</button>
@@ -516,7 +557,8 @@ body {
   <main class="page-view" id="electricity-screen">
     <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Back</button><div class="full-page-header" style="padding:0;">ELECTRICITY BILL</div></div>
     <div class="task-card">
-      <div class="form-group"><label>Disco Provider</label><select id="elec-disco"><option value="IKEDC">Ikeja Electric (IKEDC)</option><option value="EKEDC">Eko Electric (EKEDC)</option><option value="AEDC">Abuja Electric (AEDC)</option><option value="KEDCO">Kano Electric (KEDCO)</option><option value="PHED">Port Harcourt Electric (PHED)</option><option value="IBEDC">Ibadan Electric (IBEDC)</option></select></div>
+      <div class="brand-preview-banner" id="elec-brand-banner"></div>
+      <div class="form-group"><label>Disco Provider</label><select id="elec-disco" onchange="syncServiceBrandUI('elec')"><option value="IKEDC">Ikeja Electric (IKEDC)</option><option value="EKEDC">Eko Electric (EKEDC)</option><option value="AEDC">Abuja Electric (AEDC)</option><option value="KEDCO">Kano Electric (KEDCO)</option><option value="PHED">Port Harcourt Electric (PHED)</option><option value="IBEDC">Ibadan Electric (IBEDC)</option></select></div>
       <div class="form-group"><label>Meter Type</label><select id="elec-type"><option value="Prepaid">Prepaid</option><option value="Postpaid">Postpaid</option></select></div>
       <div class="form-group"><label>Meter Number</label><input type="text" id="elec-meter" inputmode="numeric" placeholder="Enter meter number"></div>
       <div class="form-group"><label>Amount (₦)</label><input type="number" id="elec-amount" min="1000" placeholder="Minimum ₦1,000"></div>
@@ -527,6 +569,7 @@ body {
   <main class="page-view" id="jamb-screen">
     <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Back</button><div class="full-page-header" style="padding:0;">JAMB REGISTRATION</div></div>
     <div class="task-card">
+      <div class="brand-preview-banner" id="jamb-brand-banner"></div>
       <div class="form-group"><label>Service Type</label><select id="jamb-type" onchange="calculateJambTotal()"><option value="UTME PIN (With Mock)|7700">UTME e-PIN (With Mock) — ₦7,700</option><option value="UTME PIN (Without Mock)|6200">UTME e-PIN (Without Mock) — ₦6,200</option><option value="Direct Entry PIN|5700">Direct Entry e-PIN — ₦5,700</option></select></div>
       <div class="form-group"><label>JAMB Profile Code</label><input type="text" id="jamb-profile-code" placeholder="Enter 10-character profile code"></div>
       <div class="form-group"><label>Candidate Phone Number</label><input type="tel" id="jamb-phone" placeholder="08012345678"></div>
@@ -964,6 +1007,105 @@ let txPinBuffer = "";
 let pinToggleSession = null;
 let pinToggleBuffer = "";
 
+const SERVICE_BRANDS = {
+  MTN: { label: "MTN Nigeria", short: "MTN", color: "#FFCC00", textColor: "#111827", desc: "Instant VTU, SME Data & ePIN" },
+  Airtel: { label: "Airtel Nigeria", short: "AIR", color: "#E60000", textColor: "#FFFFFF", desc: "Instant Airtime, CG Data & ePIN" },
+  Glo: { label: "Globacom (Glo)", short: "GLO", color: "#16A34A", textColor: "#FFFFFF", desc: "Instant Glo VTU & Data Bundles" },
+  "9mobile": { label: "9mobile (T2)", short: "9M", color: "#00664F", textColor: "#A3E635", desc: "Instant 9mobile Top-Up & Data" },
+  DSTV: { label: "DStv Nigeria", short: "DStv", color: "#0094DA", textColor: "#FFFFFF", desc: "Padi, Yanga, Confam & Compact" },
+  GOtv: { label: "GOtv Nigeria", short: "GOtv", color: "#65B32E", textColor: "#FFFFFF", desc: "Smallie, Jinja, Jolli & Max" },
+  StarTimes: { label: "StarTimes", short: "STAR", color: "#F97316", textColor: "#FFFFFF", desc: "Nova, Basic & Smart Bouquets" },
+  IKEDC: { label: "Ikeja Electric", short: "IKEDC", color: "#0284C7", textColor: "#FFFFFF", desc: "Lagos Ikeja Prepaid & Postpaid" },
+  EKEDC: { label: "Eko Electric", short: "EKEDC", color: "#0F766E", textColor: "#FFFFFF", desc: "Lagos Island & Victoria Island" },
+  AEDC: { label: "Abuja Electric", short: "AEDC", color: "#2563EB", textColor: "#FFFFFF", desc: "FCT Abuja & environs" },
+  KEDCO: { label: "Kano Electric", short: "KEDCO", color: "#D97706", textColor: "#FFFFFF", desc: "Kano, Katsina & Jigawa" },
+  PHED: { label: "Port Harcourt Electric", short: "PHED", color: "#7C3AED", textColor: "#FFFFFF", desc: "Rivers, Bayelsa, Cross River & Akwa Ibom" },
+  IBEDC: { label: "Ibadan Electric", short: "IBEDC", color: "#059669", textColor: "#FFFFFF", desc: "Oyo, Ogun, Osun & Kwara" },
+  JAMB: { label: "JAMB CBT e-PIN", short: "JAMB", color: "#15803D", textColor: "#FFFFFF", desc: "UTME & Direct Entry Registration" }
+};
+
+function renderServiceBrandChips(containerId, selectId, keys, onPick) {
+  const el = document.getElementById(containerId);
+  const sel = document.getElementById(selectId);
+  if (!el || !sel) return;
+  const activeVal = sel.value;
+  el.innerHTML = keys.map(function (k) {
+    const b = SERVICE_BRANDS[k] || { label: k, short: k, color: "#00d2ff", textColor: "#041322" };
+    const active = activeVal === k || (activeVal && activeVal.indexOf(k + "|") === 0);
+    return '<button type="button" class="brand-chip-btn' + (active ? " active" : "") + '" onclick="pickServiceBrand(\'' + selectId + '\', \'' + k + '\', ' + (onPick ? "true" : "false") + ')">' +
+      '<span class="brand-chip-dot" style="background:' + b.color + ';color:' + b.textColor + ';">' + escapeHtml(b.short) + '</span>' +
+      '<span>' + escapeHtml(k) + '</span></button>';
+  }).join("");
+}
+
+function pickServiceBrand(selectId, key, runExtra) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  if (selectId === "a2c-network") {
+    const match = Array.from(sel.options).find(function (o) { return o.value.indexOf(key + "|") === 0; });
+    if (match) sel.value = match.value;
+  } else {
+    sel.value = key;
+  }
+  if (selectId === "data-network") syncDataPlans();
+  if (selectId === "cable-provider") syncCablePlans();
+  if (selectId === "a2c-network") updateA2cEstimate();
+  syncAllServiceBrandUI();
+  if (runExtra) { /* handled */ }
+}
+
+function updateBrandBanner(bannerId, key, extraText) {
+  const el = document.getElementById(bannerId);
+  if (!el) return;
+  const b = SERVICE_BRANDS[key] || { label: key, short: key, color: "#00d2ff", textColor: "#041322", desc: "" };
+  el.innerHTML =
+    '<div class="brand-logo-box" style="background:' + b.color + ';color:' + b.textColor + ';">' +
+      '<span style="font-size:12px;font-weight:900;letter-spacing:-0.3px;">' + escapeHtml(b.short) + '</span>' +
+    '</div>' +
+    '<div style="min-width:0;flex:1;">' +
+      '<div class="brand-logo-title">' + escapeHtml(b.label) + '</div>' +
+      '<div class="brand-logo-sub">' + escapeHtml(extraText || b.desc) + '</div>' +
+    '</div>';
+}
+
+function syncServiceBrandUI(kind) {
+  const telKeys = ["MTN", "Airtel", "Glo", "9mobile"];
+  const cableKeys = ["DSTV", "GOtv", "StarTimes"];
+  if (!kind || kind === "airtime") {
+    const v = (document.getElementById("airtime-network") || {}).value || "MTN";
+    updateBrandBanner("airtime-brand-banner", v, "Selected for instant Airtime VTU");
+    renderServiceBrandChips("airtime-brand-chips", "airtime-network", telKeys);
+  }
+  if (!kind || kind === "data") {
+    const v = (document.getElementById("data-network") || {}).value || "MTN";
+    updateBrandBanner("data-brand-banner", v, "Selected for Data Bundle purchase");
+    renderServiceBrandChips("data-brand-chips", "data-network", telKeys);
+  }
+  if (!kind || kind === "epin") {
+    const v = (document.getElementById("epin-network") || {}).value || "MTN";
+    updateBrandBanner("epin-brand-banner", v, "Selected for Recharge Voucher ePIN");
+    renderServiceBrandChips("epin-brand-chips", "epin-network", telKeys);
+  }
+  if (!kind || kind === "a2c") {
+    const raw = (document.getElementById("a2c-network") || {}).value || "MTN|0.8";
+    const v = raw.split("|")[0] || "MTN";
+    updateBrandBanner("a2c-brand-banner", v, "Selected for Airtime to Cash conversion");
+  }
+  if (!kind || kind === "cable") {
+    const v = (document.getElementById("cable-provider") || {}).value || "DSTV";
+    updateBrandBanner("cable-brand-banner", v, "Selected for Cable TV subscription");
+    renderServiceBrandChips("cable-brand-chips", "cable-provider", cableKeys);
+  }
+  if (!kind || kind === "elec") {
+    const v = (document.getElementById("elec-disco") || {}).value || "IKEDC";
+    updateBrandBanner("elec-brand-banner", v, "Selected for Electricity bill payment");
+  }
+  if (!kind || kind === "jamb") {
+    updateBrandBanner("jamb-brand-banner", "JAMB", "Official UTME & Direct Entry e-PIN");
+  }
+}
+function syncAllServiceBrandUI() { syncServiceBrandUI(); }
+
 const GAS_COINS = [
   { coin: "USDT", sym: "USDT", net: "TRC20", defaultNet: "TRC20", color: "#26A17B", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M13.4 10.6V8.6H17V6H7V8.6H10.6V10.6C7.3 10.8 5 11.7 5 12.8C5 13.9 7.3 14.8 10.6 15V19.5H13.4V15C16.7 14.8 19 13.9 19 12.8C19 11.7 16.7 10.8 13.4 10.6ZM12 14.1C9.1 14.1 6.9 13.4 6.9 12.6C6.9 12.1 7.9 11.6 10.6 11.4V13.1C11.1 13.1 11.5 13.1 12 13.1C12.5 13.1 12.9 13.1 13.4 13.1V11.4C16.1 11.6 17.1 12.1 17.1 12.6C17.1 13.4 14.9 14.1 12 14.1Z" fill="#FFFFFF"/></svg>' },
   { coin: "ETH", sym: "ETH BASE", net: "Base", defaultNet: "Base", color: "#0052FF", svg: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5L6.5 12.3L12 15.5L17.5 12.3L12 3.5Z" fill="#FFFFFF"/><path d="M12 16.8L6.5 13.6L12 20.8L17.5 13.6L12 16.8Z" fill="#FFFFFF" fill-opacity="0.82"/></svg>' },
@@ -1025,13 +1167,9 @@ function getUserScopeId(userOrProfile) {
   if (uid && String(uid) !== "local-user") return String(uid);
   return email ? String(email).toLowerCase() : "";
 }
-function getScopedKey(prefix, userOrProfile) {
-  const scope = getUserScopeId(userOrProfile);
-  return scope ? (prefix + scope) : "";
-}
+function getScopedKey(prefix, userOrProfile) { const scope = getUserScopeId(userOrProfile); return scope ? (prefix + scope) : ""; }
 function getUserTxStorageKey(userOrProfile) { return PERMANENT_TX_PREFIX + (getUserScopeId(userOrProfile) || "default"); }
 function getUserMediaKey(kind, userOrProfile) { return "strimpay_" + kind + "_img_" + (getUserScopeId(userOrProfile) || "default"); }
-
 function getScopedPasscode(userOrProfile) {
   const key = getScopedKey("strimpay_app_passcode_", userOrProfile);
   const localVal = key ? (localStorage.getItem(key) || "") : "";
@@ -1043,142 +1181,56 @@ function setScopedPasscode(passcode, userOrProfile) {
   if (key) localStorage.setItem(key, passcode);
   if (currentProfile) { currentProfile.app_passcode = passcode; persistProfile(currentProfile); }
 }
-function getScopedSecurityFlag(kind, userOrProfile) {
-  const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile);
-  return key ? localStorage.getItem(key) : null;
-}
-function setScopedSecurityFlag(kind, enabled, userOrProfile) {
-  const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile);
-  if (key) localStorage.setItem(key, enabled ? "1" : "0");
-}
+function getScopedSecurityFlag(kind, userOrProfile) { const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile); return key ? localStorage.getItem(key) : null; }
+function setScopedSecurityFlag(kind, enabled, userOrProfile) { const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile); if (key) localStorage.setItem(key, enabled ? "1" : "0"); }
 function isTransactionPinEnabled() {
   const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
   if (!hasPin) return false;
-  if (typeof currentProfile.transaction_pin_enabled === "boolean") {
-    return currentProfile.transaction_pin_enabled;
-  }
+  if (typeof currentProfile.transaction_pin_enabled === "boolean") return currentProfile.transaction_pin_enabled;
   return getScopedSecurityFlag("pin", currentUser) !== "0";
 }
-function getScopedBioFlag(kind, userOrProfile) {
-  const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile);
-  return key ? localStorage.getItem(key) === "1" : false;
-}
-function setScopedBioFlag(kind, enabled, userOrProfile) {
-  const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile);
-  if (key) localStorage.setItem(key, enabled ? "1" : "0");
-}
-function getBioCredentialId(userOrProfile) {
-  const key = getScopedKey("strimpay_webauthn_cred_", userOrProfile);
-  return key ? (localStorage.getItem(key) || "") : "";
-}
-function setBioCredentialId(credId, userOrProfile) {
-  const key = getScopedKey("strimpay_webauthn_cred_", userOrProfile);
-  if (!key) return;
-  if (credId) localStorage.setItem(key, credId);
-  else localStorage.removeItem(key);
-}
-function bytesToBase64Url(buf) {
-  const bytes = new Uint8Array(buf);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-function base64UrlToBytes(str) {
-  const pad = str.length % 4 === 0 ? "" : "=".repeat(4 - (str.length % 4));
-  const bin = atob((str + pad).replace(/-/g, "+").replace(/_/g, "/"));
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-function isWebAuthnAvailable() {
-  return Boolean(window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.create === "function" && typeof navigator.credentials.get === "function");
-}
+function getScopedBioFlag(kind, userOrProfile) { const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile); return key ? localStorage.getItem(key) === "1" : false; }
+function setScopedBioFlag(kind, enabled, userOrProfile) { const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile); if (key) localStorage.setItem(key, enabled ? "1" : "0"); }
+function getBioCredentialId(userOrProfile) { const key = getScopedKey("strimpay_webauthn_cred_", userOrProfile); return key ? (localStorage.getItem(key) || "") : ""; }
+function setBioCredentialId(credId, userOrProfile) { const key = getScopedKey("strimpay_webauthn_cred_", userOrProfile); if (!key) return; if (credId) localStorage.setItem(key, credId); else localStorage.removeItem(key); }
+function bytesToBase64Url(buf) { const bytes = new Uint8Array(buf); let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function base64UrlToBytes(str) { const pad = str.length % 4 === 0 ? "" : "=".repeat(4 - (str.length % 4)); const bin = atob((str + pad).replace(/-/g, "+").replace(/_/g, "/")); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return bytes; }
+function isWebAuthnAvailable() { return Boolean(window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.create === "function" && typeof navigator.credentials.get === "function"); }
 async function enrollBiometricLogin() {
-  if (!isWebAuthnAvailable()) {
-    return { ok: false, error: "Biometrics / Passkeys are not supported on this browser or device." };
-  }
+  if (!isWebAuthnAvailable()) return { ok: false, error: "Biometrics / Passkeys are not supported on this browser or device." };
   const challenge = crypto.getRandomValues(new Uint8Array(32));
   const userIdBytes = new TextEncoder().encode(getUserScopeId(currentUser) || "strimpay-user");
   const username = (currentProfile && currentProfile.username) || (currentUser && currentUser.email) || "StrimPay User";
-  const cred = await navigator.credentials.create({
-    publicKey: {
-      rp: { name: "StrimPay" },
-      user: { id: userIdBytes, name: username, displayName: username },
-      challenge: challenge,
-      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
-      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
-      timeout: 60000
-    }
-  });
+  const cred = await navigator.credentials.create({ publicKey: { rp: { name: "StrimPay" }, user: { id: userIdBytes, name: username, displayName: username }, challenge: challenge, pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }], authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" }, timeout: 60000 } });
   if (!cred || !cred.rawId) return { ok: false, error: "Biometric enrollment was cancelled." };
-  const credId = bytesToBase64Url(cred.rawId);
-  setBioCredentialId(credId, currentUser);
-  return { ok: true, credId: credId };
+  const credId = bytesToBase64Url(cred.rawId); setBioCredentialId(credId, currentUser); return { ok: true, credId: credId };
 }
 async function verifyBiometricLogin() {
   const credId = getBioCredentialId(currentUser);
-  if (!isWebAuthnAvailable() || !credId) {
-    return { ok: false, error: "No biometric passkey enrolled on this device." };
-  }
+  if (!isWebAuthnAvailable() || !credId) return { ok: false, error: "No biometric passkey enrolled on this device." };
   const challenge = crypto.getRandomValues(new Uint8Array(32));
-  const assertion = await navigator.credentials.get({
-    publicKey: {
-      challenge: challenge,
-      allowCredentials: [{ type: "public-key", id: base64UrlToBytes(credId), transports: ["internal"] }],
-      userVerification: "required",
-      timeout: 60000
-    }
-  });
+  const assertion = await navigator.credentials.get({ publicKey: { challenge: challenge, allowCredentials: [{ type: "public-key", id: base64UrlToBytes(credId), transports: ["internal"] }], userVerification: "required", timeout: 60000 } });
   if (!assertion) return { ok: false, error: "Biometric verification failed." };
   return { ok: true };
 }
-function syncLockBiometricButton() {
-  const btn = document.getElementById("lock-bio-btn");
-  if (!btn) return;
-  const enabled = getScopedBioFlag("login", currentUser) && Boolean(getBioCredentialId(currentUser)) && isWebAuthnAvailable();
-  btn.classList.toggle("visible", enabled);
-}
+function syncLockBiometricButton() { const btn = document.getElementById("lock-bio-btn"); if (!btn) return; btn.classList.toggle("visible", getScopedBioFlag("login", currentUser) && Boolean(getBioCredentialId(currentUser)) && isWebAuthnAvailable()); }
 async function unlockWithBiometrics() {
   const statusEl = document.getElementById("lock-status");
   if (statusEl) { statusEl.style.color = "var(--cyan)"; statusEl.innerText = "Verifying biometrics..."; }
-  try {
-    const res = await verifyBiometricLogin();
-    if (!res.ok) {
-      if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = res.error || "Biometric unlock failed."; }
-      return;
-    }
-    if (statusEl) statusEl.innerText = "";
-    unlockAppSuccess();
-  } catch (e) {
-    if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = (e && e.message) || "Biometric unlock cancelled."; }
-  }
+  try { const res = await verifyBiometricLogin(); if (!res.ok) { if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = res.error || "Biometric unlock failed."; } return; } if (statusEl) statusEl.innerText = ""; unlockAppSuccess(); }
+  catch (e) { if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = (e && e.message) || "Biometric unlock cancelled."; } }
 }
-
-function clearGlobalLegacySecurityKeys() {
-  ["strimpay_app_passcode", "strimpay_passcode_enabled", "strimpay_pin_enabled", "strimpay_bio_login", "strimpay_bio_tx"].forEach(function (k) { localStorage.removeItem(k); });
-}
-function clearStaleLocalTxKeys(userOrProfile) {
-  localStorage.removeItem("strimpay_local_tx");
-  localStorage.removeItem(getUserTxStorageKey(userOrProfile));
-  try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PERMANENT_TX_PREFIX) === 0) localStorage.removeItem(k); }); } catch (e) {}
-}
+function clearGlobalLegacySecurityKeys() { ["strimpay_app_passcode", "strimpay_passcode_enabled", "strimpay_pin_enabled", "strimpay_bio_login", "strimpay_bio_tx"].forEach(function (k) { localStorage.removeItem(k); }); }
+function clearStaleLocalTxKeys(userOrProfile) { localStorage.removeItem("strimpay_local_tx"); localStorage.removeItem(getUserTxStorageKey(userOrProfile)); try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(PERMANENT_TX_PREFIX) === 0) localStorage.removeItem(k); }); } catch (e) {} }
 function clearPreviousAccountState(nextUserId) {
   const prevId = (currentUser && currentUser.id) || (currentProfile && currentProfile.id);
   const isDifferentUser = Boolean(prevId && nextUserId && String(prevId) !== String(nextUserId));
-  clearStaleLocalTxKeys(currentUser);
-  clearGlobalLegacySecurityKeys();
+  clearStaleLocalTxKeys(currentUser); clearGlobalLegacySecurityKeys();
   loadedTransactions = []; currentProfile = null; walletBalance = 0; activeReceiptTx = null; cancelTxConfirm(); closeTxPinModal(); closePinToggleModal();
-  const histBox = document.getElementById("history-list");
-  const profHistBox = document.getElementById("profile-history-list");
-  if (histBox) histBox.innerHTML = "";
-  if (profHistBox) profHistBox.innerHTML = "";
+  const histBox = document.getElementById("history-list"); const profHistBox = document.getElementById("profile-history-list");
+  if (histBox) histBox.innerHTML = ""; if (profHistBox) profHistBox.innerHTML = "";
   renderBalance(); updateTxCountBadge();
-  if (isDifferentUser) {
-    localStorage.removeItem("strimpay_local_profile");
-    localStorage.removeItem("strimpay_local_bens");
-    localStorage.removeItem("strimpay_local_chat");
-    localStorage.removeItem("strimpay_local_referrals");
-  }
+  if (isDifferentUser) { localStorage.removeItem("strimpay_local_profile"); localStorage.removeItem("strimpay_local_bens"); localStorage.removeItem("strimpay_local_chat"); localStorage.removeItem("strimpay_local_referrals"); }
 }
 function buildMergedProfile(user, profileData) {
   const meta = (user && user.user_metadata) || {};
@@ -1198,100 +1250,56 @@ function buildMergedProfile(user, profileData) {
   const scopedBanner = localStorage.getItem(getUserMediaKey("banner", user)) || "";
   const scopedPass = getScopedPasscode(user);
   const scopedPinFlag = getScopedSecurityFlag("pin", user);
-  const pinEnabledFromDb = profileData && typeof profileData.transaction_pin_enabled === "boolean"
-    ? profileData.transaction_pin_enabled
-    : (scopedPinFlag !== null ? scopedPinFlag !== "0" : (typeof base.transaction_pin_enabled === "boolean" ? base.transaction_pin_enabled : true));
-  return Object.assign({}, base, {
-    id: (user && user.id) || base.id || "local-user",
-    full_name: String(rawFullName).trim(),
-    username: cleanUsername,
-    email: email,
-    phone: String(phone).trim(),
-    referred_by: referredBy,
-    balance: balance,
-    transaction_pin: (profileData && profileData.transaction_pin) || (sameUserAsLocal ? base.transaction_pin : "") || "",
-    transaction_pin_enabled: pinEnabledFromDb,
-    app_passcode: (profileData && profileData.app_passcode) || scopedPass || "",
-    avatar_url: (profileData && profileData.avatar_url) || (sameUserAsLocal && savedLocal.avatar_url) || scopedAvatar || "",
-    banner_url: (profileData && profileData.banner_url) || (sameUserAsLocal && savedLocal.banner_url) || scopedBanner || ""
-  });
+  const pinEnabledFromDb = profileData && typeof profileData.transaction_pin_enabled === "boolean" ? profileData.transaction_pin_enabled : (scopedPinFlag !== null ? scopedPinFlag !== "0" : (typeof base.transaction_pin_enabled === "boolean" ? base.transaction_pin_enabled : true));
+  return Object.assign({}, base, { id: (user && user.id) || base.id || "local-user", full_name: String(rawFullName).trim(), username: cleanUsername, email: email, phone: String(phone).trim(), referred_by: referredBy, balance: balance, transaction_pin: (profileData && profileData.transaction_pin) || (sameUserAsLocal ? base.transaction_pin : "") || "", transaction_pin_enabled: pinEnabledFromDb, app_passcode: (profileData && profileData.app_passcode) || scopedPass || "", avatar_url: (profileData && profileData.avatar_url) || (sameUserAsLocal && savedLocal.avatar_url) || scopedAvatar || "", banner_url: (profileData && profileData.banner_url) || (sameUserAsLocal && savedLocal.banner_url) || scopedBanner || "" });
 }
-
 async function invokeSetSecurityPin(payload) {
   if (!sb || !currentUser) return { ok: false, error: "Sign in required to update security credentials." };
   const { data, error } = await sb.functions.invoke("set-security-pin", { body: payload });
-  if (error) {
-    let detail = error.message || "Edge Function request failed.";
-    try { if (error.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body && body.error) detail = body.error; } } catch (_) {}
-    return { ok: false, error: detail };
-  }
+  if (error) { let detail = error.message || "Edge Function request failed."; try { if (error.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body && body.error) detail = body.error; } } catch (_) {} return { ok: false, error: detail }; }
   if (!data || data.ok !== true) return { ok: false, error: (data && data.error) || "Could not save security credentials." };
   return { ok: true };
 }
 async function saveAppPasscode(newPasscode) {
   if (!/^\d{6}$/.test(newPasscode)) return { ok: false, error: "Passcode must be 6 digits." };
   if (sb && currentUser) { const res = await invokeSetSecurityPin({ app_passcode: newPasscode }); if (!res.ok) return res; }
-  setScopedPasscode(newPasscode, currentUser);
-  setScopedSecurityFlag("passcode", true, currentUser);
-  return { ok: true };
+  setScopedPasscode(newPasscode, currentUser); setScopedSecurityFlag("passcode", true, currentUser); return { ok: true };
 }
 function setUserBalance(bal) { walletBalance = Number(bal || 0); renderBalance(); if (currentProfile) { currentProfile.balance = walletBalance; persistProfile(currentProfile); } }
 function renderBalance() { const el = document.getElementById("wallet-balance"); if (el) el.innerText = balanceHidden ? "₦••••••" : formatNaira(walletBalance); }
 function toggleBalanceVisibility() {
-  balanceHidden = !balanceHidden;
-  localStorage.setItem("strimpay_hide_balance", balanceHidden ? "1" : "0");
+  balanceHidden = !balanceHidden; localStorage.setItem("strimpay_hide_balance", balanceHidden ? "1" : "0");
   const btn = document.getElementById("toggle-bal-btn"); if (btn) btn.innerText = balanceHidden ? "SHOW" : "HIDE";
   const hideToggle = document.getElementById("setting-hide-balance"); if (hideToggle) hideToggle.checked = balanceHidden;
   renderBalance();
 }
 function toggleTheme() {
   document.body.classList.toggle("light-mode");
-  const isLight = document.body.classList.contains("light-mode");
-  localStorage.setItem("strimpay_theme", isLight ? "light" : "dark");
+  const isLight = document.body.classList.contains("light-mode"); localStorage.setItem("strimpay_theme", isLight ? "light" : "dark");
   const lightToggle = document.getElementById("setting-light-mode"); if (lightToggle) lightToggle.checked = isLight;
 }
-function dataUrlToBlob(dataUrl) {
-  const parts = String(dataUrl || "").split(",");
-  const mimeMatch = parts[0] && parts[0].match(/:(.*?);/);
-  const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
-  const binary = atob(parts[1] || "");
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-  return new Blob([bytes], { type: mime });
-}
+function dataUrlToBlob(dataUrl) { const parts = String(dataUrl || "").split(","); const mimeMatch = parts[0] && parts[0].match(/:(.*?);/); const mime = mimeMatch ? mimeMatch[1] : "image/jpeg"; const binary = atob(parts[1] || ""); const bytes = new Uint8Array(binary.length); for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i); return new Blob([bytes], { type: mime }); }
 async function uploadProfileMediaToStorage(kind, dataUrl) {
   if (!sb || !currentUser || !currentUser.id) return "";
-  const blob = dataUrlToBlob(dataUrl);
-  const filePath = currentUser.id + "/" + kind + ".jpg";
-  const up = await sb.storage.from("avatars").upload(filePath, blob, { contentType: "image/jpeg", upsert: true });
-  if (up.error) throw up.error;
-  const pub = sb.storage.from("avatars").getPublicUrl(filePath);
-  const baseUrl = (pub && pub.data && pub.data.publicUrl) || "";
+  const blob = dataUrlToBlob(dataUrl); const filePath = currentUser.id + "/" + kind + ".jpg";
+  const up = await sb.storage.from("avatars").upload(filePath, blob, { contentType: "image/jpeg", upsert: true }); if (up.error) throw up.error;
+  const pub = sb.storage.from("avatars").getPublicUrl(filePath); const baseUrl = (pub && pub.data && pub.data.publicUrl) || "";
   return baseUrl ? (baseUrl + (baseUrl.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now()) : "";
 }
 function syncHeaderAndHeroIdentity() {
-  const hr = new Date().getHours();
-  const timeGreeting = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
-  const fullName = (currentProfile && currentProfile.full_name) || "User";
-  const username = ((currentProfile && currentProfile.username) || "user").replace(/^@+/, "");
+  const hr = new Date().getHours(); const timeGreeting = hr < 12 ? "Good morning" : hr < 17 ? "Good afternoon" : "Good evening";
+  const fullName = (currentProfile && currentProfile.full_name) || "User"; const username = ((currentProfile && currentProfile.username) || "user").replace(/^@+/, "");
   const greetEl = document.getElementById("greeting-time"); if (greetEl) greetEl.innerText = timeGreeting;
   const topNameEl = document.getElementById("user-display-name"); if (topNameEl) topNameEl.innerText = "@" + username;
   const heroNameEl = document.getElementById("profile-hero-fullname"); if (heroNameEl) heroNameEl.innerText = fullName;
   const heroMetaEl = document.getElementById("profile-hero-handle"); if (heroMetaEl) heroMetaEl.innerText = "@" + username;
   const initials = String(fullName || username || "SP").trim().slice(0, 2).toUpperCase();
-  const topAvatar = document.getElementById("user-avatar");
-  const lgAvatar = document.getElementById("profile-avatar-lg");
+  const topAvatar = document.getElementById("user-avatar"); const lgAvatar = document.getElementById("profile-avatar-lg");
   const avatarUrl = (currentProfile && currentProfile.avatar_url) || localStorage.getItem(getUserMediaKey("avatar")) || "";
-  if (avatarUrl) {
-    if (topAvatar) { topAvatar.style.backgroundImage = 'url("' + avatarUrl + '")'; topAvatar.innerText = ""; }
-    if (lgAvatar) { lgAvatar.style.backgroundImage = 'url("' + avatarUrl + '")'; lgAvatar.innerText = ""; }
-  } else {
-    if (topAvatar) { topAvatar.style.backgroundImage = ""; topAvatar.innerText = initials; }
-    if (lgAvatar) { lgAvatar.style.backgroundImage = ""; lgAvatar.innerText = initials; }
-  }
+  if (avatarUrl) { if (topAvatar) { topAvatar.style.backgroundImage = 'url("' + avatarUrl + '")'; topAvatar.innerText = ""; } if (lgAvatar) { lgAvatar.style.backgroundImage = 'url("' + avatarUrl + '")'; lgAvatar.innerText = ""; } }
+  else { if (topAvatar) { topAvatar.style.backgroundImage = ""; topAvatar.innerText = initials; } if (lgAvatar) { lgAvatar.style.backgroundImage = ""; lgAvatar.innerText = initials; } }
   const bannerUrl = (currentProfile && currentProfile.banner_url) || localStorage.getItem(getUserMediaKey("banner")) || "";
-  const bannerEl = document.getElementById("profile-banner-bg");
-  if (bannerEl) bannerEl.style.backgroundImage = bannerUrl ? 'url("' + bannerUrl + '")' : "";
+  const bannerEl = document.getElementById("profile-banner-bg"); if (bannerEl) bannerEl.style.backgroundImage = bannerUrl ? 'url("' + bannerUrl + '")' : "";
 }
 function compressImageFile(file, maxWidth, maxHeight, quality) {
   if (quality == null) quality = 0.8;
@@ -1300,13 +1308,10 @@ function compressImageFile(file, maxWidth, maxHeight, quality) {
     reader.onload = function (e) {
       const img = new Image();
       img.onload = function () {
-        let w = img.width, h = img.height;
-        const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
+        let w = img.width, h = img.height; const ratio = Math.min(maxWidth / w, maxHeight / h, 1);
         w = Math.round(w * ratio); h = Math.round(h * ratio);
-        const canvas = document.createElement("canvas");
-        canvas.width = w; canvas.height = h;
-        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL("image/jpeg", quality));
+        const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h); resolve(canvas.toDataURL("image/jpeg", quality));
       };
       img.onerror = reject; img.src = e.target.result;
     };
@@ -1318,17 +1323,10 @@ async function handleProfileBannerUpload(event) {
   if (!file.type.startsWith("image/")) return setStatus("profile-media-status", "Please select a valid image file.", "var(--red)");
   setStatus("profile-media-status", "Uploading banner...", "var(--cyan)");
   try {
-    const dataUrl = await compressImageFile(file, 960, 360, 0.8);
-    let finalUrl = dataUrl;
-    if (sb && currentUser && currentUser.id) {
-      finalUrl = await uploadProfileMediaToStorage("banner", dataUrl);
-      const upd = await sb.from("profiles").update({ banner_url: finalUrl, updated_at: new Date().toISOString() }).eq("id", currentUser.id);
-      if (upd.error) throw upd.error;
-    }
-    localStorage.setItem(getUserMediaKey("banner"), finalUrl);
-    if (currentProfile) { currentProfile.banner_url = finalUrl; persistProfile(currentProfile); }
-    syncHeaderAndHeroIdentity();
-    setStatus("profile-media-status", "Profile banner synced!", "var(--green)");
+    const dataUrl = await compressImageFile(file, 960, 360, 0.8); let finalUrl = dataUrl;
+    if (sb && currentUser && currentUser.id) { finalUrl = await uploadProfileMediaToStorage("banner", dataUrl); const upd = await sb.from("profiles").update({ banner_url: finalUrl, updated_at: new Date().toISOString() }).eq("id", currentUser.id); if (upd.error) throw upd.error; }
+    localStorage.setItem(getUserMediaKey("banner"), finalUrl); if (currentProfile) { currentProfile.banner_url = finalUrl; persistProfile(currentProfile); }
+    syncHeaderAndHeroIdentity(); setStatus("profile-media-status", "Profile banner synced!", "var(--green)");
   } catch (e) { setStatus("profile-media-status", (e && e.message) || "Could not upload banner image.", "var(--red)"); }
   event.target.value = "";
 }
@@ -1337,37 +1335,25 @@ async function handleProfileAvatarUpload(event) {
   if (!file.type.startsWith("image/")) return setStatus("profile-media-status", "Please select a valid image file.", "var(--red)");
   setStatus("profile-media-status", "Uploading profile photo...", "var(--cyan)");
   try {
-    const dataUrl = await compressImageFile(file, 300, 300, 0.82);
-    let finalUrl = dataUrl;
-    if (sb && currentUser && currentUser.id) {
-      finalUrl = await uploadProfileMediaToStorage("avatar", dataUrl);
-      const upd = await sb.from("profiles").update({ avatar_url: finalUrl, updated_at: new Date().toISOString() }).eq("id", currentUser.id);
-      if (upd.error) throw upd.error;
-    }
-    localStorage.setItem(getUserMediaKey("avatar"), finalUrl);
-    if (currentProfile) { currentProfile.avatar_url = finalUrl; persistProfile(currentProfile); }
-    syncHeaderAndHeroIdentity();
-    setStatus("profile-media-status", "Profile photo synced!", "var(--green)");
+    const dataUrl = await compressImageFile(file, 300, 300, 0.82); let finalUrl = dataUrl;
+    if (sb && currentUser && currentUser.id) { finalUrl = await uploadProfileMediaToStorage("avatar", dataUrl); const upd = await sb.from("profiles").update({ avatar_url: finalUrl, updated_at: new Date().toISOString() }).eq("id", currentUser.id); if (upd.error) throw upd.error; }
+    localStorage.setItem(getUserMediaKey("avatar"), finalUrl); if (currentProfile) { currentProfile.avatar_url = finalUrl; persistProfile(currentProfile); }
+    syncHeaderAndHeroIdentity(); setStatus("profile-media-status", "Profile photo synced!", "var(--green)");
   } catch (e) { setStatus("profile-media-status", (e && e.message) || "Could not upload profile photo.", "var(--red)"); }
   event.target.value = "";
 }
 function unsubscribeRealtimeSync() { if (sb && realtimeChannel) { try { sb.removeChannel(realtimeChannel); } catch (e) {} realtimeChannel = null; } }
 function subscribeRealtimeSync(userId) {
-  unsubscribeRealtimeSync();
-  if (!sb || !userId) return;
+  unsubscribeRealtimeSync(); if (!sb || !userId) return;
   realtimeChannel = sb.channel("strimpay-sync-" + userId)
     .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: "user_id=eq." + userId }, function () { loadTransactions(activeSyncToken); })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "support_messages", filter: "user_id=eq." + userId }, function () { loadSupportMessages(); })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: "id=eq." + userId }, function (payload) {
       if (payload && payload.new) {
-        const nextBal = typeof payload.new.balance === "number" ? payload.new.balance : Number(payload.new.balance || 0);
-        setUserBalance(nextBal);
+        const nextBal = typeof payload.new.balance === "number" ? payload.new.balance : Number(payload.new.balance || 0); setUserBalance(nextBal);
         const merged = Object.assign({}, currentProfile || {}, payload.new);
-        if (typeof payload.new.transaction_pin_enabled !== "boolean" && currentProfile && typeof currentProfile.transaction_pin_enabled === "boolean") {
-          merged.transaction_pin_enabled = currentProfile.transaction_pin_enabled;
-        }
-        persistProfile(merged);
-        renderProfileHub();
+        if (typeof payload.new.transaction_pin_enabled !== "boolean" && currentProfile && typeof currentProfile.transaction_pin_enabled === "boolean") merged.transaction_pin_enabled = currentProfile.transaction_pin_enabled;
+        persistProfile(merged); renderProfileHub();
       }
     }).subscribe();
 }
@@ -1381,23 +1367,11 @@ function openProfilePanel(panelId) {
   if (panelId === "panel-security" || panelId === "panel-security-pin" || panelId === "panel-security-passcode") syncSecurityHubUI();
   if (panelId === "panel-security-otp") syncOtpTargetFields();
 }
-function closeProfilePanels() {
-  document.querySelectorAll(".profile-panel").forEach(function (p) { p.classList.remove("active"); });
-  const hub = document.getElementById("profile-hub-menu"); if (hub) hub.style.display = "block";
-}
+function closeProfilePanels() { document.querySelectorAll(".profile-panel").forEach(function (p) { p.classList.remove("active"); }); const hub = document.getElementById("profile-hub-menu"); if (hub) hub.style.display = "block"; }
 function renderProfileHub() {
-  syncHeaderAndHeroIdentity();
-  syncSecurityHubUI();
-  if (!currentProfile) return;
-  const fullName = currentProfile.full_name || "User";
-  const username = ((currentProfile.username) || "user").replace(/^@+/, "");
-  const email = currentProfile.email || (currentUser && currentUser.email) || "";
-  const phone = currentProfile.phone || "Not provided";
-  const referredBy = currentProfile.referred_by || "None";
-  const hasVirtualAcct = Boolean(currentProfile.virtual_account_number);
-  const bankName = hasVirtualAcct ? (currentProfile.virtual_bank_name || "Virtual Bank Account") : "Pending Provider";
-  const virtualAcct = hasVirtualAcct ? currentProfile.virtual_account_number : "Not generated yet";
-  const virtualAcctName = hasVirtualAcct ? (currentProfile.virtual_account_name || fullName) : fullName;
+  syncHeaderAndHeroIdentity(); syncSecurityHubUI(); if (!currentProfile) return;
+  const fullName = currentProfile.full_name || "User", username = ((currentProfile.username) || "user").replace(/^@+/, ""), email = currentProfile.email || (currentUser && currentUser.email) || "", phone = currentProfile.phone || "Not provided", referredBy = currentProfile.referred_by || "None";
+  const hasVirtualAcct = Boolean(currentProfile.virtual_account_number), bankName = hasVirtualAcct ? (currentProfile.virtual_bank_name || "Virtual Bank Account") : "Pending Provider", virtualAcct = hasVirtualAcct ? currentProfile.virtual_account_number : "Not generated yet", virtualAcctName = hasVirtualAcct ? (currentProfile.virtual_account_name || fullName) : fullName;
   function setVal(id, v) { const el = document.getElementById(id); if (el) el.value = v; }
   function setTxt(id, v) { const el = document.getElementById(id); if (el) el.innerText = v; }
   setVal("prof-edit-fullname", fullName); setVal("prof-edit-username", username); setVal("prof-edit-phone", phone); setVal("prof-edit-email", email); setVal("prof-edit-referred-by", referredBy);
@@ -1408,8 +1382,7 @@ function renderProfileHub() {
   loadTransactions(activeSyncToken); loadReferralStats();
 }
 async function saveAccountDetails() {
-  const fullName = document.getElementById("prof-edit-fullname").value.trim();
-  const username = document.getElementById("prof-edit-username").value.trim().replace(/^@+/, "");
+  const fullName = document.getElementById("prof-edit-fullname").value.trim(), username = document.getElementById("prof-edit-username").value.trim().replace(/^@+/, "");
   if (!fullName) return setStatus("acct-details-status", "Full name cannot be empty.", "var(--red)");
   if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) return setStatus("acct-details-status", "Username must be 3-20 characters.", "var(--red)");
   if (sb && currentUser) {
@@ -1419,257 +1392,102 @@ async function saveAccountDetails() {
     if (upd.error) return setStatus("acct-details-status", upd.error.message || "Could not update.", "var(--red)");
   }
   if (currentProfile) { currentProfile.full_name = fullName; currentProfile.username = username; persistProfile(currentProfile); }
-  syncHeaderAndHeroIdentity(); loadReferralStats();
-  setStatus("acct-details-status", "Full name and username updated!", "var(--green)");
+  syncHeaderAndHeroIdentity(); loadReferralStats(); setStatus("acct-details-status", "Full name and username updated!", "var(--green)");
 }
-
 function syncSecurityHubUI() {
-  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
-  const hasPass = Boolean(getScopedPasscode(currentUser));
-  const pinEnabled = isTransactionPinEnabled();
-  const passEnabled = hasPass && (getScopedSecurityFlag("passcode", currentUser) !== "0");
-  const bioLoginEnabled = getScopedBioFlag("login", currentUser) && Boolean(getBioCredentialId(currentUser));
-
-  const pinLbl = document.getElementById("sec-pin-status-label");
-  if (pinLbl) { pinLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set"); pinLbl.classList.toggle("enabled", pinEnabled); }
-  const passLbl = document.getElementById("sec-passcode-status-label");
-  if (passLbl) { passLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set"); passLbl.classList.toggle("enabled", passEnabled); }
-  const bioLbl = document.getElementById("sec-bio-login-sub");
-  if (bioLbl) { bioLbl.innerText = bioLoginEnabled ? "Passkey enrolled for lock screen" : "Passkey / Face ID / Fingerprint"; bioLbl.classList.toggle("enabled", bioLoginEnabled); }
-
-  const pinToggle = document.getElementById("toggle-pin-enabled");
-  const pinToggleLbl = document.getElementById("pin-toggle-label");
-  if (pinToggle) pinToggle.checked = pinEnabled;
-  if (pinToggleLbl) { pinToggleLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set"); pinToggleLbl.classList.toggle("enabled", pinEnabled); }
-
-  const passToggle = document.getElementById("toggle-passcode-enabled");
-  const passToggleLbl = document.getElementById("passcode-toggle-label");
-  if (passToggle) passToggle.checked = passEnabled;
-  if (passToggleLbl) { passToggleLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set"); passToggleLbl.classList.toggle("enabled", passEnabled); }
-
-  const bioLogin = document.getElementById("toggle-bio-login");
-  const bioTx = document.getElementById("toggle-bio-tx");
-  if (bioLogin) bioLogin.checked = getScopedBioFlag("login", currentUser);
-  if (bioTx) bioTx.checked = getScopedBioFlag("tx", currentUser);
+  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin), hasPass = Boolean(getScopedPasscode(currentUser));
+  const pinEnabled = isTransactionPinEnabled(), passEnabled = hasPass && (getScopedSecurityFlag("passcode", currentUser) !== "0"), bioLoginEnabled = getScopedBioFlag("login", currentUser) && Boolean(getBioCredentialId(currentUser));
+  const pinLbl = document.getElementById("sec-pin-status-label"); if (pinLbl) { pinLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set"); pinLbl.classList.toggle("enabled", pinEnabled); }
+  const passLbl = document.getElementById("sec-passcode-status-label"); if (passLbl) { passLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set"); passLbl.classList.toggle("enabled", passEnabled); }
+  const bioLbl = document.getElementById("sec-bio-login-sub"); if (bioLbl) { bioLbl.innerText = bioLoginEnabled ? "Passkey enrolled for lock screen" : "Passkey / Face ID / Fingerprint"; bioLbl.classList.toggle("enabled", bioLoginEnabled); }
+  const pinToggle = document.getElementById("toggle-pin-enabled"), pinToggleLbl = document.getElementById("pin-toggle-label");
+  if (pinToggle) pinToggle.checked = pinEnabled; if (pinToggleLbl) { pinToggleLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set"); pinToggleLbl.classList.toggle("enabled", pinEnabled); }
+  const passToggle = document.getElementById("toggle-passcode-enabled"), passToggleLbl = document.getElementById("passcode-toggle-label");
+  if (passToggle) passToggle.checked = passEnabled; if (passToggleLbl) { passToggleLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set"); passToggleLbl.classList.toggle("enabled", passEnabled); }
+  const bioLogin = document.getElementById("toggle-bio-login"), bioTx = document.getElementById("toggle-bio-tx");
+  if (bioLogin) bioLogin.checked = getScopedBioFlag("login", currentUser); if (bioTx) bioTx.checked = getScopedBioFlag("tx", currentUser);
   syncLockBiometricButton();
 }
-
 function handlePinToggleClick(event) {
-  const checkbox = event && event.target ? event.target : document.getElementById("toggle-pin-enabled");
-  const desiredEnabled = Boolean(checkbox && checkbox.checked);
+  const checkbox = event && event.target ? event.target : document.getElementById("toggle-pin-enabled"); const desiredEnabled = Boolean(checkbox && checkbox.checked);
   if (checkbox) checkbox.checked = isTransactionPinEnabled();
-
-  if (!(currentProfile && currentProfile.transaction_pin)) {
-    syncSecurityHubUI();
-    return setStatus("pin-status", "Set a 4-digit PIN below first before enabling or disabling.", "var(--amber)");
-  }
+  if (!(currentProfile && currentProfile.transaction_pin)) { syncSecurityHubUI(); return setStatus("pin-status", "Set a 4-digit PIN below first before enabling or disabling.", "var(--amber)"); }
   if (desiredEnabled === isTransactionPinEnabled()) return;
   openPinToggleModal(desiredEnabled);
 }
-
 function openPinToggleModal(targetEnabled) {
-  pinToggleSession = { targetEnabled: Boolean(targetEnabled) };
-  pinToggleBuffer = "";
-
+  pinToggleSession = { targetEnabled: Boolean(targetEnabled) }; pinToggleBuffer = "";
   const isDisabling = !targetEnabled;
-  const titleEl = document.getElementById("pin-toggle-modal-title");
-  const actionEl = document.getElementById("pin-toggle-modal-action");
-  const subEl = document.getElementById("pin-toggle-modal-sub");
-  const hintEl = document.getElementById("pin-toggle-modal-hint");
-  const confirmBtn = document.getElementById("pin-toggle-confirm-btn");
-
-  if (titleEl) titleEl.innerText = isDisabling ? "Disable Transaction PIN" : "Enable Transaction PIN";
-  if (actionEl) {
-    actionEl.innerText = isDisabling ? "Turn PIN OFF" : "Turn PIN ON";
-    actionEl.style.color = isDisabling ? "var(--amber)" : "var(--green)";
-  }
-  if (subEl) {
-    subEl.innerText = isDisabling
-      ? "Enter your PIN to disable Transaction PIN"
-      : "Enter your PIN to enable Transaction PIN";
-  }
-  if (hintEl) hintEl.innerText = "Tap your 4-digit PIN, then tap Confirm";
-  if (confirmBtn) confirmBtn.innerText = isDisabling ? "Disable" : "Enable";
-  setStatus("pin-toggle-modal-error", "", "var(--red)");
-  renderPinToggleDots();
-
-  const modal = document.getElementById("pin-toggle-modal");
-  if (modal) modal.classList.add("active");
-  document.body.style.overflow = "hidden";
+  document.getElementById("pin-toggle-modal-title").innerText = isDisabling ? "Disable Transaction PIN" : "Enable Transaction PIN";
+  const actionEl = document.getElementById("pin-toggle-modal-action"); actionEl.innerText = isDisabling ? "Turn PIN OFF" : "Turn PIN ON"; actionEl.style.color = isDisabling ? "var(--amber)" : "var(--green)";
+  document.getElementById("pin-toggle-modal-sub").innerText = isDisabling ? "Enter your PIN to disable Transaction PIN" : "Enter your PIN to enable Transaction PIN";
+  document.getElementById("pin-toggle-modal-hint").innerText = "Tap your 4-digit PIN, then tap Confirm";
+  document.getElementById("pin-toggle-confirm-btn").innerText = isDisabling ? "Disable" : "Enable";
+  setStatus("pin-toggle-modal-error", "", "var(--red)"); renderPinToggleDots();
+  document.getElementById("pin-toggle-modal").classList.add("active"); document.body.style.overflow = "hidden";
 }
-
-function closePinToggleModal() {
-  const modal = document.getElementById("pin-toggle-modal");
-  if (modal) modal.classList.remove("active");
-  if (!isAppLocked) document.body.style.overflow = "";
-  pinToggleSession = null;
-  pinToggleBuffer = "";
-  syncSecurityHubUI();
-}
-
-function renderPinToggleDots() {
-  const box = document.getElementById("pin-toggle-modal-dots");
-  if (!box) return;
-  box.innerHTML = "";
-  for (let i = 0; i < 4; i++) {
-    const dot = document.createElement("div");
-    dot.className = "pin-modal-dot" + (i === pinToggleBuffer.length ? " active" : "");
-    dot.innerText = i < pinToggleBuffer.length ? "•" : "";
-    box.appendChild(dot);
-  }
-}
-
-function pinToggleKeyPress(num) {
-  if (!pinToggleSession || pinToggleBuffer.length >= 4) return;
-  pinToggleBuffer += num;
-  setStatus("pin-toggle-modal-error", "", "var(--red)");
-  renderPinToggleDots();
-}
-
-function pinToggleKeyBack() {
-  if (!pinToggleSession || !pinToggleBuffer.length) return;
-  pinToggleBuffer = pinToggleBuffer.slice(0, -1);
-  renderPinToggleDots();
-}
-
+function closePinToggleModal() { const modal = document.getElementById("pin-toggle-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked) document.body.style.overflow = ""; pinToggleSession = null; pinToggleBuffer = ""; syncSecurityHubUI(); }
+function renderPinToggleDots() { const box = document.getElementById("pin-toggle-modal-dots"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < 4; i++) { const dot = document.createElement("div"); dot.className = "pin-modal-dot" + (i === pinToggleBuffer.length ? " active" : ""); dot.innerText = i < pinToggleBuffer.length ? "•" : ""; box.appendChild(dot); } }
+function pinToggleKeyPress(num) { if (!pinToggleSession || pinToggleBuffer.length >= 4) return; pinToggleBuffer += num; setStatus("pin-toggle-modal-error", "", "var(--red)"); renderPinToggleDots(); }
+function pinToggleKeyBack() { if (!pinToggleSession || !pinToggleBuffer.length) return; pinToggleBuffer = pinToggleBuffer.slice(0, -1); renderPinToggleDots(); }
 async function pinToggleSubmit() {
   if (!pinToggleSession) return;
-  if (pinToggleBuffer.length !== 4) {
-    return setStatus("pin-toggle-modal-error", "Enter all 4 digits, then tap Confirm.", "var(--red)");
-  }
-  const savedPin = (currentProfile && currentProfile.transaction_pin) || "";
-  if (pinToggleBuffer !== savedPin) {
-    pinToggleBuffer = "";
-    renderPinToggleDots();
-    return setStatus("pin-toggle-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)");
-  }
-
+  if (pinToggleBuffer.length !== 4) return setStatus("pin-toggle-modal-error", "Enter all 4 digits, then tap Confirm.", "var(--red)");
+  if (pinToggleBuffer !== ((currentProfile && currentProfile.transaction_pin) || "")) { pinToggleBuffer = ""; renderPinToggleDots(); return setStatus("pin-toggle-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)"); }
   const nextEnabled = pinToggleSession.targetEnabled;
   setStatus("pin-toggle-modal-error", nextEnabled ? "Enabling PIN..." : "Disabling PIN...", "var(--cyan)");
-  await toggleSecurityFlag("pin", nextEnabled, true);
-  closePinToggleModal();
+  await toggleSecurityFlag("pin", nextEnabled, true); closePinToggleModal();
 }
-
 async function toggleSecurityFlag(kind, enabled, skipPinPrompt) {
-  if (kind === "pin" && !(currentProfile && currentProfile.transaction_pin)) {
-    syncSecurityHubUI();
-    return setStatus("pin-status", "Set a 4-digit PIN below first.", "var(--amber)");
-  }
-  if (kind === "pin" && !skipPinPrompt) {
-    syncSecurityHubUI();
-    openPinToggleModal(Boolean(enabled));
-    return;
-  }
-  if (kind === "passcode" && !getScopedPasscode(currentUser)) {
-    syncSecurityHubUI();
-    return setStatus("passcode-profile-status", "Set a 6-digit passcode below first.", "var(--amber)");
-  }
+  if (kind === "pin" && !(currentProfile && currentProfile.transaction_pin)) { syncSecurityHubUI(); return setStatus("pin-status", "Set a 4-digit PIN below first.", "var(--amber)"); }
+  if (kind === "pin" && !skipPinPrompt) { syncSecurityHubUI(); openPinToggleModal(Boolean(enabled)); return; }
+  if (kind === "passcode" && !getScopedPasscode(currentUser)) { syncSecurityHubUI(); return setStatus("passcode-profile-status", "Set a 6-digit passcode below first.", "var(--amber)"); }
   if (kind === "pin") {
-    const nextBool = Boolean(enabled);
-    setScopedSecurityFlag("pin", nextBool, currentUser);
-    if (currentProfile) {
-      currentProfile.transaction_pin_enabled = nextBool;
-      persistProfile(currentProfile);
-    }
-    if (sb && currentUser) {
-      const res = await invokeSetSecurityPin({ tx_pin_enabled: nextBool });
-      if (!res.ok) {
-        syncSecurityHubUI();
-        return setStatus(
-          "pin-status",
-          nextBool ? "Transaction PIN enabled." : "Transaction PIN disabled.",
-          nextBool ? "var(--green)" : "var(--amber)"
-        );
-      }
-    }
-    syncSecurityHubUI();
-    setStatus(
-      "pin-status",
-      nextBool
-        ? "Transaction PIN enabled for payments."
-        : "Transaction PIN disabled — payments will prompt you to enable it.",
-      nextBool ? "var(--green)" : "var(--amber)"
-    );
-    return;
+    const nextBool = Boolean(enabled); setScopedSecurityFlag("pin", nextBool, currentUser);
+    if (currentProfile) { currentProfile.transaction_pin_enabled = nextBool; persistProfile(currentProfile); }
+    if (sb && currentUser) { const res = await invokeSetSecurityPin({ tx_pin_enabled: nextBool }); if (!res.ok) { syncSecurityHubUI(); return setStatus("pin-status", nextBool ? "Transaction PIN enabled." : "Transaction PIN disabled.", nextBool ? "var(--green)" : "var(--amber)"); } }
+    syncSecurityHubUI(); setStatus("pin-status", nextBool ? "Transaction PIN enabled for payments." : "Transaction PIN disabled — payments will prompt you to enable it.", nextBool ? "var(--green)" : "var(--amber)"); return;
   }
-  setScopedSecurityFlag(kind, enabled, currentUser);
-  syncSecurityHubUI();
+  setScopedSecurityFlag(kind, enabled, currentUser); syncSecurityHubUI();
 }
 async function toggleBiometricPref(kind, enabled) {
   if (kind === "login") {
     if (enabled) {
       setStatus("security-hub-status", "Enrolling biometrics on this device...", "var(--cyan)");
-      try {
-        const res = await enrollBiometricLogin();
-        if (!res.ok) {
-          setScopedBioFlag("login", false, currentUser);
-          syncSecurityHubUI();
-          return setStatus("security-hub-status", res.error || "Biometric setup failed.", "var(--red)");
-        }
-        setScopedBioFlag("login", true, currentUser);
-        syncSecurityHubUI();
-        return setStatus("security-hub-status", "Biometric login enabled for this account!", "var(--green)");
-      } catch (e) {
-        setScopedBioFlag("login", false, currentUser);
-        syncSecurityHubUI();
-        return setStatus("security-hub-status", (e && e.message) || "Biometric setup cancelled.", "var(--red)");
-      }
-    } else {
-      setScopedBioFlag("login", false, currentUser);
-      setBioCredentialId("", currentUser);
-      syncSecurityHubUI();
-      return setStatus("security-hub-status", "Biometric login turned off.", "var(--cyan)");
-    }
+      try { const res = await enrollBiometricLogin(); if (!res.ok) { setScopedBioFlag("login", false, currentUser); syncSecurityHubUI(); return setStatus("security-hub-status", res.error || "Biometric setup failed.", "var(--red)"); } setScopedBioFlag("login", true, currentUser); syncSecurityHubUI(); return setStatus("security-hub-status", "Biometric login enabled for this account!", "var(--green)"); }
+      catch (e) { setScopedBioFlag("login", false, currentUser); syncSecurityHubUI(); return setStatus("security-hub-status", (e && e.message) || "Biometric setup cancelled.", "var(--red)"); }
+    } else { setScopedBioFlag("login", false, currentUser); setBioCredentialId("", currentUser); syncSecurityHubUI(); return setStatus("security-hub-status", "Biometric login turned off.", "var(--cyan)"); }
   }
-  setScopedBioFlag(kind, enabled, currentUser);
-  setStatus("security-hub-status", enabled ? "Biometric preference saved for this account." : "Biometric preference turned off.", "var(--cyan)");
+  setScopedBioFlag(kind, enabled, currentUser); setStatus("security-hub-status", enabled ? "Biometric preference saved for this account." : "Biometric preference turned off.", "var(--cyan)");
 }
-function openSecurityOtpReset(target) {
-  openProfilePanel("panel-security-otp");
-  const sel = document.getElementById("otp-reset-target");
-  if (sel && target) sel.value = target;
-  syncOtpTargetFields();
-}
+function openSecurityOtpReset(target) { openProfilePanel("panel-security-otp"); const sel = document.getElementById("otp-reset-target"); if (sel && target) sel.value = target; syncOtpTargetFields(); }
 async function updateAppLockPasscodeFromProfile() {
-  const oldPassEl = document.getElementById("old-app-passcode");
-  const newPassEl = document.getElementById("new-app-passcode");
-  const confirmPassEl = document.getElementById("confirm-app-passcode");
-  const oldPass = oldPassEl ? oldPassEl.value.trim() : "";
-  const newPass = newPassEl ? newPassEl.value.trim() : "";
-  const confirmPass = confirmPassEl ? confirmPassEl.value.trim() : "";
-  const currentPass = getScopedPasscode(currentUser);
+  const oldPassEl = document.getElementById("old-app-passcode"), newPassEl = document.getElementById("new-app-passcode"), confirmPassEl = document.getElementById("confirm-app-passcode");
+  const oldPass = oldPassEl ? oldPassEl.value.trim() : "", newPass = newPassEl ? newPassEl.value.trim() : "", confirmPass = confirmPassEl ? confirmPassEl.value.trim() : "", currentPass = getScopedPasscode(currentUser);
   if (currentPass && oldPass !== currentPass) return setStatus("passcode-profile-status", "Old passcode is incorrect.", "var(--red)");
   if (!/^\d{6}$/.test(newPass)) return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
   if (newPass !== confirmPass) return setStatus("passcode-profile-status", "Passcodes do not match.", "var(--red)");
   setStatus("passcode-profile-status", "Saving passcode...", "var(--cyan)");
-  const res = await saveAppPasscode(newPass);
-  if (!res.ok) return setStatus("passcode-profile-status", res.error || "Could not update passcode.", "var(--red)");
-  [oldPassEl, newPassEl, confirmPassEl].forEach(function (el) { if (el) el.value = ""; });
-  syncSecurityHubUI();
-  setStatus("passcode-profile-status", "6-digit App Passcode saved!", "var(--green)");
+  const res = await saveAppPasscode(newPass); if (!res.ok) return setStatus("passcode-profile-status", res.error || "Could not update passcode.", "var(--red)");
+  [oldPassEl, newPassEl, confirmPassEl].forEach(function (el) { if (el) el.value = ""; }); syncSecurityHubUI(); setStatus("passcode-profile-status", "6-digit App Passcode saved!", "var(--green)");
 }
 async function updateAccountPasswordFromSecurity() {
-  const newPassword = (document.getElementById("sec-new-password") || {}).value || "";
-  const confirmPassword = (document.getElementById("sec-confirm-password") || {}).value || "";
+  const newPassword = (document.getElementById("sec-new-password") || {}).value || "", confirmPassword = (document.getElementById("sec-confirm-password") || {}).value || "";
   if (newPassword.length < 6) return setStatus("sec-password-status", "Password must be at least 6 characters.", "var(--red)");
   if (newPassword !== confirmPassword) return setStatus("sec-password-status", "Passwords do not match.", "var(--red)");
   setStatus("sec-password-status", "Updating password...", "var(--cyan)");
-  if (sb && currentUser) {
-    const res = await sb.auth.updateUser({ password: newPassword });
-    if (res.error) return setStatus("sec-password-status", res.error.message || "Could not update password.", "var(--red)");
-  }
+  if (sb && currentUser) { const res = await sb.auth.updateUser({ password: newPassword }); if (res.error) return setStatus("sec-password-status", res.error.message || "Could not update password.", "var(--red)"); }
   ["sec-new-password", "sec-confirm-password"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
   setStatus("sec-password-status", "Account password updated!", "var(--green)");
 }
 function syncOtpTargetFields() {
-  const sel = document.getElementById("otp-reset-target"); const target = sel ? sel.value : "both";
-  const passGroup = document.getElementById("otp-new-passcode-group"); const pinGroup = document.getElementById("otp-new-pin-group");
+  const target = (document.getElementById("otp-reset-target") || {}).value || "both";
+  const passGroup = document.getElementById("otp-new-passcode-group"), pinGroup = document.getElementById("otp-new-pin-group");
   if (passGroup) passGroup.style.display = (target === "both" || target === "passcode") ? "block" : "none";
   if (pinGroup) pinGroup.style.display = (target === "both" || target === "pin") ? "block" : "none";
 }
 async function sendSecurityEmailOtp() {
-  syncOtpTargetFields();
-  const email = (currentProfile && currentProfile.email) || (currentUser && currentUser.email) || "";
+  syncOtpTargetFields(); const email = (currentProfile && currentProfile.email) || (currentUser && currentUser.email) || "";
   const box = document.getElementById("otp-reset-box"); if (box) box.classList.add("active");
   if (!sb || !email) { localOtpCode = String(Math.floor(100000 + Math.random() * 900000)); return setStatus("security-otp-status", "Local preview OTP is " + localOtpCode, "var(--amber)"); }
   const res = await sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } });
@@ -1677,337 +1495,178 @@ async function sendSecurityEmailOtp() {
   setStatus("security-otp-status", "OTP sent to " + email, "var(--green)");
 }
 async function verifyOtpAndResetSecurity() {
-  const otp = document.getElementById("otp-code-input").value.trim();
-  const target = document.getElementById("otp-reset-target").value;
-  const newPasscode = document.getElementById("otp-new-passcode").value.trim();
-  const newPin = document.getElementById("otp-new-pin").value.trim();
-  const email = (currentProfile && currentProfile.email) || (currentUser && currentUser.email) || "";
+  const otp = document.getElementById("otp-code-input").value.trim(), target = document.getElementById("otp-reset-target").value, newPasscode = document.getElementById("otp-new-passcode").value.trim(), newPin = document.getElementById("otp-new-pin").value.trim(), email = (currentProfile && currentProfile.email) || (currentUser && currentUser.email) || "";
   if (!otp) return setStatus("security-otp-status", "Enter the OTP code.", "var(--red)");
-  const needPasscode = target === "both" || target === "passcode";
-  const needPin = target === "both" || target === "pin";
+  const needPasscode = target === "both" || target === "passcode", needPin = target === "both" || target === "pin";
   if (needPasscode && !/^\d{6}$/.test(newPasscode)) return setStatus("security-otp-status", "Enter a valid 6-digit passcode.", "var(--red)");
   if (needPin && !/^\d{4}$/.test(newPin)) return setStatus("security-otp-status", "Enter a valid 4-digit PIN.", "var(--red)");
-  if (sb && email) {
-    const otpRes = await sb.auth.verifyOtp({ email: email, token: otp, type: "email" });
-    if (otpRes.error) return setStatus("security-otp-status", otpRes.error.message || "Invalid OTP.", "var(--red)");
-  } else if (otp !== localOtpCode) return setStatus("security-otp-status", "Invalid local preview OTP.", "var(--red)");
+  if (sb && email) { const otpRes = await sb.auth.verifyOtp({ email: email, token: otp, type: "email" }); if (otpRes.error) return setStatus("security-otp-status", otpRes.error.message || "Invalid OTP.", "var(--red)"); }
+  else if (otp !== localOtpCode) return setStatus("security-otp-status", "Invalid local preview OTP.", "var(--red)");
   const payload = {}; if (needPasscode) payload.app_passcode = newPasscode; if (needPin) payload.tx_pin = newPin;
   if (sb && currentUser) { const fnRes = await invokeSetSecurityPin(payload); if (!fnRes.ok) return setStatus("security-otp-status", fnRes.error || "Could not save credentials.", "var(--red)"); }
   if (needPasscode) { setScopedPasscode(newPasscode, currentUser); setScopedSecurityFlag("passcode", true, currentUser); }
   if (needPin && currentProfile) { currentProfile.transaction_pin = newPin; currentProfile.transaction_pin_enabled = true; setScopedSecurityFlag("pin", true, currentUser); }
-  if (currentProfile) persistProfile(currentProfile);
-  localOtpCode = "";
+  if (currentProfile) persistProfile(currentProfile); localOtpCode = "";
   ["otp-code-input", "otp-new-passcode", "otp-new-pin"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
-  syncSecurityHubUI();
-  setStatus("security-otp-status", "Verified and saved!", "var(--green)");
+  syncSecurityHubUI(); setStatus("security-otp-status", "Verified and saved!", "var(--green)");
 }
 async function loadReferralStats() {
   const code = ((currentProfile && (currentProfile.username || currentProfile.referral_code)) || String((currentUser && currentUser.id) || "STRIM").slice(0, 8).toUpperCase()).replace(/^@+/, "");
   const linkEl = document.getElementById("referral-link-text"); if (linkEl) linkEl.innerText = window.location.origin + "/?ref=" + code;
   const codeEl = document.getElementById("referral-code-display"); if (codeEl) codeEl.innerText = "@" + code;
   let invited = [];
-  if (sb && currentUser && currentUser.id) {
-    const res = await sb.from("profiles").select("username, full_name, created_at").eq("referred_by", currentUser.id).order("created_at", { ascending: false });
-    invited = res.data || [];
-  } else invited = JSON.parse(localStorage.getItem("strimpay_local_referrals") || "[]");
+  if (sb && currentUser && currentUser.id) { const res = await sb.from("profiles").select("username, full_name, created_at").eq("referred_by", currentUser.id).order("created_at", { ascending: false }); invited = res.data || []; }
+  else invited = JSON.parse(localStorage.getItem("strimpay_local_referrals") || "[]");
   const countEl = document.getElementById("referral-total-count"); if (countEl) countEl.innerText = String(invited.length);
   const pill = document.getElementById("ref-count-pill"); if (pill) pill.innerText = invited.length + " invited";
   const listEl = document.getElementById("referral-invited-list"); if (!listEl) return;
-  listEl.innerHTML = invited.map(function (u) {
-    return '<div class="list-item"><div><div class="list-title">@' + escapeHtml((u.username || "user").replace(/^@+/, "")) + '</div><div class="list-sub">' + escapeHtml(u.full_name || "StrimPay Member") + '</div></div><span class="coin-tag">JOINED</span></div>';
-  }).join("") || '<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No invited friends yet.</p></div>';
+  listEl.innerHTML = invited.map(function (u) { return '<div class="list-item"><div><div class="list-title">@' + escapeHtml((u.username || "user").replace(/^@+/, "")) + '</div><div class="list-sub">' + escapeHtml(u.full_name || "StrimPay Member") + '</div></div><span class="coin-tag">JOINED</span></div>'; }).join("") || '<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No invited friends yet.</p></div>';
 }
 async function handleDeleteAccount() {
   const confirmWord = document.getElementById("delete-confirm-input").value.trim();
   if (confirmWord !== "DELETE") return setStatus("delete-account-status", "Type DELETE in capital letters.", "var(--red)");
-  const scopeAvatarKey = getUserMediaKey("avatar");
-  const scopeBannerKey = getUserMediaKey("banner");
-  const scopePassKey = getScopedKey("strimpay_app_passcode_", currentUser);
-  const scopePinFlag = getScopedKey("strimpay_pin_enabled_", currentUser);
-  const scopePassFlag = getScopedKey("strimpay_passcode_enabled_", currentUser);
-  const scopeBioFlag = getScopedKey("strimpay_bio_login_", currentUser);
-  const scopeCredKey = getScopedKey("strimpay_webauthn_cred_", currentUser);
+  const scopeAvatarKey = getUserMediaKey("avatar"), scopeBannerKey = getUserMediaKey("banner"), scopePassKey = getScopedKey("strimpay_app_passcode_", currentUser), scopePinFlag = getScopedKey("strimpay_pin_enabled_", currentUser), scopePassFlag = getScopedKey("strimpay_passcode_enabled_", currentUser), scopeBioFlag = getScopedKey("strimpay_bio_login_", currentUser), scopeCredKey = getScopedKey("strimpay_webauthn_cred_", currentUser);
   setStatus("delete-account-status", "Deleting account...", "var(--amber)");
   if (sb && currentUser) {
-    try {
-      const { data, error } = await sb.functions.invoke("delete-account");
-      if (error) return setStatus("delete-account-status", error.message || "Could not delete account.", "var(--red)");
-      if (!data || data.ok !== true) return setStatus("delete-account-status", (data && data.error) || "Could not delete account.", "var(--red)");
-    } catch (e) { return setStatus("delete-account-status", (e && e.message) || "Delete request failed.", "var(--red)"); }
+    try { const { data, error } = await sb.functions.invoke("delete-account"); if (error) return setStatus("delete-account-status", error.message || "Could not delete account.", "var(--red)"); if (!data || data.ok !== true) return setStatus("delete-account-status", (data && data.error) || "Could not delete account.", "var(--red)"); }
+    catch (e) { return setStatus("delete-account-status", (e && e.message) || "Delete request failed.", "var(--red)"); }
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
   }
-  unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false;
-  clearStaleLocalTxKeys(currentUser); clearGlobalLegacySecurityKeys();
+  unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false; clearStaleLocalTxKeys(currentUser); clearGlobalLegacySecurityKeys();
   ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeAvatarKey,scopeBannerKey,scopePassKey,scopePinFlag,scopePassFlag,scopeBioFlag,scopeCredKey].forEach(function (k) { if (k) localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
 function switchAuthTab(mode) {
   const isLogin = mode === "login";
-  document.getElementById("auth-tabs").style.display = "grid";
-  document.getElementById("tab-login").classList.toggle("active", isLogin);
-  document.getElementById("tab-signup").classList.toggle("active", !isLogin);
-  document.getElementById("login-form").style.display = isLogin ? "block" : "none";
-  document.getElementById("signup-form").style.display = isLogin ? "none" : "block";
-  document.getElementById("forgot-form").style.display = "none";
+  document.getElementById("auth-tabs").style.display = "grid"; document.getElementById("tab-login").classList.toggle("active", isLogin); document.getElementById("tab-signup").classList.toggle("active", !isLogin);
+  document.getElementById("login-form").style.display = isLogin ? "block" : "none"; document.getElementById("signup-form").style.display = isLogin ? "none" : "block"; document.getElementById("forgot-form").style.display = "none";
 }
 function showForgotPassword(fromTab) {
   forgotReturnTab = fromTab === "signup" ? "signup" : "login";
-  document.getElementById("auth-tabs").style.display = "none";
-  document.getElementById("login-form").style.display = "none";
-  document.getElementById("signup-form").style.display = "none";
-  document.getElementById("forgot-form").style.display = "block";
+  document.getElementById("auth-tabs").style.display = "none"; document.getElementById("login-form").style.display = "none"; document.getElementById("signup-form").style.display = "none"; document.getElementById("forgot-form").style.display = "block";
 }
 function cancelForgotPassword() { switchAuthTab(forgotReturnTab); }
 function hideBootSplash() { const el = document.getElementById("boot-splash"); if (el) el.classList.add("hidden"); }
-
 function showAuthenticatedApp(user, profileData) {
-  currentUser = user;
-  persistProfile(buildMergedProfile(user, profileData));
+  currentUser = user; persistProfile(buildMergedProfile(user, profileData));
   if (user && user.id) subscribeRealtimeSync(user.id);
-  localStorage.removeItem("strimpay_local_signed_out");
-  clearTimeout(signOutDebounceTimer);
-  const main = document.getElementById("main-app");
-  const wasHidden = main.style.display === "none";
-  hideBootSplash();
-  document.getElementById("auth-screen").classList.remove("active");
-  main.style.display = "block";
-  setUserBalance(currentProfile.balance || 0);
-  renderProfileHub();
+  localStorage.removeItem("strimpay_local_signed_out"); clearTimeout(signOutDebounceTimer);
+  const main = document.getElementById("main-app"), wasHidden = main.style.display === "none";
+  hideBootSplash(); document.getElementById("auth-screen").classList.remove("active"); main.style.display = "block";
+  setUserBalance(currentProfile.balance || 0); renderProfileHub();
   const fresh = openOnHome; openOnHome = false;
   if (fresh) { sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); showScreen("home-screen"); }
   else if (wasHidden) { const last = sessionStorage.getItem(LAST_SCREEN_KEY); if (last && document.getElementById(last)) showScreen(last); }
-  const persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
-  const persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
+  const persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1", persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
   sessionStorage.removeItem(AWAY_STORAGE_KEY); leftAppAt = null;
-  const hasPass = Boolean(getScopedPasscode(user));
-  if (!fresh && hasPass && (persistedLock || (persistedLeftAt > 0 && (Date.now() - persistedLeftAt) >= AWAY_LOCK_MS))) lockApp("Session Locked");
+  if (!fresh && Boolean(getScopedPasscode(user)) && (persistedLock || (persistedLeftAt > 0 && (Date.now() - persistedLeftAt) >= AWAY_LOCK_MS))) lockApp("Session Locked");
   else if (!isAppLocked) resetInactivityTimer();
 }
 function showLoggedOutScreen() {
   activeSyncToken++; unsubscribeRealtimeSync(); clearTimeout(signOutDebounceTimer); clearPreviousAccountState(null);
   currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt(); cancelTxConfirm(); closeTxPinModal(); closePinToggleModal();
-  sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY);
-  clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
-  document.body.style.overflow = "";
-  document.getElementById("lock-overlay").classList.remove("active");
-  document.getElementById("main-app").style.display = "none";
-  hideBootSplash();
-  document.getElementById("auth-screen").classList.add("active");
-  switchAuthTab("login");
+  sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
+  document.body.style.overflow = ""; document.getElementById("lock-overlay").classList.remove("active"); document.getElementById("main-app").style.display = "none";
+  hideBootSplash(); document.getElementById("auth-screen").classList.add("active"); switchAuthTab("login");
   if (intentionalLogout) localStorage.setItem("strimpay_local_signed_out", "1");
 }
 async function loadUserProfile(user, forceFresh) {
   if (!user || intentionalLogout) return;
   if (isLoadingProfile && !forceFresh) { pendingProfileUser = user; return; }
-  isLoadingProfile = true;
-  const myToken = ++activeSyncToken;
+  isLoadingProfile = true; const myToken = ++activeSyncToken;
   try {
     clearPreviousAccountState(user.id); currentUser = user;
-    if (!sb) {
-      if (myToken !== activeSyncToken || intentionalLogout) return;
-      showAuthenticatedApp(user, JSON.parse(localStorage.getItem("strimpay_local_profile") || "null"));
-      await loadTransactions(myToken); return;
-    }
+    if (!sb) { if (myToken !== activeSyncToken || intentionalLogout) return; showAuthenticatedApp(user, JSON.parse(localStorage.getItem("strimpay_local_profile") || "null")); await loadTransactions(myToken); return; }
     const res = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
     if (myToken !== activeSyncToken || intentionalLogout) return;
-    let profileRow = res.data;
-    const pending = getPendingSignupMeta(user.email);
-    const meta = user.user_metadata || {};
-    const fName = (profileRow && profileRow.full_name) || (pending && pending.full_name) || meta.full_name || "";
-    const uName = ((profileRow && profileRow.username) || (pending && pending.username) || meta.username || "").replace(/^@+/, "");
-    const ph = (profileRow && profileRow.phone) || (pending && pending.phone) || meta.phone || "";
-    const refBy = (profileRow && profileRow.referred_by) || (pending && pending.referred_by) || meta.referred_by || null;
-    if (!profileRow && (fName || uName || ph)) {
-      const up = await sb.from("profiles").upsert({ id: user.id, full_name: fName || (user.email ? user.email.split("@")[0] : "User"), username: uName || (user.email ? user.email.split("@")[0] : "user"), phone: ph, email: user.email || "", referred_by: refBy, balance: 0 }).select("*").maybeSingle();
-      if (myToken !== activeSyncToken || intentionalLogout) return;
-      if (up.data) profileRow = up.data;
-    }
-    if (pending && profileRow && ((!profileRow.full_name && pending.full_name) || (!profileRow.username && pending.username) || (!profileRow.phone && pending.phone) || (!profileRow.referred_by && pending.referred_by))) {
-      const patch = {};
-      if (!profileRow.full_name && pending.full_name) patch.full_name = pending.full_name;
-      if (!profileRow.username && pending.username) patch.username = pending.username.replace(/^@+/, "");
-      if (!profileRow.phone && pending.phone) patch.phone = pending.phone;
-      if (!profileRow.referred_by && pending.referred_by) patch.referred_by = pending.referred_by;
-      const upd = await sb.from("profiles").update(patch).eq("id", user.id).select("*").maybeSingle();
-      if (myToken !== activeSyncToken || intentionalLogout) return;
-      if (upd.data) profileRow = upd.data;
-    }
+    let profileRow = res.data; const pending = getPendingSignupMeta(user.email); const meta = user.user_metadata || {};
+    const fName = (profileRow && profileRow.full_name) || (pending && pending.full_name) || meta.full_name || "", uName = ((profileRow && profileRow.username) || (pending && pending.username) || meta.username || "").replace(/^@+/, ""), ph = (profileRow && profileRow.phone) || (pending && pending.phone) || meta.phone || "", refBy = (profileRow && profileRow.referred_by) || (pending && pending.referred_by) || meta.referred_by || null;
+    if (!profileRow && (fName || uName || ph)) { const up = await sb.from("profiles").upsert({ id: user.id, full_name: fName || (user.email ? user.email.split("@")[0] : "User"), username: uName || (user.email ? user.email.split("@")[0] : "user"), phone: ph, email: user.email || "", referred_by: refBy, balance: 0 }).select("*").maybeSingle(); if (myToken !== activeSyncToken || intentionalLogout) return; if (up.data) profileRow = up.data; }
     if (profileRow && profileRow.full_name && profileRow.username) localStorage.removeItem(PENDING_SIGNUP_KEY);
-    showAuthenticatedApp(user, profileRow);
-    await loadTransactions(myToken);
-  } finally {
-    isLoadingProfile = false; const next = pendingProfileUser; pendingProfileUser = null;
-    if (next && (!currentUser || next.id !== currentUser.id) && !intentionalLogout) await loadUserProfile(next, true);
-  }
+    showAuthenticatedApp(user, profileRow); await loadTransactions(myToken);
+  } finally { isLoadingProfile = false; const next = pendingProfileUser; pendingProfileUser = null; if (next && (!currentUser || next.id !== currentUser.id) && !intentionalLogout) await loadUserProfile(next, true); }
 }
 async function adoptSession(user) { if (!user || intentionalLogout) return; await loadUserProfile(user, true); }
 async function forceSyncAccount() {
   setStatus("history-sync-status", "Syncing account & activity...", "var(--cyan)");
-  if (sb) {
-    try {
-      const sess = await sb.auth.getSession();
-      const activeUser = (sess && sess.data && sess.data.session && sess.data.session.user) || currentUser;
-      if (activeUser) { await loadUserProfile(activeUser, true); setStatus("history-sync-status", "Account synced.", "var(--green)"); return; }
-    } catch (e) {}
-  }
-  await loadTransactions(++activeSyncToken); renderProfileHub();
-  setStatus("history-sync-status", "Supabase activity synced.", "var(--green)");
+  if (sb) { try { const sess = await sb.auth.getSession(); const activeUser = (sess && sess.data && sess.data.session && sess.data.session.user) || currentUser; if (activeUser) { await loadUserProfile(activeUser, true); setStatus("history-sync-status", "Account synced.", "var(--green)"); return; } } catch (e) {} }
+  await loadTransactions(++activeSyncToken); renderProfileHub(); setStatus("history-sync-status", "Supabase activity synced.", "var(--green)");
 }
 function scheduleSignOutCheck() {
   if (intentionalLogout) { showLoggedOutScreen(); return; }
   clearTimeout(signOutDebounceTimer);
-  signOutDebounceTimer = setTimeout(async function () {
-    if (intentionalLogout) { showLoggedOutScreen(); return; }
-    if (sb) { try { const res = await sb.auth.getSession(); if (res.data.session && res.data.session.user) { await adoptSession(res.data.session.user); return; } } catch (e) {} }
-    showLoggedOutScreen();
-  }, 1500);
+  signOutDebounceTimer = setTimeout(async function () { if (intentionalLogout) { showLoggedOutScreen(); return; } if (sb) { try { const res = await sb.auth.getSession(); if (res.data.session && res.data.session.user) { await adoptSession(res.data.session.user); return; } } catch (e) {} } showLoggedOutScreen(); }, 1500);
 }
 async function handleAuthEvent(event, session) {
   if (intentionalLogout) return;
   if (event === "SIGNED_OUT") { scheduleSignOutCheck(); return; }
-  if (session && session.user && (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED" || event === "PASSWORD_RECOVERY")) {
-    clearTimeout(signOutDebounceTimer); await adoptSession(session.user);
-  }
+  if (session && session.user && (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED" || event === "PASSWORD_RECOVERY")) { clearTimeout(signOutDebounceTimer); await adoptSession(session.user); }
 }
-async function resolveEmailViaEdgeFunction(identifier) {
-  if (!sb) return null;
-  try {
-    const { data, error } = await sb.functions.invoke("resolve-login-email", { body: { identifier: identifier } });
-    if (!error && data && data.ok && data.email) return String(data.email);
-  } catch (e) {}
-  return null;
-}
+async function resolveEmailViaEdgeFunction(identifier) { if (!sb) return null; try { const { data, error } = await sb.functions.invoke("resolve-login-email", { body: { identifier: identifier } }); if (!error && data && data.ok && data.email) return String(data.email); } catch (e) {} return null; }
 async function checkUsernameAvailable(username) {
   const cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, "");
   if (!cleanUser) return { ok: false, available: false, error: "Please enter a username." };
-  if (!sb) {
-    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    return { ok: true, available: !(saved && String(saved.username || "").toLowerCase() === cleanUser) };
-  }
-  try {
-    const rpcRes = await sb.rpc("is_username_available", { p_username: cleanUser });
-    if (!rpcRes.error && typeof rpcRes.data === "boolean") return { ok: true, available: rpcRes.data };
-  } catch (e) {}
+  if (!sb) { const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null"); return { ok: true, available: !(saved && String(saved.username || "").toLowerCase() === cleanUser) }; }
+  try { const rpcRes = await sb.rpc("is_username_available", { p_username: cleanUser }); if (!rpcRes.error && typeof rpcRes.data === "boolean") return { ok: true, available: rpcRes.data }; } catch (e) {}
   const r = await sb.from("profiles").select("id").ilike("username", cleanUser).maybeSingle();
   if (r.error) return { ok: false, available: false, error: "Could not verify username right now. Please try again." };
   return { ok: true, available: !r.data };
 }
 async function checkDuplicateAccount(email, username, phone) {
-  const cleanEmail = String(email || "").trim().toLowerCase();
-  const cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, "");
-  const cleanPhone = String(phone || "").trim();
-  if (!sb) {
-    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    if (saved) {
-      if (cleanEmail && String(saved.email || "").toLowerCase() === cleanEmail) return "Email already registered";
-      if (cleanUser && String(saved.username || "").toLowerCase() === cleanUser) return "Username already taken";
-      if (cleanPhone && String(saved.phone || "") === cleanPhone) return "Phone number already registered";
-    }
-    return null;
-  }
+  const cleanEmail = String(email || "").trim().toLowerCase(), cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, ""), cleanPhone = String(phone || "").trim();
+  if (!sb) { const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null"); if (saved) { if (cleanEmail && String(saved.email || "").toLowerCase() === cleanEmail) return "Email already registered"; if (cleanUser && String(saved.username || "").toLowerCase() === cleanUser) return "Username already taken"; if (cleanPhone && String(saved.phone || "") === cleanPhone) return "Phone number already registered"; } return null; }
   if (cleanEmail) { const r = await sb.from("profiles").select("id").ilike("email", cleanEmail).maybeSingle(); if (r.data) return "Email already registered"; }
   if (cleanPhone) { const r = await sb.from("profiles").select("id").eq("phone", cleanPhone).maybeSingle(); if (r.data) return "Phone number already registered"; }
   return null;
 }
 async function handleLogin(event) {
-  event.preventDefault();
-  const identifier = document.getElementById("login-identifier").value.trim();
-  const password = document.getElementById("login-password").value;
+  event.preventDefault(); const identifier = document.getElementById("login-identifier").value.trim(), password = document.getElementById("login-password").value;
   if (!identifier) return setStatus("login-status", "Enter your email or username.", "var(--red)");
-  intentionalLogout = false; openOnHome = true; localStorage.removeItem("strimpay_local_signed_out");
-  clearGlobalLegacySecurityKeys();
+  intentionalLogout = false; openOnHome = true; localStorage.removeItem("strimpay_local_signed_out"); clearGlobalLegacySecurityKeys();
   setStatus("login-status", "Signing in...", "var(--cyan)");
   if (!sb) {
     const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    if (saved) {
-      const idLower = identifier.toLowerCase().replace(/^@+/, "");
-      const ok = String(saved.email || "").toLowerCase() === identifier.toLowerCase() || String(saved.username || "").toLowerCase() === idLower || String(saved.phone || "") === identifier;
-      if (!ok) { openOnHome = false; return setStatus("login-status", "No account found.", "var(--red)"); }
-      await loadUserProfile({ id: saved.id || "local-user", email: saved.email || "" }, true); return;
-    }
-    const cleanPrefix = identifier.split("@")[0].replace(/^@+/, "");
-    const userObj = { id: "local-" + Date.now(), email: identifier };
+    if (saved) { const idLower = identifier.toLowerCase().replace(/^@+/, ""); const ok = String(saved.email || "").toLowerCase() === identifier.toLowerCase() || String(saved.username || "").toLowerCase() === idLower || String(saved.phone || "") === identifier; if (!ok) { openOnHome = false; return setStatus("login-status", "No account found.", "var(--red)"); } await loadUserProfile({ id: saved.id || "local-user", email: saved.email || "" }, true); return; }
+    const cleanPrefix = identifier.split("@")[0].replace(/^@+/, ""), userObj = { id: "local-" + Date.now(), email: identifier };
     persistProfile({ id: userObj.id, full_name: cleanPrefix, username: cleanPrefix, email: identifier.indexOf("@") >= 0 ? identifier : "", balance: 2500, transaction_pin: "", transaction_pin_enabled: true, app_passcode: "" });
     await loadUserProfile(userObj, true); return;
   }
-  let email = identifier;
-  if (identifier.indexOf("@") < 0) {
-    const resolved = await resolveEmailViaEdgeFunction(identifier);
-    if (!resolved) { openOnHome = false; return setStatus("login-status", "No account found.", "var(--red)"); }
-    email = resolved;
-  }
+  let email = identifier; if (identifier.indexOf("@") < 0) { const resolved = await resolveEmailViaEdgeFunction(identifier); if (!resolved) { openOnHome = false; return setStatus("login-status", "No account found.", "var(--red)"); } email = resolved; }
   const signed = await sb.auth.signInWithPassword({ email: email, password: password });
   if (signed.error) { openOnHome = false; return setStatus("login-status", signed.error.message || "Sign in failed.", "var(--red)"); }
   if (signed.data && signed.data.user) await loadUserProfile(signed.data.user, true);
 }
 async function handleSignup(event) {
-  event.preventDefault();
-  if (isSubmittingSignup) return;
-  clearSignupUsernameError();
-  const fullName = document.getElementById("signup-fullname").value.trim();
-  const username = document.getElementById("signup-username").value.trim().replace(/^@+/, "").toLowerCase();
-  const referredBy = document.getElementById("signup-referred-by").value.trim().replace(/^@+/, "");
-  const phone = document.getElementById("signup-phone").value.trim();
-  const email = document.getElementById("signup-email").value.trim().toLowerCase();
-  const password = document.getElementById("signup-password").value;
-  const confirmPassword = document.getElementById("signup-confirm-password").value;
-  const submitBtn = document.getElementById("signup-submit-btn");
+  event.preventDefault(); if (isSubmittingSignup) return; clearSignupUsernameError();
+  const fullName = document.getElementById("signup-fullname").value.trim(), username = document.getElementById("signup-username").value.trim().replace(/^@+/, "").toLowerCase(), referredBy = document.getElementById("signup-referred-by").value.trim().replace(/^@+/, ""), phone = document.getElementById("signup-phone").value.trim(), email = document.getElementById("signup-email").value.trim().toLowerCase(), password = document.getElementById("signup-password").value, confirmPassword = document.getElementById("signup-confirm-password").value, submitBtn = document.getElementById("signup-submit-btn");
   if (!fullName) return setStatus("signup-status", "Full name is required.", "var(--red)");
   if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) { setSignupUsernameError("Username must be 3-20 characters."); document.getElementById("signup-username").focus(); return; }
   if (!/^\+?\d{10,15}$/.test(phone)) return setStatus("signup-status", "Enter a valid phone number.", "var(--red)");
   if (password !== confirmPassword) return setStatus("signup-status", "Passwords do not match.", "var(--red)");
-  isSubmittingSignup = true; if (submitBtn) submitBtn.disabled = true;
-  setStatus("signup-status", "Checking username availability...", "var(--cyan)");
+  isSubmittingSignup = true; if (submitBtn) submitBtn.disabled = true; setStatus("signup-status", "Checking username availability...", "var(--cyan)");
   try {
-    const userCheck = await checkUsernameAvailable(username);
-    if (!userCheck.ok) return setStatus("signup-status", userCheck.error || "Could not verify username.", "var(--red)");
+    const userCheck = await checkUsernameAvailable(username); if (!userCheck.ok) return setStatus("signup-status", userCheck.error || "Could not verify username.", "var(--red)");
     if (!userCheck.available) { setStatus("signup-status", "", "var(--cyan)"); setSignupUsernameError("Username already taken"); document.getElementById("signup-username").focus(); return; }
-    const duplicateMsg = await checkDuplicateAccount(email, username, phone);
-    if (duplicateMsg) {
-      if (duplicateMsg === "Username already taken") { setStatus("signup-status", "", "var(--cyan)"); setSignupUsernameError("Username already taken"); document.getElementById("signup-username").focus(); return; }
-      return setStatus("signup-status", duplicateMsg, "var(--red)");
-    }
-    intentionalLogout = false; localStorage.removeItem("strimpay_local_signed_out");
-    clearGlobalLegacySecurityKeys();
-    if (!sb) {
-      const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy || null, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", transaction_pin_enabled: true, app_passcode: "" };
-      persistProfile(newProfile); openOnHome = true; await loadUserProfile({ id: newProfile.id, email: email }, true); return;
-    }
-    let referredByUuid = null;
-    if (referredBy) { try { const refLookup = await sb.rpc("resolve_referrer_id", { p_username: referredBy }); if (refLookup && refLookup.data) referredByUuid = refLookup.data; } catch (e) {} }
+    const duplicateMsg = await checkDuplicateAccount(email, username, phone); if (duplicateMsg) { if (duplicateMsg === "Username already taken") { setStatus("signup-status", "", "var(--cyan)"); setSignupUsernameError("Username already taken"); document.getElementById("signup-username").focus(); return; } return setStatus("signup-status", duplicateMsg, "var(--red)"); }
+    intentionalLogout = false; localStorage.removeItem("strimpay_local_signed_out"); clearGlobalLegacySecurityKeys();
+    if (!sb) { const newProfile = { id: "local-" + Date.now(), full_name: fullName, username: username, referred_by: referredBy || null, phone: phone, email: email, password: password, balance: 0, transaction_pin: "", transaction_pin_enabled: true, app_passcode: "" }; persistProfile(newProfile); openOnHome = true; await loadUserProfile({ id: newProfile.id, email: email }, true); return; }
+    let referredByUuid = null; if (referredBy) { try { const refLookup = await sb.rpc("resolve_referrer_id", { p_username: referredBy }); if (refLookup && refLookup.data) referredByUuid = refLookup.data; } catch (e) {} }
     const signupPayload = { full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByUuid };
-    localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(signupPayload));
-    persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", transaction_pin_enabled: true, app_passcode: "" }));
+    localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(signupPayload)); persistProfile(Object.assign({}, signupPayload, { balance: 0, transaction_pin: "", transaction_pin_enabled: true, app_passcode: "" }));
     const signed = await sb.auth.signUp({ email: email, password: password, options: { data: signupPayload } });
-    if (signed.error) {
-      const errMsg = String(signed.error.message || "Could not create account.");
-      if (/username|unique|duplicate/i.test(errMsg)) { setStatus("signup-status", "", "var(--cyan)"); setSignupUsernameError("Username already taken"); document.getElementById("signup-username").focus(); return; }
-      return setStatus("signup-status", errMsg, "var(--red)");
-    }
-    if (signed.data && signed.data.user && signed.data.session) {
-      const upRes = await sb.from("profiles").upsert({ id: signed.data.user.id, full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByUuid, transaction_pin: "", balance: 0 });
-      if (upRes && upRes.error && /username|unique|duplicate/i.test(upRes.error.message || "")) { setStatus("signup-status", "", "var(--cyan)"); setSignupUsernameError("Username already taken"); document.getElementById("signup-username").focus(); return; }
-      localStorage.removeItem(PENDING_SIGNUP_KEY); openOnHome = true; await loadUserProfile(signed.data.user, true);
-    } else setStatus("signup-status", "Account created. Check your email, then sign in.", "var(--green)");
+    if (signed.error) { const errMsg = String(signed.error.message || "Could not create account."); if (/username|unique|duplicate/i.test(errMsg)) { setStatus("signup-status", "", "var(--cyan)"); setSignupUsernameError("Username already taken"); document.getElementById("signup-username").focus(); return; } return setStatus("signup-status", errMsg, "var(--red)"); }
+    if (signed.data && signed.data.user && signed.data.session) { await sb.from("profiles").upsert({ id: signed.data.user.id, full_name: fullName, username: username, phone: phone, email: email, referred_by: referredByUuid, transaction_pin: "", balance: 0 }); localStorage.removeItem(PENDING_SIGNUP_KEY); openOnHome = true; await loadUserProfile(signed.data.user, true); }
+    else setStatus("signup-status", "Account created. Check your email, then sign in.", "var(--green)");
   } finally { isSubmittingSignup = false; if (submitBtn) submitBtn.disabled = false; }
 }
 async function handleForgotPassword(event) {
-  event.preventDefault();
-  const identifier = document.getElementById("forgot-identifier").value.trim();
-  const newPassword = document.getElementById("forgot-new-password").value;
-  const confirmPassword = document.getElementById("forgot-confirm-password").value;
+  event.preventDefault(); const identifier = document.getElementById("forgot-identifier").value.trim(), newPassword = document.getElementById("forgot-new-password").value, confirmPassword = document.getElementById("forgot-confirm-password").value;
   if (!identifier) return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
   if (newPassword.length < 6) return setStatus("forgot-status", "Password must be at least 6 characters.", "var(--red)");
   if (newPassword !== confirmPassword) return setStatus("forgot-status", "Passwords do not match.", "var(--red)");
-  if (!sb) {
-    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    if (!saved) return setStatus("forgot-status", "No account found.", "var(--red)");
-    saved.password = newPassword; localStorage.setItem("strimpay_local_profile", JSON.stringify(saved));
-    setStatus("forgot-status", "Password updated. You can sign in.", "var(--green)");
-    setTimeout(function () { switchAuthTab("login"); }, 1200); return;
-  }
+  if (!sb) { const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null"); if (!saved) return setStatus("forgot-status", "No account found.", "var(--red)"); saved.password = newPassword; localStorage.setItem("strimpay_local_profile", JSON.stringify(saved)); setStatus("forgot-status", "Password updated. You can sign in.", "var(--green)"); setTimeout(function () { switchAuthTab("login"); }, 1200); return; }
   const email = identifier.indexOf("@") >= 0 ? identifier : await resolveEmailViaEdgeFunction(identifier);
-  if (email) { await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin }); }
+  if (email) await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
   setStatus("forgot-status", "If an account matches, a reset link has been sent.", "var(--green)");
 }
 function showScreen(screenId, navBtn) {
@@ -2021,22 +1680,20 @@ function showScreen(screenId, navBtn) {
     const serviceSubpages = ["services-screen","airtime-screen","data-screen","recharge-card-screen","airtime-cash-screen","cable-tv-screen","electricity-screen","jamb-screen"];
     const map = { "home-screen": 0, "gas-screen": 2, "history-screen": 3, "account-screen": 4, "support-screen": 4 };
     const idx = serviceSubpages.indexOf(screenId) >= 0 ? 1 : map[screenId];
-    const navItems = document.querySelectorAll(".nav-item");
-    if (idx !== undefined && navItems[idx]) navItems[idx].classList.add("active");
+    const navItems = document.querySelectorAll(".nav-item"); if (idx !== undefined && navItems[idx]) navItems[idx].classList.add("active");
   }
+  syncAllServiceBrandUI();
   if (screenId === "history-screen") loadTransactions(activeSyncToken);
   if (screenId === "account-screen") renderProfileHub();
   if (screenId === "support-screen") loadSupportMessages();
 }
 function renderHomeCoins() {
   const grid = document.getElementById("home-coin-grid"); if (!grid) return;
-  grid.innerHTML = GAS_COINS.map(function (c) {
-    return '<div class="coin-card" onclick="selectGasCoin(\'' + c.coin + '\', \'' + c.defaultNet + '\')"><div class="coin-left"><div class="coin-badge" style="background:' + c.color + ';">' + c.svg + '</div><div><div class="coin-sym">' + escapeHtml(c.sym) + '</div><div class="coin-net">' + escapeHtml(c.net) + '</div></div></div><span class="coin-tag">Buy</span></div>';
-  }).join("");
+  grid.innerHTML = GAS_COINS.map(function (c) { return '<div class="coin-card" onclick="selectGasCoin(\'' + c.coin + '\', \'' + c.defaultNet + '\')"><div class="coin-left"><div class="coin-badge" style="background:' + c.color + ';">' + c.svg + '</div><div><div class="coin-sym">' + escapeHtml(c.sym) + '</div><div class="coin-net">' + escapeHtml(c.net) + '</div></div></div><span class="coin-tag">Buy</span></div>'; }).join("");
 }
 function syncGasNetworks(preferredNetwork) {
-  const coinSel = document.getElementById("gas-coin"); const netSel = document.getElementById("gas-network"); if (!coinSel || !netSel) return;
-  const coin = coinSel.value || "USDT"; const networks = COIN_NETWORKS[coin] || [{ value: coin, label: coin }];
+  const coinSel = document.getElementById("gas-coin"), netSel = document.getElementById("gas-network"); if (!coinSel || !netSel) return;
+  const coin = coinSel.value || "USDT", networks = COIN_NETWORKS[coin] || [{ value: coin, label: coin }];
   netSel.innerHTML = networks.map(function (n) { return '<option value="' + escapeHtml(n.value) + '">' + escapeHtml(n.label) + "</option>"; }).join("");
   if (preferredNetwork && networks.some(function (n) { return n.value === preferredNetwork; })) netSel.value = preferredNetwork;
   updateGasEstimate();
@@ -2047,193 +1704,71 @@ async function recordPermanentTransaction(title, subtitle, amount, type, status,
   if (!sb || !currentUser || !currentUser.id) return null;
   const entry = { user_id: currentUser.id, reference: reference || generateTxRef(), title: title, subtitle: subtitle, amount: Number(amount || 0), type: type || "debit", status: status || "completed", created_at: new Date().toISOString() };
   const res = await sb.from("transactions").insert(entry).select("*").maybeSingle();
-  if (res.error) return null;
-  updateTxCountBadge(); return res.data || entry;
+  if (res.error) return null; updateTxCountBadge(); return res.data || entry;
 }
 function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length); }
-
 function openTxConfirmModal(config) {
   pendingTxConfirmConfig = config;
   document.getElementById("tx-confirm-service").innerText = config.title || "Transaction";
   document.getElementById("tx-confirm-details").innerText = config.subtitle || "—";
   document.getElementById("tx-confirm-amount").innerText = formatNaira(config.amountNgn);
-  document.getElementById("tx-confirm-modal").classList.add("active");
-  document.body.style.overflow = "hidden";
+  document.getElementById("tx-confirm-modal").classList.add("active"); document.body.style.overflow = "hidden";
 }
-function cancelTxConfirm() {
-  pendingTxConfirmConfig = null;
-  const modal = document.getElementById("tx-confirm-modal");
-  if (modal) modal.classList.remove("active");
-  if (!isAppLocked) document.body.style.overflow = "";
-}
-function proceedTxConfirm() {
-  const cfg = pendingTxConfirmConfig;
-  cancelTxConfirm();
-  if (cfg) openTxPinModal(cfg, true);
-}
-
-function goToTransactionPinSettings() {
-  closeTxPinModal();
-  showScreen("account-screen");
-  openProfilePanel("panel-security-pin");
-}
+function cancelTxConfirm() { pendingTxConfirmConfig = null; const modal = document.getElementById("tx-confirm-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked) document.body.style.overflow = ""; }
+function proceedTxConfirm() { const cfg = pendingTxConfirmConfig; cancelTxConfirm(); if (cfg) openTxPinModal(cfg, true); }
+function goToTransactionPinSettings() { closeTxPinModal(); showScreen("account-screen"); openProfilePanel("panel-security-pin"); }
 
 async function openTxPinModal(config, skipConfirm) {
-  if (!skipConfirm) {
-    openTxConfirmModal(config);
-    return;
-  }
-  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
-  const pinEnabled = isTransactionPinEnabled();
-
-  txPinSession = Object.assign({}, config, { mode: hasPin ? "verify" : "create", firstPin: "" });
-  txPinBuffer = "";
-
-  const modal = document.getElementById("tx-pin-modal");
-  const titleEl = document.getElementById("tx-pin-modal-title");
-  const amtEl = document.getElementById("tx-pin-modal-amount");
-  const subEl = document.getElementById("tx-pin-modal-sub");
-  const hintEl = document.getElementById("tx-pin-modal-hint");
-  const dotsEl = document.getElementById("tx-pin-modal-dots");
-  const keypadEl = modal ? modal.querySelector(".pin-modal-keypad") : null;
-
-  amtEl.innerText = formatNaira(config.amountNgn);
-  subEl.innerText = config.title + " • " + config.subtitle;
-  setStatus("tx-pin-modal-error", "", "var(--red)");
-
-  const oldNotice = document.getElementById("tx-pin-disabled-notice");
-  if (oldNotice) oldNotice.remove();
-
+  if (!skipConfirm) { openTxConfirmModal(config); return; }
+  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin), pinEnabled = isTransactionPinEnabled();
+  txPinSession = Object.assign({}, config, { mode: hasPin ? "verify" : "create", firstPin: "" }); txPinBuffer = "";
+  const modal = document.getElementById("tx-pin-modal"), titleEl = document.getElementById("tx-pin-modal-title"), amtEl = document.getElementById("tx-pin-modal-amount"), subEl = document.getElementById("tx-pin-modal-sub"), hintEl = document.getElementById("tx-pin-modal-hint"), dotsEl = document.getElementById("tx-pin-modal-dots"), keypadEl = modal ? modal.querySelector(".pin-modal-keypad") : null;
+  amtEl.innerText = formatNaira(config.amountNgn); subEl.innerText = config.title + " • " + config.subtitle; setStatus("tx-pin-modal-error", "", "var(--red)");
+  const oldNotice = document.getElementById("tx-pin-disabled-notice"); if (oldNotice) oldNotice.remove();
   if (hasPin && !pinEnabled) {
-    titleEl.innerText = "Transaction PIN Disabled";
-    hintEl.innerText = "";
-    dotsEl.style.display = "none";
-    if (keypadEl) keypadEl.style.display = "none";
-
-    const notice = document.createElement("div");
-    notice.id = "tx-pin-disabled-notice";
-    notice.className = "pin-disabled-card";
-    notice.innerHTML =
-      '<div class="pin-disabled-badge">PIN Required</div>' +
-      '<div class="pin-disabled-title">Enable your Transaction PIN to confirm pay</div>' +
-      '<div class="pin-disabled-copy">For your protection, payments cannot go through while your Transaction PIN is disabled. Turn it back on in Security to continue.</div>' +
-      '<div class="pin-disabled-actions">' +
-        '<button type="button" class="secondary-action-btn" onclick="closeTxPinModal()">Cancel</button>' +
-        '<button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="goToTransactionPinSettings()">Enable in Security</button>' +
-      '</div>';
-    dotsEl.parentNode.insertBefore(notice, dotsEl);
-
-    modal.classList.add("active");
-    document.body.style.overflow = "hidden";
-    return;
+    titleEl.innerText = "Transaction PIN Disabled"; hintEl.innerText = ""; dotsEl.style.display = "none"; if (keypadEl) keypadEl.style.display = "none";
+    const notice = document.createElement("div"); notice.id = "tx-pin-disabled-notice"; notice.className = "pin-disabled-card";
+    notice.innerHTML = '<div class="pin-disabled-badge">PIN Required</div><div class="pin-disabled-title">Enable your Transaction PIN to confirm pay</div><div class="pin-disabled-copy">For your protection, payments cannot go through while your Transaction PIN is disabled. Turn it back on in Security to continue.</div><div class="pin-disabled-actions"><button type="button" class="secondary-action-btn" onclick="closeTxPinModal()">Cancel</button><button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="goToTransactionPinSettings()">Enable in Security</button></div>';
+    dotsEl.parentNode.insertBefore(notice, dotsEl); modal.classList.add("active"); document.body.style.overflow = "hidden"; return;
   }
-
-  dotsEl.style.display = "flex";
-  if (keypadEl) keypadEl.style.display = "grid";
+  dotsEl.style.display = "flex"; if (keypadEl) keypadEl.style.display = "grid";
   titleEl.innerText = hasPin ? "Authorize Transaction" : "Create 4-Digit Transaction PIN";
-  hintEl.innerText = hasPin
-    ? "Enter your 4-digit Transaction PIN, then tap Pay"
-    : "No PIN set yet — enter a 4-digit PIN, then tap Pay";
-
-  renderTxPinDots();
-  modal.classList.add("active");
-  document.body.style.overflow = "hidden";
+  hintEl.innerText = hasPin ? "Enter your 4-digit Transaction PIN, then tap Pay" : "No PIN set yet — enter a 4-digit PIN, then tap Pay";
+  renderTxPinDots(); modal.classList.add("active"); document.body.style.overflow = "hidden";
 }
 function closeTxPinModal() {
   const modal = document.getElementById("tx-pin-modal");
-  if (modal) {
-    modal.classList.remove("active");
-    const notice = document.getElementById("tx-pin-disabled-notice");
-    if (notice) notice.remove();
-    const dotsEl = document.getElementById("tx-pin-modal-dots");
-    const keypadEl = modal.querySelector(".pin-modal-keypad");
-    if (dotsEl) dotsEl.style.display = "flex";
-    if (keypadEl) keypadEl.style.display = "grid";
-  }
-  if (!isAppLocked) document.body.style.overflow = "";
-  txPinSession = null;
-  txPinBuffer = "";
+  if (modal) { modal.classList.remove("active"); const notice = document.getElementById("tx-pin-disabled-notice"); if (notice) notice.remove(); const dotsEl = document.getElementById("tx-pin-modal-dots"), keypadEl = modal.querySelector(".pin-modal-keypad"); if (dotsEl) dotsEl.style.display = "flex"; if (keypadEl) keypadEl.style.display = "grid"; }
+  if (!isAppLocked) document.body.style.overflow = ""; txPinSession = null; txPinBuffer = "";
 }
-function renderTxPinDots() {
-  const box = document.getElementById("tx-pin-modal-dots");
-  if (!box) return;
-  box.innerHTML = "";
-  for (let i = 0; i < 4; i++) {
-    const dot = document.createElement("div");
-    dot.className = "pin-modal-dot" + (i === txPinBuffer.length ? " active" : "");
-    dot.innerText = i < txPinBuffer.length ? "•" : "";
-    box.appendChild(dot);
-  }
-}
-function txPinKeyPress(num) {
-  if (!txPinSession || txPinBuffer.length >= 4) return;
-  txPinBuffer += num;
-  setStatus("tx-pin-modal-error", "", "var(--red)");
-  renderTxPinDots();
-}
-function txPinKeyBack() {
-  if (!txPinSession || !txPinBuffer.length) return;
-  txPinBuffer = txPinBuffer.slice(0, -1);
-  renderTxPinDots();
-}
+function renderTxPinDots() { const box = document.getElementById("tx-pin-modal-dots"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < 4; i++) { const dot = document.createElement("div"); dot.className = "pin-modal-dot" + (i === txPinBuffer.length ? " active" : ""); dot.innerText = i < txPinBuffer.length ? "•" : ""; box.appendChild(dot); } }
+function txPinKeyPress(num) { if (!txPinSession || txPinBuffer.length >= 4) return; txPinBuffer += num; setStatus("tx-pin-modal-error", "", "var(--red)"); renderTxPinDots(); }
+function txPinKeyBack() { if (!txPinSession || !txPinBuffer.length) return; txPinBuffer = txPinBuffer.slice(0, -1); renderTxPinDots(); }
 async function txPinKeySubmit() {
   if (!txPinSession) return;
   if (txPinBuffer.length !== 4) return setStatus("tx-pin-modal-error", "Enter all 4 digits, then tap Pay.", "var(--red)");
-
   if (txPinSession.mode === "create") {
-    if (!txPinSession.firstPin) {
-      txPinSession.firstPin = txPinBuffer;
-      txPinBuffer = "";
-      renderTxPinDots();
-      document.getElementById("tx-pin-modal-hint").innerText = "Re-enter your 4-digit PIN, then tap Pay";
-      return;
-    }
-    if (txPinBuffer !== txPinSession.firstPin) {
-      txPinSession.firstPin = "";
-      txPinBuffer = "";
-      renderTxPinDots();
-      document.getElementById("tx-pin-modal-hint").innerText = "PINs did not match — enter a 4-digit PIN";
-      return setStatus("tx-pin-modal-error", "PINs do not match.", "var(--red)");
-    }
-    const newPin = txPinBuffer;
-    setStatus("tx-pin-modal-error", "Saving PIN...", "var(--cyan)");
-    if (sb && currentUser) {
-      const saveRes = await invokeSetSecurityPin({ tx_pin: newPin });
-      if (!saveRes.ok) {
-        txPinSession.firstPin = ""; txPinBuffer = ""; renderTxPinDots();
-        return setStatus("tx-pin-modal-error", saveRes.error || "Could not save PIN.", "var(--red)");
-      }
-    }
+    if (!txPinSession.firstPin) { txPinSession.firstPin = txPinBuffer; txPinBuffer = ""; renderTxPinDots(); document.getElementById("tx-pin-modal-hint").innerText = "Re-enter your 4-digit PIN, then tap Pay"; return; }
+    if (txPinBuffer !== txPinSession.firstPin) { txPinSession.firstPin = ""; txPinBuffer = ""; renderTxPinDots(); document.getElementById("tx-pin-modal-hint").innerText = "PINs did not match — enter a 4-digit PIN"; return setStatus("tx-pin-modal-error", "PINs do not match.", "var(--red)"); }
+    const newPin = txPinBuffer; setStatus("tx-pin-modal-error", "Saving PIN...", "var(--cyan)");
+    if (sb && currentUser) { const saveRes = await invokeSetSecurityPin({ tx_pin: newPin }); if (!saveRes.ok) { txPinSession.firstPin = ""; txPinBuffer = ""; renderTxPinDots(); return setStatus("tx-pin-modal-error", saveRes.error || "Could not save PIN.", "var(--red)"); } }
     if (currentProfile) { currentProfile.transaction_pin = newPin; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
-    setScopedSecurityFlag("pin", true, currentUser);
-    syncSecurityHubUI();
-    txPinSession.mode = "verify";
+    setScopedSecurityFlag("pin", true, currentUser); syncSecurityHubUI(); txPinSession.mode = "verify";
   }
-
-  const pinToUse = txPinBuffer;
-  const sessionCopy = txPinSession;
-  setStatus("tx-pin-modal-error", "Processing...", "var(--cyan)");
+  const pinToUse = txPinBuffer, sessionCopy = txPinSession; setStatus("tx-pin-modal-error", "Processing...", "var(--cyan)");
   const debitRes = await runDebit(pinToUse, sessionCopy.amountNgn, sessionCopy.title, sessionCopy.subtitle);
-  if (!debitRes.ok) {
-    txPinBuffer = "";
-    renderTxPinDots();
-    return setStatus("tx-pin-modal-error", debitRes.error || "Incorrect PIN.", "var(--red)");
-  }
-  closeTxPinModal();
-  if (typeof sessionCopy.onSuccess === "function") await sessionCopy.onSuccess(debitRes);
+  if (!debitRes.ok) { txPinBuffer = ""; renderTxPinDots(); return setStatus("tx-pin-modal-error", debitRes.error || "Incorrect PIN.", "var(--red)"); }
+  closeTxPinModal(); if (typeof sessionCopy.onSuccess === "function") await sessionCopy.onSuccess(debitRes);
 }
-
 async function runDebit(pin, amountNgn, title, subtitle) {
   if (!isTransactionPinEnabled()) return { ok: false, error: "Enable your Transaction PIN in Security to confirm pay." };
   if (pin !== ((currentProfile && currentProfile.transaction_pin) || "")) return { ok: false, error: "Incorrect 4-digit Transaction PIN." };
   if (walletBalance < amountNgn) return { ok: false, error: "Insufficient wallet balance." };
-  const txRef = generateTxRef();
-  if (!sb) return { ok: false, error: "Supabase connection is required for live transactions." };
+  const txRef = generateTxRef(); if (!sb) return { ok: false, error: "Supabase connection is required for live transactions." };
   const res = await sb.rpc("process_wallet_debit", { p_pin: pin, p_amount_ngn: amountNgn, p_title: title, p_subtitle: subtitle });
   if (res.error || !res.data || !res.data.ok) return { ok: false, error: (res.error && res.error.message) || (res.data && res.data.error) || "Transaction failed." };
   return { ok: true, balance: res.data.balance, reference: res.data.reference || txRef };
 }
-
 function renderGasQuickChips() {
   const row = document.getElementById("gas-quick-chips"); if (!row) return;
   const vals = gasInputUnit === "USDT" ? [1, 2, 5, 10] : [500, 1000, 2500, 5000];
@@ -2241,56 +1776,37 @@ function renderGasQuickChips() {
 }
 function setGasInputUnit(unit) {
   const nextUnit = unit === "USDT" ? "USDT" : "NGN"; if (gasInputUnit === nextUnit) return;
-  const amtInput = document.getElementById("gas-amount"); const rawVal = Number(amtInput && amtInput.value || 0);
+  const amtInput = document.getElementById("gas-amount"), rawVal = Number(amtInput && amtInput.value || 0);
   if (rawVal > 0 && amtInput) amtInput.value = gasInputUnit === "NGN" ? (rawVal / NGN_PER_USD).toFixed(4) : (rawVal * NGN_PER_USD).toFixed(2);
-  gasInputUnit = nextUnit;
-  document.getElementById("gas-unit-ngn").classList.toggle("active", gasInputUnit === "NGN");
-  document.getElementById("gas-unit-usdt").classList.toggle("active", gasInputUnit === "USDT");
-  document.getElementById("gas-amount-label").innerText = gasInputUnit === "USDT" ? "Amount in USDT" : "Amount in Naira (₦)";
-  renderGasQuickChips(); updateGasEstimate();
+  gasInputUnit = nextUnit; document.getElementById("gas-unit-ngn").classList.toggle("active", gasInputUnit === "NGN"); document.getElementById("gas-unit-usdt").classList.toggle("active", gasInputUnit === "USDT");
+  document.getElementById("gas-amount-label").innerText = gasInputUnit === "USDT" ? "Amount in USDT" : "Amount in Naira (₦)"; renderGasQuickChips(); updateGasEstimate();
 }
 function formatCoinQty(qty, coin) { return Number(qty || 0).toFixed((coin === "SOL" || coin === "ETH" || coin === "BNB") ? 6 : 4) + " " + coin; }
 function getGasCalculation() {
-  const coin = (document.getElementById("gas-coin") || {}).value || "SOL";
-  const rawAmt = Number((document.getElementById("gas-amount") || {}).value || 0);
-  const coinUsdRate = COIN_USD_RATES[coin] || 1;
+  const coin = (document.getElementById("gas-coin") || {}).value || "SOL", rawAmt = Number((document.getElementById("gas-amount") || {}).value || 0), coinUsdRate = COIN_USD_RATES[coin] || 1;
   if (rawAmt <= 0) return { coin: coin, rawAmt: 0, amountNgn: 0, amountUsdt: 0, coinQty: 0, totalDebitNgn: 0 };
-  const amountUsdt = gasInputUnit === "USDT" ? rawAmt : rawAmt / NGN_PER_USD;
-  const amountNgn = gasInputUnit === "USDT" ? rawAmt * NGN_PER_USD : rawAmt;
+  const amountUsdt = gasInputUnit === "USDT" ? rawAmt : rawAmt / NGN_PER_USD, amountNgn = gasInputUnit === "USDT" ? rawAmt * NGN_PER_USD : rawAmt;
   return { coin: coin, rawAmt: rawAmt, amountNgn: amountNgn, amountUsdt: amountUsdt, coinQty: amountUsdt / coinUsdRate, totalDebitNgn: amountNgn + 50 };
 }
 function updateGasEstimate() {
   const c = getGasCalculation();
-  document.getElementById("gas-equiv-label").innerText = c.coin + " Sent to Wallet";
-  document.getElementById("gas-equiv-value").innerText = formatCoinQty(c.coinQty, c.coin);
-  if (gasInputUnit === "USDT") {
-    document.getElementById("gas-secondary-label").innerText = "Equivalent in Naira";
-    document.getElementById("gas-secondary-value").innerText = c.rawAmt > 0 ? formatNaira(c.amountNgn) : "₦0.00";
-  } else {
-    document.getElementById("gas-secondary-label").innerText = "Equivalent in USDT";
-    document.getElementById("gas-secondary-value").innerText = c.rawAmt > 0 ? c.amountUsdt.toFixed(4) + " USDT" : "0.0000 USDT";
-  }
+  document.getElementById("gas-equiv-label").innerText = c.coin + " Sent to Wallet"; document.getElementById("gas-equiv-value").innerText = formatCoinQty(c.coinQty, c.coin);
+  if (gasInputUnit === "USDT") { document.getElementById("gas-secondary-label").innerText = "Equivalent in Naira"; document.getElementById("gas-secondary-value").innerText = c.rawAmt > 0 ? formatNaira(c.amountNgn) : "₦0.00"; }
+  else { document.getElementById("gas-secondary-label").innerText = "Equivalent in USDT"; document.getElementById("gas-secondary-value").innerText = c.rawAmt > 0 ? c.amountUsdt.toFixed(4) + " USDT" : "0.0000 USDT"; }
   document.getElementById("gas-total").innerText = c.rawAmt > 0 ? formatNaira(c.totalDebitNgn) : "₦0.00";
 }
-
 function submitGasOrder() {
   const coin = document.getElementById("gas-coin").value, network = document.getElementById("gas-network").value, address = document.getElementById("gas-address").value.trim(), c = getGasCalculation();
   if (!address || address.length < 10) return setStatus("gas-status", "Enter a valid wallet address.", "var(--red)");
   if (!c.rawAmt || c.amountNgn < 200) return setStatus("gas-status", "Minimum gas purchase is ₦200 equivalent.", "var(--red)");
   const formattedCoin = formatCoinQty(c.coinQty, coin);
-  openTxPinModal({
-    amountNgn: c.totalDebitNgn, title: "Gas Fee (" + formattedCoin + ")", subtitle: network + " • " + formatNaira(c.amountNgn) + " to " + address,
-    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("gas-status", formattedCoin + " dispatched.", "var(--green)"); }
-  });
+  openTxPinModal({ amountNgn: c.totalDebitNgn, title: "Gas Fee (" + formattedCoin + ")", subtitle: network + " • " + formatNaira(c.amountNgn) + " to " + address, onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("gas-status", formattedCoin + " dispatched.", "var(--green)"); } });
 }
 function submitAirtimeOrder() {
   const network = document.getElementById("airtime-network").value, phone = document.getElementById("airtime-phone").value.trim(), amt = Number(document.getElementById("airtime-amount").value);
   if (!phone || phone.length < 10) return setStatus("airtime-status", "Enter a valid phone number.", "var(--red)");
   if (!amt || amt < 50) return setStatus("airtime-status", "Minimum airtime is ₦50.", "var(--red)");
-  openTxPinModal({
-    amountNgn: amt, title: network + " Airtime", subtitle: "Phone: " + phone,
-    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("airtime-status", network + " ₦" + amt + " sent.", "var(--green)"); }
-  });
+  openTxPinModal({ amountNgn: amt, title: network + " Airtime", subtitle: "Phone: " + phone, onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("airtime-status", network + " ₦" + amt + " sent.", "var(--green)"); } });
 }
 function syncDataPlans() {
   const select = document.getElementById("data-plan"); if (!select) return;
@@ -2300,33 +1816,20 @@ function syncDataPlans() {
 function submitDataOrder() {
   const net = document.getElementById("data-network").value, parts = document.getElementById("data-plan").value.split("|"), phone = document.getElementById("data-phone").value.trim();
   if (!phone || phone.length < 10) return setStatus("data-status", "Enter a valid phone number.", "var(--red)");
-  openTxPinModal({
-    amountNgn: Number(parts[1]), title: net + " Data", subtitle: parts[0] + " • " + phone,
-    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("data-status", "Data activated.", "var(--green)"); }
-  });
+  openTxPinModal({ amountNgn: Number(parts[1]), title: net + " Data", subtitle: parts[0] + " • " + phone, onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("data-status", "Data activated.", "var(--green)"); } });
 }
 function updateEpinTotal() {
-  const denom = Number((document.getElementById("epin-denom") || {}).value || 100);
-  const qty = Math.min(20, Math.max(1, Number((document.getElementById("epin-qty") || {}).value || 1)));
+  const denom = Number((document.getElementById("epin-denom") || {}).value || 100), qty = Math.min(20, Math.max(1, Number((document.getElementById("epin-qty") || {}).value || 1)));
   const el = document.getElementById("epin-total"); if (el) el.innerText = formatNaira(denom * qty);
 }
 function submitEpinOrder() {
   const net = document.getElementById("epin-network").value, denom = Number(document.getElementById("epin-denom").value), qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty").value)));
   const pins = []; for (let i = 0; i < qty; i++) { const r = function () { return Math.floor(1000 + Math.random() * 9000); }; pins.push(r() + "-" + r() + "-" + r() + "-" + r()); }
-  openTxPinModal({
-    amountNgn: denom * qty, title: net + " Recharge ePIN", subtitle: "₦" + denom + " x " + qty,
-    onSuccess: async function (res) {
-      setUserBalance(res.balance); await loadTransactions(activeSyncToken);
-      setStatus("epin-status", qty + " ePIN(s) generated.", "var(--green)");
-      document.getElementById("epin-output").innerHTML = pins.map(function (code, i) { return '<div class="list-item"><div><div class="list-title">' + escapeHtml(net) + " ₦" + denom + " #" + (i + 1) + '</div><div class="list-sub">' + code + "</div></div></div>"; }).join("");
-    }
-  });
+  openTxPinModal({ amountNgn: denom * qty, title: net + " Recharge ePIN", subtitle: "₦" + denom + " x " + qty, onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("epin-status", qty + " ePIN(s) generated.", "var(--green)"); document.getElementById("epin-output").innerHTML = pins.map(function (code, i) { return '<div class="list-item"><div><div class="list-title">' + escapeHtml(net) + " ₦" + denom + " #" + (i + 1) + '</div><div class="list-sub">' + code + "</div></div></div>"; }).join(""); } });
 }
 function updateA2cEstimate() {
-  const bits = ((document.getElementById("a2c-network") || {}).value || "MTN|0.8").split("|");
-  const rate = Number(bits[1]) || 0.8, amt = Number((document.getElementById("a2c-amount") || {}).value || 0);
-  document.getElementById("a2c-rate-label").innerText = "Wallet Credit (" + Math.round(rate * 100) + "%)";
-  document.getElementById("a2c-payout").innerText = formatNaira(amt * rate);
+  const bits = ((document.getElementById("a2c-network") || {}).value || "MTN|0.8").split("|"), rate = Number(bits[1]) || 0.8, amt = Number((document.getElementById("a2c-amount") || {}).value || 0);
+  document.getElementById("a2c-rate-label").innerText = "Wallet Credit (" + Math.round(rate * 100) + "%)"; document.getElementById("a2c-payout").innerText = formatNaira(amt * rate);
 }
 async function submitAirtime2Cash() {
   const bits = (document.getElementById("a2c-network").value || "MTN|0.8").split("|"), phone = document.getElementById("a2c-phone").value.trim(), amt = Number(document.getElementById("a2c-amount").value);
@@ -2345,32 +1848,20 @@ function syncCablePlans() {
 function submitCableTvOrder() {
   const provider = document.getElementById("cable-provider").value, iuc = document.getElementById("cable-iuc").value.trim(), parts = document.getElementById("cable-plan").value.split("|");
   if (!iuc || iuc.length < 6) return setStatus("cable-status", "Enter a valid IUC number.", "var(--red)");
-  openTxPinModal({
-    amountNgn: Number(parts[1]), title: "Cable TV (" + provider + ")", subtitle: parts[0] + " • " + iuc,
-    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("cable-status", provider + " renewed.", "var(--green)"); }
-  });
+  openTxPinModal({ amountNgn: Number(parts[1]), title: "Cable TV (" + provider + ")", subtitle: parts[0] + " • " + iuc, onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("cable-status", provider + " renewed.", "var(--green)"); } });
 }
 function submitElectricityOrder() {
   const disco = document.getElementById("elec-disco").value, mType = document.getElementById("elec-type").value, meter = document.getElementById("elec-meter").value.trim(), amt = Number(document.getElementById("elec-amount").value);
   if (!meter || meter.length < 6) return setStatus("elec-status", "Enter a valid meter number.", "var(--red)");
   if (!amt || amt < 1000) return setStatus("elec-status", "Minimum is ₦1,000.", "var(--red)");
-  openTxPinModal({
-    amountNgn: amt, title: disco + " (" + mType + ")", subtitle: "Meter: " + meter,
-    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("elec-status", "Token generated.", "var(--green)"); }
-  });
+  openTxPinModal({ amountNgn: amt, title: disco + " (" + mType + ")", subtitle: "Meter: " + meter, onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("elec-status", "Token generated.", "var(--green)"); } });
 }
-function calculateJambTotal() {
-  const price = Number(((document.getElementById("jamb-type") || {}).value || "UTME PIN (With Mock)|7700").split("|")[1]) || 7700;
-  const el = document.getElementById("jamb-total"); if (el) el.innerText = formatNaira(price); return price;
-}
+function calculateJambTotal() { const price = Number(((document.getElementById("jamb-type") || {}).value || "UTME PIN (With Mock)|7700").split("|")[1]) || 7700; const el = document.getElementById("jamb-total"); if (el) el.innerText = formatNaira(price); return price; }
 function submitJambOrder() {
   const parts = document.getElementById("jamb-type").value.split("|"), code = document.getElementById("jamb-profile-code").value.trim(), phone = document.getElementById("jamb-phone").value.trim();
   if (!code || code.length < 8) return setStatus("jamb-status", "Enter a valid JAMB Profile Code.", "var(--red)");
   if (!phone || phone.length < 10) return setStatus("jamb-status", "Enter a valid phone number.", "var(--red)");
-  openTxPinModal({
-    amountNgn: Number(parts[1]), title: "JAMB — " + parts[0], subtitle: "Profile: " + code + " • " + phone,
-    onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("jamb-status", parts[0] + " generated.", "var(--green)"); }
-  });
+  openTxPinModal({ amountNgn: Number(parts[1]), title: "JAMB — " + parts[0], subtitle: "Profile: " + code + " • " + phone, onSuccess: async function (res) { setUserBalance(res.balance); await loadTransactions(activeSyncToken); setStatus("jamb-status", parts[0] + " generated.", "var(--green)"); } });
 }
 async function submitWalletDeposit() {
   const amt = Number(document.getElementById("fund-amount").value);
@@ -2378,60 +1869,35 @@ async function submitWalletDeposit() {
   if (!sb) return setStatus("fund-status", "Supabase connection is required for live deposits.", "var(--red)");
   const res = await sb.rpc("credit_user_wallet", { p_amount_ngn: amt, p_title: "Wallet Funding", p_subtitle: "Bank Transfer Deposit" });
   if (res.error || !res.data || !res.data.ok) return setStatus("fund-status", (res.error && res.error.message) || "Could not verify deposit.", "var(--red)");
-  setUserBalance(res.data.balance); await loadTransactions(activeSyncToken);
-  setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
+  setUserBalance(res.data.balance); await loadTransactions(activeSyncToken); setStatus("fund-status", "Wallet credited with " + formatNaira(amt), "var(--green)");
 }
 async function updateTransactionPin() {
   const oldPinEl = document.getElementById("old-tx-pin"), newPinEl = document.getElementById("new-tx-pin"), confirmPinEl = document.getElementById("confirm-tx-pin");
-  const oldPin = oldPinEl ? oldPinEl.value.trim() : "", newPin = newPinEl ? newPinEl.value.trim() : "", confirmPin = confirmPinEl ? confirmPinEl.value.trim() : "";
-  const currentPin = (currentProfile && currentProfile.transaction_pin) || "";
+  const oldPin = oldPinEl ? oldPinEl.value.trim() : "", newPin = newPinEl ? newPinEl.value.trim() : "", confirmPin = confirmPinEl ? confirmPinEl.value.trim() : "", currentPin = (currentProfile && currentProfile.transaction_pin) || "";
   if (currentPin && oldPin !== currentPin) return setStatus("pin-status", "Old PIN is incorrect.", "var(--red)");
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "New PIN must be exactly 4 digits.", "var(--red)");
   if (newPin !== confirmPin) return setStatus("pin-status", "New PIN and Confirm PIN do not match.", "var(--red)");
   setStatus("pin-status", "Saving PIN...", "var(--cyan)");
   if (sb && currentUser) { const res = await invokeSetSecurityPin({ tx_pin: newPin }); if (!res.ok) return setStatus("pin-status", res.error || "Could not update PIN.", "var(--red)"); }
   if (currentProfile) { currentProfile.transaction_pin = newPin; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
-  setScopedSecurityFlag("pin", true, currentUser);
-  [oldPinEl, newPinEl, confirmPinEl].forEach(function (el) { if (el) el.value = ""; });
-  syncSecurityHubUI();
-  setStatus("pin-status", "4-digit Transaction PIN saved.", "var(--green)");
+  setScopedSecurityFlag("pin", true, currentUser); [oldPinEl, newPinEl, confirmPinEl].forEach(function (el) { if (el) el.value = ""; }); syncSecurityHubUI(); setStatus("pin-status", "4-digit Transaction PIN saved.", "var(--green)");
 }
-function formatTxTimestamp(isoStr) {
-  if (!isoStr) return new Date().toLocaleString("en-NG");
-  const d = new Date(isoStr); return isNaN(d.getTime()) ? String(isoStr) : d.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
-}
-function normalizeTransaction(tx, index) {
-  const isCredit = tx.type === "credit", rawStatus = tx.status || "Completed";
-  return { id: tx.id == null ? index : tx.id, reference: tx.reference || tx.ref || ("SP-TX-" + String(tx.id || index + 1).slice(-8).toUpperCase()), title: tx.title || "Transaction", subtitle: tx.subtitle || "StrimPay Wallet Transaction", amount: Number(tx.amount || 0), type: isCredit ? "credit" : "debit", status: rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1), created_at: tx.created_at || new Date().toISOString() };
-}
+function formatTxTimestamp(isoStr) { if (!isoStr) return new Date().toLocaleString("en-NG"); const d = new Date(isoStr); return isNaN(d.getTime()) ? String(isoStr) : d.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }); }
+function normalizeTransaction(tx, index) { const isCredit = tx.type === "credit", rawStatus = tx.status || "Completed"; return { id: tx.id == null ? index : tx.id, reference: tx.reference || tx.ref || ("SP-TX-" + String(tx.id || index + 1).slice(-8).toUpperCase()), title: tx.title || "Transaction", subtitle: tx.subtitle || "StrimPay Wallet Transaction", amount: Number(tx.amount || 0), type: isCredit ? "credit" : "debit", status: rawStatus.charAt(0).toUpperCase() + rawStatus.slice(1), created_at: tx.created_at || new Date().toISOString() }; }
 function findTransactionByRef(ref) { return loadedTransactions.find(function (tx) { return String(tx.reference) === String(ref); }); }
 function openTransactionReceiptByRef(ref) { const tx = findTransactionByRef(ref); if (tx) openTransactionReceipt(tx); }
 function renderTransactionItemsHtml(txList) {
-  return txList.map(function (tx) {
-    const isCredit = tx.type === "credit", safeRef = escapeHtml(tx.reference);
-    return '<div class="list-item tx-item" onclick="openTransactionReceiptByRef(\'' + safeRef + '\')"><div><div class="list-title">' + escapeHtml(tx.title) + '</div><div class="list-sub">' + escapeHtml(tx.subtitle) + '</div><div class="tx-meta-hint">' + escapeHtml(formatTxTimestamp(tx.created_at)) + ' • ' + safeRef + '</div></div><div class="list-amt" style="color:' + (isCredit ? "var(--green)" : "var(--text-main)") + ';">' + (isCredit ? "+" : "-") + formatNaira(tx.amount) + "</div></div>";
-  }).join("") || '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">No transactions yet.</p></div>';
+  return txList.map(function (tx) { const isCredit = tx.type === "credit", safeRef = escapeHtml(tx.reference); return '<div class="list-item tx-item" onclick="openTransactionReceiptByRef(\'' + safeRef + '\')"><div><div class="list-title">' + escapeHtml(tx.title) + '</div><div class="list-sub">' + escapeHtml(tx.subtitle) + '</div><div class="tx-meta-hint">' + escapeHtml(formatTxTimestamp(tx.created_at)) + ' • ' + safeRef + '</div></div><div class="list-amt" style="color:' + (isCredit ? "var(--green)" : "var(--text-main)") + ';">' + (isCredit ? "+" : "-") + formatNaira(tx.amount) + "</div></div>"; }).join("") || '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">No transactions yet.</p></div>';
 }
 async function loadTransactions(expectedToken) {
-  const tokenAtStart = expectedToken != null ? expectedToken : activeSyncToken, activeUid = currentUser && currentUser.id;
-  const box = document.getElementById("history-list"), profBox = document.getElementById("profile-history-list");
+  const tokenAtStart = expectedToken != null ? expectedToken : activeSyncToken, activeUid = currentUser && currentUser.id, box = document.getElementById("history-list"), profBox = document.getElementById("profile-history-list");
   clearStaleLocalTxKeys(currentUser);
-  if (!sb || !activeUid) {
-    loadedTransactions = []; updateTxCountBadge();
-    const emptyMsg = '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">Sign in to view live Supabase transactions.</p></div>';
-    if (box) box.innerHTML = emptyMsg; if (profBox) profBox.innerHTML = emptyMsg; return;
-  }
+  if (!sb || !activeUid) { loadedTransactions = []; updateTxCountBadge(); const emptyMsg = '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">Sign in to view live Supabase transactions.</p></div>'; if (box) box.innerHTML = emptyMsg; if (profBox) profBox.innerHTML = emptyMsg; return; }
   let remoteRows = [], queryError = null;
   try { const res = await sb.from("transactions").select("*").eq("user_id", activeUid).order("created_at", { ascending: false }).limit(200); if (res.error) queryError = res.error.message; remoteRows = res.data || []; } catch (e) { queryError = (e && e.message) || "Could not load transactions."; }
   if (tokenAtStart !== activeSyncToken || (currentUser && currentUser.id !== activeUid)) return;
-  if (queryError) {
-    loadedTransactions = []; updateTxCountBadge();
-    const errHtml = '<div class="task-card"><p style="font-size:13px;color:var(--red);text-align:center;">History sync error: ' + escapeHtml(queryError) + "</p></div>";
-    if (box) box.innerHTML = errHtml; if (profBox) profBox.innerHTML = errHtml; return;
-  }
-  loadedTransactions = remoteRows.map(normalizeTransaction); updateTxCountBadge();
-  const html = renderTransactionItemsHtml(loadedTransactions);
-  if (box) box.innerHTML = html; if (profBox) profBox.innerHTML = html;
+  if (queryError) { loadedTransactions = []; updateTxCountBadge(); const errHtml = '<div class="task-card"><p style="font-size:13px;color:var(--red);text-align:center;">History sync error: ' + escapeHtml(queryError) + "</p></div>"; if (box) box.innerHTML = errHtml; if (profBox) profBox.innerHTML = errHtml; return; }
+  loadedTransactions = remoteRows.map(normalizeTransaction); updateTxCountBadge(); const html = renderTransactionItemsHtml(loadedTransactions); if (box) box.innerHTML = html; if (profBox) profBox.innerHTML = html;
 }
 function openTransactionReceipt(txOrIndex) {
   const tx = typeof txOrIndex === "object" && txOrIndex !== null ? txOrIndex : loadedTransactions[txOrIndex]; if (!tx) return;
@@ -2444,140 +1910,102 @@ function openTransactionReceipt(txOrIndex) {
 }
 function closeTransactionReceipt() { const modal = document.getElementById("receipt-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked) document.body.style.overflow = ""; activeReceiptTx = null; }
 function formatReceiptPlainText(tx) { return "STRIMPAY RECEIPT\n" + tx.title + "\n" + (tx.type === "credit" ? "+" : "-") + formatNaira(tx.amount) + "\n" + tx.subtitle + "\n" + tx.status + "\n" + tx.reference + "\n" + formatTxTimestamp(tx.created_at); }
-async function shareTransactionReceipt() {
-  if (!activeReceiptTx) return; const text = formatReceiptPlainText(activeReceiptTx);
-  if (navigator.share) { try { await navigator.share({ title: "StrimPay Receipt", text: text }); return; } catch (e) {} }
-  if (navigator.clipboard) await navigator.clipboard.writeText(text);
-  setStatus("receipt-status-msg", "Receipt copied.", "var(--green)");
-}
+async function shareTransactionReceipt() { if (!activeReceiptTx) return; const text = formatReceiptPlainText(activeReceiptTx); if (navigator.share) { try { await navigator.share({ title: "StrimPay Receipt", text: text }); return; } catch (e) {} } if (navigator.clipboard) await navigator.clipboard.writeText(text); setStatus("receipt-status-msg", "Receipt copied.", "var(--green)"); }
 function pdfSafeText(str) { return String(str == null ? "" : str).replace(/₦/g, "NGN ").replace(/[^\x20-\x7E]/g, " ").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
 function buildReceiptPdfBlob(tx) {
   const lines = ["STRIMPAY RECEIPT", tx.title, (tx.type === "credit" ? "+" : "-") + pdfSafeText(formatNaira(tx.amount)), pdfSafeText(tx.subtitle).slice(0, 56), tx.status, tx.reference, pdfSafeText(formatTxTimestamp(tx.created_at))];
   const streamOps = "BT /F1 14 Tf 50 740 Td 18 TL " + lines.map(function (line, i) { return (i ? "T* " : "") + "(" + line + ") Tj "; }).join("") + "ET";
   const objects = ["1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n", "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n", "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n", "4 0 obj\n<< /Length " + streamOps.length + " >>\nstream\n" + streamOps + "\nendstream\nendobj\n", "5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n"];
   let pdf = "%PDF-1.4\n"; const offsets = [0]; objects.forEach(function (obj) { offsets.push(pdf.length); pdf += obj; });
-  const xrefStart = pdf.length; pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
-  for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-  pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF";
-  return new Blob([pdf], { type: "application/pdf" });
+  const xrefStart = pdf.length; pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n"; for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF"; return new Blob([pdf], { type: "application/pdf" });
 }
-function downloadTransactionReceiptPdf() {
-  if (!activeReceiptTx) return; const url = URL.createObjectURL(buildReceiptPdfBlob(activeReceiptTx));
-  const link = document.createElement("a"); link.href = url; link.download = "StrimPay-" + String(activeReceiptTx.reference || "receipt").replace(/[^a-zA-Z0-9_-]/g, "_") + ".pdf";
-  document.body.appendChild(link); link.click(); document.body.removeChild(link); setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-}
+function downloadTransactionReceiptPdf() { if (!activeReceiptTx) return; const url = URL.createObjectURL(buildReceiptPdfBlob(activeReceiptTx)); const link = document.createElement("a"); link.href = url; link.download = "StrimPay-" + String(activeReceiptTx.reference || "receipt").replace(/[^a-zA-Z0-9_-]/g, "_") + ".pdf"; document.body.appendChild(link); link.click(); document.body.removeChild(link); setTimeout(function () { URL.revokeObjectURL(url); }, 1500); }
 async function loadSupportMessages() {
   const box = document.getElementById("support-chat-box"); if (!box) return;
   if (!sb || !currentUser) { box.innerHTML = '<div class="chat-msg chat-admin">Please sign in to chat with StrimPay support.</div>'; return; }
   const res = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true });
   if (res.error) { box.innerHTML = '<div class="chat-msg chat-admin">Could not load messages: ' + escapeHtml(res.error.message) + '</div>'; return; }
-  const msgs = res.data || [];
-  box.innerHTML = msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "admin" ? "chat-admin" : "chat-user") + '">' + escapeHtml(m.message) + "</div>"; }).join("") || '<div class="chat-msg chat-admin">Hi! How can StrimPay support help you today?</div>';
-  box.scrollTop = box.scrollHeight;
+  const msgs = res.data || []; box.innerHTML = msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "admin" ? "chat-admin" : "chat-user") + '">' + escapeHtml(m.message) + "</div>"; }).join("") || '<div class="chat-msg chat-admin">Hi! How can StrimPay support help you today?</div>'; box.scrollTop = box.scrollHeight;
 }
 async function sendSupportMessage() {
-  const input = document.getElementById("support-input"); const text = input.value.trim(); if (!text || !sb || !currentUser) return;
+  const input = document.getElementById("support-input"), text = input.value.trim(); if (!text || !sb || !currentUser) return;
   input.disabled = true; const res = await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: text }); input.disabled = false;
   if (res.error) { alert("Message failed to send: " + res.error.message); return; }
   input.value = ""; await loadSupportMessages();
 }
 function copyReferralLink() { const text = document.getElementById("referral-link-text").innerText; if (navigator.clipboard) navigator.clipboard.writeText(text); setStatus("ref-copy-status", "Referral link copied.", "var(--green)"); }
-
 function lockApp(reason) {
-  if (!currentUser) return;
-  const saved = getScopedPasscode(currentUser);
-  const passFlag = getScopedSecurityFlag("passcode", currentUser);
-  if (!saved || passFlag === "0") return;
-  closeTransactionReceipt(); cancelTxConfirm(); closeTxPinModal(); closePinToggleModal(); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
-  sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); isAppLocked = true; document.body.style.overflow = "hidden";
-  document.getElementById("lock-overlay").classList.add("active");
-  const badge = document.getElementById("lock-reason-badge"); if (badge) badge.innerText = reason || "Session Locked";
-  closeLockForgotPasscode(); lockPasscode = ""; lockIsCreating = false;
-  const statusEl = document.getElementById("lock-status"); if (statusEl) statusEl.innerText = "";
-  document.getElementById("lock-title").innerText = "Enter your passcode";
-  document.getElementById("lock-subtitle-text").innerText = "Enter your 6 digit passcode";
-  renderLockDots(PASSCODE_LENGTH); updateLockDotsUI();
-  syncLockBiometricButton();
+  if (!currentUser) return; const saved = getScopedPasscode(currentUser), passFlag = getScopedSecurityFlag("passcode", currentUser);
+  if (!saved || passFlag === "0") { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); return; }
+  isAppLocked = true; sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); lockIsCreating = false; lockPasscode = "";
+  document.getElementById("lock-reason-badge").innerText = reason || "Session Locked"; document.getElementById("lock-title").innerText = "Enter your passcode";
+  document.getElementById("lock-subtitle-text").innerText = "Enter your 6 digit passcode"; document.getElementById("lock-status").innerText = "";
+  closeLockForgotPasscode(); syncLockBiometricButton(); renderLockDots(); document.getElementById("lock-overlay").classList.add("active"); document.body.style.overflow = "hidden";
 }
-function handleUserAway() { if (!currentUser || leftAppAt !== null || intentionalLogout) return; if (!getScopedPasscode(currentUser)) return; leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); clearTimeout(inactivityTimer); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (leftAppAt !== null) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
-function handleUserReturn() {
-  if (!currentUser) return; clearTimeout(awayTimeout);
-  const storedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0);
-  const effectiveLeftAt = leftAppAt !== null ? leftAppAt : (storedLeftAt > 0 ? storedLeftAt : null);
-  leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY);
-  if (effectiveLeftAt !== null && (Date.now() - effectiveLeftAt) >= AWAY_LOCK_MS) { lockApp("Session Locked"); return; }
-  if (!isAppLocked) resetInactivityTimer();
-}
-function resetInactivityTimer() { if (isAppLocked || !currentUser || leftAppAt !== null) return; clearTimeout(inactivityTimer); inactivityTimer = setTimeout(function () { lockApp("Session Locked"); }, IDLE_LOCK_MS); }
-function renderLockDots(count) { const c = document.getElementById("lock-dots-container"); if (!c) return; c.innerHTML = ""; for (let i = 0; i < count; i++) { const d = document.createElement("div"); d.className = "lock-dot"; c.appendChild(d); } }
-function updateLockDotsUI() { document.querySelectorAll(".lock-dot").forEach(function (d, i) { d.innerHTML = ""; d.classList.remove("filled", "active"); if (i < lockPasscode.length) { d.classList.add("filled"); d.innerHTML = "•"; } else if (i === lockPasscode.length) d.classList.add("active"); }); }
-function lockKeyPress(num) { if (lockPasscode.length < PASSCODE_LENGTH) { lockPasscode += num; updateLockDotsUI(); if (lockPasscode.length === PASSCODE_LENGTH) setTimeout(lockKeySubmit, 180); } }
-function lockKeyBack() { if (lockPasscode.length) { lockPasscode = lockPasscode.slice(0, -1); updateLockDotsUI(); } }
+function renderLockDots() { const box = document.getElementById("lock-dots-container"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const d = document.createElement("div"); d.className = "lock-dot" + (i === lockPasscode.length ? " active" : ""); d.innerText = i < lockPasscode.length ? "•" : ""; box.appendChild(d); } }
+function lockKeyPress(num) { if (lockPasscode.length >= PASSCODE_LENGTH) return; lockPasscode += num; document.getElementById("lock-status").innerText = ""; renderLockDots(); }
+function lockKeyBack() { if (!lockPasscode.length) return; lockPasscode = lockPasscode.slice(0, -1); renderLockDots(); }
+function unlockAppSuccess() { isAppLocked = false; leftAppAt = null; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); document.body.style.overflow = ""; resetInactivityTimer(); }
 async function lockKeySubmit() {
-  const statusEl = document.getElementById("lock-status");
-  if (lockPasscode.length !== PASSCODE_LENGTH) { if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = "Enter all 6 digits"; } return; }
+  if (lockPasscode.length !== PASSCODE_LENGTH) { document.getElementById("lock-status").innerText = "Enter all 6 digits, then tap OK"; return; }
   const saved = getScopedPasscode(currentUser);
-  if (!saved) { unlockAppSuccess(); return; }
+  if (!saved) { const res = await saveAppPasscode(lockPasscode); if (!res.ok) { document.getElementById("lock-status").innerText = res.error || "Could not save passcode."; return; } unlockAppSuccess(); return; }
   if (lockPasscode === saved) unlockAppSuccess();
-  else { if (statusEl) { statusEl.style.color = "var(--red)"; statusEl.innerText = "Incorrect passcode."; } lockPasscode = ""; updateLockDotsUI(); }
+  else { lockPasscode = ""; renderLockDots(); document.getElementById("lock-status").innerText = "Wrong passcode. Try again."; }
 }
-function unlockAppSuccess() { isAppLocked = false; lockPasscode = ""; leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY); document.body.style.overflow = ""; document.getElementById("lock-overlay").classList.remove("active"); closeLockForgotPasscode(); resetInactivityTimer(); }
-function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); const pw = document.getElementById("lock-reset-password-group"); if (pw) pw.style.display = (sb && currentUser && currentUser.email) ? "block" : "none"; }
-function closeLockForgotPasscode() { const p = document.getElementById("lock-reset-panel"); if (p) p.classList.remove("active"); const k = document.getElementById("lock-keypad-view"); if (k) k.style.display = "block"; }
+function openLockForgotPasscode() {
+  document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active");
+  document.getElementById("lock-reset-password-group").style.display = sb && currentUser && currentUser.email ? "block" : "none";
+  document.getElementById("lock-reset-hint").innerText = sb && currentUser && currentUser.email ? "Verify your account password and set a new 6-digit passcode" : "Set a new 6-digit passcode";
+}
+function closeLockForgotPasscode() { document.getElementById("lock-reset-panel").classList.remove("active"); document.getElementById("lock-keypad-view").style.display = "block"; }
 async function handleLockPasscodeReset(event) {
-  event.preventDefault();
-  const newPin = document.getElementById("lock-reset-new-pin").value.trim(), confirmPin = document.getElementById("lock-reset-confirm-pin").value.trim(), accountPassword = document.getElementById("lock-reset-account-password").value;
-  if (!/^\d{6}$/.test(newPin)) return setStatus("lock-reset-status", "Passcode must be 6 digits.", "var(--red)");
+  event.preventDefault(); const pwd = document.getElementById("lock-reset-account-password").value, newPin = document.getElementById("lock-reset-new-pin").value.trim(), confirmPin = document.getElementById("lock-reset-confirm-pin").value.trim();
+  if (!/^\d{6}$/.test(newPin)) return setStatus("lock-reset-status", "Passcode must be exactly 6 digits.", "var(--red)");
   if (newPin !== confirmPin) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
-  if (sb && currentUser && currentUser.email) {
-    if (!accountPassword) return setStatus("lock-reset-status", "Enter your account password.", "var(--red)");
-    const auth = await sb.auth.signInWithPassword({ email: currentUser.email, password: accountPassword });
-    if (auth.error) return setStatus("lock-reset-status", "Account password is incorrect.", "var(--red)");
-  }
-  const res = await saveAppPasscode(newPin);
-  if (!res.ok) return setStatus("lock-reset-status", res.error || "Could not save passcode.", "var(--red)");
-  setStatus("lock-reset-status", "New passcode saved! Unlocking...", "var(--green)");
-  setTimeout(unlockAppSuccess, 500);
+  if (sb && currentUser && currentUser.email) { const check = await sb.auth.signInWithPassword({ email: currentUser.email, password: pwd }); if (check.error) return setStatus("lock-reset-status", "Account password is incorrect.", "var(--red)"); }
+  const res = await saveAppPasscode(newPin); if (!res.ok) return setStatus("lock-reset-status", res.error || "Could not save passcode.", "var(--red)");
+  unlockAppSuccess();
+}
+function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked) return; inactivityTimer = setTimeout(function () { lockApp("Idle Timeout"); }, IDLE_LOCK_MS); }
+function markUserLeftApp() { if (!currentUser || intentionalLogout) return; if (!leftAppAt) leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (document.hidden && currentUser && !intentionalLogout) lockApp("Away 4s Lock"); }, AWAY_LOCK_MS); }
+function checkUserReturnedAfterAway() {
+  clearTimeout(awayTimeout); if (!currentUser || intentionalLogout) return;
+  const savedLeft = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || leftAppAt || 0);
+  if (savedLeft > 0 && (Date.now() - savedLeft) >= AWAY_LOCK_MS) lockApp("Away 4s Lock");
+  else { leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); if (!isAppLocked) resetInactivityTimer(); }
 }
 async function logoutUser() {
   intentionalLogout = true; openOnHome = false; clearTimeout(signOutDebounceTimer);
-  const scopePassKey = getScopedKey("strimpay_app_passcode_", currentUser);
-  const scopePinFlag = getScopedKey("strimpay_pin_enabled_", currentUser);
-  const scopePassFlag = getScopedKey("strimpay_passcode_enabled_", currentUser);
-  const scopeBioFlag = getScopedKey("strimpay_bio_login_", currentUser);
-  const scopeCredKey = getScopedKey("strimpay_webauthn_cred_", currentUser);
   if (sb) { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} }
-  clearGlobalLegacySecurityKeys();
-  ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode",scopePassKey,scopePinFlag,scopePassFlag,scopeBioFlag,scopeCredKey].forEach(function (k) { if (k) localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
-function registerServiceWorker() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function () {}); }
-
-document.addEventListener("DOMContentLoaded", async function () {
+function initAuthAndSession() {
   if (localStorage.getItem("strimpay_theme") === "light") document.body.classList.add("light-mode");
   balanceHidden = localStorage.getItem("strimpay_hide_balance") === "1";
   const toggleBalBtn = document.getElementById("toggle-bal-btn"); if (toggleBalBtn) toggleBalBtn.innerText = balanceHidden ? "SHOW" : "HIDE";
-  renderHomeCoins(); syncGasNetworks("Solana"); renderGasQuickChips(); updateGasEstimate();
-  syncDataPlans(); updateEpinTotal(); updateA2cEstimate(); syncCablePlans(); calculateJambTotal(); renderBalance();
-  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, resetInactivityTimer, { passive: true }); });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) handleUserAway(); else handleUserReturn(); });
-  window.addEventListener("pagehide", handleUserAway); window.addEventListener("pageshow", handleUserReturn); window.addEventListener("focus", handleUserReturn);
-  registerServiceWorker();
+  renderHomeCoins(); syncGasNetworks("TRC20"); renderGasQuickChips(); syncDataPlans(); syncCablePlans(); updateEpinTotal(); updateA2cEstimate(); calculateJambTotal(); syncAllServiceBrandUI();
   if (!sb) {
-    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    if (saved && localStorage.getItem("strimpay_local_signed_out") !== "1") await loadUserProfile({ id: saved.id || "local-user", email: saved.email || "" }, true);
+    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null"), signedOut = localStorage.getItem("strimpay_local_signed_out") === "1";
+    if (saved && !signedOut) loadUserProfile({ id: saved.id || "local-user", email: saved.email || "" }, true);
     else showLoggedOutScreen();
-    bootCompleted = true; return;
+    return;
   }
-  sb.auth.onAuthStateChange(function (event, session) {
-    authChain = authChain.then(function () { return handleAuthEvent(event, session); }).catch(function () {});
-  });
-  let sessionUser = null;
-  try { const res = await sb.auth.getSession(); sessionUser = (res && res.data && res.data.session && res.data.session.user) || null; } catch (e) {}
-  if (sessionUser && !intentionalLogout) { intentionalLogout = false; localStorage.removeItem("strimpay_local_signed_out"); await adoptSession(sessionUser); }
-  else if (!currentUser) showLoggedOutScreen();
-  bootCompleted = true;
-});
+  sb.auth.onAuthStateChange(function (event, session) { authChain = authChain.then(function () { return handleAuthEvent(event, session); }); });
+  setTimeout(async function () {
+    if (bootCompleted) return; bootCompleted = true;
+    try { const res = await sb.auth.getSession(); if (res.data.session && res.data.session.user) await adoptSession(res.data.session.user); else showLoggedOutScreen(); }
+    catch (e) { showLoggedOutScreen(); }
+  }, 150);
+  setTimeout(function () { if (document.getElementById("main-app").style.display === "none" && !document.getElementById("auth-screen").classList.contains("active")) showLoggedOutScreen(); }, 2500);
+}
+["click", "touchstart", "keydown", "scroll"].forEach(function (evt) { document.addEventListener(evt, resetInactivityTimer, { passive: true }); });
+document.addEventListener("visibilitychange", function () { if (document.hidden) markUserLeftApp(); else checkUserReturnedAfterAway(); });
+window.addEventListener("pagehide", markUserLeftApp);
+window.addEventListener("blur", markUserLeftApp);
+window.addEventListener("focus", checkUserReturnedAfterAway);
+window.addEventListener("DOMContentLoaded", initAuthAndSession);
 </script>
 </body>
 </html>
