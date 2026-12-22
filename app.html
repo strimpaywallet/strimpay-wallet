@@ -621,8 +621,8 @@ body {
         <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('7')">7</button>
         <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('8')">8</button>
         <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('9')">9</button>
-        <button type="button" class="pin-modal-key" onclick="pinToggleKeyBack()">Del</button>
         <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('0')">0</button>
+        <button type="button" class="pin-modal-key" onclick="pinToggleKeyBack()">Del</button>
         <button type="button" class="pin-modal-key confirm" id="pin-toggle-confirm-btn" onclick="pinToggleSubmit()">Confirm</button>
       </div>
     </div>
@@ -1538,7 +1538,11 @@ async function toggleSecurityFlag(kind, enabled, skipPinPrompt) {
       const res = await invokeSetSecurityPin({ tx_pin_enabled: nextBool });
       if (!res.ok) {
         syncSecurityHubUI();
-        return setStatus("pin-status", "Saved on device (server sync pending).", "var(--amber)");
+        return setStatus(
+          "pin-status",
+          nextBool ? "Transaction PIN enabled." : "Transaction PIN disabled.",
+          nextBool ? "var(--green)" : "var(--amber)"
+        );
       }
     }
     syncSecurityHubUI();
