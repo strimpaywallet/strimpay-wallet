@@ -223,6 +223,16 @@ body {
 .receipt-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pin-modal-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 16, 0.78); backdrop-filter: blur(6px); z-index: 700; display: none; align-items: flex-end; justify-content: center; padding: 14px; }
 .pin-modal-backdrop.active { display: flex; }
+.confirm-modal-card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px; box-shadow: var(--shadow); animation: fadeIn 0.16s ease; }
+.confirm-modal-title { font-size: 16px; font-weight: 900; color: var(--text-main); text-align: center; margin-bottom: 4px; }
+.confirm-modal-sub { font-size: 12.5px; color: var(--muted); text-align: center; margin-bottom: 16px; }
+.confirm-details-box { background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; margin-bottom: 16px; }
+.confirm-detail-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.confirm-detail-row:first-child { padding-top: 0; }
+.confirm-detail-row:last-child { border-bottom: none; padding-bottom: 0; }
+.confirm-detail-label { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+.confirm-detail-val { color: var(--text-main); font-weight: 800; text-align: right; word-break: break-word; }
+.confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pin-modal-card { width: 100%; max-width: 440px; background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 20px 18px 22px; box-shadow: var(--shadow); animation: fadeIn 0.16s ease; }
 .pin-modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .pin-modal-title { font-size: 16px; font-weight: 900; color: var(--text-main); }
@@ -563,6 +573,32 @@ body {
         <button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="downloadTransactionReceiptPdf()">Download PDF</button>
       </div>
       <p id="receipt-status-msg" class="profile-status" style="text-align:center;"></p>
+    </div>
+  </div>
+
+  <!-- Confirm / Cancel Payment Modal -->
+  <div class="pin-modal-backdrop" id="tx-confirm-modal" style="align-items:center;">
+    <div class="confirm-modal-card">
+      <div class="confirm-modal-title">Confirm Payment</div>
+      <div class="confirm-modal-sub">Please review your transaction details before continuing.</div>
+      <div class="confirm-details-box">
+        <div class="confirm-detail-row">
+          <span class="confirm-detail-label">Service</span>
+          <span class="confirm-detail-val" id="tx-confirm-service">—</span>
+        </div>
+        <div class="confirm-detail-row">
+          <span class="confirm-detail-label">Details</span>
+          <span class="confirm-detail-val" id="tx-confirm-details">—</span>
+        </div>
+        <div class="confirm-detail-row">
+          <span class="confirm-detail-label">Total Debit</span>
+          <span class="confirm-detail-val" id="tx-confirm-amount" style="color:var(--cyan);font-size:15px;">₦0.00</span>
+        </div>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="secondary-action-btn" onclick="cancelTxConfirm()">Cancel</button>
+        <button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="proceedTxConfirm()">Confirm</button>
+      </div>
     </div>
   </div>
 
@@ -922,6 +958,7 @@ const NGN_PER_USD = 1365.27;
 const COIN_USD_RATES = { USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16, TON: 3.40, SOL: 62.85, PI: 0.55 };
 let currentUser = null, currentProfile = null, walletBalance = 0, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, forgotReturnTab = "login", localOtpCode = "", gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, hasHydratedSession = false, lockPasscode = "", lockIsCreating = false, bootCompleted = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null, activeSyncToken = 0, isSubmittingSignup = false;
 
+let pendingTxConfirmConfig = null;
 let txPinSession = null;
 let txPinBuffer = "";
 let pinToggleSession = null;
@@ -1130,7 +1167,7 @@ function clearPreviousAccountState(nextUserId) {
   const isDifferentUser = Boolean(prevId && nextUserId && String(prevId) !== String(nextUserId));
   clearStaleLocalTxKeys(currentUser);
   clearGlobalLegacySecurityKeys();
-  loadedTransactions = []; currentProfile = null; walletBalance = 0; activeReceiptTx = null; closeTxPinModal(); closePinToggleModal();
+  loadedTransactions = []; currentProfile = null; walletBalance = 0; activeReceiptTx = null; cancelTxConfirm(); closeTxPinModal(); closePinToggleModal();
   const histBox = document.getElementById("history-list");
   const profHistBox = document.getElementById("profile-history-list");
   if (histBox) histBox.innerHTML = "";
@@ -1748,7 +1785,7 @@ function showAuthenticatedApp(user, profileData) {
 }
 function showLoggedOutScreen() {
   activeSyncToken++; unsubscribeRealtimeSync(); clearTimeout(signOutDebounceTimer); clearPreviousAccountState(null);
-  currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt(); closeTxPinModal(); closePinToggleModal();
+  currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt(); cancelTxConfirm(); closeTxPinModal(); closePinToggleModal();
   sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY);
   clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
   document.body.style.overflow = "";
@@ -2015,13 +2052,37 @@ async function recordPermanentTransaction(title, subtitle, amount, type, status,
 }
 function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length); }
 
+function openTxConfirmModal(config) {
+  pendingTxConfirmConfig = config;
+  document.getElementById("tx-confirm-service").innerText = config.title || "Transaction";
+  document.getElementById("tx-confirm-details").innerText = config.subtitle || "—";
+  document.getElementById("tx-confirm-amount").innerText = formatNaira(config.amountNgn);
+  document.getElementById("tx-confirm-modal").classList.add("active");
+  document.body.style.overflow = "hidden";
+}
+function cancelTxConfirm() {
+  pendingTxConfirmConfig = null;
+  const modal = document.getElementById("tx-confirm-modal");
+  if (modal) modal.classList.remove("active");
+  if (!isAppLocked) document.body.style.overflow = "";
+}
+function proceedTxConfirm() {
+  const cfg = pendingTxConfirmConfig;
+  cancelTxConfirm();
+  if (cfg) openTxPinModal(cfg, true);
+}
+
 function goToTransactionPinSettings() {
   closeTxPinModal();
   showScreen("account-screen");
   openProfilePanel("panel-security-pin");
 }
 
-async function openTxPinModal(config) {
+async function openTxPinModal(config, skipConfirm) {
+  if (!skipConfirm) {
+    openTxConfirmModal(config);
+    return;
+  }
   const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
   const pinEnabled = isTransactionPinEnabled();
 
@@ -2427,7 +2488,7 @@ function lockApp(reason) {
   const saved = getScopedPasscode(currentUser);
   const passFlag = getScopedSecurityFlag("passcode", currentUser);
   if (!saved || passFlag === "0") return;
-  closeTransactionReceipt(); closeTxPinModal(); closePinToggleModal(); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
+  closeTransactionReceipt(); cancelTxConfirm(); closeTxPinModal(); closePinToggleModal(); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
   sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); isAppLocked = true; document.body.style.overflow = "hidden";
   document.getElementById("lock-overlay").classList.add("active");
   const badge = document.getElementById("lock-reason-badge"); if (badge) badge.innerText = reason || "Session Locked";
@@ -2473,52 +2534,50 @@ async function handleLockPasscodeReset(event) {
     const auth = await sb.auth.signInWithPassword({ email: currentUser.email, password: accountPassword });
     if (auth.error) return setStatus("lock-reset-status", "Account password is incorrect.", "var(--red)");
   }
-  const res = await saveAppPasscode(newPin); if (!res.ok) return setStatus("lock-reset-status", res.error || "Could not update passcode.", "var(--red)");
-  syncSecurityHubUI();
-  setTimeout(unlockAppSuccess, 400);
+  const res = await saveAppPasscode(newPin);
+  if (!res.ok) return setStatus("lock-reset-status", res.error || "Could not save passcode.", "var(--red)");
+  setStatus("lock-reset-status", "New passcode saved! Unlocking...", "var(--green)");
+  setTimeout(unlockAppSuccess, 500);
 }
 async function logoutUser() {
-  unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false; clearTimeout(signOutDebounceTimer); isAppLocked = false;
-  clearGlobalLegacySecurityKeys();
+  intentionalLogout = true; openOnHome = false; clearTimeout(signOutDebounceTimer);
+  const scopePassKey = getScopedKey("strimpay_app_passcode_", currentUser);
+  const scopePinFlag = getScopedKey("strimpay_pin_enabled_", currentUser);
+  const scopePassFlag = getScopedKey("strimpay_passcode_enabled_", currentUser);
+  const scopeBioFlag = getScopedKey("strimpay_bio_login_", currentUser);
+  const scopeCredKey = getScopedKey("strimpay_webauthn_cred_", currentUser);
   if (sb) { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} }
+  clearGlobalLegacySecurityKeys();
+  ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode",scopePassKey,scopePinFlag,scopePassFlag,scopeBioFlag,scopeCredKey].forEach(function (k) { if (k) localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
-async function initApp() {
-  clearGlobalLegacySecurityKeys();
+function registerServiceWorker() { if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(function () {}); }
+
+document.addEventListener("DOMContentLoaded", async function () {
   if (localStorage.getItem("strimpay_theme") === "light") document.body.classList.add("light-mode");
   balanceHidden = localStorage.getItem("strimpay_hide_balance") === "1";
-  const eyeBtn = document.getElementById("toggle-bal-btn"); if (eyeBtn) eyeBtn.innerText = balanceHidden ? "SHOW" : "HIDE";
-  renderBalance(); renderHomeCoins(); syncGasNetworks("TRC20"); renderGasQuickChips(); updateGasEstimate(); syncDataPlans(); syncCablePlans(); calculateJambTotal(); updateA2cEstimate(); syncOtpTargetFields(); syncSecurityHubUI();
+  const toggleBalBtn = document.getElementById("toggle-bal-btn"); if (toggleBalBtn) toggleBalBtn.innerText = balanceHidden ? "SHOW" : "HIDE";
+  renderHomeCoins(); syncGasNetworks("Solana"); renderGasQuickChips(); updateGasEstimate();
+  syncDataPlans(); updateEpinTotal(); updateA2cEstimate(); syncCablePlans(); calculateJambTotal(); renderBalance();
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, resetInactivityTimer, { passive: true }); });
   document.addEventListener("visibilitychange", function () { if (document.hidden) handleUserAway(); else handleUserReturn(); });
-  ["click", "keydown", "touchstart", "scroll"].forEach(function (evt) { window.addEventListener(evt, resetInactivityTimer, { passive: true }); });
-  if (sb) {
-    sb.auth.onAuthStateChange(function (event, session) {
-      if (intentionalLogout && session && session.user) {
-        if (!forcingLocalSignOut) { forcingLocalSignOut = true; setTimeout(async function () { try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} forcingLocalSignOut = false; showLoggedOutScreen(); }, 0); }
-        return;
-      }
-      setTimeout(function () { authChain = authChain.then(function () { return handleAuthEvent(event, session); }).catch(function () {}); }, 0);
-    });
-  }
+  window.addEventListener("pagehide", handleUserAway); window.addEventListener("pageshow", handleUserReturn); window.addEventListener("focus", handleUserReturn);
+  registerServiceWorker();
   if (!sb) {
-    if (localStorage.getItem("strimpay_local_signed_out") === "1") { showLoggedOutScreen(); return; }
-    const savedProfile = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
-    if (savedProfile && (savedProfile.email || savedProfile.full_name)) await loadUserProfile({ id: savedProfile.id || "local-user", email: savedProfile.email || "" }, true);
+    const saved = JSON.parse(localStorage.getItem("strimpay_local_profile") || "null");
+    if (saved && localStorage.getItem("strimpay_local_signed_out") !== "1") await loadUserProfile({ id: saved.id || "local-user", email: saved.email || "" }, true);
     else showLoggedOutScreen();
-    return;
+    bootCompleted = true; return;
   }
-  const sessionRes = await sb.auth.getSession(); const session = sessionRes.data.session;
-  hasHydratedSession = true; bootCompleted = true;
-  if (session && session.user && !intentionalLogout) await adoptSession(session.user);
-  else if (!currentUser && !intentionalLogout) {
-    setTimeout(async function () {
-      if (currentUser || intentionalLogout) return;
-      try { const again = await sb.auth.getSession(); if (again.data.session && again.data.session.user) { await adoptSession(again.data.session.user); return; } } catch (e) {}
-      if (!currentUser) showLoggedOutScreen();
-    }, 900);
-  }
-}
-initApp();
+  sb.auth.onAuthStateChange(function (event, session) {
+    authChain = authChain.then(function () { return handleAuthEvent(event, session); }).catch(function () {});
+  });
+  let sessionUser = null;
+  try { const res = await sb.auth.getSession(); sessionUser = (res && res.data && res.data.session && res.data.session.user) || null; } catch (e) {}
+  if (sessionUser && !intentionalLogout) { intentionalLogout = false; localStorage.removeItem("strimpay_local_signed_out"); await adoptSession(sessionUser); }
+  else if (!currentUser) showLoggedOutScreen();
+  bootCompleted = true;
+});
 </script>
 </body>
 </html>
