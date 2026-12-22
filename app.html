@@ -1160,9 +1160,10 @@ function buildMergedProfile(user, profileData) {
   const scopedAvatar = localStorage.getItem(getUserMediaKey("avatar", user)) || "";
   const scopedBanner = localStorage.getItem(getUserMediaKey("banner", user)) || "";
   const scopedPass = getScopedPasscode(user);
+  const scopedPinFlag = getScopedSecurityFlag("pin", user);
   const pinEnabledFromDb = profileData && typeof profileData.transaction_pin_enabled === "boolean"
     ? profileData.transaction_pin_enabled
-    : (typeof base.transaction_pin_enabled === "boolean" ? base.transaction_pin_enabled : true);
+    : (scopedPinFlag !== null ? scopedPinFlag !== "0" : (typeof base.transaction_pin_enabled === "boolean" ? base.transaction_pin_enabled : true));
   return Object.assign({}, base, {
     id: (user && user.id) || base.id || "local-user",
     full_name: String(rawFullName).trim(),
@@ -1324,7 +1325,11 @@ function subscribeRealtimeSync(userId) {
       if (payload && payload.new) {
         const nextBal = typeof payload.new.balance === "number" ? payload.new.balance : Number(payload.new.balance || 0);
         setUserBalance(nextBal);
-        persistProfile(Object.assign({}, currentProfile || {}, payload.new));
+        const merged = Object.assign({}, currentProfile || {}, payload.new);
+        if (typeof payload.new.transaction_pin_enabled !== "boolean" && currentProfile && typeof currentProfile.transaction_pin_enabled === "boolean") {
+          merged.transaction_pin_enabled = currentProfile.transaction_pin_enabled;
+        }
+        persistProfile(merged);
         renderProfileHub();
       }
     }).subscribe();
@@ -1522,28 +1527,32 @@ async function toggleSecurityFlag(kind, enabled, skipPinPrompt) {
     syncSecurityHubUI();
     return setStatus("passcode-profile-status", "Set a 6-digit passcode below first.", "var(--amber)");
   }
-  if (kind === "pin" && sb && currentUser) {
-    const res = await invokeSetSecurityPin({ tx_pin_enabled: Boolean(enabled) });
-    if (!res.ok) {
-      syncSecurityHubUI();
-      return setStatus("pin-status", res.error || "Could not update PIN status.", "var(--red)");
-    }
+  if (kind === "pin") {
+    const nextBool = Boolean(enabled);
+    setScopedSecurityFlag("pin", nextBool, currentUser);
     if (currentProfile) {
-      currentProfile.transaction_pin_enabled = Boolean(enabled);
+      currentProfile.transaction_pin_enabled = nextBool;
       persistProfile(currentProfile);
     }
+    if (sb && currentUser) {
+      const res = await invokeSetSecurityPin({ tx_pin_enabled: nextBool });
+      if (!res.ok) {
+        syncSecurityHubUI();
+        return setStatus("pin-status", "Saved on device (server sync pending).", "var(--amber)");
+      }
+    }
+    syncSecurityHubUI();
+    setStatus(
+      "pin-status",
+      nextBool
+        ? "Transaction PIN enabled for payments."
+        : "Transaction PIN disabled — payments will prompt you to enable it.",
+      nextBool ? "var(--green)" : "var(--amber)"
+    );
+    return;
   }
   setScopedSecurityFlag(kind, enabled, currentUser);
   syncSecurityHubUI();
-  if (kind === "pin") {
-    setStatus(
-      "pin-status",
-      enabled
-        ? "Transaction PIN enabled for payments."
-        : "Transaction PIN disabled — payments will prompt you to enable it.",
-      enabled ? "var(--green)" : "var(--amber)"
-    );
-  }
 }
 async function toggleBiometricPref(kind, enabled) {
   if (kind === "login") {
