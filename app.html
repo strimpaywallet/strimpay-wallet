@@ -1927,14 +1927,35 @@ async function checkUsernameAvailable(username) {
   }
 }
 async function checkDuplicateAccount(email, username, phone) {
-  const cleanEmail = String(email || "").trim().toLowerCase(), cleanPhone = String(phone || "").trim();
+  const cleanEmail = String(email || "").trim().toLowerCase();
+  const cleanUser = String(username || "").trim().toLowerCase().replace(/^@+/, "");
+  const cleanPhone = String(phone || "").trim();
   if (!sb) return "Connection unavailable. Check your internet and try again.";
+
   try {
-    if (cleanEmail) { const r = await sb.from("profiles").select("id").ilike("email", cleanEmail).maybeSingle(); if (r.error) throw r.error; if (r.data) return "Email already registered"; }
-    if (cleanPhone) { const r = await sb.from("profiles").select("id").eq("phone", cleanPhone).maybeSingle(); if (r.error) throw r.error; if (r.data) return "Phone number already registered"; }
+    const { data, error } = await sb.rpc("check_signup_availability", {
+      p_email: cleanEmail || null,
+      p_username: cleanUser || null,
+      p_phone: cleanPhone || null
+    });
+
+    if (error) {
+      // If the RPC isn't created yet (404/PGRST202), let signUp() + DB constraints enforce uniqueness
+      if (error.code === "PGRST202" || /404|not found|function/i.test(error.message || "")) {
+        return null;
+      }
+      return error.message || "Could not verify account details.";
+    }
+
+    if (data && data.email_taken) return "Email already registered";
+    if (data && data.username_taken) {
+      setSignupUsernameError("Username already taken");
+      return "Username already taken";
+    }
+    if (data && data.phone_taken) return "Phone number already registered";
     return null;
   } catch (e) {
-    return "Network error while checking account details.";
+    return (e && e.message) || "Could not verify account details.";
   }
 }
 async function handleLogin(event) {
@@ -1966,383 +1987,446 @@ async function handleSignup(event) {
   if (password.length < 6) return setStatus("signup-status", "Password must be at least 6 characters.", "var(--red)");
   if (password !== confirmPassword) return setStatus("signup-status", "Passwords do not match.", "var(--red)");
   if (!sb) return setStatus("signup-status", "Connection unavailable. Check your internet and try again.", "var(--red)");
-  isSubmittingSignup = true; if (submitBtn) submitBtn.disabled = true; intentionalLogout = false; openOnHome = true; clearGlobalLegacySecurityKeys(); setStatus("signup-status", "Checking details...", "var(--cyan)");
+  isSubmittingSignup = true; if (submitBtn) submitBtn.disabled = true; setStatus("signup-status", "Checking account details...", "var(--cyan)");
   try {
-    const userCheck = await checkUsernameAvailable(username);
-    if (!userCheck.ok) { openOnHome = false; return setStatus("signup-status", userCheck.error || "Could not verify username.", "var(--red)"); }
-    if (!userCheck.available) { openOnHome = false; setSignupUsernameError("Username already taken"); return setStatus("signup-status", "Username already taken", "var(--red)"); }
-    const dupError = await checkDuplicateAccount(email, username, phone);
-    if (dupError) { openOnHome = false; return setStatus("signup-status", dupError, "var(--red)"); }
+    const availRes = await checkUsernameAvailable(username);
+    if (!availRes.ok) { return setStatus("signup-status", availRes.error || "Could not verify username.", "var(--red)"); }
+    if (!availRes.available) { setSignupUsernameError("Username already taken"); return setStatus("signup-status", "Username already taken", "var(--red)"); }
+    const dupErr = await checkDuplicateAccount(email, username, phone); if (dupErr) return setStatus("signup-status", dupErr, "var(--red)");
     let referrerId = null;
-    if (referredBy) { const refLookup = await sb.from("profiles").select("id").ilike("username", referredBy).maybeSingle(); if (refLookup.error) { openOnHome = false; return setStatus("signup-status", "Could not verify referral code right now.", "var(--red)"); } if (!refLookup.data) { openOnHome = false; return setStatus("signup-status", "Referral code not found.", "var(--red)"); } referrerId = refLookup.data.id; }
-    sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify({ full_name: fullName, username: username, referred_by: referrerId, phone: phone, email: email }));
-    const res = await sb.auth.signUp({ email: email, password: password, options: { data: { full_name: fullName, username: username, referred_by: referrerId, phone: phone } } });
-    if (res.error) { openOnHome = false; return setStatus("signup-status", isNetworkLikeError(res.error) ? "Network error. Check your connection and try again." : (res.error.message || "Could not create account."), "var(--red)"); }
-    if (res.data && res.data.session && res.data.user) {
-      await sb.from("profiles").upsert({ id: res.data.user.id, full_name: fullName, username: username, referred_by: referrerId, phone: phone, email: email, balance: 0 }).select("*").maybeSingle();
-      await loadUserProfile(res.data.user, true);
-    } else { openOnHome = false; setStatus("signup-status", "Account created. Check your email to confirm, then sign in.", "var(--green)"); }
+    if (referredBy) {
+      const refRes = await sb.from("profiles").select("id").ilike("username", referredBy).maybeSingle();
+      if (!refRes.error && refRes.data && refRes.data.id) referrerId = refRes.data.id;
+    }
+    const pendingObj = { full_name: fullName, username: username, referred_by: referrerId, phone: phone, email: email, balance: 0 };
+    sessionStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pendingObj)); intentionalLogout = false; openOnHome = true; clearGlobalLegacySecurityKeys(); setStatus("signup-status", "Creating account...", "var(--cyan)");
+    const signupRes = await sb.auth.signUp({ email: email, password: password, options: { data: { full_name: fullName, username: username, referred_by: referrerId, phone: phone } } });
+    if (signupRes.error) { sessionStorage.removeItem(PENDING_SIGNUP_KEY); openOnHome = false; const em = String(signupRes.error.message || "").toLowerCase(); if (em.includes("already registered") || em.includes("already exists") || em.includes("email")) return setStatus("signup-status", "Email already registered", "var(--red)"); if (em.includes("username")) { setSignupUsernameError("Username already taken"); return setStatus("signup-status", "Username already taken", "var(--red)"); } return setStatus("signup-status", isNetworkLikeError(signupRes.error) ? "Network error. Could not create account." : signupRes.error.message, "var(--red)"); }
+    if (signupRes.data && signupRes.data.user) {
+      await sb.from("profiles").upsert({ id: signupRes.data.user.id, full_name: fullName, username: username, phone: phone, email: email, referred_by: referrerId, balance: 0 });
+      if (signupRes.data.session) await loadUserProfile(signupRes.data.user, true); else setStatus("signup-status", "Account created! Verify your email to unlock your ₦50 welcome bonus, then sign in.", "var(--green)");
+    }
   } catch (e) {
-    openOnHome = false;
+    sessionStorage.removeItem(PENDING_SIGNUP_KEY); openOnHome = false;
     setStatus("signup-status", "Network error. Check your connection and try again.", "var(--red)");
   } finally { isSubmittingSignup = false; if (submitBtn) submitBtn.disabled = false; }
 }
 async function handleForgotPassword(event) {
-  event.preventDefault(); const identifier = document.getElementById("forgot-identifier").value.trim(); if (!identifier) return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
+  event.preventDefault(); const identifier = document.getElementById("forgot-identifier").value.trim();
+  if (!identifier) return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
   if (!sb) return setStatus("forgot-status", "Connection unavailable. Check your internet and try again.", "var(--red)");
   setStatus("forgot-status", "Sending reset link...", "var(--cyan)");
   try {
-    let email = identifier; if (identifier.indexOf("@") < 0) { const resolved = await resolveEmailViaEdgeFunction(identifier); if (!resolved) return setStatus("forgot-status", "No account found.", "var(--red)"); email = resolved; }
-    const res = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-    if (res.error) return setStatus("forgot-status", isNetworkLikeError(res.error) ? "Network error. Could not send reset link." : (res.error.message || "Could not send reset link."), "var(--red)");
+    let email = identifier;
+    if (identifier.indexOf("@") < 0) { const resolved = await resolveEmailViaEdgeFunction(identifier); if (!resolved) return setStatus("forgot-status", "No account found.", "var(--red)"); email = resolved; }
+    const res = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+    if (res.error) return setStatus("forgot-status", isNetworkLikeError(res.error) ? "Network error. Try again." : res.error.message, "var(--red)");
     setStatus("forgot-status", "Reset link sent to " + email, "var(--green)");
   } catch (e) {
     setStatus("forgot-status", "Network error. Check your connection and try again.", "var(--red)");
   }
 }
 async function logoutUser() {
-  intentionalLogout = true; openOnHome = false; forcingLocalSignOut = true; activeSyncToken++; unsubscribeRealtimeSync(); clearTimeout(signOutDebounceTimer);
-  try { if (sb) await sb.auth.signOut({ scope: "local" }); } catch (e) {} finally { forcingLocalSignOut = false; }
+  intentionalLogout = true; openOnHome = false; clearGlobalLegacySecurityKeys(); unsubscribeRealtimeSync();
+  if (sb && !forcingLocalSignOut) { forcingLocalSignOut = true; try { await sb.auth.signOut({ scope: "local" }); } catch (e) {} forcingLocalSignOut = false; }
   showLoggedOutScreen();
 }
-function showScreen(screenId, navEl) {
-  if (isAppLocked && screenId !== "account-screen") return;
-  document.querySelectorAll(".page-view").forEach(function (v) { v.classList.remove("active"); });
-  const target = document.getElementById(screenId); if (target) target.classList.add("active");
-  if (screenId === "account-screen") closeProfilePanels();
+function showScreen(screenId, navBtn) {
+  document.querySelectorAll(".page-view").forEach(function (v) { v.classList.remove("active"); }); const target = document.getElementById(screenId); if (target) target.classList.add("active");
+  if (screenId === "account-screen") { closeProfilePanels(); renderProfileHub(); }
   if (screenId === "history-screen") loadTransactions(activeSyncToken);
   if (screenId === "support-screen") loadSupportMessages();
   if (screenId === "gas-screen") { syncGasNetworks(); updateGasEstimate(); }
   if (screenId === "airtime-screen") syncServiceBrandUI("airtime");
   if (screenId === "data-screen") { syncDataPlans(); syncServiceBrandUI("data"); }
-  if (screenId === "recharge-card-screen") { updateEpinTotal(); syncServiceBrandUI("epin"); }
+  if (screenId === "recharge-card-screen") syncServiceBrandUI("epin");
   if (screenId === "airtime-cash-screen") { updateA2cEstimate(); syncServiceBrandUI("a2c"); }
   if (screenId === "cable-tv-screen") { syncCablePlans(); syncServiceBrandUI("cable"); }
   if (screenId === "electricity-screen") syncServiceBrandUI("elec");
   if (screenId === "jamb-screen") { calculateJambTotal(); syncServiceBrandUI("jamb"); }
-  if (screenId === "fund-screen") renderProfileHub();
-  sessionStorage.setItem(LAST_SCREEN_KEY, screenId);
-  const navMap = { "home-screen": 0, "services-screen": 1, "gas-screen": 2, "history-screen": 3, "account-screen": 4 };
-  const items = document.querySelectorAll(".bottom-nav .nav-item");
-  if (items.length) { const idx = navEl ? Array.from(items).indexOf(navEl) : navMap[screenId]; items.forEach(function (n, i) { n.classList.toggle("active", i === idx); }); }
-  window.scrollTo({ top: 0, behavior: "instant" });
+  document.querySelectorAll(".nav-item").forEach(function (b) { b.classList.remove("active"); });
+  if (navBtn) navBtn.classList.add("active"); else { const map = { "home-screen": 0, "services-screen": 1, "gas-screen": 2, "history-screen": 3, "account-screen": 4 }; const idx = map[screenId]; const btns = document.querySelectorAll(".nav-item"); if (idx !== undefined && btns[idx]) btns[idx].classList.add("active"); }
+  sessionStorage.setItem(LAST_SCREEN_KEY, screenId); window.scrollTo({ top: 0, behavior: "smooth" });
 }
-function renderHomeCoins() { const grid = document.getElementById("home-coin-grid"); if (!grid) return; grid.innerHTML = GAS_COINS.map(function (c) { return '<div class="coin-card" onclick="openGasForCoin(\'' + c.coin + '\', \'' + c.defaultNet + '\')"><div class="coin-left"><div class="coin-badge" style="background:' + c.color + ';">' + c.svg + '</div><div><div class="coin-sym">' + c.sym + '</div><div class="coin-net">' + c.net + '</div></div></div><span class="coin-tag">GAS</span></div>'; }).join(""); }
-function openGasForCoin(coin, net) { showScreen("gas-screen"); const coinSel = document.getElementById("gas-coin"); if (coinSel) coinSel.value = coin; syncGasNetworks(net); updateGasEstimate(); }
-function syncGasNetworks(preferredNet) {
-  const coin = (document.getElementById("gas-coin") || {}).value || "USDT", netSel = document.getElementById("gas-network"); if (!netSel) return;
-  const nets = COIN_NETWORKS[coin] || [{ value: coin, label: coin }]; const prev = preferredNet || netSel.value;
-  netSel.innerHTML = nets.map(function (n) { return '<option value="' + escapeHtml(n.value) + '">' + escapeHtml(n.label) + '</option>'; }).join("");
-  if (prev && nets.some(function (n) { return n.value === prev; })) netSel.value = prev;
-  renderGasQuickChips(coin);
-}
-function renderGasQuickChips(coin) {
-  const box = document.getElementById("gas-quick-chips"); if (!box) return;
-  const chips = gasInputUnit === "USDT" ? [{ label: "1 USDT", val: 1 }, { label: "2 USDT", val: 2 }, { label: "5 USDT", val: 5 }, { label: "10 USDT", val: 10 }] : [{ label: "₦500", val: 500 }, { label: "₦1,000", val: 1000 }, { label: "₦2,000", val: 2000 }, { label: "₦5,000", val: 5000 }];
-  box.innerHTML = chips.map(function (ch) { return '<button type="button" class="amt-chip" onclick="setQuickAmount(\'gas-amount\', ' + ch.val + ', updateGasEstimate)">' + ch.label + '</button>'; }).join("");
-}
-function setGasInputUnit(unit) {
-  const nextUnit = unit === "USDT" ? "USDT" : "NGN"; if (gasInputUnit === nextUnit) return;
-  const coin = (document.getElementById("gas-coin") || {}).value || "USDT", rate = COIN_USD_RATES[coin] || 1, amtInput = document.getElementById("gas-amount"), curVal = Number((amtInput && amtInput.value) || 0);
-  if (amtInput && curVal > 0) amtInput.value = nextUnit === "USDT" ? Number((curVal / (NGN_PER_USD * rate)).toFixed(6)) : Math.round(curVal * NGN_PER_USD * rate);
-  gasInputUnit = nextUnit;
-  document.getElementById("gas-unit-ngn").classList.toggle("active", nextUnit === "NGN");
-  document.getElementById("gas-unit-usdt").classList.toggle("active", nextUnit === "USDT");
-  document.getElementById("gas-amount-label").innerText = nextUnit === "USDT" ? "Amount in USDT" : "Amount in Naira (₦)";
-  if (amtInput) amtInput.placeholder = nextUnit === "USDT" ? "e.g. 1" : "e.g. 1565";
-  renderGasQuickChips(coin); updateGasEstimate();
-}
-function computeGasQuote() {
-  const coin = (document.getElementById("gas-coin") || {}).value || "USDT", rawVal = Number((document.getElementById("gas-amount") || {}).value || 0), rate = COIN_USD_RATES[coin] || 1;
-  let ngnAmount = 0, usdtEquiv = 0, coinAmount = 0;
-  if (rawVal > 0) {
-    if (gasInputUnit === "USDT") { usdtEquiv = rawVal; ngnAmount = rawVal * NGN_PER_USD; coinAmount = rawVal / rate; }
-    else { ngnAmount = rawVal; usdtEquiv = rawVal / NGN_PER_USD; coinAmount = usdtEquiv / rate; }
-  }
-  const feeNgn = rawVal > 0 ? GAS_NETWORK_FEE_NGN : 0, totalNgn = ngnAmount + feeNgn;
-  return { coin: coin, rawVal: rawVal, ngnAmount: ngnAmount, usdtEquiv: usdtEquiv, coinAmount: coinAmount, feeNgn: feeNgn, totalNgn: totalNgn };
-}
-function updateGasEstimate() {
-  const q = computeGasQuote(), decimals = q.coin === "USDT" || q.coin === "TRX" ? 4 : 6;
-  document.getElementById("gas-equiv-label").innerText = q.coin + " Sent to Wallet";
-  document.getElementById("gas-equiv-value").innerText = q.coinAmount.toFixed(decimals) + " " + q.coin;
-  document.getElementById("gas-secondary-label").innerText = gasInputUnit === "USDT" ? "Amount in Naira" : "USDT Equivalent";
-  document.getElementById("gas-secondary-value").innerText = gasInputUnit === "USDT" ? formatNaira(q.ngnAmount) : (q.usdtEquiv.toFixed(4) + " USDT");
-  document.getElementById("gas-network-fee-value").innerText = formatNaira(q.feeNgn);
-  document.getElementById("gas-total").innerText = formatNaira(q.totalNgn);
-}
-function syncDataPlans() {
-  const net = (document.getElementById("data-network") || {}).value || "MTN", list = DATA_PLANS[net] || DATA_PLANS.MTN, sel = document.getElementById("data-plan"), listEl = document.getElementById("data-plan-list");
-  if (!sel) return; const prev = sel.value;
-  sel.innerHTML = list.map(function (p) { return '<option value="' + escapeHtml(p.label + "|" + p.price) + '">' + escapeHtml(p.label + " — ₦" + p.price.toLocaleString()) + '</option>'; }).join("");
-  if (prev && list.some(function (p) { return (p.label + "|" + p.price) === prev; })) sel.value = prev; else if (list[0]) sel.value = list[0].label + "|" + list[0].price;
-  if (listEl) { const cur = sel.value; listEl.innerHTML = list.map(function (p) { const val = p.label + "|" + p.price, active = val === cur; return '<button type="button" class="data-plan-item' + (active ? " active" : "") + '" onclick="selectDataPlan(\'' + escapeHtml(val).replace(/'/g, "\\'") + '\')"><div><div class="data-plan-name">' + escapeHtml(p.label) + '</div><div class="data-plan-meta">' + escapeHtml(net + " • " + (p.validity || "Data Bundle")) + '</div></div><div class="data-plan-price">₦' + Number(p.price).toLocaleString() + '</div></button>'; }).join(""); }
-}
-function selectDataPlan(val) { const sel = document.getElementById("data-plan"); if (sel) sel.value = val; syncDataPlans(); }
-function updateEpinTotal() { const denom = Number((document.getElementById("epin-denom") || {}).value || 100), qty = Math.max(1, Math.min(20, Number((document.getElementById("epin-qty") || {}).value || 1))); document.getElementById("epin-total").innerText = "₦" + (denom * qty).toLocaleString(); }
-function updateA2cEstimate() { const raw = (document.getElementById("a2c-network") || {}).value || "MTN|0.8", parts = raw.split("|"), rate = Number(parts[1] || 0.8), amt = Number((document.getElementById("a2c-amount") || {}).value || 0); document.getElementById("a2c-rate-label").innerText = "Wallet Credit (" + Math.round(rate * 100) + "%)"; document.getElementById("a2c-payout").innerText = formatNaira(amt * rate); }
-function syncCablePlans() { const prov = (document.getElementById("cable-provider") || {}).value || "DSTV", list = CABLE_PLANS[prov] || CABLE_PLANS.DSTV, sel = document.getElementById("cable-plan"); if (!sel) return; sel.innerHTML = list.map(function (p) { return '<option value="' + escapeHtml(p.label + "|" + p.price) + '">' + escapeHtml(p.label) + '</option>'; }).join(""); }
-function calculateJambTotal() { const raw = (document.getElementById("jamb-type") || {}).value || "UTME PIN (With Mock)|7700", price = Number(raw.split("|")[1] || 7700); document.getElementById("jamb-total").innerText = "₦" + price.toLocaleString(); }
-function generateTxRef() { return "STRIM-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
-
-function openTxConfirmModal(config) {
-  pendingTxConfirmConfig = config; const b = getBrandInfoForKey(config.brandKey || "GAS", config.coinSymbol, config.networkValue);
-  document.getElementById("tx-confirm-brand").innerHTML = '<div class="confirm-brand-logo" style="background:' + b.color + ';color:' + b.textColor + ';">' + b.svg + '</div><div style="min-width:0;flex:1;"><div class="brand-logo-title">' + escapeHtml(b.label) + '</div><div class="brand-logo-sub">' + escapeHtml(config.brandSub || b.desc) + '</div></div>';
-  const rows = config.rows || [];
-  for (let i = 1; i <= 4; i++) { const rowEl = document.getElementById("tx-confirm-row-" + i), lblEl = document.getElementById("tx-confirm-label-" + i), valEl = document.getElementById("tx-confirm-val-" + i), item = rows[i - 1]; if (!rowEl) continue; if (!item) { rowEl.style.display = "none"; continue; } rowEl.style.display = "flex"; if (lblEl) lblEl.innerText = item.label; if (valEl) { valEl.innerText = item.value; valEl.style.color = item.highlight ? "var(--cyan)" : "var(--text-main)"; valEl.style.fontSize = item.highlight ? "15px" : "13px"; } }
-  document.getElementById("tx-confirm-modal").classList.add("active"); document.body.style.overflow = "hidden";
-}
-function cancelTxConfirm() { const modal = document.getElementById("tx-confirm-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !txPinSession && !pinToggleSession && !pendingPasswordChange) document.body.style.overflow = ""; pendingTxConfirmConfig = null; }
-function proceedTxConfirm() { const cfg = pendingTxConfirmConfig; cancelTxConfirm(); if (!cfg) return; authorizeAndExecuteTransaction(cfg); }
-
-function closeTxPinModal() { const modal = document.getElementById("tx-pin-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = ""; txPinSession = null; txPinBuffer = ""; }
-function renderTxPinDots() { const box = document.getElementById("tx-pin-modal-dots"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < 4; i++) { const dot = document.createElement("div"); dot.className = "pin-modal-dot" + (i === txPinBuffer.length ? " active" : ""); dot.innerText = i < txPinBuffer.length ? "•" : ""; box.appendChild(dot); } }
-function txPinKeyPress(num) { if (!txPinSession || txPinSession.pinDisabledMode || txPinBuffer.length >= 4) return; txPinBuffer += num; setStatus("tx-pin-modal-error", "", "var(--red)"); renderTxPinDots(); }
-function txPinKeyBack() { if (!txPinSession || txPinSession.pinDisabledMode || !txPinBuffer.length) return; txPinBuffer = txPinBuffer.slice(0, -1); renderTxPinDots(); }
-function openTxPinDisabledPrompt() {
-  if (!txPinSession) return; txPinSession.pinDisabledMode = true;
-  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin);
-  document.getElementById("tx-pin-modal-title").innerText = "Transaction PIN Disabled"; document.getElementById("tx-pin-modal-hint").innerText = ""; document.getElementById("tx-pin-modal-dots").innerHTML = ""; setStatus("tx-pin-modal-error", "", "var(--red)");
-  const keypad = document.querySelector("#tx-pin-modal .pin-modal-keypad");
-  if (keypad) {
-    const primaryBtn = hasPin ? '<button type="button" class="full-action-btn" style="padding:11px 12px;" onclick="openPinToggleFromCheckout(true)">Enable PIN</button>' : '<button type="button" class="full-action-btn" style="padding:11px 12px;" onclick="goToSetTransactionPin()">Set PIN</button>';
-    keypad.style.display = "block";
-    keypad.innerHTML = '<div class="pin-disabled-card"><div class="pin-disabled-badge">PIN Off</div><div class="pin-disabled-title">' + (hasPin ? "Your Transaction PIN is currently disabled" : "No Transaction PIN set yet") + '</div><div class="pin-disabled-copy">' + (hasPin ? "Enable your 4-digit Transaction PIN to authorize this payment, or go back to Security settings." : "Set a 4-digit Transaction PIN in Security settings before authorizing payments.") + '</div><div class="pin-disabled-actions">' + primaryBtn + '<button type="button" class="secondary-action-btn" onclick="closeTxPinModal()">Cancel</button></div></div>';
-  }
-}
-function openPinToggleFromCheckout(targetEnabled) { const saved = txPinSession; closeTxPinModal(); if (saved && saved.statusId) setStatus(saved.statusId, "Enter your 4-digit PIN to enable Transaction PIN.", "var(--amber)"); openPinToggleModal(Boolean(targetEnabled)); }
-function goToSetTransactionPin() { const saved = txPinSession; closeTxPinModal(); showScreen("account-screen"); openProfilePanel("panel-security-pin"); if (saved && saved.statusId) setStatus("pin-status", "Set a 4-digit Transaction PIN to authorize payments.", "var(--amber)"); }
-async function txPinKeySubmit() {
-  if (!txPinSession) return;
-  if (txPinSession.pinDisabledMode) return openTxPinDisabledPrompt();
-  if (txPinBuffer.length !== 4) return setStatus("tx-pin-modal-error", "Enter all 4 digits, then tap Pay.", "var(--red)");
-  const enteredPin = txPinBuffer, session = txPinSession;
-  if (enteredPin !== ((currentProfile && currentProfile.transaction_pin) || "")) { txPinBuffer = ""; renderTxPinDots(); return setStatus("tx-pin-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)"); }
-  setStatus("tx-pin-modal-error", "Processing payment...", "var(--cyan)");
-  const ok = await executeRpcTransaction(session.config, enteredPin);
-  if (ok) closeTxPinModal(); else { txPinBuffer = ""; renderTxPinDots(); setStatus("tx-pin-modal-error", "Payment could not be completed.", "var(--red)"); }
-}
-async function authorizeAndExecuteTransaction(config) {
-  if (!requireBackend(config.statusId)) return;
-  if (config.requiresPin !== false) {
-    if (!isTransactionPinEnabled()) {
-      txPinSession = { config: config, pinDisabledMode: true };
-      document.getElementById("tx-pin-modal-title").innerText = "Transaction PIN Disabled"; document.getElementById("tx-pin-modal-amount").innerText = formatNaira(config.amount); document.getElementById("tx-pin-modal-sub").innerText = config.subtitle || config.title;
-      document.getElementById("tx-pin-modal").classList.add("active"); document.body.style.overflow = "hidden"; openTxPinDisabledPrompt(); return;
-    }
-    if (getScopedBioFlag("tx", currentUser) && isWebAuthnAvailable() && getBioCredentialId(currentUser)) {
-      setStatus(config.statusId, "Verifying biometrics...", "var(--cyan)");
-      try { const bioRes = await verifyBiometricLogin(); if (bioRes.ok) { await executeRpcTransaction(config, currentProfile.transaction_pin); return; } } catch (e) {}
-    }
-    txPinSession = { config: config, pinDisabledMode: false }; txPinBuffer = "";
-    const keypad = document.querySelector("#tx-pin-modal .pin-modal-keypad");
-    if (keypad) { keypad.style.display = "grid"; keypad.innerHTML = '<button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'1\')">1</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'2\')">2</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'3\')">3</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'4\')">4</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'5\')">5</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'6\')">6</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'7\')">7</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'8\')">8</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'9\')">9</button><button type="button" class="pin-modal-key" onclick="txPinKeyBack()">Del</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress(\'0\')">0</button><button type="button" class="pin-modal-key confirm" onclick="txPinKeySubmit()">Pay</button>'; }
-    document.getElementById("tx-pin-modal-title").innerText = "Authorize Transaction"; document.getElementById("tx-pin-modal-amount").innerText = formatNaira(config.amount); document.getElementById("tx-pin-modal-sub").innerText = config.subtitle || config.title; document.getElementById("tx-pin-modal-hint").innerText = "Enter your 4-digit Transaction PIN, then tap Pay"; setStatus("tx-pin-modal-error", "", "var(--red)"); renderTxPinDots();
-    document.getElementById("tx-pin-modal").classList.add("active"); document.body.style.overflow = "hidden"; return;
-  }
-  await executeRpcTransaction(config, null);
-}
-async function executeRpcTransaction(config, pin) {
-  const ref = generateTxRef(); setStatus(config.statusId, "Processing...", "var(--cyan)");
-  try {
-    const res = await sb.rpc(config.rpcName, Object.assign({}, config.rpcParams, { p_pin: pin || null, p_reference: ref }));
-    if (res.error || !res.data || !res.data.ok) {
-      const msg = isNetworkLikeError(res.error) ? "Network error. Transaction not completed." : ((res.error && res.error.message) || (res.data && res.data.error) || "Transaction failed.");
-      setStatus(config.statusId, msg, "var(--red)"); return false;
-    }
-    if (typeof res.data.balance === "number") setUserBalance(res.data.balance);
-    if (typeof config.onSuccess === "function") config.onSuccess(res.data, ref);
-    setStatus(config.statusId, config.successMessage || "Completed!", "var(--green)");
-    await forceSyncAccount(); return true;
-  } catch (e) {
-    setStatus(config.statusId, "Network error. Check your connection and try again.", "var(--red)"); return false;
-  }
-}
-
-function submitGasOrder() {
-  const coin = document.getElementById("gas-coin").value, network = document.getElementById("gas-network").value, address = document.getElementById("gas-address").value.trim(), q = computeGasQuote();
-  if (!address) return setStatus("gas-status", "Enter recipient wallet address.", "var(--red)");
-  if (q.rawVal <= 0 || q.totalNgn <= 0) return setStatus("gas-status", "Enter a valid gas amount.", "var(--red)");
-  const decimals = coin === "USDT" || coin === "TRX" ? 4 : 6, coinSentStr = q.coinAmount.toFixed(decimals) + " " + coin;
-  openTxConfirmModal({
-    brandKey: "GAS", coinSymbol: coin, networkValue: network, brandSub: "Network: " + getNetworkFullName(coin, network),
-    rows: [{ label: "Service", value: coin + " Gas (" + network + ")" }, { label: "Gas Sent", value: coinSentStr }, { label: "Recipient address", value: address }, { label: "Total Debit", value: formatNaira(q.totalNgn), highlight: true }],
-    amount: q.totalNgn, title: coin + " Gas", subtitle: network + " • " + coinSentStr + " • " + address, statusId: "gas-status", rpcName: "execute_gas_order",
-    rpcParams: { p_coin: coin, p_network: network, p_address: address, p_amount_ngn: q.totalNgn, p_coin_amount: Number(q.coinAmount.toFixed(8)) },
-    successMessage: "Gas order completed (" + coinSentStr + ").", onSuccess: function () { document.getElementById("gas-address").value = ""; document.getElementById("gas-amount").value = ""; updateGasEstimate(); }
-  });
-}
-function submitAirtimeOrder() {
-  const network = document.getElementById("airtime-network").value, phone = document.getElementById("airtime-phone").value.trim(), amount = Number(document.getElementById("airtime-amount").value || 0);
-  if (!phone || amount < 50) return setStatus("airtime-status", "Enter phone and amount (min ₦50).", "var(--red)");
-  openTxConfirmModal({ brandKey: network, brandSub: "Airtime VTU Top-Up", rows: [{ label: "Service", value: network + " Airtime" }, { label: "Phone Number", value: phone }, { label: "Amount", value: formatNaira(amount), highlight: true }], amount: amount, title: network + " Airtime", subtitle: phone, statusId: "airtime-status", rpcName: "execute_vtu_order", rpcParams: { p_service_type: "Airtime", p_provider: network, p_recipient: phone, p_amount: amount, p_details: network + " Airtime to " + phone }, successMessage: "Airtime purchased.", onSuccess: function () { document.getElementById("airtime-phone").value = ""; document.getElementById("airtime-amount").value = ""; } });
-}
-function submitDataOrder() {
-  const network = document.getElementById("data-network").value, planVal = document.getElementById("data-plan").value, phone = document.getElementById("data-phone").value.trim();
-  if (!phone || !planVal) return setStatus("data-status", "Select a plan and enter phone number.", "var(--red)");
-  const parts = planVal.split("|"), planName = parts[0], amount = Number(parts[1] || 0);
-  openTxConfirmModal({ brandKey: network, brandSub: "Data Bundle Purchase", rows: [{ label: "Service", value: network + " Data" }, { label: "Bundle", value: planName }, { label: "Phone Number", value: phone }, { label: "Total Debit", value: formatNaira(amount), highlight: true }], amount: amount, title: network + " Data", subtitle: planName + " • " + phone, statusId: "data-status", rpcName: "execute_vtu_order", rpcParams: { p_service_type: "Data", p_provider: network, p_recipient: phone, p_amount: amount, p_details: planName + " to " + phone }, successMessage: "Data bundle delivered.", onSuccess: function () { document.getElementById("data-phone").value = ""; } });
-}
-function submitEpinOrder() {
-  const network = document.getElementById("epin-network").value, denom = Number(document.getElementById("epin-denom").value || 100), qty = Math.max(1, Math.min(20, Number(document.getElementById("epin-qty").value || 1))), total = denom * qty;
-  openTxConfirmModal({ brandKey: network, brandSub: "Recharge Voucher ePIN", rows: [{ label: "Service", value: network + " ePIN" }, { label: "Denomination", value: "₦" + denom + " x " + qty }, { label: "Total Debit", value: formatNaira(total), highlight: true }], amount: total, title: network + " Recharge ePIN", subtitle: qty + " x ₦" + denom, statusId: "epin-status", rpcName: "execute_vtu_order", rpcParams: { p_service_type: "Recharge ePIN", p_provider: network, p_recipient: qty + "x₦" + denom, p_amount: total, p_details: qty + " x ₦" + denom + " " + network + " ePINs" }, successMessage: "ePIN vouchers generated.", onSuccess: function () { const pins = []; for (let i = 0; i < qty; i++) pins.push(Array.from({ length: 16 }, function () { return Math.floor(Math.random() * 10); }).join("")); document.getElementById("epin-output").innerHTML = pins.map(function (p, idx) { return '<div class="list-item"><div><div class="list-title">' + escapeHtml(network) + ' ₦' + denom + ' #' + (idx + 1) + '</div><div class="list-sub">PIN: ' + p + '</div></div><button type="button" class="mini-icon-btn" onclick="copyPlainText(\'' + p + '\', \'epin-status\')">Copy</button></div>'; }).join(""); } });
-}
-function submitAirtime2Cash() {
-  const raw = document.getElementById("a2c-network").value, parts = raw.split("|"), network = parts[0], rate = Number(parts[1] || 0.8), phone = document.getElementById("a2c-phone").value.trim(), amount = Number(document.getElementById("a2c-amount").value || 0);
-  if (!phone || amount < 500) return setStatus("a2c-status", "Enter sender phone and minimum ₦500.", "var(--red)");
-  const payout = Number((amount * rate).toFixed(2));
-  openTxConfirmModal({ brandKey: network, brandSub: "Airtime 2 Cash Conversion", rows: [{ label: "Service", value: network + " Airtime 2 Cash" }, { label: "Sender Phone", value: phone }, { label: "Airtime Sent", value: formatNaira(amount) }, { label: "Wallet Credit", value: formatNaira(payout), highlight: true }], amount: payout, title: "Airtime 2 Cash (" + network + ")", subtitle: phone, statusId: "a2c-status", requiresPin: false, rpcName: "execute_airtime_to_cash", rpcParams: { p_provider: network, p_phone: phone, p_amount: amount, p_payout: payout }, successMessage: "Airtime 2 Cash credited to wallet.", onSuccess: function () { document.getElementById("a2c-phone").value = ""; document.getElementById("a2c-amount").value = ""; updateA2cEstimate(); } });
-}
-function submitCableTvOrder() {
-  const provider = document.getElementById("cable-provider").value, iuc = document.getElementById("cable-iuc").value.trim(), planVal = document.getElementById("cable-plan").value;
-  if (!iuc) return setStatus("cable-status", "Enter Smartcard / IUC number.", "var(--red)");
-  const parts = planVal.split("|"), planName = parts[0], amount = Number(parts[1] || 0);
-  openTxConfirmModal({ brandKey: provider, brandSub: "Cable TV Subscription", rows: [{ label: "Provider", value: provider }, { label: "IUC / Smartcard", value: iuc }, { label: "Bouquet", value: planName }, { label: "Total Debit", value: formatNaira(amount), highlight: true }], amount: amount, title: provider + " Subscription", subtitle: iuc + " • " + planName, statusId: "cable-status", rpcName: "execute_vtu_order", rpcParams: { p_service_type: "Cable TV", p_provider: provider, p_recipient: iuc, p_amount: amount, p_details: planName + " (IUC: " + iuc + ")" }, successMessage: "Cable TV subscription active.", onSuccess: function () { document.getElementById("cable-iuc").value = ""; } });
-}
-function submitElectricityOrder() {
-  const disco = document.getElementById("elec-disco").value, meterType = document.getElementById("elec-type").value, meter = document.getElementById("elec-meter").value.trim(), amount = Number(document.getElementById("elec-amount").value || 0);
-  if (!meter || amount < 1000) return setStatus("elec-status", "Enter meter number and minimum ₦1,000.", "var(--red)");
-  openTxConfirmModal({ brandKey: disco, brandSub: meterType + " Electricity Bill", rows: [{ label: "Disco", value: disco }, { label: "Meter Number", value: meter + " (" + meterType + ")" }, { label: "Total Debit", value: formatNaira(amount), highlight: true }], amount: amount, title: disco + " Electricity", subtitle: meter + " (" + meterType + ")", statusId: "elec-status", rpcName: "execute_vtu_order", rpcParams: { p_service_type: "Electricity", p_provider: disco, p_recipient: meter, p_amount: amount, p_details: disco + " " + meterType + " meter " + meter }, successMessage: "Electricity payment completed.", onSuccess: function () { document.getElementById("elec-meter").value = ""; document.getElementById("elec-amount").value = ""; } });
-}
-function submitJambOrder() {
-  const raw = document.getElementById("jamb-type").value, parts = raw.split("|"), jambType = parts[0], amount = Number(parts[1] || 7700), profileCode = document.getElementById("jamb-profile-code").value.trim(), phone = document.getElementById("jamb-phone").value.trim();
-  if (!profileCode || !phone) return setStatus("jamb-status", "Enter JAMB profile code and phone number.", "var(--red)");
-  openTxConfirmModal({ brandKey: "JAMB", brandSub: "CBT Registration e-PIN", rows: [{ label: "Service", value: jambType }, { label: "Profile Code", value: profileCode }, { label: "Phone Number", value: phone }, { label: "Total Debit", value: formatNaira(amount), highlight: true }], amount: amount, title: "JAMB " + jambType, subtitle: profileCode + " • " + phone, statusId: "jamb-status", rpcName: "execute_vtu_order", rpcParams: { p_service_type: "JAMB PIN", p_provider: "JAMB", p_recipient: profileCode, p_amount: amount, p_details: jambType + " for " + profileCode + " (" + phone + ")" }, successMessage: "JAMB e-PIN generated.", onSuccess: function () { document.getElementById("jamb-profile-code").value = ""; document.getElementById("jamb-phone").value = ""; } });
-}
-function submitWalletDeposit() {
-  const amount = Number(document.getElementById("fund-amount").value || 0); if (amount < 100) return setStatus("fund-status", "Minimum deposit is ₦100.", "var(--red)");
-  openTxConfirmModal({ brandKey: "GAS", brandSub: "Wallet Deposit", rows: [{ label: "Service", value: "Wallet Deposit" }, { label: "Amount", value: formatNaira(amount), highlight: true }], amount: amount, title: "Wallet Deposit", subtitle: "Instant credit", statusId: "fund-status", requiresPin: false, rpcName: "execute_wallet_deposit", rpcParams: { p_amount: amount }, successMessage: "Wallet funded.", onSuccess: function () { document.getElementById("fund-amount").value = ""; } });
-}
-
-function normalizeTxRow(t) { const isCredit = t.type === "credit", amt = Number(t.amount || 0), dt = t.created_at ? new Date(t.created_at) : new Date(); return { id: t.id || generateTxRef(), title: t.title || "Transaction", subtitle: t.subtitle || "", type: isCredit ? "credit" : "debit", status: t.status || "Completed", amount: amt, reference: t.reference || t.id || "—", dateText: isNaN(dt.getTime()) ? String(t.created_at || "") : dt.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }), rawDate: t.created_at || dt.toISOString() }; }
-function renderTransactionsList(containerId, list) {
-  const el = document.getElementById(containerId); if (!el) return;
-  if (!list.length) { el.innerHTML = '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">No transactions yet.</p></div>'; return; }
-  el.innerHTML = list.map(function (t, idx) { const isCredit = t.type === "credit"; return '<div class="list-item tx-item" onclick="openTransactionReceipt(' + idx + ')"><div style="min-width:0;flex:1;"><div class="list-title">' + escapeHtml(t.title) + '</div><div class="list-sub">' + escapeHtml(t.subtitle || t.reference) + '</div><div class="list-sub">' + escapeHtml(t.dateText) + '</div><div class="tx-meta-hint">Tap for receipt & PDF</div></div><div class="list-amt" style="color:' + (isCredit ? "var(--green)" : "var(--red)") + ';">' + (isCredit ? "+" : "-") + formatNaira(t.amount) + '</div></div>'; }).join("");
-}
-function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length); }
-async function loadTransactions(token) {
-  const expectedToken = typeof token === "number" ? token : activeSyncToken;
-  if (!sb || !currentUser || !currentUser.id) { loadedTransactions = []; renderTransactionsList("history-list", []); renderTransactionsList("profile-history-list", []); updateTxCountBadge(); return; }
-  try {
-    const res = await sb.from("transactions").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(100);
-    if (expectedToken !== activeSyncToken || intentionalLogout) return;
-    if (res.error) throw res.error;
-    loadedTransactions = (res.data || []).map(normalizeTxRow);
-    renderTransactionsList("history-list", loadedTransactions); renderTransactionsList("profile-history-list", loadedTransactions); updateTxCountBadge();
-  } catch (e) {
-    setStatus("history-sync-status", "Could not load transactions — tap Sync Now to retry.", "var(--amber)");
-  }
-}
-function openTransactionReceipt(index) {
-  const tx = loadedTransactions[index]; if (!tx) return; activeReceiptTx = tx; const isCredit = tx.type === "credit";
-  document.getElementById("receipt-amount").innerText = (isCredit ? "+" : "-") + formatNaira(tx.amount); document.getElementById("receipt-amount").style.color = isCredit ? "var(--green)" : "var(--red)";
-  document.getElementById("receipt-title").innerText = tx.title; document.getElementById("receipt-subtitle").innerText = tx.subtitle || "—"; document.getElementById("receipt-type").innerText = isCredit ? "Credit" : "Debit";
-  document.getElementById("receipt-status").innerText = tx.status; document.getElementById("receipt-ref").innerText = tx.reference; document.getElementById("receipt-date").innerText = tx.dateText;
-  setStatus("receipt-status-msg", "", ""); document.getElementById("receipt-modal").classList.add("active");
-}
-function closeTransactionReceipt() { const modal = document.getElementById("receipt-modal"); if (modal) modal.classList.remove("active"); activeReceiptTx = null; }
-function buildReceiptPlainText(tx) { return ["StrimPay Official Receipt", "Title: " + tx.title, "Details: " + (tx.subtitle || "—"), "Type: " + (tx.type === "credit" ? "Credit" : "Debit"), "Amount: " + (tx.type === "credit" ? "+" : "-") + formatNaira(tx.amount), "Status: " + tx.status, "Reference: " + tx.reference, "Date: " + tx.dateText].join("\n"); }
-async function shareTransactionReceipt() {
-  if (!activeReceiptTx) return; const text = buildReceiptPlainText(activeReceiptTx);
-  if (navigator.share) { try { await navigator.share({ title: "StrimPay Receipt - " + activeReceiptTx.reference, text: text }); setStatus("receipt-status-msg", "Receipt shared.", "var(--green)"); return; } catch (e) {} }
-  await copyPlainText(text, "receipt-status-msg");
-}
-function escapePdfText(str) { return String(str || "").replace(/[^\x20-\x7E]/g, "-").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
-function downloadTransactionReceiptPdf() {
-  if (!activeReceiptTx) return; const tx = activeReceiptTx, amtText = (tx.type === "credit" ? "+" : "-") + "NGN " + Number(tx.amount || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const lines = ["STRIMPAY OFFICIAL RECEIPT", "----------------------------------------", "Transaction: " + tx.title, "Details: " + (tx.subtitle || "-"), "Type: " + (tx.type === "credit" ? "Credit" : "Debit"), "Amount: " + amtText, "Status: " + tx.status, "Reference: " + tx.reference, "Date & Time: " + tx.dateText, "----------------------------------------", "Generated by StrimPay Wallet"];
-  const stream = ["BT", "/F1 14 Tf", "50 740 Td", "18 TL"]; lines.forEach(function (line, i) { if (i === 1) stream.push("/F1 10 Tf"); stream.push("(" + escapePdfText(line) + ") Tj T*"); }); stream.push("ET"); const content = stream.join("\n");
-  const pdf = ["%PDF-1.4", "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj", "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj", "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj", "4 0 obj << /Length " + content.length + " >> stream\n" + content + "\nendstream endobj", "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj", "xref", "0 6", "0000000000 65535 f ", "0000000009 00000 n ", "0000000058 00000 n ", "0000000115 00000 n ", "0000000241 00000 n ", "0000000338 00000 n ", "trailer << /Size 6 /Root 1 0 R >>", "startxref", "408", "%%EOF"].join("\n");
-  const blob = new Blob([pdf], { type: "application/pdf" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "StrimPay-Receipt-" + String(tx.reference || "TX").replace(/[^a-zA-Z0-9_-]/g, "") + ".pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 1500); setStatus("receipt-status-msg", "PDF receipt downloaded.", "var(--green)");
-}
-async function copyPlainText(text, statusId) { try { await navigator.clipboard.writeText(text); setStatus(statusId, "Copied to clipboard.", "var(--green)"); } catch (e) { setStatus(statusId, "Copy unavailable on this device.", "var(--amber)"); } }
-async function copyReferralLink() { const txt = (document.getElementById("referral-link-text") || {}).innerText || ""; await copyPlainText(txt, "ref-copy-status"); }
-
-async function loadSupportMessages() {
-  const box = document.getElementById("support-chat-box"); if (!box) return;
-  if (!sb || !currentUser || !currentUser.id) { box.innerHTML = '<div class="chat-msg chat-admin">Sign in to message StrimPay support.</div>'; return; }
-  try {
-    const res = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true });
-    if (res.error) throw res.error;
-    const msgs = res.data || [];
-    box.innerHTML = msgs.length ? msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "admin" ? "chat-admin" : "chat-user") + '">' + escapeHtml(m.message) + '</div>'; }).join("") : '<div class="chat-msg chat-admin">Welcome to StrimPay Support. How can we help you today?</div>';
-    box.scrollTop = box.scrollHeight;
-  } catch (e) {
-    box.innerHTML = '<div class="chat-msg chat-admin">Unable to load messages right now.</div>';
-  }
-}
-async function sendSupportMessage() {
-  const input = document.getElementById("support-input"), msg = input.value.trim(); if (!msg) return;
-  if (!requireBackend("support-status")) return;
-  const ins = await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: msg });
-  if (ins.error) return setStatus("support-status", isNetworkLikeError(ins.error) ? "Network error. Message not sent." : (ins.error.message || "Could not send message."), "var(--red)");
-  input.value = ""; setStatus("support-status", "", ""); await loadSupportMessages();
-}
-
-function renderLockDots() { const box = document.getElementById("lock-dots-container"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const dot = document.createElement("div"); dot.className = "lock-dot" + (i === lockPasscode.length ? " active" : ""); dot.innerText = i < lockPasscode.length ? "•" : ""; box.appendChild(dot); } }
-function lockApp(reason) {
-  if (!currentUser || intentionalLogout || !isPasscodeLockEnabled(currentUser)) return;
-  isAppLocked = true; sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
-  const existing = getScopedPasscode(currentUser); lockIsCreating = !existing; lockPasscode = "";
-  document.getElementById("lock-reason-badge").innerText = reason || "Session Locked";
-  document.getElementById("lock-title").innerText = lockIsCreating ? "Create your passcode" : "Enter your passcode";
-  document.getElementById("lock-subtitle-text").innerText = lockIsCreating ? "Enter a 6 digit passcode" : "Enter your 6 digit passcode";
-  document.getElementById("lock-status").innerText = ""; closeLockForgotPasscode(); renderLockDots(); syncLockBiometricButton();
-  document.getElementById("lock-overlay").classList.add("active"); document.body.style.overflow = "hidden";
-}
-function lockKeyPress(num) { if (!isAppLocked || lockPasscode.length >= PASSCODE_LENGTH) return; lockPasscode += num; document.getElementById("lock-status").innerText = ""; renderLockDots(); }
-function lockKeyBack() { if (!isAppLocked || !lockPasscode.length) return; lockPasscode = lockPasscode.slice(0, -1); renderLockDots(); }
+function renderLockDots() { const container = document.getElementById("lock-dots-container"); if (!container) return; container.innerHTML = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const dot = document.createElement("div"); dot.className = "lock-dot" + (i === lockPasscode.length ? " active" : ""); dot.innerText = i < lockPasscode.length ? "•" : ""; container.appendChild(dot); } }
+function lockKeyPress(num) { if (lockPasscode.length < PASSCODE_LENGTH) { lockPasscode += num; renderLockDots(); const st = document.getElementById("lock-status"); if (st) st.innerText = ""; } }
+function lockKeyBack() { if (lockPasscode.length > 0) { lockPasscode = lockPasscode.slice(0, -1); renderLockDots(); } }
 async function lockKeySubmit() {
-  if (!isAppLocked) return;
-  if (lockPasscode.length !== PASSCODE_LENGTH) { document.getElementById("lock-status").innerText = "Enter all 6 digits, then tap OK."; return; }
-  if (lockIsCreating) {
-    const res = await saveAppPasscode(lockPasscode);
-    if (!res.ok) { document.getElementById("lock-status").innerText = res.error || "Could not save passcode."; lockPasscode = ""; renderLockDots(); return; }
-    unlockAppSuccess(); return;
-  }
+  if (lockPasscode.length !== PASSCODE_LENGTH) { document.getElementById("lock-status").innerText = "Enter all 6 digits, then press OK."; return; }
   const saved = getScopedPasscode(currentUser);
-  if (lockPasscode === saved) unlockAppSuccess(); else { lockPasscode = ""; renderLockDots(); document.getElementById("lock-status").innerText = "Incorrect passcode. Try again."; }
+  if (lockIsCreating) { document.getElementById("lock-status").innerText = "Saving passcode..."; const res = await saveAppPasscode(lockPasscode); if (!res.ok) { document.getElementById("lock-status").innerText = res.error || "Could not save passcode."; lockPasscode = ""; renderLockDots(); return; } unlockAppSuccess(); return; }
+  if (lockPasscode === saved) unlockAppSuccess(); else { document.getElementById("lock-status").innerText = "Incorrect 6-digit passcode."; lockPasscode = ""; renderLockDots(); }
 }
-function unlockAppSuccess() { isAppLocked = false; lockPasscode = ""; leftAppAt = null; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); document.body.style.overflow = ""; resetInactivityTimer(); }
-function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); document.getElementById("lock-reset-status").innerText = ""; }
+function lockApp(reason) {
+  if (!currentUser || !isPasscodeLockEnabled(currentUser)) return;
+  closeLockForgotPasscode(); isAppLocked = true; sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); lockPasscode = "";
+  const saved = getScopedPasscode(currentUser); lockIsCreating = !saved;
+  document.getElementById("lock-reason-badge").innerText = reason || "Session Locked";
+  document.getElementById("lock-title").innerText = lockIsCreating ? "Create 6-digit passcode" : "Enter your passcode";
+  document.getElementById("lock-subtitle-text").innerText = lockIsCreating ? "Set a 6-digit passcode, then press OK" : "Enter your 6-digit passcode, then press OK";
+  document.getElementById("lock-status").innerText = ""; renderLockDots(); syncLockBiometricButton(); document.getElementById("lock-overlay").classList.add("active"); document.body.style.overflow = "hidden";
+}
+function unlockAppSuccess() { isAppLocked = false; leftAppAt = null; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); document.body.style.overflow = ""; resetInactivityTimer(); }
+function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); document.getElementById("lock-reset-password-group").style.display = "block"; document.getElementById("lock-reset-account-password").required = true; setStatus("lock-reset-status", "", ""); }
 function closeLockForgotPasscode() { document.getElementById("lock-reset-panel").classList.remove("active"); document.getElementById("lock-keypad-view").style.display = "block"; }
 async function handleLockPasscodeReset(event) {
-  event.preventDefault(); const pwd = document.getElementById("lock-reset-account-password").value, newPin = document.getElementById("lock-reset-new-pin").value.trim(), confirmPin = document.getElementById("lock-reset-confirm-pin").value.trim(), email = getRegisteredUserEmail();
-  if (!/^\d{6}$/.test(newPin)) return setStatus("lock-reset-status", "Passcode must be exactly 6 digits.", "var(--red)");
-  if (newPin !== confirmPin) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
-  if (!sb || !email) return setStatus("lock-reset-status", "Connection and account email are required.", "var(--red)");
+  event.preventDefault(); const acctPassword = document.getElementById("lock-reset-account-password").value, newPass = document.getElementById("lock-reset-new-pin").value.trim(), confirmPass = document.getElementById("lock-reset-confirm-pin").value.trim();
+  if (!/^\d{6}$/.test(newPass)) return setStatus("lock-reset-status", "New passcode must be 6 digits.", "var(--red)");
+  if (newPass !== confirmPass) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
+  if (!requireBackend("lock-reset-status")) return;
   setStatus("lock-reset-status", "Verifying password...", "var(--cyan)");
   try {
-    const authRes = await sb.auth.signInWithPassword({ email: email, password: pwd });
-    if (authRes.error) return setStatus("lock-reset-status", isNetworkLikeError(authRes.error) ? "Network error. Try again." : "Account password is incorrect.", "var(--red)");
-    const saved = await saveAppPasscode(newPin); if (!saved.ok) return setStatus("lock-reset-status", saved.error || "Could not save passcode.", "var(--red)");
-    document.getElementById("lock-reset-account-password").value = ""; document.getElementById("lock-reset-new-pin").value = ""; document.getElementById("lock-reset-confirm-pin").value = "";
-    unlockAppSuccess();
+    const authRes = await sb.auth.signInWithPassword({ email: currentUser.email, password: acctPassword });
+    if (authRes.error) return setStatus("lock-reset-status", isNetworkLikeError(authRes.error) ? "Network error. Check connection." : "Account password is incorrect.", "var(--red)");
+    const savedRes = await saveAppPasscode(newPass); if (!savedRes.ok) return setStatus("lock-reset-status", savedRes.error || "Could not save passcode.", "var(--red)");
+    closeLockForgotPasscode(); unlockAppSuccess();
   } catch (e) {
     setStatus("lock-reset-status", "Network error. Check your connection and try again.", "var(--red)");
   }
 }
-function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked) return; inactivityTimer = setTimeout(function () { if (currentUser && isPasscodeLockEnabled(currentUser)) lockApp("Idle Timeout"); }, IDLE_LOCK_MS); }
-function handleAppBackgrounded() { if (!currentUser || intentionalLogout || !isPasscodeLockEnabled(currentUser)) return; if (!leftAppAt) { leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); } clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (currentUser && !intentionalLogout && isPasscodeLockEnabled(currentUser)) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
-function handleAppForegrounded() { clearTimeout(awayTimeout); if (!currentUser || intentionalLogout) return; const storedLeft = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || leftAppAt || 0); if (isPasscodeLockEnabled(currentUser) && (sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1" || (storedLeft > 0 && (Date.now() - storedLeft) >= AWAY_LOCK_MS))) { lockApp("Session Locked"); return; } sessionStorage.removeItem(AWAY_STORAGE_KEY); leftAppAt = null; resetInactivityTimer(); }
-function bindLockListeners() {
-  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (evt) { document.addEventListener(evt, resetInactivityTimer, { passive: true }); });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) handleAppBackgrounded(); else handleAppForegrounded(); });
-  window.addEventListener("pagehide", handleAppBackgrounded); window.addEventListener("pageshow", handleAppForegrounded); window.addEventListener("blur", handleAppBackgrounded); window.addEventListener("focus", handleAppForegrounded);
+function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked || !isPasscodeLockEnabled(currentUser)) return; inactivityTimer = setTimeout(function () { lockApp("Inactivity Lock"); }, IDLE_LOCK_MS); }
+function handleAppLeave() { if (!currentUser || isAppLocked || !isPasscodeLockEnabled(currentUser)) return; if (!leftAppAt) { leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); } clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (document.hidden && currentUser && !isAppLocked && isPasscodeLockEnabled(currentUser)) lockApp("Background Lock"); }, AWAY_LOCK_MS); }
+function handleAppReturn() { clearTimeout(awayTimeout); if (!currentUser || !isPasscodeLockEnabled(currentUser)) return; const stored = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0), awaySince = leftAppAt || (stored > 0 ? stored : null); leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); if (awaySince && (Date.now() - awaySince) >= AWAY_LOCK_MS) lockApp("Welcome Back"); else resetInactivityTimer(); }
+document.addEventListener("visibilitychange", function () { if (document.hidden) handleAppLeave(); else handleAppReturn(); });
+window.addEventListener("pagehide", handleAppLeave); window.addEventListener("pageshow", handleAppReturn); window.addEventListener("focus", handleAppReturn);
+["click", "touchstart", "keydown", "scroll"].forEach(function (evt) { document.addEventListener(evt, function () { if (!isAppLocked && currentUser && isPasscodeLockEnabled(currentUser)) resetInactivityTimer(); }, { passive: true }); });
+
+function renderHomeCoinGrid() {
+  const grid = document.getElementById("home-coin-grid"); if (!grid) return;
+  grid.innerHTML = GAS_COINS.map(function (c) { return '<div class="coin-card" onclick="openGasCoin(\'' + c.coin + '\', \'' + c.defaultNet + '\')"><div class="coin-left"><div class="coin-badge" style="background:' + c.color + ';">' + c.svg + '</div><div><div class="coin-sym">' + escapeHtml(c.sym) + '</div><div class="coin-net">' + escapeHtml(c.net) + '</div></div></div><span class="coin-tag">BUY</span></div>'; }).join("");
+}
+function openGasCoin(coin, defaultNet) { showScreen("gas-screen"); const coinSel = document.getElementById("gas-coin"); if (coinSel) coinSel.value = coin; syncGasNetworks(defaultNet); updateGasEstimate(); }
+function renderGasQuickChips() {
+  const box = document.getElementById("gas-quick-chips"); if (!box) return;
+  const presets = gasInputUnit === "USDT" ? [{ label: "$1", val: 1 }, { label: "$2", val: 2 }, { label: "$5", val: 5 }, { label: "$10", val: 10 }] : [{ label: "₦1,000", val: 1000 }, { label: "₦2,500", val: 2500 }, { label: "₦5,000", val: 5000 }, { label: "₦10,000", val: 10000 }];
+  box.innerHTML = presets.map(function (p) { return '<button type="button" class="amt-chip" onclick="setQuickAmount(\'gas-amount\', ' + p.val + ', updateGasEstimate)">' + p.label + '</button>'; }).join("");
+}
+function setGasInputUnit(unit) {
+  const nextUnit = unit === "USDT" ? "USDT" : "NGN", input = document.getElementById("gas-amount"), prevRaw = Number((input && input.value) || 0);
+  if (nextUnit !== gasInputUnit && prevRaw > 0 && input) input.value = nextUnit === "USDT" ? (prevRaw / NGN_PER_USD).toFixed(2) : Math.round(prevRaw * NGN_PER_USD);
+  gasInputUnit = nextUnit;
+  const ngnBtn = document.getElementById("gas-unit-ngn"), usdtBtn = document.getElementById("gas-unit-usdt"), lbl = document.getElementById("gas-amount-label");
+  if (ngnBtn) ngnBtn.classList.toggle("active", gasInputUnit === "NGN"); if (usdtBtn) usdtBtn.classList.toggle("active", gasInputUnit === "USDT");
+  if (lbl) lbl.innerText = gasInputUnit === "USDT" ? "Amount in USDT ($)" : "Amount in Naira (₦)";
+  if (input) input.placeholder = gasInputUnit === "USDT" ? "e.g. 1.00" : "e.g. 1565";
+  renderGasQuickChips(); updateGasEstimate();
+}
+function syncGasNetworks(preferredNetwork) {
+  const coin = (document.getElementById("gas-coin") || {}).value || "USDT", netSel = document.getElementById("gas-network"); if (!netSel) return;
+  const nets = COIN_NETWORKS[coin] || [{ value: coin, label: coin }];
+  netSel.innerHTML = nets.map(function (n) { return '<option value="' + escapeHtml(n.value) + '">' + escapeHtml(n.label) + '</option>'; }).join("");
+  if (preferredNetwork && nets.some(function (n) { return n.value === preferredNetwork; })) netSel.value = preferredNetwork;
+}
+function formatCoinQty(coin, qty) { const num = Number(qty || 0); if (num <= 0) return "0.000000 " + coin; if (coin === "USDT" || coin === "TRX" || coin === "PI") return num.toFixed(4) + " " + coin; return num.toFixed(6) + " " + coin; }
+function getGasCalculation() {
+  const coin = (document.getElementById("gas-coin") || {}).value || "USDT", network = (document.getElementById("gas-network") || {}).value || coin, raw = Math.max(0, Number((document.getElementById("gas-amount") || {}).value || 0));
+  const usdValue = gasInputUnit === "USDT" ? raw : (raw / NGN_PER_USD), ngnBase = gasInputUnit === "USDT" ? (raw * NGN_PER_USD) : raw;
+  const feeNgn = raw > 0 ? GAS_NETWORK_FEE_NGN : 0;
+  const ngnTotal = ngnBase + feeNgn;
+  const coinRate = COIN_USD_RATES[coin] || 1, coinQty = usdValue > 0 ? (usdValue / coinRate) : 0;
+  return { coin: coin, network: network, networkLabel: getNetworkFullName(coin, network), raw: raw, usdValue: usdValue, ngnBase: ngnBase, feeNgn: feeNgn, ngnTotal: ngnTotal, coinQty: coinQty };
+}
+function updateGasEstimate() {
+  const calc = getGasCalculation(), eqLabel = document.getElementById("gas-equiv-label"), eqVal = document.getElementById("gas-equiv-value"), secLabel = document.getElementById("gas-secondary-label"), secVal = document.getElementById("gas-secondary-value"), feeVal = document.getElementById("gas-network-fee-value"), tot = document.getElementById("gas-total");
+  if (eqLabel) eqLabel.innerText = calc.coin + " Sent to Wallet"; if (eqVal) eqVal.innerText = formatCoinQty(calc.coin, calc.coinQty);
+  if (secLabel) secLabel.innerText = gasInputUnit === "USDT" ? "Amount in Naira" : "USD Value";
+  if (secVal) secVal.innerText = gasInputUnit === "USDT" ? formatNaira(calc.ngnBase) : ("$" + calc.usdValue.toFixed(2));
+  if (feeVal) feeVal.innerText = formatNaira(GAS_NETWORK_FEE_NGN);
+  if (tot) tot.innerText = formatNaira(calc.ngnTotal);
+}
+function syncDataPlans() {
+  const net = (document.getElementById("data-network") || {}).value || "MTN", sel = document.getElementById("data-plan"), listEl = document.getElementById("data-plan-list");
+  const plans = DATA_PLANS[net] || []; if (sel) sel.innerHTML = plans.map(function (p) { return '<option value="' + p.price + '|' + escapeHtml(p.label) + '">' + escapeHtml(p.label) + ' — ₦' + p.price.toLocaleString() + '</option>'; }).join("");
+  if (listEl) listEl.innerHTML = plans.map(function (p, idx) { const val = p.price + "|" + p.label; return '<button type="button" class="data-plan-item' + (idx === 0 ? " active" : "") + '" data-val="' + escapeHtml(val) + '" onclick="selectDataPlanCard(this)"><div><div class="data-plan-name">' + escapeHtml(p.label) + '</div><div class="data-plan-meta">' + escapeHtml(net + " • " + (p.validity || "Instant delivery")) + '</div></div><div class="data-plan-price">₦' + p.price.toLocaleString() + '</div></button>'; }).join("");
+}
+function selectDataPlanCard(btn) { if (!btn) return; const val = btn.getAttribute("data-val"), sel = document.getElementById("data-plan"); if (sel) sel.value = val; document.querySelectorAll("#data-plan-list .data-plan-item").forEach(function (el) { el.classList.remove("active"); }); btn.classList.add("active"); }
+function syncCablePlans() { const provider = (document.getElementById("cable-provider") || {}).value || "DSTV", sel = document.getElementById("cable-plan"); if (!sel) return; sel.innerHTML = (CABLE_PLANS[provider] || []).map(function (p) { return '<option value="' + p.price + '|' + escapeHtml(p.label) + '">' + escapeHtml(p.label) + '</option>'; }).join(""); }
+function updateEpinTotal() { const denom = Number((document.getElementById("epin-denom") || {}).value || 100), qty = Math.min(20, Math.max(1, Number((document.getElementById("epin-qty") || {}).value || 1))), el = document.getElementById("epin-total"); if (el) el.innerText = formatNaira(denom * qty); }
+function updateA2cEstimate() { const raw = (document.getElementById("a2c-network") || {}).value || "MTN|0.8", rate = Number(raw.split("|")[1] || 0.8), amt = Number((document.getElementById("a2c-amount") || {}).value || 0), lbl = document.getElementById("a2c-rate-label"), out = document.getElementById("a2c-payout"); if (lbl) lbl.innerText = "Wallet Credit (" + Math.round(rate * 100) + "%)"; if (out) out.innerText = formatNaira(amt * rate); }
+function calculateJambTotal() { const raw = (document.getElementById("jamb-type") || {}).value || "UTME|7700", el = document.getElementById("jamb-total"); if (el) el.innerText = formatNaira(Number(raw.split("|")[1] || 0)); }
+
+function generateTxRef() { return "SP-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7).toUpperCase(); }
+function normalizeTxRecord(tx) { return { id: String(tx.id || tx.reference || Date.now()), title: tx.title || "Transaction", subtitle: tx.subtitle || "", amount_ngn: Number(tx.amount_ngn || 0), tx_type: (tx.tx_type || "debit").toLowerCase(), status: tx.status || "Completed", reference: tx.reference || generateTxRef(), created_at: tx.created_at || new Date().toISOString() }; }
+async function debitWallet(amount, title, subtitle, statusId, serviceMeta) {
+  if (!requireBackend(statusId)) return { ok: false, error: "Sign in and network connection are required." };
+  if (amount <= 0) return { ok: false, error: "Invalid amount." };
+  if (walletBalance < amount) return { ok: false, error: "Insufficient wallet balance. Fund your wallet first." };
+  const ref = generateTxRef();
+  const payload = { p_amount_ngn: amount, p_title: title, p_subtitle: subtitle, p_reference: ref };
+  if (serviceMeta) payload.p_meta = serviceMeta;
+  try {
+    const rpcRes = await sb.rpc("debit_wallet_atomic", payload);
+    if (rpcRes.error || !rpcRes.data || !rpcRes.data.ok) {
+      const errMsg = isNetworkLikeError(rpcRes.error) ? "Network error. Payment was not processed." : ((rpcRes.error && rpcRes.error.message) || (rpcRes.data && rpcRes.data.error) || "Payment could not be completed. Please try again.");
+      return { ok: false, error: errMsg };
+    }
+    setUserBalance(rpcRes.data.balance);
+    if (rpcRes.data.campaign_balance != null) setCampaignBalances(rpcRes.data.campaign_balance, rpcRes.data.pending_campaign_balance != null ? rpcRes.data.pending_campaign_balance : campaignPendingBalance);
+    await loadTransactions(activeSyncToken);
+    return { ok: true, reference: ref };
+  } catch (e) {
+    return { ok: false, error: "Network error. Check your connection and try again." };
+  }
+}
+async function creditWallet(amount, title, subtitle, statusId) {
+  if (!requireBackend(statusId)) return { ok: false, error: "Sign in and network connection are required." };
+  const ref = generateTxRef();
+  try {
+    const rpcRes = await sb.rpc("credit_wallet_atomic", { p_amount_ngn: amount, p_title: title, p_subtitle: subtitle, p_reference: ref });
+    if (rpcRes.error || !rpcRes.data || !rpcRes.data.ok) {
+      return { ok: false, error: isNetworkLikeError(rpcRes.error) ? "Network error. Deposit was not credited." : ((rpcRes.error && rpcRes.error.message) || (rpcRes.data && rpcRes.data.error) || "Could not verify deposit.") };
+    }
+    setUserBalance(rpcRes.data.balance);
+    await loadTransactions(activeSyncToken);
+    return { ok: true, reference: ref };
+  } catch (e) {
+    return { ok: false, error: "Network error. Check your connection and try again." };
+  }
 }
 
-async function initApp() {
-  setThemeMode(localStorage.getItem("strimpay_theme") === "light"); setBalanceHidden(localStorage.getItem("strimpay_hide_balance") === "1");
-  renderHomeCoins(); syncGasNetworks("Solana"); updateGasEstimate(); syncDataPlans(); updateEpinTotal(); updateA2cEstimate(); syncCablePlans(); calculateJambTotal(); syncAllServiceBrandUI(); bindLockListeners();
-  if (!sb) { showLoggedOutScreen(); return; }
-  sb.auth.onAuthStateChange(function (event, session) { if (forcingLocalSignOut) return; authChain = authChain.then(function () { return handleAuthEvent(event, session); }).catch(function () {}); });
-  try {
-    const sess = await sb.auth.getSession(); const session = sess && sess.data && sess.data.session;
-    if (session && session.user) await loadUserProfile(session.user, true); else showLoggedOutScreen();
-  } catch (e) { showLoggedOutScreen(); }
+async function updateTransactionPin() {
+  if (!requireBackend("pin-status")) return;
+  const oldPinEl = document.getElementById("old-tx-pin"), newPinEl = document.getElementById("new-tx-pin"), confirmPinEl = document.getElementById("confirm-tx-pin");
+  const oldPin = oldPinEl ? oldPinEl.value.trim() : "", newPin = newPinEl ? newPinEl.value.trim() : "", confirmPin = confirmPinEl ? confirmPinEl.value.trim() : "", existingPin = (currentProfile && currentProfile.transaction_pin) || "";
+  if (existingPin && oldPin !== existingPin) return setStatus("pin-status", "Old PIN is incorrect.", "var(--red)");
+  if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "Transaction PIN must be exactly 4 digits.", "var(--red)");
+  if (newPin !== confirmPin) return setStatus("pin-status", "Transaction PINs do not match.", "var(--red)");
+  setStatus("pin-status", "Saving Transaction PIN...", "var(--cyan)");
+  const res = await invokeSetSecurityPin({ tx_pin: newPin });
+  if (!res.ok) return setStatus("pin-status", res.error || "Could not save PIN.", "var(--red)");
+  if (currentProfile) { currentProfile.transaction_pin = newPin; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
+  setScopedSecurityFlag("pin", true, currentUser); [oldPinEl, newPinEl, confirmPinEl].forEach(function (el) { if (el) el.value = ""; }); syncSecurityHubUI(); setStatus("pin-status", "4-digit Transaction PIN saved.", "var(--green)");
 }
-initApp();
+
+function showTxConfirmation(config) {
+  pendingTxConfirmConfig = config;
+  const brandBox = document.getElementById("tx-confirm-brand");
+  if (brandBox) {
+    const b = getBrandInfoForKey(config.brandKey, config.coinSymbol, config.networkValue);
+    brandBox.innerHTML = '<div class="confirm-brand-logo" style="background:' + b.color + ';color:' + b.textColor + ';">' + b.svg + '</div><div style="min-width:0;flex:1;"><div style="font-size:14px;font-weight:900;color:var(--text-main);">' + escapeHtml(b.label) + '</div><div style="font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;">' + escapeHtml(config.brandDesc || b.desc) + '</div></div>';
+  }
+  const rows = config.rows && config.rows.length
+    ? config.rows
+    : [
+        { label: "Service", value: config.service || "—" },
+        { label: "Details", value: config.details || "—" },
+        { label: "Recipient address", value: config.recipient || "—" },
+        { label: "Total Debit", value: formatNaira(config.amount), highlight: true }
+      ];
+  for (let i = 0; i < 4; i++) {
+    const rowEl = document.getElementById("tx-confirm-row-" + (i + 1));
+    const lblEl = document.getElementById("tx-confirm-label-" + (i + 1));
+    const valEl = document.getElementById("tx-confirm-val-" + (i + 1));
+    if (!rowEl || !lblEl || !valEl) continue;
+    const item = rows[i];
+    if (!item) { rowEl.style.display = "none"; continue; }
+    rowEl.style.display = "flex";
+    lblEl.innerText = item.label;
+    valEl.innerText = item.value;
+    valEl.style.color = item.highlight ? "var(--cyan)" : "var(--text-main)";
+    valEl.style.fontSize = item.highlight ? "15px" : "13px";
+  }
+  document.getElementById("tx-confirm-modal").classList.add("active");
+  document.body.style.overflow = "hidden";
+}
+function cancelTxConfirm() { pendingTxConfirmConfig = null; const modal = document.getElementById("tx-confirm-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = ""; }
+function proceedTxConfirm() {
+  if (!pendingTxConfirmConfig) return; const cfg = pendingTxConfirmConfig; cancelTxConfirm();
+  openTxPinModal({ amount: cfg.amount, title: cfg.service || "Transaction", subtitle: cfg.details || "Confirm payment", statusId: cfg.statusId, onAuthorized: cfg.onAuthorized });
+}
+function goEnableTxPinFromModal() { closeTxPinModal(); showScreen("account-screen"); openProfilePanel("panel-security-pin"); }
+function openTxPinModal(config) {
+  const savedPin = (currentProfile && currentProfile.transaction_pin) || "", pinEnabled = isTransactionPinEnabled();
+  txPinSession = config; txPinBuffer = "";
+  const titleEl = document.getElementById("tx-pin-modal-title"), amtEl = document.getElementById("tx-pin-modal-amount"), subEl = document.getElementById("tx-pin-modal-sub"), hintEl = document.getElementById("tx-pin-modal-hint"), errEl = document.getElementById("tx-pin-modal-error"), dotsEl = document.getElementById("tx-pin-modal-dots"), keypadEl = document.querySelector("#tx-pin-modal .pin-modal-keypad");
+  if (amtEl) amtEl.innerText = formatNaira(config.amount || 0); if (subEl) subEl.innerText = (config.title || "Payment") + (config.subtitle ? " • " + config.subtitle : "");
+  setStatus("tx-pin-modal-error", "", "var(--red)");
+  if (!pinEnabled) {
+    if (titleEl) titleEl.innerText = "Transaction PIN Required"; if (hintEl) hintEl.style.display = "none"; if (keypadEl) keypadEl.style.display = "none"; if (errEl) errEl.style.display = "none";
+    const heading = savedPin ? "Transaction PIN is turned off" : "No Transaction PIN set yet", body = savedPin ? "To protect your wallet balance, please enable your Transaction PIN in Security before paying." : "To protect your wallet balance, please create and enable a 4-digit Transaction PIN in Security before paying.", btnTxt = savedPin ? "Enable PIN" : "Set Up PIN";
+    if (dotsEl) dotsEl.innerHTML = '<div class="pin-disabled-card" style="width:100%;"><div class="pin-disabled-badge">Wallet Protection</div><div class="pin-disabled-title">' + heading + '</div><div class="pin-disabled-copy">' + body + '</div><div class="pin-disabled-actions"><button type="button" class="secondary-action-btn" onclick="closeTxPinModal()">Cancel</button><button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="goEnableTxPinFromModal()">' + btnTxt + '</button></div></div>';
+    document.getElementById("tx-pin-modal").classList.add("active"); document.body.style.overflow = "hidden"; return;
+  }
+  if (hintEl) hintEl.style.display = "block"; if (keypadEl) keypadEl.style.display = "grid"; if (errEl) errEl.style.display = "block";
+  if (titleEl) titleEl.innerText = "Authorize Transaction"; if (hintEl) hintEl.innerText = "Enter your 4-digit Transaction PIN, then tap Pay";
+  renderTxPinDots(); document.getElementById("tx-pin-modal").classList.add("active"); document.body.style.overflow = "hidden";
+}
+function closeTxPinModal() { const modal = document.getElementById("tx-pin-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = ""; txPinSession = null; txPinBuffer = ""; }
+function renderTxPinDots() { const box = document.getElementById("tx-pin-modal-dots"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < 4; i++) { const dot = document.createElement("div"); dot.className = "pin-modal-dot" + (i === txPinBuffer.length ? " active" : ""); dot.innerText = i < txPinBuffer.length ? "•" : ""; box.appendChild(dot); } }
+function txPinKeyPress(num) { if (!txPinSession || !isTransactionPinEnabled() || txPinBuffer.length >= 4) return; txPinBuffer += num; setStatus("tx-pin-modal-error", "", "var(--red)"); renderTxPinDots(); }
+function txPinKeyBack() { if (!txPinSession || !isTransactionPinEnabled() || !txPinBuffer.length) return; txPinBuffer = txPinBuffer.slice(0, -1); renderTxPinDots(); }
+async function txPinKeySubmit() {
+  if (!txPinSession || !isTransactionPinEnabled()) return;
+  const savedPin = (currentProfile && currentProfile.transaction_pin) || "";
+  if (txPinBuffer.length !== 4) return setStatus("tx-pin-modal-error", "Enter all 4 digits, then tap Pay.", "var(--red)");
+  if (txPinBuffer !== savedPin) { txPinBuffer = ""; renderTxPinDots(); return setStatus("tx-pin-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)"); }
+  const session = txPinSession; closeTxPinModal(); await session.onAuthorized();
+}
+
+function submitGasOrder() {
+  const calc = getGasCalculation(), addr = document.getElementById("gas-address").value.trim();
+  if (!addr) return setStatus("gas-status", "Enter recipient wallet address.", "var(--red)");
+  if (calc.ngnBase <= 0) return setStatus("gas-status", gasInputUnit === "USDT" ? "Enter a valid USDT amount." : "Enter a valid Naira amount.", "var(--red)");
+  const coinSentText = formatCoinQty(calc.coin, calc.coinQty);
+  showTxConfirmation({
+    brandKey: "GAS",
+    coinSymbol: calc.coin,
+    networkValue: calc.network,
+    brandDesc: calc.networkLabel,
+    service: "Buy Gas • " + calc.coin,
+    details: calc.networkLabel + " (" + coinSentText + ")",
+    recipient: addr,
+    amount: calc.ngnTotal,
+    rows: [
+      { label: calc.coin + " Sent", value: coinSentText },
+      { label: "Gas Amount", value: formatNaira(calc.ngnBase) },
+      { label: "Network Fee ($0.08)", value: formatNaira(calc.feeNgn) },
+      { label: "Total Debit", value: formatNaira(calc.ngnTotal), highlight: true }
+    ],
+    statusId: "gas-status",
+    onAuthorized: async function () {
+      setStatus("gas-status", "Processing gas dispatch...", "var(--cyan)");
+      const res = await debitWallet(calc.ngnTotal, "Gas • " + calc.coin + " (" + calc.network + ")", coinSentText + " to " + addr, "gas-status", { service: "gas", coin: calc.coin, network: calc.network, address: addr, fee_ngn: calc.feeNgn });
+      if (!res.ok) return setStatus("gas-status", res.error, "var(--red)");
+      setStatus("gas-status", "Sent " + coinSentText + " on " + calc.networkLabel + " (Ref: " + res.reference + ").", "var(--green)");
+    }
+  });
+}
+function submitAirtimeOrder() {
+  const net = document.getElementById("airtime-network").value, phone = document.getElementById("airtime-phone").value.trim(), amt = Number(document.getElementById("airtime-amount").value || 0);
+  if (!phone || amt < 50) return setStatus("airtime-status", "Enter phone and min ₦50.", "var(--red)");
+  showTxConfirmation({ brandKey: net, service: net + " Airtime", details: "VTU Top-Up", recipient: phone, amount: amt, statusId: "airtime-status", onAuthorized: async function () { setStatus("airtime-status", "Processing airtime...", "var(--cyan)"); const res = await debitWallet(amt, "Airtime • " + net, phone, "airtime-status", { service: "airtime", network: net, phone: phone }); if (!res.ok) return setStatus("airtime-status", res.error, "var(--red)"); setStatus("airtime-status", "₦" + amt.toLocaleString() + " " + net + " airtime sent!", "var(--green)"); } });
+}
+function submitDataOrder() {
+  const net = document.getElementById("data-network").value, raw = document.getElementById("data-plan").value || "0|Plan", parts = raw.split("|"), price = Number(parts[0] || 0), label = parts[1] || "Data Plan", phone = document.getElementById("data-phone").value.trim();
+  if (!phone || price <= 0) return setStatus("data-status", "Enter phone and select a data plan.", "var(--red)");
+  showTxConfirmation({ brandKey: net, service: net + " Data", details: label, recipient: phone, amount: price, statusId: "data-status", onAuthorized: async function () { setStatus("data-status", "Processing data bundle...", "var(--cyan)"); const res = await debitWallet(price, "Data • " + net, label + " to " + phone, "data-status", { service: "data", network: net, plan: label, phone: phone }); if (!res.ok) return setStatus("data-status", res.error, "var(--red)"); setStatus("data-status", label + " sent to " + phone + "!", "var(--green)"); } });
+}
+function submitEpinOrder() {
+  const net = document.getElementById("epin-network").value, denom = Number(document.getElementById("epin-denom").value || 100), qty = Math.min(20, Math.max(1, Number(document.getElementById("epin-qty").value || 1))), total = denom * qty;
+  showTxConfirmation({ brandKey: net, service: net + " Recharge ePIN", details: qty + " × ₦" + denom + " voucher", recipient: "In-App Output", amount: total, statusId: "epin-status", onAuthorized: async function () {
+    setStatus("epin-status", "Generating ePINs...", "var(--cyan)");
+    const res = await debitWallet(total, "ePIN • " + net, qty + " x ₦" + denom, "epin-status", { service: "epin", network: net, denom: denom, qty: qty });
+    if (!res.ok) return setStatus("epin-status", res.error, "var(--red)");
+    let html = ""; for (let i = 0; i < qty; i++) { const pin = Math.floor(1000 + Math.random() * 9000) + "-" + Math.floor(1000 + Math.random() * 9000) + "-" + Math.floor(1000 + Math.random() * 9000); html += '<div class="list-item"><span class="list-title">' + escapeHtml(net) + ' ₦' + denom + '</span><span class="list-amt">' + pin + '</span></div>'; }
+    document.getElementById("epin-output").innerHTML = html; setStatus("epin-status", qty + " ePIN(s) generated!", "var(--green)");
+  }});
+}
+function submitAirtime2Cash() {
+  const raw = document.getElementById("a2c-network").value.split("|"), net = raw[0], rate = Number(raw[1] || 0.8), phone = document.getElementById("a2c-phone").value.trim(), amt = Number(document.getElementById("a2c-amount").value || 0);
+  if (!phone || amt < 500) return setStatus("a2c-status", "Minimum conversion is ₦500.", "var(--red)");
+  if (!requireBackend("a2c-status")) return;
+  showTxConfirmation({ brandKey: net, service: "Airtime 2 Cash", details: net + " (" + Math.round(rate * 100) + "% payout)", recipient: "From " + phone, amount: amt, statusId: "a2c-status", onAuthorized: async function () {
+    const payout = amt * rate;
+    setStatus("a2c-status", "Submitting request...", "var(--cyan)");
+    const res = await creditWallet(0, "A2C Request • " + net, "Sender " + phone + " • Est " + formatNaira(payout), "a2c-status");
+    if (!res.ok) return setStatus("a2c-status", res.error, "var(--red)");
+    setStatus("a2c-status", "Request submitted! Est. payout " + formatNaira(payout), "var(--green)");
+  }});
+}
+function submitCableTvOrder() {
+  const provider = document.getElementById("cable-provider").value, iuc = document.getElementById("cable-iuc").value.trim(), parts = (document.getElementById("cable-plan").value || "0|Plan").split("|"), price = Number(parts[0] || 0), plan = parts[1] || "Plan";
+  if (!iuc) return setStatus("cable-status", "Enter Smartcard / IUC number.", "var(--red)");
+  showTxConfirmation({ brandKey: provider, service: provider + " Cable TV", details: plan, recipient: "IUC: " + iuc, amount: price, statusId: "cable-status", onAuthorized: async function () { setStatus("cable-status", "Processing subscription...", "var(--cyan)"); const res = await debitWallet(price, "Cable • " + provider, plan + " (" + iuc + ")", "cable-status", { service: "cable", provider: provider, plan: plan, iuc: iuc }); if (!res.ok) return setStatus("cable-status", res.error, "var(--red)"); setStatus("cable-status", provider + " subscription successful!", "var(--green)"); } });
+}
+function submitElectricityOrder() {
+  const disco = document.getElementById("elec-disco").value, mType = document.getElementById("elec-type").value, meter = document.getElementById("elec-meter").value.trim(), amt = Number(document.getElementById("elec-amount").value || 0);
+  if (!meter || amt < 1000) return setStatus("elec-status", "Enter meter number & min ₦1,000.", "var(--red)");
+  showTxConfirmation({ brandKey: disco, service: disco + " Electricity", details: mType + " Meter", recipient: meter, amount: amt, statusId: "elec-status", onAuthorized: async function () { setStatus("elec-status", "Processing electricity bill...", "var(--cyan)"); const res = await debitWallet(amt, "Electricity • " + disco, mType + " " + meter, "elec-status", { service: "electricity", disco: disco, meter_type: mType, meter: meter }); if (!res.ok) return setStatus("elec-status", res.error, "var(--red)"); setStatus("elec-status", disco + " token request submitted!", "var(--green)"); } });
+}
+function submitJambOrder() {
+  const parts = document.getElementById("jamb-type").value.split("|"), label = parts[0], price = Number(parts[1] || 7700), code = document.getElementById("jamb-profile-code").value.trim(), phone = document.getElementById("jamb-phone").value.trim();
+  if (!code || !phone) return setStatus("jamb-status", "Enter Profile Code and phone number.", "var(--red)");
+  showTxConfirmation({ brandKey: "JAMB", service: label, details: "Profile: " + code, recipient: phone, amount: price, statusId: "jamb-status", onAuthorized: async function () { setStatus("jamb-status", "Processing JAMB e-PIN...", "var(--cyan)"); const res = await debitWallet(price, label, code + " • " + phone, "jamb-status", { service: "jamb", type: label, profile_code: code, phone: phone }); if (!res.ok) return setStatus("jamb-status", res.error, "var(--red)"); setStatus("jamb-status", label + " purchased!", "var(--green)"); } });
+}
+async function submitWalletDeposit() {
+  const amt = Number(document.getElementById("fund-amount").value || 0);
+  if (amt < 100) return setStatus("fund-status", "Minimum deposit is ₦100.", "var(--red)");
+  setStatus("fund-status", "Confirming deposit...", "var(--cyan)");
+  const res = await creditWallet(amt, "Wallet Deposit", "Bank Transfer", "fund-status");
+  if (!res.ok) return setStatus("fund-status", res.error, "var(--red)");
+  setStatus("fund-status", formatNaira(amt) + " credited to your wallet!", "var(--green)");
+}
+
+function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length || 0); }
+function renderTransactionListInto(containerId, list) {
+  const box = document.getElementById(containerId); if (!box) return;
+  if (!list.length) { box.innerHTML = '<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No transactions yet.</p></div>'; return; }
+  box.innerHTML = list.map(function (tx, idx) {
+    const isCredit = tx.tx_type === "credit", dt = new Date(tx.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
+    return '<div class="list-item tx-item" onclick="openTransactionReceipt(' + idx + ')"><div style="min-width:0;flex:1;"><div class="list-title">' + escapeHtml(tx.title) + '</div><div class="list-sub">' + escapeHtml(tx.subtitle || "") + '</div><div class="list-sub">' + escapeHtml(dt) + ' • ' + escapeHtml(tx.status || "Completed") + '</div><div class="tx-meta-hint">Tap for receipt</div></div><span class="list-amt" style="color:' + (isCredit ? "var(--green)" : "var(--red)") + ';">' + (isCredit ? "+" : "-") + formatNaira(tx.amount_ngn) + '</span></div>';
+  }).join("");
+}
+async function loadTransactions(expectedToken) {
+  if (expectedToken && expectedToken !== activeSyncToken) return;
+  if (!sb || !currentUser || !currentUser.id) { loadedTransactions = []; renderTransactionListInto("history-list", []); renderTransactionListInto("profile-history-list", []); updateTxCountBadge(); return; }
+  try {
+    const res = await sb.from("transactions").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(200);
+    if (res.error) throw res.error;
+    if (expectedToken && expectedToken !== activeSyncToken) return;
+    loadedTransactions = (res.data || []).map(normalizeTxRecord).sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+    setStatus("history-sync-status", "", "");
+  } catch (e) {
+    setStatus("history-sync-status", "Could not load transactions — check your connection and tap Sync Now.", "var(--red)");
+  }
+  renderTransactionListInto("history-list", loadedTransactions); renderTransactionListInto("profile-history-list", loadedTransactions); updateTxCountBadge();
+}
+function openTransactionReceipt(idx) {
+  const tx = loadedTransactions[idx]; if (!tx) return; activeReceiptTx = tx; const isCredit = tx.tx_type === "credit", dt = new Date(tx.created_at).toLocaleString("en-NG", { dateStyle: "full", timeStyle: "short" });
+  const amtEl = document.getElementById("receipt-amount"); amtEl.innerText = (isCredit ? "+" : "-") + formatNaira(tx.amount_ngn); amtEl.style.color = isCredit ? "var(--green)" : "var(--red)";
+  document.getElementById("receipt-title").innerText = tx.title || "Transaction"; document.getElementById("receipt-subtitle").innerText = tx.subtitle || "—"; document.getElementById("receipt-type").innerText = isCredit ? "Credit" : "Debit"; document.getElementById("receipt-status").innerText = tx.status || "Completed"; document.getElementById("receipt-ref").innerText = tx.reference || "—"; document.getElementById("receipt-date").innerText = dt;
+  setStatus("receipt-status-msg", "", ""); document.getElementById("receipt-modal").classList.add("active");
+}
+function closeTransactionReceipt() { const modal = document.getElementById("receipt-modal"); if (modal) modal.classList.remove("active"); activeReceiptTx = null; }
+async function shareTransactionReceipt() {
+  if (!activeReceiptTx) return; const tx = activeReceiptTx, isCredit = tx.tx_type === "credit", dt = new Date(tx.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" }), text = ["StrimPay Transaction Receipt","--------------------------","Title: " + tx.title,"Amount: " + (isCredit ? "+" : "-") + formatNaira(tx.amount_ngn),"Details: " + (tx.subtitle || "-"),"Type: " + (isCredit ? "Credit" : "Debit"),"Status: " + (tx.status || "Completed"),"Reference: " + (tx.reference || "-"),"Date: " + dt].join("\n");
+  try { if (navigator.share) { await navigator.share({ title: "StrimPay Receipt", text: text }); return setStatus("receipt-status-msg", "Receipt shared.", "var(--green)"); } if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return setStatus("receipt-status-msg", "Receipt copied to clipboard.", "var(--green)"); } } catch (e) {}
+  setStatus("receipt-status-msg", "Unable to share automatically.", "var(--amber)");
+}
+function downloadTransactionReceiptPdf() {
+  if (!activeReceiptTx) return; const tx = activeReceiptTx, isCredit = tx.tx_type === "credit", dt = new Date(tx.created_at).toLocaleString("en-NG", { dateStyle: "full", timeStyle: "short" }), win = window.open("", "_blank", "width=460,height=640");
+  if (!win) return setStatus("receipt-status-msg", "Allow pop-ups to save/print PDF receipt.", "var(--amber)");
+  win.document.write('<!DOCTYPE html><html><head><title>StrimPay Receipt</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#0f172a}.card{max-width:420px;margin:0 auto;border:1px solid #cbd5e1;border-radius:16px;padding:22px}.brand{font-weight:900;color:#0284c7;letter-spacing:1px;text-transform:uppercase;font-size:12px}.amt{font-size:28px;font-weight:900;margin:12px 0 4px}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:13px}.row span{color:#64748b}.row strong{text-align:right;max-width:60%;word-break:break-word}@media print{.no-print{display:none}}</style></head><body><div class="card"><div class="brand">StrimPay Official Receipt</div><div class="amt" style="color:' + (isCredit ? "#10b981" : "#ef4444") + ';">' + (isCredit ? "+" : "-") + formatNaira(tx.amount_ngn) + '</div><div style="font-weight:800;margin-bottom:16px;">' + escapeHtml(tx.title) + '</div><div class="row"><span>Details</span><strong>' + escapeHtml(tx.subtitle || "-") + '</strong></div><div class="row"><span>Type</span><strong>' + (isCredit ? "Credit" : "Debit") + '</strong></div><div class="row"><span>Status</span><strong>' + escapeHtml(tx.status || "Completed") + '</strong></div><div class="row"><span>Reference</span><strong>' + escapeHtml(tx.reference || "-") + '</strong></div><div class="row" style="border-bottom:none;"><span>Date</span><strong>' + escapeHtml(dt) + '</strong></div><button class="no-print" onclick="window.print()" style="margin-top:18px;width:100%;padding:12px;border:none;border-radius:10px;background:#0284c7;color:#fff;font-weight:800;cursor:pointer;">Save as PDF / Print</button></div></body></html>'); win.document.close(); setStatus("receipt-status-msg", "Opened printable PDF receipt view.", "var(--green)");
+}
+function copyReferralLink() {
+  const link = document.getElementById("referral-link-text").innerText;
+  if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(link).then(function () { setStatus("ref-copy-status", "Referral link copied!", "var(--green)"); }); }
+  else { setStatus("ref-copy-status", "Select and copy the referral link above.", "var(--amber)"); }
+}
+async function loadSupportMessages() {
+  const box = document.getElementById("support-chat-box"); if (!box) return;
+  let msgs = [{ sender: "admin", message: "Welcome to StrimPay Support. How can we help you today?" }];
+  if (sb && currentUser && currentUser.id) {
+    try {
+      const res = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true });
+      if (!res.error && res.data && res.data.length) msgs = res.data;
+    } catch (e) {}
+  }
+  box.innerHTML = msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "user" ? "chat-user" : "chat-admin") + '">' + escapeHtml(m.message) + '</div>'; }).join(""); box.scrollTop = box.scrollHeight;
+}
+async function sendSupportMessage() {
+  const input = document.getElementById("support-input"), msg = input.value.trim(); if (!msg) return;
+  if (!requireBackend("support-status")) return;
+  setStatus("support-status", "Sending message...", "var(--cyan)");
+  try {
+    const res = await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: msg });
+    if (res.error) return setStatus("support-status", isNetworkLikeError(res.error) ? "Network error. Message not sent." : res.error.message, "var(--red)");
+    input.value = ""; setStatus("support-status", "", ""); loadSupportMessages();
+  } catch (e) {
+    setStatus("support-status", "Network error. Message not sent.", "var(--red)");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async function () {
+  clearGlobalLegacySecurityKeys(); if (localStorage.getItem("strimpay_theme") === "light") document.body.classList.add("light-mode");
+  balanceHidden = localStorage.getItem("strimpay_hide_balance") === "1"; const eyeBtn = document.getElementById("toggle-bal-btn"); if (eyeBtn) eyeBtn.innerText = balanceHidden ? "SHOW" : "HIDE";
+  renderHomeCoinGrid(); syncGasNetworks(); renderGasQuickChips(); updateGasEstimate(); syncDataPlans(); syncCablePlans(); calculateJambTotal(); syncAllServiceBrandUI();
+  const refParam = new URLSearchParams(window.location.search).get("ref"); if (refParam) { const refInput = document.getElementById("signup-referred-by"); if (refInput) refInput.value = refParam.replace(/^@+/, ""); }
+  if (sb) {
+    sb.auth.onAuthStateChange(function (event, session) { authChain = authChain.then(function () { return handleAuthEvent(event, session); }); });
+    try { const res = await sb.auth.getSession(); if (res.data.session && res.data.session.user) await loadUserProfile(res.data.session.user, true); else showLoggedOutScreen(); } catch (e) { showLoggedOutScreen(); }
+  } else { showLoggedOutScreen(); }
+});
 </script>
 </body>
 </html>
