@@ -292,7 +292,6 @@
     </div>
   </div>
 
-  <!-- Campaign Rewards Withdraw Modal -->
   <div class="pin-modal-backdrop" id="campaign-withdraw-modal" style="align-items:center;">
     <div class="confirm-modal-card">
       <div class="confirm-modal-title">Withdraw to Main Wallet</div>
@@ -315,7 +314,6 @@
     </div>
   </div>
 
-  <!-- Password Update Email OTP Modal -->
   <div class="pin-modal-backdrop" id="password-otp-modal" style="align-items:center;">
     <div class="confirm-modal-card">
       <div class="confirm-modal-title">Verify Email OTP</div>
@@ -336,29 +334,16 @@
     </div>
   </div>
 
-  <!-- Confirm / Cancel Payment Modal -->
   <div class="pin-modal-backdrop" id="tx-confirm-modal" style="align-items:center;">
     <div class="confirm-modal-card">
       <div class="confirm-modal-title">Confirm Payment</div>
       <div class="confirm-modal-sub">Please review your transaction details before continuing.</div>
       <div class="confirm-brand-header" id="tx-confirm-brand"></div>
       <div class="confirm-details-box">
-        <div class="confirm-detail-row" id="tx-confirm-row-1">
-          <span class="confirm-detail-label" id="tx-confirm-label-1">Service</span>
-          <span class="confirm-detail-val" id="tx-confirm-val-1">—</span>
-        </div>
-        <div class="confirm-detail-row" id="tx-confirm-row-2">
-          <span class="confirm-detail-label" id="tx-confirm-label-2">Details</span>
-          <span class="confirm-detail-val" id="tx-confirm-val-2">—</span>
-        </div>
-        <div class="confirm-detail-row" id="tx-confirm-row-3">
-          <span class="confirm-detail-label" id="tx-confirm-label-3">Recipient address</span>
-          <span class="confirm-detail-val" id="tx-confirm-val-3">—</span>
-        </div>
-        <div class="confirm-detail-row" id="tx-confirm-row-4">
-          <span class="confirm-detail-label" id="tx-confirm-label-4">Total Debit</span>
-          <span class="confirm-detail-val" id="tx-confirm-val-4" style="color:var(--cyan);font-size:15px;">₦0.00</span>
-        </div>
+        <div class="confirm-detail-row" id="tx-confirm-row-1"><span class="confirm-detail-label" id="tx-confirm-label-1">Service</span><span class="confirm-detail-val" id="tx-confirm-val-1">—</span></div>
+        <div class="confirm-detail-row" id="tx-confirm-row-2"><span class="confirm-detail-label" id="tx-confirm-label-2">Details</span><span class="confirm-detail-val" id="tx-confirm-val-2">—</span></div>
+        <div class="confirm-detail-row" id="tx-confirm-row-3"><span class="confirm-detail-label" id="tx-confirm-label-3">Recipient address</span><span class="confirm-detail-val" id="tx-confirm-val-3">—</span></div>
+        <div class="confirm-detail-row" id="tx-confirm-row-4"><span class="confirm-detail-label" id="tx-confirm-label-4">Total Debit</span><span class="confirm-detail-val" id="tx-confirm-val-4" style="color:var(--cyan);font-size:15px;">₦0.00</span></div>
       </div>
       <div class="confirm-actions">
         <button type="button" class="secondary-action-btn" onclick="cancelTxConfirm()">Cancel</button>
@@ -367,7 +352,6 @@
     </div>
   </div>
 
-  <!-- Transaction PIN Checkout Modal -->
   <div class="pin-modal-backdrop" id="tx-pin-modal">
     <div class="pin-modal-card">
       <div class="pin-modal-head">
@@ -398,7 +382,6 @@
     </div>
   </div>
 
-  <!-- Enter PIN to Enable / Disable Transaction PIN Toggle Modal -->
   <div class="pin-modal-backdrop" id="pin-toggle-modal">
     <div class="pin-modal-card">
       <div class="pin-modal-head">
@@ -541,10 +524,7 @@
         <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-passcode')"><div><div class="sec-row-title">App Passcode</div><div class="sec-row-sub" id="sec-passcode-status-label">Not set</div></div><svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-pin')"><div><div class="sec-row-title">Transaction PIN</div><div class="sec-row-sub" id="sec-pin-status-label">Not set</div></div><svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg></button>
         <div class="sec-row-card" style="cursor:default;">
-          <div>
-            <div class="sec-row-title">Biometric Login</div>
-            <div class="sec-row-sub" id="sec-bio-login-sub">Face ID / Fingerprint</div>
-          </div>
+          <div><div class="sec-row-title">Biometric Login</div><div class="sec-row-sub" id="sec-bio-login-sub">Face ID / Fingerprint</div></div>
           <label class="toggle-switch"><input type="checkbox" id="toggle-bio-login" onchange="toggleBiometricPref('login', this.checked)"><span class="toggle-slider"></span></label>
         </div>
         <div class="sec-row-card" style="cursor:default;">
@@ -631,16 +611,8 @@
 
       <div class="task-card">
         <div class="campaign-perk-row">
-          <div class="campaign-perk-card">
-            <div class="campaign-perk-amt">₦50</div>
-            <div class="campaign-perk-title">Welcome Bonus</div>
-            <div class="campaign-perk-sub">Enjoy instant access to StrimPay rewards</div>
-          </div>
-          <div class="campaign-perk-card">
-            <div class="campaign-perk-amt">₦100 + Rewards</div>
-            <div class="campaign-perk-title">Friend Invites</div>
-            <div class="campaign-perk-sub">Unlocks after ₦500 spend, plus ongoing rewards</div>
-          </div>
+          <div class="campaign-perk-card"><div class="campaign-perk-amt">₦50</div><div class="campaign-perk-title">Welcome Bonus</div><div class="campaign-perk-sub">Enjoy instant access to StrimPay rewards</div></div>
+          <div class="campaign-perk-card"><div class="campaign-perk-amt">₦100 + Rewards</div><div class="campaign-perk-title">Friend Invites</div><div class="campaign-perk-sub">Unlocks after ₦500 spend, plus ongoing rewards</div></div>
         </div>
         <div class="referral-stat-grid">
           <div class="referral-stat-box"><div class="referral-stat-num" id="referral-total-count">0</div><div class="referral-stat-lbl">Invited Friends</div></div>
@@ -756,6 +728,41 @@ let pinToggleSession = null;
 let pinToggleBuffer = "";
 let pendingPasswordChange = null;
 let passwordOtpCooldownTimer = null;
+
+function normalizePinValue(val) {
+  if (val == null) return "";
+  return String(val).trim();
+}
+
+async function ensureProfileRow(user, fallbackMeta) {
+  if (!sb || !user || !user.id) return null;
+  const existing = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (!existing.error && existing.data) return existing.data;
+
+  const pending = getPendingSignupMeta(user.email) || {};
+  const meta = user.user_metadata || {};
+  const extra = fallbackMeta || {};
+  const email = user.email || "";
+  const prefix = email ? email.split("@")[0] : "user";
+  const fullName = String(extra.full_name || pending.full_name || meta.full_name || prefix).trim() || "User";
+  const username = String(extra.username || pending.username || meta.username || prefix.replace(/[^a-zA-Z0-9_.]/g, "") || "user").replace(/^@+/, "").trim() || "user";
+  const phone = String(extra.phone || pending.phone || meta.phone || "").trim();
+  const referredBy = extra.referred_by || pending.referred_by || meta.referred_by || null;
+
+  const up = await sb.from("profiles").upsert({
+    id: user.id,
+    full_name: fullName,
+    username: username,
+    phone: phone,
+    email: email,
+    referred_by: referredBy,
+    balance: 0
+  }, { onConflict: "id", ignoreDuplicates: false }).select("*").maybeSingle();
+
+  if (!up.error && up.data) return up.data;
+  const retry = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  return retry.data || null;
+}
 
 async function invokeCampaignApi(payload) {
   if (!sb || !currentUser || !currentUser.id) return { ok: false, error: "Sign in required.", network: false };
@@ -934,7 +941,10 @@ function formatBiometricErrorMessage(err, mode) {
 function setSignupUsernameError(msg) { const input = document.getElementById("signup-username"), errEl = document.getElementById("signup-username-error"); if (input) input.classList.toggle("input-error", Boolean(msg)); if (errEl) { errEl.innerText = msg || ""; errEl.classList.toggle("active", Boolean(msg)); } }
 function clearSignupUsernameError() { setSignupUsernameError(""); const el = document.getElementById("signup-status"); if (el && el.innerText === "Username already taken") el.innerText = ""; }
 function setQuickAmount(inputId, val, cb) { const el = document.getElementById(inputId); if (el) el.value = val; if (typeof cb === "function") cb(); }
-function persistProfile(profileObj) { currentProfile = profileObj; }
+function persistProfile(profileObj) {
+  if (!profileObj) { currentProfile = null; return; }
+  currentProfile = Object.assign({}, profileObj, { transaction_pin: normalizePinValue(profileObj.transaction_pin) });
+}
 
 function getPendingSignupMeta(email) { try { const raw = JSON.parse(sessionStorage.getItem(PENDING_SIGNUP_KEY) || "null"); if (!raw) return null; if (!email || !raw.email || String(raw.email).toLowerCase() === String(email).toLowerCase()) return raw; } catch (e) {} return null; }
 function getUserScopeId(userOrProfile) { const uid = (userOrProfile && userOrProfile.id) || (currentUser && currentUser.id) || (currentProfile && currentProfile.id); const email = (userOrProfile && userOrProfile.email) || (currentUser && currentUser.email) || (currentProfile && currentProfile.email) || ""; if (uid) return String(uid); return email ? String(email).toLowerCase() : ""; }
@@ -945,7 +955,12 @@ function getScopedPasscode(userOrProfile) { const key = getScopedKey("strimpay_a
 function setScopedPasscode(passcode, userOrProfile) { const key = getScopedKey("strimpay_app_passcode_", userOrProfile); if (key) localStorage.setItem(key, passcode); if (currentProfile) { currentProfile.app_passcode = passcode; persistProfile(currentProfile); } }
 function getScopedSecurityFlag(kind, userOrProfile) { const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile); return key ? localStorage.getItem(key) : null; }
 function setScopedSecurityFlag(kind, enabled, userOrProfile) { const key = getScopedKey("strimpay_" + kind + "_enabled_", userOrProfile); if (key) localStorage.setItem(key, enabled ? "1" : "0"); }
-function isTransactionPinEnabled() { const hasPin = Boolean(currentProfile && currentProfile.transaction_pin); if (!hasPin) return false; if (typeof currentProfile.transaction_pin_enabled === "boolean") return currentProfile.transaction_pin_enabled; return getScopedSecurityFlag("pin", currentUser) !== "0"; }
+function isTransactionPinEnabled() {
+  const hasPin = Boolean(normalizePinValue(currentProfile && currentProfile.transaction_pin));
+  if (!hasPin) return false;
+  if (typeof currentProfile.transaction_pin_enabled === "boolean") return currentProfile.transaction_pin_enabled;
+  return getScopedSecurityFlag("pin", currentUser) !== "0";
+}
 function isPasscodeLockEnabled(userOrProfile) { const hasPass = Boolean(getScopedPasscode(userOrProfile)); if (!hasPass) return false; if (currentProfile && typeof currentProfile.app_passcode_enabled === "boolean") return currentProfile.app_passcode_enabled; return getScopedSecurityFlag("passcode", userOrProfile) !== "0"; }
 function getScopedBioFlag(kind, userOrProfile) { const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile); return key ? localStorage.getItem(key) === "1" : false; }
 function setScopedBioFlag(kind, enabled, userOrProfile) { const key = getScopedKey("strimpay_bio_" + kind + "_", userOrProfile); if (key) localStorage.setItem(key, enabled ? "1" : "0"); }
@@ -989,7 +1004,6 @@ function clearStaleUiCache() {
 function clearPreviousAccountState() {
   clearStaleLocalTxKeys(currentUser); clearGlobalLegacySecurityKeys();
   localStorage.removeItem("strimpay_local_profile"); localStorage.removeItem("strimpay_local_bens"); localStorage.removeItem("strimpay_local_chat"); localStorage.removeItem("strimpay_local_referrals");
-  sessionStorage.removeItem(PENDING_SIGNUP_KEY);
   loadedTransactions = []; currentProfile = null; walletBalance = 0; campaignAvailableBalance = 0; activeReceiptTx = null; cancelTxConfirm(); closeTxPinModal(); closePinToggleModal(); closePasswordOtpModal(); closeCampaignWithdrawModal();
   const histBox = document.getElementById("history-list"), profHistBox = document.getElementById("profile-history-list"); if (histBox) histBox.innerHTML = ""; if (profHistBox) profHistBox.innerHTML = "";
   renderBalance(); renderCampaignBalances(); updateTxCountBadge();
@@ -1006,12 +1020,33 @@ function buildMergedProfile(user, profileData) {
   const campaignAvail = Number((profileData && (profileData.campaign_balance != null ? profileData.campaign_balance : profileData.referral_balance)) || 0);
   const scopedPass = getScopedPasscode(user), scopedPassFlag = getScopedSecurityFlag("passcode", user);
   const passEnabledFromDb = profileData && typeof profileData.app_passcode_enabled === "boolean" ? profileData.app_passcode_enabled : (scopedPassFlag !== null ? scopedPassFlag !== "0" : false);
-  const scopedPinFlag = getScopedSecurityFlag("pin", user), pinEnabledFromDb = profileData && typeof profileData.transaction_pin_enabled === "boolean" ? profileData.transaction_pin_enabled : (scopedPinFlag !== null ? scopedPinFlag !== "0" : true);
-  return Object.assign({}, base, { id: (user && user.id) || "", full_name: String(rawFullName).trim(), username: cleanUsername, email: email, phone: String(phone).trim(), referred_by: referredBy, balance: balance, campaign_balance: campaignAvail, transaction_pin: (profileData && profileData.transaction_pin) || "", transaction_pin_enabled: pinEnabledFromDb, app_passcode: (profileData && profileData.app_passcode) || scopedPass || "", app_passcode_enabled: passEnabledFromDb, avatar_url: (profileData && profileData.avatar_url) || "", banner_url: (profileData && profileData.banner_url) || "" });
+  const txPin = normalizePinValue(profileData && profileData.transaction_pin);
+  const scopedPinFlag = getScopedSecurityFlag("pin", user);
+  const pinEnabledFromDb = profileData && typeof profileData.transaction_pin_enabled === "boolean"
+    ? profileData.transaction_pin_enabled
+    : (scopedPinFlag !== null ? scopedPinFlag !== "0" : Boolean(txPin));
+  return Object.assign({}, base, {
+    id: (user && user.id) || "",
+    full_name: String(rawFullName).trim(),
+    username: cleanUsername,
+    email: email,
+    phone: String(phone).trim(),
+    referred_by: referredBy,
+    balance: balance,
+    campaign_balance: campaignAvail,
+    transaction_pin: txPin,
+    transaction_pin_enabled: Boolean(txPin) && pinEnabledFromDb,
+    app_passcode: (profileData && profileData.app_passcode) || scopedPass || "",
+    app_passcode_enabled: passEnabledFromDb,
+    avatar_url: (profileData && profileData.avatar_url) || "",
+    banner_url: (profileData && profileData.banner_url) || ""
+  });
 }
 async function invokeSetSecurityPin(payload) {
   if (!requireBackend()) return { ok: false, error: "Sign in and network connection are required." };
   try {
+    await sb.auth.getSession();
+    await ensureProfileRow(currentUser, currentProfile);
     const { data, error } = await sb.functions.invoke("set-security-pin", { body: payload });
     if (error) {
       let detail = isNetworkLikeError(error) ? "Network error. Check your connection and try again." : (error.message || "Unable to complete security request.");
@@ -1129,6 +1164,7 @@ function subscribeRealtimeSync(userId) {
         const nextAvail = Number((payload.new.campaign_balance != null ? payload.new.campaign_balance : payload.new.referral_balance) || 0);
         setCampaignBalances(nextAvail);
         const merged = Object.assign({}, currentProfile || {}, payload.new);
+        if (payload.new.transaction_pin == null && currentProfile && currentProfile.transaction_pin) merged.transaction_pin = currentProfile.transaction_pin;
         if (typeof payload.new.transaction_pin_enabled !== "boolean" && currentProfile && typeof currentProfile.transaction_pin_enabled === "boolean") merged.transaction_pin_enabled = currentProfile.transaction_pin_enabled;
         if (typeof payload.new.app_passcode_enabled === "boolean") { setScopedSecurityFlag("passcode", payload.new.app_passcode_enabled, currentUser); if (!payload.new.app_passcode_enabled) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); } }
         else if (currentProfile && typeof currentProfile.app_passcode_enabled === "boolean") merged.app_passcode_enabled = currentProfile.app_passcode_enabled;
@@ -1183,7 +1219,7 @@ async function saveAccountDetails() {
   }
 }
 function syncSecurityHubUI() {
-  const hasPin = Boolean(currentProfile && currentProfile.transaction_pin), hasPass = Boolean(getScopedPasscode(currentUser)), pinEnabled = isTransactionPinEnabled(), passEnabled = isPasscodeLockEnabled(currentUser), bioLoginEnabled = getScopedBioFlag("login", currentUser) && Boolean(getBioCredentialId(currentUser));
+  const hasPin = Boolean(normalizePinValue(currentProfile && currentProfile.transaction_pin)), hasPass = Boolean(getScopedPasscode(currentUser)), pinEnabled = isTransactionPinEnabled(), passEnabled = isPasscodeLockEnabled(currentUser), bioLoginEnabled = getScopedBioFlag("login", currentUser) && Boolean(getBioCredentialId(currentUser));
   const pinLbl = document.getElementById("sec-pin-status-label"); if (pinLbl) { pinLbl.innerText = pinEnabled ? "Enabled" : (hasPin ? "Disabled" : "Not set"); pinLbl.classList.toggle("enabled", pinEnabled); }
   const passLbl = document.getElementById("sec-passcode-status-label"); if (passLbl) { passLbl.innerText = passEnabled ? "Enabled" : (hasPass ? "Disabled" : "Not set"); passLbl.classList.toggle("enabled", passEnabled); }
   const bioLbl = document.getElementById("sec-bio-login-sub"); if (bioLbl) { bioLbl.innerText = bioLoginEnabled ? "Enabled for lock screen" : "Face ID / Fingerprint"; bioLbl.classList.toggle("enabled", bioLoginEnabled); }
@@ -1192,7 +1228,15 @@ function syncSecurityHubUI() {
   const bioLogin = document.getElementById("toggle-bio-login"), bioTx = document.getElementById("toggle-bio-tx"); if (bioLogin) bioLogin.checked = getScopedBioFlag("login", currentUser); if (bioTx) bioTx.checked = getScopedBioFlag("tx", currentUser);
   syncLockBiometricButton();
 }
-function handlePinToggleClick(event) { const checkbox = event && event.target ? event.target : document.getElementById("toggle-pin-enabled"); const desiredEnabled = Boolean(checkbox && checkbox.checked); if (checkbox) checkbox.checked = isTransactionPinEnabled(); if (!(currentProfile && currentProfile.transaction_pin)) { syncSecurityHubUI(); return setStatus("pin-status", "Set a 4-digit PIN below first before enabling or disabling.", "var(--amber)"); } if (desiredEnabled === isTransactionPinEnabled()) return; openPinToggleModal(desiredEnabled); }
+function handlePinToggleClick(event) {
+  const checkbox = event && event.target ? event.target : document.getElementById("toggle-pin-enabled");
+  const desiredEnabled = Boolean(checkbox && checkbox.checked);
+  const existingPin = normalizePinValue(currentProfile && currentProfile.transaction_pin);
+  if (checkbox) checkbox.checked = isTransactionPinEnabled();
+  if (!existingPin) { syncSecurityHubUI(); return setStatus("pin-status", "Set a 4-digit PIN below first before enabling or disabling.", "var(--amber)"); }
+  if (desiredEnabled === isTransactionPinEnabled()) return;
+  openPinToggleModal(desiredEnabled);
+}
 function openPinToggleModal(targetEnabled) {
   pinToggleSession = { targetEnabled: Boolean(targetEnabled) }; pinToggleBuffer = ""; const isDisabling = !targetEnabled;
   document.getElementById("pin-toggle-modal-title").innerText = isDisabling ? "Disable Transaction PIN" : "Enable Transaction PIN";
@@ -1208,31 +1252,44 @@ function pinToggleKeyBack() { if (!pinToggleSession || !pinToggleBuffer.length) 
 async function pinToggleSubmit() {
   if (!pinToggleSession) return;
   if (pinToggleBuffer.length !== 4) return setStatus("pin-toggle-modal-error", "Enter all 4 digits, then tap Confirm.", "var(--red)");
-  if (pinToggleBuffer !== ((currentProfile && currentProfile.transaction_pin) || "")) { pinToggleBuffer = ""; renderPinToggleDots(); return setStatus("pin-toggle-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)"); }
-  const nextEnabled = pinToggleSession.targetEnabled; setStatus("pin-toggle-modal-error", nextEnabled ? "Enabling PIN..." : "Disabling PIN...", "var(--cyan)");
-  await toggleSecurityFlag("pin", nextEnabled, true); closePinToggleModal();
+  const expectedPin = normalizePinValue(currentProfile && currentProfile.transaction_pin);
+  if (!expectedPin || pinToggleBuffer !== expectedPin) { pinToggleBuffer = ""; renderPinToggleDots(); return setStatus("pin-toggle-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)"); }
+  const nextEnabled = pinToggleSession.targetEnabled;
+  setStatus("pin-toggle-modal-error", nextEnabled ? "Enabling PIN..." : "Disabling PIN...", "var(--cyan)");
+  const ok = await toggleSecurityFlag("pin", nextEnabled, true);
+  if (ok) closePinToggleModal();
 }
 async function toggleSecurityFlag(kind, enabled, skipPinPrompt) {
-  if (kind === "pin" && !(currentProfile && currentProfile.transaction_pin)) { syncSecurityHubUI(); return setStatus("pin-status", "Set a 4-digit PIN below first.", "var(--amber)"); }
-  if (kind === "pin" && !skipPinPrompt) { syncSecurityHubUI(); openPinToggleModal(Boolean(enabled)); return; }
-  if (kind === "passcode" && !getScopedPasscode(currentUser)) { syncSecurityHubUI(); return setStatus("passcode-profile-status", "Set a 6-digit passcode below first.", "var(--amber)"); }
-  if (!requireBackend(kind === "pin" ? "pin-status" : "passcode-profile-status")) { syncSecurityHubUI(); return; }
+  if (kind === "pin" && !normalizePinValue(currentProfile && currentProfile.transaction_pin)) { syncSecurityHubUI(); setStatus("pin-status", "Set a 4-digit PIN below first.", "var(--amber)"); return false; }
+  if (kind === "pin" && !skipPinPrompt) { syncSecurityHubUI(); openPinToggleModal(Boolean(enabled)); return false; }
+  if (kind === "passcode" && !getScopedPasscode(currentUser)) { syncSecurityHubUI(); setStatus("passcode-profile-status", "Set a 6-digit passcode below first.", "var(--amber)"); return false; }
+  if (!requireBackend(kind === "pin" ? "pin-status" : "passcode-profile-status")) { syncSecurityHubUI(); return false; }
   if (kind === "pin") {
     const nextBool = Boolean(enabled);
     const res = await invokeSetSecurityPin({ tx_pin_enabled: nextBool });
-    if (!res.ok) { syncSecurityHubUI(); return setStatus("pin-status", res.error || "Could not update PIN setting.", "var(--red)"); }
-    setScopedSecurityFlag("pin", nextBool, currentUser); if (currentProfile) { currentProfile.transaction_pin_enabled = nextBool; persistProfile(currentProfile); }
-    syncSecurityHubUI(); setStatus("pin-status", nextBool ? "Transaction PIN enabled for payments." : "Transaction PIN disabled — payments will prompt you to enable it.", nextBool ? "var(--green)" : "var(--amber)"); return;
+    if (!res.ok) {
+      syncSecurityHubUI();
+      setStatus("pin-toggle-modal-error", res.error || "Could not update PIN setting.", "var(--red)");
+      setStatus("pin-status", res.error || "Could not update PIN setting.", "var(--red)");
+      return false;
+    }
+    setScopedSecurityFlag("pin", nextBool, currentUser);
+    if (currentProfile) { currentProfile.transaction_pin_enabled = nextBool; persistProfile(currentProfile); }
+    syncSecurityHubUI();
+    setStatus("pin-status", nextBool ? "Transaction PIN enabled for payments." : "Transaction PIN disabled — payments will prompt you to enable it.", nextBool ? "var(--green)" : "var(--amber)");
+    return true;
   }
   if (kind === "passcode") {
     const nextBool = Boolean(enabled);
     const res = await invokeSetSecurityPin({ app_passcode_enabled: nextBool });
-    if (!res.ok) { syncSecurityHubUI(); return setStatus("passcode-profile-status", res.error || "Could not sync passcode setting.", "var(--red)"); }
+    if (!res.ok) { syncSecurityHubUI(); setStatus("passcode-profile-status", res.error || "Could not sync passcode setting.", "var(--red)"); return false; }
     setScopedSecurityFlag("passcode", nextBool, currentUser); if (currentProfile) { currentProfile.app_passcode_enabled = nextBool; persistProfile(currentProfile); }
     if (!nextBool) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); }
-    syncSecurityHubUI(); return setStatus("passcode-profile-status", nextBool ? "App Passcode enabled." : "App Passcode disabled.", nextBool ? "var(--green)" : "var(--amber)");
+    syncSecurityHubUI(); setStatus("passcode-profile-status", nextBool ? "App Passcode enabled." : "App Passcode disabled.", nextBool ? "var(--green)" : "var(--amber)");
+    return true;
   }
   setScopedSecurityFlag(kind, enabled, currentUser); syncSecurityHubUI();
+  return true;
 }
 async function toggleBiometricPref(kind, enabled) {
   if (kind === "login") {
@@ -1374,54 +1431,40 @@ async function verifyOtpAndResetSecurity() {
 }
 
 function openCampaignWithdrawModal() {
-  const inp = document.getElementById("campaign-withdraw-amount");
-  if (inp) inp.value = "";
-  setStatus("campaign-withdraw-status", "", "var(--red)");
-  renderCampaignBalances();
-  document.getElementById("campaign-withdraw-modal").classList.add("active");
-  document.body.style.overflow = "hidden";
+  const inp = document.getElementById("campaign-withdraw-amount"); if (inp) inp.value = "";
+  setStatus("campaign-withdraw-status", "", "var(--red)"); renderCampaignBalances();
+  document.getElementById("campaign-withdraw-modal").classList.add("active"); document.body.style.overflow = "hidden";
 }
 function closeCampaignWithdrawModal() {
   const modal = document.getElementById("campaign-withdraw-modal"); if (modal) modal.classList.remove("active");
   if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = "";
 }
 function fillMaxCampaignWithdraw() {
-  const inp = document.getElementById("campaign-withdraw-amount");
-  if (inp) inp.value = campaignAvailableBalance > 0 ? campaignAvailableBalance.toFixed(2) : "0";
+  const inp = document.getElementById("campaign-withdraw-amount"); if (inp) inp.value = campaignAvailableBalance > 0 ? campaignAvailableBalance.toFixed(2) : "0";
 }
 async function submitCampaignWithdraw() {
   if (!requireBackend("campaign-withdraw-status")) return;
   const amt = Number((document.getElementById("campaign-withdraw-amount") || {}).value || 0);
   if (amt <= 0) return setStatus("campaign-withdraw-status", "Enter a valid amount to withdraw.", "var(--red)");
   if (amt > campaignAvailableBalance) return setStatus("campaign-withdraw-status", "Amount exceeds available campaign rewards.", "var(--red)");
-  const btn = document.getElementById("campaign-withdraw-btn");
-  if (btn) btn.disabled = true;
+  const btn = document.getElementById("campaign-withdraw-btn"); if (btn) btn.disabled = true;
   setStatus("campaign-withdraw-status", "Moving rewards to main wallet...", "var(--cyan)");
   const ref = generateTxRef();
   try {
     let resultData = null;
     const apiRes = await invokeCampaignApi({ action: "withdraw_campaign", amount_ngn: amt, reference: ref });
-    if (apiRes.ok) {
-      resultData = apiRes.data;
-    } else if (apiRes.network) {
+    if (apiRes.ok) { resultData = apiRes.data; }
+    else if (apiRes.network) {
       const res = await sb.rpc("withdraw_campaign_to_wallet", { p_amount_ngn: amt, p_reference: ref });
-      if (res.error || !res.data || !res.data.ok) {
-        return setStatus("campaign-withdraw-status", isNetworkLikeError(res.error) ? "Network error. Withdrawal not completed." : ((res.error && res.error.message) || (res.data && res.data.error) || "Could not withdraw rewards right now."), "var(--red)");
-      }
+      if (res.error || !res.data || !res.data.ok) return setStatus("campaign-withdraw-status", isNetworkLikeError(res.error) ? "Network error. Withdrawal not completed." : ((res.error && res.error.message) || (res.data && res.data.error) || "Could not withdraw rewards right now."), "var(--red)");
       resultData = res.data;
-    } else {
-      return setStatus("campaign-withdraw-status", apiRes.error || "Could not withdraw rewards right now.", "var(--red)");
-    }
+    } else return setStatus("campaign-withdraw-status", apiRes.error || "Could not withdraw rewards right now.", "var(--red)");
     if (typeof resultData.balance === "number") setUserBalance(resultData.balance);
     if (resultData.campaign_balance != null) setCampaignBalances(resultData.campaign_balance);
-    closeCampaignWithdrawModal();
-    await forceSyncAccount();
+    closeCampaignWithdrawModal(); await forceSyncAccount();
     setStatus("ref-copy-status", formatNaira(amt) + " moved to your main wallet.", "var(--green)");
-  } catch (e) {
-    setStatus("campaign-withdraw-status", "Network error. Check your connection and try again.", "var(--red)");
-  } finally {
-    if (btn) btn.disabled = false;
-  }
+  } catch (e) { setStatus("campaign-withdraw-status", "Network error. Check your connection and try again.", "var(--red)"); }
+  finally { if (btn) btn.disabled = false; }
 }
 
 async function loadReferralStats() {
@@ -1441,9 +1484,8 @@ async function loadReferralStats() {
         if (Array.isArray(apiRes.data.referrals)) invited = apiRes.data.referrals;
       } else {
         const rpcRes = await sb.rpc("get_my_referrals");
-        if (!rpcRes.error && Array.isArray(rpcRes.data)) {
-          invited = rpcRes.data;
-        } else {
+        if (!rpcRes.error && Array.isArray(rpcRes.data)) invited = rpcRes.data;
+        else {
           const res = await sb.from("profiles").select("id, username, full_name, qualifying_spend_ngn, referral_bonus_claimed, created_at").eq("referred_by", currentUser.id).order("created_at", { ascending: false });
           if (!res.error) invited = res.data || [];
         }
@@ -1455,8 +1497,7 @@ async function loadReferralStats() {
   const listEl = document.getElementById("referral-invited-list"); if (!listEl) return;
   if (!invited.length) {
     listEl.innerHTML = '<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No invited friends yet. Share your link to earn ₦' + REFERRER_BONUS_NGN + ' once they complete ₦' + REFERRAL_QUALIFYING_SPEND_NGN + ' in transactions.</p></div>';
-    renderCampaignBalances();
-    return;
+    renderCampaignBalances(); return;
   }
   listEl.innerHTML = invited.map(function (u) {
     const spend = Math.max(0, Number(u.qualifying_spend_ngn || 0));
@@ -1479,9 +1520,7 @@ async function handleDeleteAccount() {
     const { data, error } = await sb.functions.invoke("delete-account");
     if (error) return setStatus("delete-account-status", isNetworkLikeError(error) ? "Network error. Could not delete account." : (error.message || "Could not delete account."), "var(--red)");
     if (!data || data.ok !== true) return setStatus("delete-account-status", (data && data.error) || "Could not delete account.", "var(--red)");
-  } catch (e) {
-    return setStatus("delete-account-status", isNetworkLikeError(e) ? "Network error. Delete request failed." : ((e && e.message) || "Delete request failed."), "var(--red)");
-  }
+  } catch (e) { return setStatus("delete-account-status", isNetworkLikeError(e) ? "Network error. Delete request failed." : ((e && e.message) || "Delete request failed."), "var(--red)"); }
   try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
   unsubscribeRealtimeSync(); intentionalLogout = true; openOnHome = false; clearStaleLocalTxKeys(currentUser); clearGlobalLegacySecurityKeys();
   ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeAvatarKey,scopeBannerKey,scopePassKey,scopePinFlag,scopePassFlag,scopeBioFlag,scopeCredKey].forEach(function (k) { if (k) localStorage.removeItem(k); });
@@ -1500,7 +1539,7 @@ function showAuthenticatedApp(user, profileData) {
   if (!fresh && isPasscodeLockEnabled(user) && (persistedLock || (persistedLeftAt > 0 && (Date.now() - persistedLeftAt) >= AWAY_LOCK_MS))) lockApp("Session Locked"); else if (!isAppLocked) resetInactivityTimer();
 }
 function showLoggedOutScreen() {
-  activeSyncToken++; unsubscribeRealtimeSync(); clearTimeout(signOutDebounceTimer); clearPreviousAccountState(); currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt(); cancelTxConfirm(); closeTxPinModal(); closePinToggleModal(); closePasswordOtpModal(); closeCampaignWithdrawModal();
+  activeSyncToken++; unsubscribeRealtimeSync(); clearTimeout(signOutDebounceTimer); clearPreviousAccountState(); sessionStorage.removeItem(PENDING_SIGNUP_KEY); currentUser = null; isAppLocked = false; leftAppAt = null; closeTransactionReceipt(); cancelTxConfirm(); closeTxPinModal(); closePinToggleModal(); closePasswordOtpModal(); closeCampaignWithdrawModal();
   sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY); clearTimeout(inactivityTimer); clearTimeout(awayTimeout); document.body.style.overflow = ""; document.getElementById("lock-overlay").classList.remove("active"); document.getElementById("main-app").style.display = "none"; hideBootSplash(); document.getElementById("auth-screen").classList.add("active"); switchAuthTab("login");
 }
 async function loadUserProfile(user, forceFresh) {
@@ -1508,17 +1547,11 @@ async function loadUserProfile(user, forceFresh) {
   if (isLoadingProfile && !forceFresh) { pendingProfileUser = user; return; }
   isLoadingProfile = true; const myToken = ++activeSyncToken;
   try {
-    clearPreviousAccountState(); currentUser = user;
-    const res = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-    if (res.error) throw res.error;
+    const isSwitchingAccount = Boolean(currentUser && currentUser.id && currentUser.id !== user.id);
+    if (isSwitchingAccount) clearPreviousAccountState();
+    currentUser = user;
+    const profileRow = await ensureProfileRow(user);
     if (myToken !== activeSyncToken || intentionalLogout) return;
-    let profileRow = res.data; const pending = getPendingSignupMeta(user.email), meta = user.user_metadata || {};
-    const fName = (profileRow && profileRow.full_name) || (pending && pending.full_name) || meta.full_name || "", uName = ((profileRow && profileRow.username) || (pending && pending.username) || meta.username || "").replace(/^@+/, ""), ph = (profileRow && profileRow.phone) || (pending && pending.phone) || meta.phone || "", refBy = (profileRow && profileRow.referred_by) || (pending && pending.referred_by) || meta.referred_by || null;
-    if (!profileRow && (fName || uName || ph)) {
-      const up = await sb.from("profiles").upsert({ id: user.id, full_name: fName || (user.email ? user.email.split("@")[0] : "User"), username: uName || (user.email ? user.email.split("@")[0] : "user"), phone: ph, email: user.email || "", referred_by: refBy, balance: 0 }).select("*").maybeSingle();
-      if (myToken !== activeSyncToken || intentionalLogout) return;
-      if (up.data) profileRow = up.data;
-    }
     if (profileRow && profileRow.full_name && profileRow.username) sessionStorage.removeItem(PENDING_SIGNUP_KEY);
     showAuthenticatedApp(user, profileRow); await loadTransactions(myToken);
   } catch (e) {
@@ -1540,9 +1573,7 @@ async function forceSyncAccount() {
     if (!activeUser) { showLoggedOutScreen(); return; }
     await loadUserProfile(activeUser, true);
     setStatus("history-sync-status", "Account synced.", "var(--green)");
-  } catch (e) {
-    setStatus("history-sync-status", "Sync failed — check your connection and tap Sync Now.", "var(--red)");
-  }
+  } catch (e) { setStatus("history-sync-status", "Sync failed — check your connection and tap Sync Now.", "var(--red)"); }
 }
 function scheduleSignOutCheck() { if (intentionalLogout) { showLoggedOutScreen(); return; } clearTimeout(signOutDebounceTimer); signOutDebounceTimer = setTimeout(async function () { if (intentionalLogout) { showLoggedOutScreen(); return; } if (sb) { try { const res = await sb.auth.getSession(); if (res.data.session && res.data.session.user) { await adoptSession(res.data.session.user); return; } } catch (e) {} } showLoggedOutScreen(); }, 1500); }
 async function handleAuthEvent(event, session) { if (intentionalLogout) return; if (event === "SIGNED_OUT") { scheduleSignOutCheck(); return; } if (session && session.user && (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED" || event === "PASSWORD_RECOVERY")) { clearTimeout(signOutDebounceTimer); await adoptSession(session.user); } }
@@ -1553,66 +1584,18 @@ async function checkSignupViaEdgeFunction(email, username, phone, referrerUserna
   const cleanUser = String(username || "").trim().replace(/^@+/, "");
   const cleanPhone = String(phone || "").trim();
   const cleanRef = String(referrerUsername || "").trim().replace(/^@+/, "");
-
-  const res = await invokeSignupCheck({
-    email: cleanEmail,
-    username: cleanUser,
-    phone: cleanPhone,
-    referrer_username: cleanRef
-  });
-
-  if (!res.ok) {
-    return { ok: false, error: res.error || "Could not verify username right now. Check your connection." };
-  }
-
+  const res = await invokeSignupCheck({ email: cleanEmail, username: cleanUser, phone: cleanPhone, referrer_username: cleanRef });
+  if (!res.ok) return { ok: false, error: res.error || "Could not verify username right now. Check your connection." };
   const d = res.data || {};
-  if (d.error) {
-    return { ok: false, error: String(d.error) };
-  }
-  if (d.email_taken) {
-    return { ok: false, error: "Email already registered" };
-  }
-  if (d.phone_taken) {
-    return { ok: false, error: "Phone number already registered" };
-  }
-  if (d.username_taken || d.username_available === false) {
-    setSignupUsernameError("Username already taken");
-    return { ok: false, error: "Username already taken" };
-  }
-  if (d.signup_available === false) {
-    return { ok: false, error: "An account with that email or phone already exists." };
-  }
-  if (cleanRef && d.referrer_valid === false) {
-    return { ok: false, error: "Referral code " + cleanRef + " was not found." };
-  }
-
-  return {
-    ok: true,
-    username_available: d.username_available !== false,
-    signup_available: d.signup_available !== false,
-    referrer_valid: cleanRef ? Boolean(d.referrer_valid) : true
-  };
+  if (d.error) return { ok: false, error: String(d.error) };
+  if (d.email_taken) return { ok: false, error: "Email already registered" };
+  if (d.phone_taken) return { ok: false, error: "Phone number already registered" };
+  if (d.username_taken || d.username_available === false) { setSignupUsernameError("Username already taken"); return { ok: false, error: "Username already taken" }; }
+  if (d.signup_available === false) return { ok: false, error: "An account with that email or phone already exists." };
+  if (cleanRef && d.referrer_valid === false) return { ok: false, error: "Referral code " + cleanRef + " was not found." };
+  return { ok: true, username_available: d.username_available !== false, signup_available: d.signup_available !== false, referrer_valid: cleanRef ? Boolean(d.referrer_valid) : true };
 }
 
-async function checkUsernameAvailable(username) {
-  const cleanUser = String(username || "").trim().replace(/^@+/, "");
-  if (!cleanUser) return { ok: false, available: false, error: "Please enter a username." };
-  const check = await checkSignupViaEdgeFunction("", cleanUser, "", "");
-  if (!check.ok) return { ok: false, available: false, error: check.error };
-  return { ok: true, available: check.username_available };
-}
-async function checkDuplicateAccount(email, username, phone) {
-  const check = await checkSignupViaEdgeFunction(email, username, phone, "");
-  if (!check.ok) return check.error;
-  return null;
-}
-async function resolveReferrerId(referredBy) {
-  const cleanRef = String(referredBy || "").trim().replace(/^@+/, "");
-  if (!cleanRef) return null;
-  const check = await checkSignupViaEdgeFunction("", "", "", cleanRef);
-  if (!check.ok || !check.referrer_valid) return null;
-  return cleanRef;
-}
 async function handleLogin(e) {
   e.preventDefault();
   const identifier = document.getElementById("login-identifier").value.trim(), password = document.getElementById("login-password").value, statusEl = document.getElementById("login-status");
@@ -1629,14 +1612,8 @@ async function handleLogin(e) {
     intentionalLogout = false; openOnHome = true; activeSyncToken++;
     const { data, error } = await sb.auth.signInWithPassword({ email: emailToUse, password: password });
     if (error) { openOnHome = false; return setStatus("login-status", isNetworkLikeError(error) ? "Network error. Check your connection and try again." : (error.message || "Invalid credentials."), "var(--red)"); }
-    if (data && data.user) {
-      if (statusEl) statusEl.innerText = "";
-      await adoptSession(data.user);
-    }
-  } catch (err) {
-    openOnHome = false;
-    setStatus("login-status", "Network error. Check your connection and try again.", "var(--red)");
-  }
+    if (data && data.user) { if (statusEl) statusEl.innerText = ""; await adoptSession(data.user); }
+  } catch (err) { openOnHome = false; setStatus("login-status", "Network error. Check your connection and try again.", "var(--red)"); }
 }
 async function handleSignup(e) {
   e.preventDefault();
@@ -1645,7 +1622,7 @@ async function handleSignup(e) {
   clearSignupUsernameError(); setStatus("signup-status", "", "var(--red)");
   if (!fullName || !username || !phone || !email || !password) return setStatus("signup-status", "Please fill in all required fields.", "var(--red)");
   if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) { setSignupUsernameError("Username must be 3-20 letters, numbers, _ or ."); return setStatus("signup-status", "Username must be 3-20 letters, numbers, _ or .", "var(--red)"); }
-  if (referredBy && referredBy.toLowerCase() === username.toLowerCase()) { return setStatus("signup-status", "You cannot refer yourself.", "var(--red)"); }
+  if (referredBy && referredBy.toLowerCase() === username.toLowerCase()) return setStatus("signup-status", "You cannot refer yourself.", "var(--red)");
   if (password.length < 6) return setStatus("signup-status", "Password must be at least 6 characters.", "var(--red)");
   if (password !== confirmPassword) return setStatus("signup-status", "Passwords do not match.", "var(--red)");
   if (!sb) return setStatus("signup-status", "Connection unavailable. Check your internet and try again.", "var(--red)");
@@ -1666,22 +1643,17 @@ async function handleSignup(e) {
     }
     if (data && data.user) {
       if (data.session) {
-        const up = await sb.from("profiles").upsert({ id: data.user.id, full_name: fullName, username: username, phone: phone, email: email, referred_by: referrerRef, balance: 0 }).select("*").maybeSingle();
-        if (up.error) {
-          const upMsg = String(up.error.message || "").toLowerCase();
-          if (upMsg.includes("mutual referrals")) return setStatus("signup-status", "Mutual referrals are not allowed.", "var(--red)");
-          if (upMsg.includes("refer yourself")) return setStatus("signup-status", "You cannot refer yourself.", "var(--red)");
-          if (up.error.code === "23505" || upMsg.includes("duplicate")) { setSignupUsernameError("Username already taken"); return setStatus("signup-status", "Username already taken", "var(--red)"); }
-        }
-        sessionStorage.removeItem(PENDING_SIGNUP_KEY); setStatus("signup-status", "Account created! Opening your wallet...", "var(--green)"); await adoptSession(data.user);
+        await ensureProfileRow(data.user, { full_name: fullName, username: username, phone: phone, referred_by: referrerRef });
+        sessionStorage.removeItem(PENDING_SIGNUP_KEY);
+        setStatus("signup-status", "Account created! Opening your wallet...", "var(--green)");
+        await adoptSession(data.user);
       } else {
-        setStatus("signup-status", "Account created! Sign in to access your wallet.", "var(--green)"); switchAuthTab("login");
+        setStatus("signup-status", "Account created! Sign in to access your wallet.", "var(--green)");
+        switchAuthTab("login");
       }
     }
-  } catch (err) {
-    openOnHome = false;
-    setStatus("signup-status", "Network error. Check your connection and try again.", "var(--red)");
-  } finally { isSubmittingSignup = false; if (submitBtn) submitBtn.disabled = false; }
+  } catch (err) { openOnHome = false; setStatus("signup-status", "Network error. Check your connection and try again.", "var(--red)"); }
+  finally { isSubmittingSignup = false; if (submitBtn) submitBtn.disabled = false; }
 }
 async function handleForgotPassword(e) {
   e.preventDefault(); const identifier = document.getElementById("forgot-identifier").value.trim(); if (!identifier) return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
@@ -1697,9 +1669,7 @@ async function handleForgotPassword(e) {
     const { error } = await sb.auth.resetPasswordForEmail(emailToUse, { redirectTo: window.location.origin + window.location.pathname });
     if (error) return setStatus("forgot-status", isNetworkLikeError(error) ? "Network error. Could not send reset link." : (error.message || "Could not send reset link."), "var(--red)");
     setStatus("forgot-status", "Password reset link sent to " + emailToUse + ".", "var(--green)");
-  } catch (err) {
-    setStatus("forgot-status", "Network error. Check your connection and try again.", "var(--red)");
-  }
+  } catch (err) { setStatus("forgot-status", "Network error. Check your connection and try again.", "var(--red)"); }
 }
 async function logoutUser() {
   intentionalLogout = true; openOnHome = false; activeSyncToken++; forcingLocalSignOut = true;
@@ -1736,8 +1706,7 @@ function syncGasNetworks() { const coin = (document.getElementById("gas-coin") |
 function setGasInputUnit(unit) {
   gasInputUnit = unit === "USDT" ? "USDT" : "NGN";
   const ngnBtn = document.getElementById("gas-unit-ngn"), usdtBtn = document.getElementById("gas-unit-usdt"), lbl = document.getElementById("gas-amount-label"), inp = document.getElementById("gas-amount");
-  if (ngnBtn) ngnBtn.classList.toggle("active", gasInputUnit === "NGN");
-  if (usdtBtn) usdtBtn.classList.toggle("active", gasInputUnit === "USDT");
+  if (ngnBtn) ngnBtn.classList.toggle("active", gasInputUnit === "NGN"); if (usdtBtn) usdtBtn.classList.toggle("active", gasInputUnit === "USDT");
   if (lbl) lbl.innerText = gasInputUnit === "USDT" ? "Amount in USDT" : "Amount in Naira (₦)";
   if (inp) { inp.value = ""; inp.placeholder = gasInputUnit === "USDT" ? "e.g. 1" : "e.g. 1565"; }
   renderGasQuickChips(); updateGasEstimate();
@@ -1750,10 +1719,7 @@ function renderGasQuickChips() {
 function computeGasBreakdown() {
   const coin = (document.getElementById("gas-coin") || {}).value || "USDT", rawInput = Number((document.getElementById("gas-amount") || {}).value || 0), rate = COIN_USD_RATES[coin] || 1;
   let amountNgn = 0, coinQty = 0;
-  if (rawInput > 0) {
-    if (gasInputUnit === "USDT") { amountNgn = rawInput * NGN_PER_USD; coinQty = rawInput / rate; }
-    else { amountNgn = rawInput; coinQty = rawInput / (rate * NGN_PER_USD); }
-  }
+  if (rawInput > 0) { if (gasInputUnit === "USDT") { amountNgn = rawInput * NGN_PER_USD; coinQty = rawInput / rate; } else { amountNgn = rawInput; coinQty = rawInput / (rate * NGN_PER_USD); } }
   const totalDebitNgn = amountNgn > 0 ? amountNgn + GAS_NETWORK_FEE_NGN : 0;
   return { coin: coin, rawInput: rawInput, amountNgn: amountNgn, coinQty: coinQty, feeNgn: amountNgn > 0 ? GAS_NETWORK_FEE_NGN : 0, totalDebitNgn: totalDebitNgn };
 }
@@ -1781,10 +1747,7 @@ function openTxConfirmModal(cfg) {
   const brand = getBrandInfoForKey(cfg.brandKey || "GAS", cfg.coinSymbol, cfg.networkValue);
   document.getElementById("tx-confirm-brand").innerHTML = '<div class="confirm-brand-logo" style="background:' + brand.color + ';color:' + brand.textColor + ';">' + brand.svg + '</div><div style="min-width:0;flex:1;"><div class="brand-logo-title">' + escapeHtml(cfg.brandTitle || brand.label) + '</div><div class="brand-logo-sub">' + escapeHtml(cfg.brandSubtitle || brand.desc) + '</div></div>';
   const rows = cfg.rows || [];
-  for (let i = 1; i <= 4; i++) {
-    const rowEl = document.getElementById("tx-confirm-row-" + i), lblEl = document.getElementById("tx-confirm-label-" + i), valEl = document.getElementById("tx-confirm-val-" + i), item = rows[i - 1];
-    if (item) { rowEl.style.display = "flex"; lblEl.innerText = item.label; valEl.innerText = item.value; } else rowEl.style.display = "none";
-  }
+  for (let i = 1; i <= 4; i++) { const rowEl = document.getElementById("tx-confirm-row-" + i), lblEl = document.getElementById("tx-confirm-label-" + i), valEl = document.getElementById("tx-confirm-val-" + i), item = rows[i - 1]; if (item) { rowEl.style.display = "flex"; lblEl.innerText = item.label; valEl.innerText = item.value; } else rowEl.style.display = "none"; }
   document.getElementById("tx-confirm-modal").classList.add("active"); document.body.style.overflow = "hidden";
 }
 function closeTxPinModal() { const modal = document.getElementById("tx-pin-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = ""; txPinSession = null; txPinBuffer = ""; }
@@ -1795,7 +1758,8 @@ async function txPinKeySubmit() {
   if (!txPinSession) return;
   const session = txPinSession;
   if (txPinBuffer.length !== 4) return setStatus("tx-pin-modal-error", "Enter your 4-digit PIN, then tap Pay.", "var(--red)");
-  if (txPinBuffer !== ((currentProfile && currentProfile.transaction_pin) || "")) { txPinBuffer = ""; renderTxPinDots(); return setStatus("tx-pin-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)"); }
+  const expectedPin = normalizePinValue(currentProfile && currentProfile.transaction_pin);
+  if (!expectedPin || txPinBuffer !== expectedPin) { txPinBuffer = ""; renderTxPinDots(); return setStatus("tx-pin-modal-error", "Incorrect 4-digit Transaction PIN.", "var(--red)"); }
   closeTxPinModal(); if (typeof session.onAuthorized === "function") await session.onAuthorized();
 }
 function authorizeTransaction(opts, onAuthorized) {
@@ -1804,7 +1768,7 @@ function authorizeTransaction(opts, onAuthorized) {
     brandTitle: opts.brandTitle || opts.title || "Payment Summary", brandSubtitle: opts.brandSubtitle || opts.subtitle || "Review details before authorizing",
     rows: opts.confirmRows || [{ label: "Service", value: opts.title || "Service" }, { label: "Details", value: opts.subtitle || "—" }, { label: "Total Debit", value: formatNaira(opts.amountNgn || 0) }],
     onConfirm: async function () {
-      const hasPin = Boolean(currentProfile && currentProfile.transaction_pin), pinEnabled = isTransactionPinEnabled();
+      const hasPin = Boolean(normalizePinValue(currentProfile && currentProfile.transaction_pin)), pinEnabled = isTransactionPinEnabled();
       if (!hasPin) { setStatus(opts.statusId, "Set a 4-digit Transaction PIN in Profile → Security first.", "var(--amber)"); showScreen("account-screen"); openProfilePanel("panel-security-pin"); return; }
       if (!pinEnabled) { setStatus(opts.statusId, "Transaction PIN is turned off — enable it to continue.", "var(--amber)"); showScreen("account-screen"); openProfilePanel("panel-security-pin"); openPinToggleModal(true); return; }
       if (getScopedBioFlag("tx", currentUser) && isWebAuthnAvailable() && getBioCredentialId(currentUser)) {
@@ -1835,10 +1799,7 @@ async function executeWalletDebitTransaction(opts) {
     await loadTransactions(activeSyncToken);
     if (opts.txType === "debit" || opts.txType === "gas") loadReferralStats();
     return { ref: ref, balance: payload.balance };
-  } catch (e) {
-    setStatus(statusId, "Network error. Payment not completed.", "var(--red)");
-    return null;
-  }
+  } catch (e) { setStatus(statusId, "Network error. Payment not completed.", "var(--red)"); return null; }
 }
 async function submitGasOrder() {
   const b = computeGasBreakdown(), net = (document.getElementById("gas-network") || {}).value || b.coin, addr = (document.getElementById("gas-address") || {}).value.trim();
@@ -1846,10 +1807,7 @@ async function submitGasOrder() {
   if (!(b.amountNgn > 0)) return setStatus("gas-status", "Enter a valid gas amount.", "var(--red)");
   if (b.totalDebitNgn > walletBalance) return setStatus("gas-status", "Insufficient wallet balance.", "var(--red)");
   const netFullName = getNetworkFullName(b.coin, net);
-  authorizeTransaction({
-    brandKey: "GAS", coinSymbol: b.coin, networkValue: net, brandTitle: b.coin + " Gas (" + netFullName + ")", brandSubtitle: "Recipient wallet: " + addr, amountNgn: b.totalDebitNgn, statusId: "gas-status",
-    confirmRows: [{ label: "Coin & Network", value: b.coin + " (" + netFullName + ")" }, { label: "Gas amount", value: b.coinQty.toFixed(b.coin === "USDT" ? 2 : 6) + " " + b.coin + " (" + formatNaira(b.amountNgn) + ")" }, { label: "Recipient address", value: addr }, { label: "Total Debit", value: formatNaira(b.totalDebitNgn) }]
-  }, async function () {
+  authorizeTransaction({ brandKey: "GAS", coinSymbol: b.coin, networkValue: net, brandTitle: b.coin + " Gas (" + netFullName + ")", brandSubtitle: "Recipient wallet: " + addr, amountNgn: b.totalDebitNgn, statusId: "gas-status", confirmRows: [{ label: "Coin & Network", value: b.coin + " (" + netFullName + ")" }, { label: "Gas amount", value: b.coinQty.toFixed(b.coin === "USDT" ? 2 : 6) + " " + b.coin + " (" + formatNaira(b.amountNgn) + ")" }, { label: "Recipient address", value: addr }, { label: "Total Debit", value: formatNaira(b.totalDebitNgn) }] }, async function () {
     const res = await executeWalletDebitTransaction({ amount: b.totalDebitNgn, title: b.coin + " Gas (" + netFullName + ")", subtitle: "To " + addr + " • " + b.coinQty.toFixed(b.coin === "USDT" ? 2 : 6) + " " + b.coin + " (Fee " + formatNaira(b.feeNgn) + ")", txType: "gas", statusId: "gas-status", successText: "Gas order completed" });
     if (res) { document.getElementById("gas-address").value = ""; document.getElementById("gas-amount").value = ""; updateGasEstimate(); }
   });
@@ -1940,9 +1898,7 @@ async function loadTransactions(syncToken) {
     if (syncToken != null && syncToken !== activeSyncToken) return;
     if (res.error) throw res.error;
     renderTransactionsList(res.data || []);
-  } catch (e) {
-    setStatus("history-sync-status", "Could not refresh history — check connection.", "var(--amber)");
-  }
+  } catch (e) { setStatus("history-sync-status", "Could not refresh history — check connection.", "var(--amber)"); }
 }
 function openTransactionReceipt(index) {
   const tx = loadedTransactions[index]; if (!tx) return; activeReceiptTx = tx;
@@ -1971,13 +1927,16 @@ function downloadTransactionReceiptPdf() {
 }
 
 async function updateTransactionPin() {
-  const oldPin = document.getElementById("old-tx-pin").value.trim(), newPin = document.getElementById("new-tx-pin").value.trim(), confirmPin = document.getElementById("confirm-tx-pin").value.trim(), existingPin = (currentProfile && currentProfile.transaction_pin) || "";
+  const oldPin = normalizePinValue(document.getElementById("old-tx-pin").value);
+  const newPin = normalizePinValue(document.getElementById("new-tx-pin").value);
+  const confirmPin = normalizePinValue(document.getElementById("confirm-tx-pin").value);
+  const existingPin = normalizePinValue(currentProfile && currentProfile.transaction_pin);
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be exactly 4 digits.", "var(--red)");
   if (newPin !== confirmPin) return setStatus("pin-status", "PINs do not match.", "var(--red)");
   if (existingPin && oldPin !== existingPin) return setStatus("pin-status", "Old Transaction PIN is incorrect.", "var(--red)");
   if (!requireBackend("pin-status")) return;
   setStatus("pin-status", "Saving PIN...", "var(--cyan)");
-  const res = await invokeSetSecurityPin({ tx_pin: newPin });
+  const res = await invokeSetSecurityPin({ tx_pin: newPin, tx_pin_enabled: true });
   if (!res.ok) return setStatus("pin-status", res.error || "Could not update PIN.", "var(--red)");
   if (currentProfile) { currentProfile.transaction_pin = newPin; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
   setScopedSecurityFlag("pin", true, currentUser);
@@ -1997,9 +1956,7 @@ async function loadSupportMessages() {
     const msgs = res.data || [];
     box.innerHTML = !msgs.length ? '<div class="chat-msg chat-admin">Welcome to StrimPay Support. How can we help?</div>' : msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "admin" ? "chat-admin" : "chat-user") + '">' + escapeHtml(m.message) + '</div>'; }).join("");
     box.scrollTop = box.scrollHeight;
-  } catch (e) {
-    box.innerHTML = '<div class="chat-msg chat-admin">Could not load messages — check connection.</div>';
-  }
+  } catch (e) { box.innerHTML = '<div class="chat-msg chat-admin">Could not load messages — check connection.</div>'; }
 }
 async function sendSupportMessage() {
   const input = document.getElementById("support-input"), text = input.value.trim(); if (!text) return;
