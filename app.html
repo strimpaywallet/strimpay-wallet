@@ -9,6 +9,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="./style.css">
+<style>
+  .lock-dot.filled {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #041322;
+    background: var(--cyan, #00d2ff);
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+  }
+</style>
 </head>
 <body>
 <div id="boot-splash">
@@ -316,20 +328,20 @@
 
   <div class="pin-modal-backdrop" id="password-otp-modal" style="align-items:center;">
     <div class="confirm-modal-card">
-      <div class="confirm-modal-title">Verify Email OTP</div>
-      <div class="confirm-modal-sub" id="password-otp-sub">Enter the OTP code sent to your registered email to update your password.</div>
+      <div class="confirm-modal-title" id="otp-modal-title">Verify Email OTP</div>
+      <div class="confirm-modal-sub" id="password-otp-sub">Enter the OTP code sent to your registered email to confirm this security change.</div>
       <div class="form-group" style="margin-bottom:6px;">
         <label for="password-otp-input">OTP Code</label>
         <input type="text" id="password-otp-input" class="otp-code-input" maxlength="6" inputmode="numeric" placeholder="••••••" autocomplete="one-time-code">
       </div>
       <div class="otp-resend-row">
         <span id="password-otp-timer">Code expires in 10 minutes</span>
-        <button type="button" class="otp-resend-btn" id="password-otp-resend-btn" onclick="resendPasswordChangeOtp()">Resend OTP</button>
+        <button type="button" class="otp-resend-btn" id="password-otp-resend-btn" onclick="resendOtpModal()">Resend OTP</button>
       </div>
       <p id="password-otp-modal-status" class="profile-status" style="text-align:center;"></p>
       <div class="confirm-actions" style="margin-top:10px;">
         <button type="button" class="secondary-action-btn" onclick="closePasswordOtpModal()">Cancel</button>
-        <button type="button" class="full-action-btn" id="password-otp-verify-btn" style="padding:12px 14px;" onclick="verifyOtpAndUpdateAccountPassword()">Verify & Update</button>
+        <button type="button" class="full-action-btn" id="password-otp-verify-btn" style="padding:12px 14px;" onclick="verifyOtpModalAction()">Verify & Update</button>
       </div>
     </div>
   </div>
@@ -542,11 +554,11 @@
         <div><div class="sec-row-title">PIN Status</div><div class="sec-row-sub" id="pin-toggle-label">Not set</div></div>
         <label class="toggle-switch"><input type="checkbox" id="toggle-pin-enabled" onchange="handlePinToggleClick(event)"><span class="toggle-slider"></span></label>
       </div>
-      <div class="sec-center-head"><h3>Set or Change Transaction PIN</h3><p>Enter your old PIN (if already set) and create a 4-digit PIN</p></div>
+      <div class="sec-center-head"><h3>Set or Change Transaction PIN</h3><p>Enter your old PIN (if already set) and create a 4-digit PIN. Changing an existing PIN requires email OTP confirmation.</p></div>
       <input type="password" id="old-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Old PIN (if set)">
       <input type="password" id="new-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="New 4-Digit PIN">
       <input type="password" id="confirm-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Confirm PIN">
-      <button type="button" class="sec-pill-btn" onclick="updateTransactionPin()">Save PIN</button>
+      <button type="button" class="sec-pill-btn" id="sec-pin-save-btn" onclick="updateTransactionPin()">Save PIN</button>
       <p id="pin-status" class="profile-status" style="text-align:center;"></p>
       <div class="sec-forgot-wrap"><button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('pin')">Forgot PIN?</button></div>
     </div>
@@ -726,7 +738,7 @@ let txPinSession = null;
 let txPinBuffer = "";
 let pinToggleSession = null;
 let pinToggleBuffer = "";
-let pendingPasswordChange = null;
+let pendingOtpFlow = null; // { mode: 'password' | 'tx_pin', email, oldValue, newValue }
 let passwordOtpCooldownTimer = null;
 
 function normalizePinValue(val) {
@@ -1267,7 +1279,7 @@ function openPinToggleModal(targetEnabled) {
   document.getElementById("pin-toggle-modal-hint").innerText = "Tap your 4-digit PIN, then tap Confirm"; document.getElementById("pin-toggle-confirm-btn").innerText = isDisabling ? "Disable" : "Enable";
   setStatus("pin-toggle-modal-error", "", "var(--red)"); renderPinToggleDots(); document.getElementById("pin-toggle-modal").classList.add("active"); document.body.style.overflow = "hidden";
 }
-function closePinToggleModal() { const modal = document.getElementById("pin-toggle-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = ""; pinToggleSession = null; pinToggleBuffer = ""; syncSecurityHubUI(); }
+function closePinToggleModal() { const modal = document.getElementById("pin-toggle-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !pendingOtpFlow) document.body.style.overflow = ""; pinToggleSession = null; pinToggleBuffer = ""; syncSecurityHubUI(); }
 function renderPinToggleDots() { const box = document.getElementById("pin-toggle-modal-dots"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < 4; i++) { const dot = document.createElement("div"); dot.className = "pin-modal-dot" + (i === pinToggleBuffer.length ? " active" : ""); dot.innerText = i < pinToggleBuffer.length ? "•" : ""; box.appendChild(dot); } }
 function pinToggleKeyPress(num) { if (!pinToggleSession || pinToggleBuffer.length >= 4) return; pinToggleBuffer += num; setStatus("pin-toggle-modal-error", "", "var(--red)"); renderPinToggleDots(); }
 function pinToggleKeyBack() { if (!pinToggleSession || !pinToggleBuffer.length) return; pinToggleBuffer = pinToggleBuffer.slice(0, -1); renderPinToggleDots(); }
@@ -1372,17 +1384,45 @@ function startPasswordOtpCooldown(seconds) {
   passwordOtpCooldownTimer = setInterval(tick, 1000);
 }
 function closePasswordOtpModal() {
-  clearPasswordOtpCooldown(); pendingPasswordChange = null;
+  clearPasswordOtpCooldown(); pendingOtpFlow = null;
   const modal = document.getElementById("password-otp-modal"); if (modal) modal.classList.remove("active");
   if (!isAppLocked) document.body.style.overflow = "";
   const input = document.getElementById("password-otp-input"); if (input) input.value = "";
   setStatus("password-otp-modal-status", "", "var(--red)");
+}
+function openOtpModalForFlow(flow) {
+  pendingOtpFlow = flow;
+  const titleEl = document.getElementById("otp-modal-title");
+  const subEl = document.getElementById("password-otp-sub");
+  const verifyBtn = document.getElementById("password-otp-verify-btn");
+  const otpInput = document.getElementById("password-otp-input");
+  if (flow.mode === "tx_pin") {
+    if (titleEl) titleEl.innerText = "Confirm Transaction PIN Change";
+    if (subEl) subEl.innerText = "Enter the 6-digit OTP code sent to " + flow.email + " to save your new Transaction PIN.";
+    if (verifyBtn) verifyBtn.innerText = "Verify & Save PIN";
+  } else {
+    if (titleEl) titleEl.innerText = "Verify Email OTP";
+    if (subEl) subEl.innerText = "OTP sent to " + flow.email + ". Enter it below to update your password.";
+    if (verifyBtn) verifyBtn.innerText = "Verify & Update";
+  }
+  if (otpInput) otpInput.value = "";
+  setStatus("password-otp-modal-status", "OTP sent to " + flow.email + ".", "var(--green)");
+  document.getElementById("password-otp-modal").classList.add("active");
+  document.body.style.overflow = "hidden";
+  startPasswordOtpCooldown(45);
+  if (otpInput) setTimeout(function () { otpInput.focus(); }, 60);
 }
 async function sendPasswordChangeOtpToEmail(email, oldPassword, newPassword) {
   if (!requireBackend()) return { ok: false, error: "Connection and sign-in are required." };
   const res = await invokeSetSecurityPin({ action: "request_password_otp", old_password: oldPassword, new_password: newPassword });
   if (!res.ok) return { ok: false, error: res.error || "Could not send verification email right now. Please try again." };
   return { ok: true, message: (res.data && res.data.message) || ("OTP sent to " + email + ".") };
+}
+async function sendTxPinChangeOtpToEmail(oldPin, newPin) {
+  if (!requireBackend()) return { ok: false, error: "Connection and sign-in are required." };
+  const res = await invokeSetSecurityPin({ action: "request_tx_pin_otp", old_tx_pin: oldPin, new_tx_pin: newPin });
+  if (!res.ok) return { ok: false, error: res.error || "Could not send OTP to your email." };
+  return { ok: true, message: (res.data && res.data.message) || "OTP sent to your registered email." };
 }
 async function startAccountPasswordOtpFlow() {
   const oldPassword = (document.getElementById("sec-old-password") || {}).value || "", newPassword = (document.getElementById("sec-new-password") || {}).value || "", confirmPassword = (document.getElementById("sec-confirm-password") || {}).value || "", btn = document.getElementById("sec-password-btn"), email = getRegisteredUserEmail();
@@ -1396,31 +1436,47 @@ async function startAccountPasswordOtpFlow() {
   try {
     const otpRes = await sendPasswordChangeOtpToEmail(email, oldPassword, newPassword);
     if (!otpRes.ok) return setStatus("sec-password-status", otpRes.error || "Failed to send OTP.", "var(--red)");
-    pendingPasswordChange = { email: email, oldPassword: oldPassword, newPassword: newPassword };
-    const subEl = document.getElementById("password-otp-sub"); if (subEl) subEl.innerText = "OTP sent to " + email + ". Enter it below to update your password.";
-    const otpInput = document.getElementById("password-otp-input"); if (otpInput) otpInput.value = "";
-    setStatus("password-otp-modal-status", otpRes.message || ("OTP sent to " + email + "."), "var(--green)");
     setStatus("sec-password-status", "OTP sent. Complete verification in the modal.", "var(--cyan)");
-    document.getElementById("password-otp-modal").classList.add("active"); document.body.style.overflow = "hidden";
-    startPasswordOtpCooldown(45); if (otpInput) setTimeout(function () { otpInput.focus(); }, 60);
+    openOtpModalForFlow({ mode: "password", email: email, oldValue: oldPassword, newValue: newPassword });
   } finally { if (btn) btn.disabled = false; }
 }
-async function resendPasswordChangeOtp() {
-  if (!pendingPasswordChange) return;
+async function resendOtpModal() {
+  if (!pendingOtpFlow) return;
   setStatus("password-otp-modal-status", "Resending OTP...", "var(--cyan)");
-  const otpRes = await sendPasswordChangeOtpToEmail(pendingPasswordChange.email, pendingPasswordChange.oldPassword, pendingPasswordChange.newPassword);
+  if (pendingOtpFlow.mode === "tx_pin") {
+    const otpRes = await sendTxPinChangeOtpToEmail(pendingOtpFlow.oldValue, pendingOtpFlow.newValue);
+    if (!otpRes.ok) return setStatus("password-otp-modal-status", otpRes.error || "Could not resend OTP.", "var(--red)");
+    setStatus("password-otp-modal-status", otpRes.message || ("New OTP sent to " + pendingOtpFlow.email + "."), "var(--green)");
+    startPasswordOtpCooldown(45);
+    return;
+  }
+  const otpRes = await sendPasswordChangeOtpToEmail(pendingOtpFlow.email, pendingOtpFlow.oldValue, pendingOtpFlow.newValue);
   if (!otpRes.ok) return setStatus("password-otp-modal-status", otpRes.error || "Could not resend OTP.", "var(--red)");
-  setStatus("password-otp-modal-status", otpRes.message || ("New OTP sent to " + pendingPasswordChange.email + "."), "var(--green)");
+  setStatus("password-otp-modal-status", otpRes.message || ("New OTP sent to " + pendingOtpFlow.email + "."), "var(--green)");
   startPasswordOtpCooldown(45);
 }
-async function verifyOtpAndUpdateAccountPassword() {
-  if (!pendingPasswordChange) return;
+async function verifyOtpModalAction() {
+  if (!pendingOtpFlow) return;
   if (!requireBackend("password-otp-modal-status")) return;
   const otp = ((document.getElementById("password-otp-input") || {}).value || "").trim(), verifyBtn = document.getElementById("password-otp-verify-btn");
   if (!/^\d{6}$/.test(otp)) return setStatus("password-otp-modal-status", "Enter the 6-digit OTP code sent to your email.", "var(--red)");
-  if (verifyBtn) verifyBtn.disabled = true; setStatus("password-otp-modal-status", "Verifying OTP & updating password...", "var(--cyan)");
+  if (verifyBtn) verifyBtn.disabled = true;
+  const flow = pendingOtpFlow;
   try {
-    const fnRes = await invokeSetSecurityPin({ action: "verify_password_otp", otp: otp, new_password: pendingPasswordChange.newPassword });
+    if (flow.mode === "tx_pin") {
+      setStatus("password-otp-modal-status", "Verifying OTP & updating Transaction PIN...", "var(--cyan)");
+      const fnRes = await invokeSetSecurityPin({ action: "verify_tx_pin_otp", otp: otp, new_tx_pin: flow.newValue });
+      if (!fnRes.ok) return setStatus("password-otp-modal-status", fnRes.error || "Invalid or expired OTP.", "var(--red)");
+      ["old-tx-pin", "new-tx-pin", "confirm-tx-pin"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
+      setScopedSecurityFlag("pin", true, currentUser);
+      if (currentProfile) { currentProfile.has_tx_pin = true; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
+      syncSecurityHubUI();
+      closePasswordOtpModal();
+      setStatus("pin-status", "Transaction PIN changed successfully.", "var(--green)");
+      return;
+    }
+    setStatus("password-otp-modal-status", "Verifying OTP & updating password...", "var(--cyan)");
+    const fnRes = await invokeSetSecurityPin({ action: "verify_password_otp", otp: otp, new_password: flow.newValue });
     if (!fnRes.ok) return setStatus("password-otp-modal-status", fnRes.error || "Invalid or expired OTP.", "var(--red)");
     ["sec-old-password", "sec-new-password", "sec-confirm-password"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
     closePasswordOtpModal(); setStatus("sec-password-status", "Password updated successfully.", "var(--green)");
@@ -1472,7 +1528,7 @@ function openCampaignWithdrawModal() {
 }
 function closeCampaignWithdrawModal() {
   const modal = document.getElementById("campaign-withdraw-modal"); if (modal) modal.classList.remove("active");
-  if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = "";
+  if (!isAppLocked && !pendingOtpFlow) document.body.style.overflow = "";
 }
 function fillMaxCampaignWithdraw() {
   const inp = document.getElementById("campaign-withdraw-amount"); if (inp) inp.value = campaignAvailableBalance > 0 ? campaignAvailableBalance.toFixed(2) : "0";
@@ -1777,7 +1833,7 @@ function updateA2cEstimate() { const raw = (document.getElementById("a2c-network
 function calculateJambTotal() { const raw = (document.getElementById("jamb-type") || {}).value || "UTME PIN (With Mock)|7700", price = Number(raw.split("|")[1] || 7700); document.getElementById("jamb-total").innerText = "₦" + price.toLocaleString(); }
 
 function generateTxRef() { return "SP-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(); }
-function cancelTxConfirm() { pendingTxConfirmConfig = null; const m = document.getElementById("tx-confirm-modal"); if (m) m.classList.remove("active"); if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = ""; }
+function cancelTxConfirm() { pendingTxConfirmConfig = null; const m = document.getElementById("tx-confirm-modal"); if (m) m.classList.remove("active"); if (!isAppLocked && !pendingOtpFlow) document.body.style.overflow = ""; }
 async function proceedTxConfirm() { const cfg = pendingTxConfirmConfig; cancelTxConfirm(); if (!cfg) return; if (typeof cfg.onConfirm === "function") await cfg.onConfirm(); }
 function openTxConfirmModal(cfg) {
   pendingTxConfirmConfig = cfg || null;
@@ -1787,7 +1843,7 @@ function openTxConfirmModal(cfg) {
   for (let i = 1; i <= 4; i++) { const rowEl = document.getElementById("tx-confirm-row-" + i), lblEl = document.getElementById("tx-confirm-label-" + i), valEl = document.getElementById("tx-confirm-val-" + i), item = rows[i - 1]; if (item) { rowEl.style.display = "flex"; lblEl.innerText = item.label; valEl.innerText = item.value; } else rowEl.style.display = "none"; }
   document.getElementById("tx-confirm-modal").classList.add("active"); document.body.style.overflow = "hidden";
 }
-function closeTxPinModal() { const modal = document.getElementById("tx-pin-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !pendingPasswordChange) document.body.style.overflow = ""; txPinSession = null; txPinBuffer = ""; }
+function closeTxPinModal() { const modal = document.getElementById("tx-pin-modal"); if (modal) modal.classList.remove("active"); if (!isAppLocked && !pendingOtpFlow) document.body.style.overflow = ""; txPinSession = null; txPinBuffer = ""; }
 function renderTxPinDots() { const box = document.getElementById("tx-pin-modal-dots"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < 4; i++) { const dot = document.createElement("div"); dot.className = "pin-modal-dot" + (i === txPinBuffer.length ? " active" : ""); dot.innerText = i < txPinBuffer.length ? "•" : ""; box.appendChild(dot); } }
 function txPinKeyPress(num) { if (!txPinSession || txPinBuffer.length >= 4) return; txPinBuffer += num; setStatus("tx-pin-modal-error", "", "var(--red)"); renderTxPinDots(); }
 function txPinKeyBack() { if (!txPinSession || !txPinBuffer.length) return; txPinBuffer = txPinBuffer.slice(0, -1); renderTxPinDots(); }
@@ -1989,30 +2045,44 @@ function fallbackCopy(text, statusId) { const ta = document.createElement("texta
 
 async function updateTransactionPin() {
   if (!requireBackend("pin-status")) return;
-  const oldPinEl = document.getElementById("old-tx-pin"), newPinEl = document.getElementById("new-tx-pin"), confirmPinEl = document.getElementById("confirm-tx-pin");
+  const oldPinEl = document.getElementById("old-tx-pin"), newPinEl = document.getElementById("new-tx-pin"), confirmPinEl = document.getElementById("confirm-tx-pin"), saveBtn = document.getElementById("sec-pin-save-btn");
   const oldPin = oldPinEl ? normalizePinValue(oldPinEl.value) : "", newPin = newPinEl ? normalizePinValue(newPinEl.value) : "", confirmPin = confirmPinEl ? normalizePinValue(confirmPinEl.value) : "";
-  if (hasTransactionPinSet()) {
+  const isChangingExisting = hasTransactionPinSet();
+  if (isChangingExisting) {
     if (!/^\d{4}$/.test(oldPin)) return setStatus("pin-status", "Enter your current 4-digit PIN first.", "var(--red)");
-    setStatus("pin-status", "Verifying old PIN...", "var(--cyan)");
-    const verifyRes = await verifyTransactionPinRemote(oldPin);
-    if (!verifyRes.ok) return setStatus("pin-status", verifyRes.error || "Old PIN is incorrect.", "var(--red)");
+    if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be exactly 4 digits.", "var(--red)");
+    if (newPin !== confirmPin) return setStatus("pin-status", "PINs do not match.", "var(--red)");
+    const email = getRegisteredUserEmail();
+    if (!email) return setStatus("pin-status", "No registered email found on this account.", "var(--red)");
+    if (saveBtn) saveBtn.disabled = true;
+    setStatus("pin-status", "Verifying old PIN & sending OTP to your email...", "var(--cyan)");
+    try {
+      const otpRes = await sendTxPinChangeOtpToEmail(oldPin, newPin);
+      if (!otpRes.ok) return setStatus("pin-status", otpRes.error || "Could not send OTP.", "var(--red)");
+      setStatus("pin-status", "OTP sent. Confirm it in the modal to save your new PIN.", "var(--cyan)");
+      openOtpModalForFlow({ mode: "tx_pin", email: email, oldValue: oldPin, newValue: newPin });
+    } finally { if (saveBtn) saveBtn.disabled = false; }
+    return;
   }
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be exactly 4 digits.", "var(--red)");
   if (newPin !== confirmPin) return setStatus("pin-status", "PINs do not match.", "var(--red)");
+  if (saveBtn) saveBtn.disabled = true;
   setStatus("pin-status", "Saving PIN...", "var(--cyan)");
-  const res = await invokeSetSecurityPin({ tx_pin: newPin });
-  if (!res.ok) return setStatus("pin-status", res.error || "Could not save PIN.", "var(--red)");
-  setScopedSecurityFlag("pin", true, currentUser);
-  if (currentProfile) { currentProfile.has_tx_pin = true; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
-  [oldPinEl, newPinEl, confirmPinEl].forEach(function (el) { if (el) el.value = ""; });
-  syncSecurityHubUI(); setStatus("pin-status", "Transaction PIN saved and enabled.", "var(--green)");
+  try {
+    const res = await invokeSetSecurityPin({ tx_pin: newPin });
+    if (!res.ok) return setStatus("pin-status", res.error || "Could not save PIN.", "var(--red)");
+    setScopedSecurityFlag("pin", true, currentUser);
+    if (currentProfile) { currentProfile.has_tx_pin = true; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
+    [oldPinEl, newPinEl, confirmPinEl].forEach(function (el) { if (el) el.value = ""; });
+    syncSecurityHubUI(); setStatus("pin-status", "Transaction PIN saved and enabled.", "var(--green)");
+  } finally { if (saveBtn) saveBtn.disabled = false; }
 }
 
 function renderSupportMessages(msgs) { const box = document.getElementById("support-chat-box"); if (!box) return; if (!msgs || !msgs.length) { box.innerHTML = '<div class="chat-msg admin">Welcome to StrimPay Support. How can we help you today?</div>'; return; } box.innerHTML = msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "user" ? "user" : "admin") + '">' + escapeHtml(m.message) + '</div>'; }).join(""); box.scrollTop = box.scrollHeight; }
 async function loadSupportMessages() { if (!sb || !currentUser || !currentUser.id) return renderSupportMessages([]); try { const res = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true }).limit(100); if (res.error) throw res.error; renderSupportMessages(res.data || []); } catch (e) { setStatus("support-status", "Could not load support messages.", "var(--amber)"); } }
 async function sendSupportMessage() { const input = document.getElementById("support-input"), text = input.value.trim(); if (!text) return; if (!requireBackend("support-status")) return; setStatus("support-status", "Sending...", "var(--cyan)"); try { const ins = await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: text }); if (ins.error) throw ins.error; input.value = ""; setStatus("support-status", "", ""); await loadSupportMessages(); } catch (e) { setStatus("support-status", isNetworkLikeError(e) ? "Network error. Message not sent." : ((e && e.message) || "Could not send message."), "var(--red)"); } }
 
-function renderLockDots() { const box = document.getElementById("lock-dots-container"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const dot = document.createElement("div"); dot.className = "lock-dot" + (i < lockPasscode.length ? " filled" : ""); box.appendChild(dot); } }
+function renderLockDots() { const box = document.getElementById("lock-dots-container"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const filled = i < lockPasscode.length; const dot = document.createElement("div"); dot.className = "lock-dot" + (filled ? " filled" : ""); dot.innerText = filled ? "•" : ""; box.appendChild(dot); } }
 function lockApp(reason) {
   if (!currentUser || intentionalLogout) return;
   if (!isPasscodeLockEnabled(currentUser)) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; }
@@ -2055,42 +2125,46 @@ async function handleLockPasscodeReset(e) {
   e.preventDefault(); const pw = document.getElementById("lock-reset-account-password").value, newPin = document.getElementById("lock-reset-new-pin").value.trim(), confirmPin = document.getElementById("lock-reset-confirm-pin").value.trim(), email = (currentUser && currentUser.email) || (currentProfile && currentProfile.email) || "";
   if (!/^\d{6}$/.test(newPin)) return setStatus("lock-reset-status", "Passcode must be 6 digits.", "var(--red)");
   if (newPin !== confirmPin) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
-  if (!requireBackend("lock-reset-status")) return;
+  if (!sb || !email) return setStatus("lock-reset-status", "Connection and account session are required.", "var(--red)");
   setStatus("lock-reset-status", "Verifying password...", "var(--cyan)");
-  const authRes = await sb.auth.signInWithPassword({ email: email, password: pw }); if (authRes.error) return setStatus("lock-reset-status", isNetworkLikeError(authRes.error) ? "Network error. Try again." : "Account password is incorrect.", "var(--red)");
-  const res = await saveAppPasscode(newPin); if (!res.ok) return setStatus("lock-reset-status", res.error || "Could not save passcode.", "var(--red)");
-  document.getElementById("lock-reset-account-password").value = ""; document.getElementById("lock-reset-new-pin").value = ""; document.getElementById("lock-reset-confirm-pin").value = "";
-  syncSecurityHubUI(); unlockAppSuccess();
+  try {
+    const authRes = await sb.auth.signInWithPassword({ email: email, password: pw });
+    if (authRes.error) return setStatus("lock-reset-status", isNetworkLikeError(authRes.error) ? "Network error. Try again." : "Account password is incorrect.", "var(--red)");
+    const saved = await saveAppPasscode(newPin); if (!saved.ok) return setStatus("lock-reset-status", saved.error || "Could not save passcode.", "var(--red)");
+    document.getElementById("lock-reset-account-password").value = ""; document.getElementById("lock-reset-new-pin").value = ""; document.getElementById("lock-reset-confirm-pin").value = "";
+    closeLockForgotPasscode(); unlockAppSuccess();
+  } catch (err) { setStatus("lock-reset-status", "Network error. Check your connection and try again.", "var(--red)"); }
 }
-function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked || !isPasscodeLockEnabled(currentUser)) return; inactivityTimer = setTimeout(function () { if (currentUser && !isAppLocked && isPasscodeLockEnabled(currentUser)) lockApp("Locked due to inactivity"); }, IDLE_LOCK_MS); }
-function recordAwayTimestamp() { if (!currentUser || intentionalLogout || !isPasscodeLockEnabled(currentUser)) return; const now = Date.now(); leftAppAt = now; sessionStorage.setItem(AWAY_STORAGE_KEY, String(now)); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (currentUser && !intentionalLogout && document.hidden && isPasscodeLockEnabled(currentUser)) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
-function checkAwayLockOnReturn() {
-  if (!currentUser || intentionalLogout) return;
-  if (!isPasscodeLockEnabled(currentUser)) { clearTimeout(awayTimeout); leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY); isAppLocked = false; document.getElementById("lock-overlay").classList.remove("active"); return; }
-  const savedLeft = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || leftAppAt || 0);
-  if (sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1" || (savedLeft > 0 && (Date.now() - savedLeft) >= AWAY_LOCK_MS)) lockApp("Session Locked");
-  else { clearTimeout(awayTimeout); leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); }
+function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked) return; inactivityTimer = setTimeout(function () { if (currentUser && !isAppLocked && isPasscodeLockEnabled(currentUser)) lockApp("Idle Lock"); }, IDLE_LOCK_MS); }
+function handleAppHidden() { if (!currentUser || intentionalLogout) return; clearTimeout(awayTimeout); leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); if (isPasscodeLockEnabled(currentUser)) awayTimeout = setTimeout(function () { if (currentUser && !intentionalLogout && leftAppAt && (Date.now() - leftAppAt) >= AWAY_LOCK_MS) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
+function handleAppVisible() {
+  if (!currentUser || intentionalLogout) return; clearTimeout(awayTimeout);
+  const storedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0), effectiveLeftAt = leftAppAt || storedLeftAt, wasLocked = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
+  if (!isPasscodeLockEnabled(currentUser)) { leftAppAt = null; isAppLocked = false; sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; }
+  if (wasLocked || isAppLocked || (effectiveLeftAt > 0 && (Date.now() - effectiveLeftAt) >= AWAY_LOCK_MS)) lockApp("Session Locked");
+  else { leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); }
 }
 
-document.addEventListener("visibilitychange", function () { if (document.hidden) recordAwayTimestamp(); else checkAwayLockOnReturn(); });
-window.addEventListener("pagehide", recordAwayTimestamp);
-window.addEventListener("pageshow", checkAwayLockOnReturn);
-window.addEventListener("focus", checkAwayLockOnReturn);
+document.addEventListener("visibilitychange", function () { if (document.hidden) handleAppHidden(); else handleAppVisible(); });
+window.addEventListener("pagehide", handleAppHidden); window.addEventListener("pageshow", handleAppVisible);
+window.addEventListener("blur", function () { if (currentUser && !intentionalLogout) { leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); } });
+window.addEventListener("focus", handleAppVisible);
 ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (evt) { document.addEventListener(evt, resetInactivityTimer, { passive: true }); });
 
-(async function initApp() {
-  setThemeMode(localStorage.getItem("strimpay_theme") === "light"); setBalanceHidden(localStorage.getItem("strimpay_hide_balance") === "1");
-  renderHomeCoinGrid(); syncGasNetworks(); setGasInputUnit("NGN"); syncDataPlans(); syncCablePlans(); updateEpinTotal(); updateA2cEstimate(); calculateJambTotal(); syncAllServiceBrandUI(); renderCampaignBalances();
-  const otpInput = document.getElementById("password-otp-input");
-  if (otpInput) otpInput.addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); verifyOtpAndUpdateAccountPassword(); } });
-  if (!sb) { showLoggedOutScreen(); return; }
+window.addEventListener("DOMContentLoaded", async function () {
+  clearGlobalLegacySecurityKeys();
+  setThemeMode(localStorage.getItem("strimpay_theme") === "light");
+  setBalanceHidden(localStorage.getItem("strimpay_hide_balance") === "1");
+  renderHomeCoinGrid(); syncGasNetworks(); setGasInputUnit("NGN"); syncDataPlans(); syncCablePlans(); updateEpinTotal(); updateA2cEstimate(); calculateJambTotal(); syncAllServiceBrandUI(); renderLockDots();
+  if (!sb) { hideBootSplash(); document.getElementById("auth-screen").classList.add("active"); return; }
   sb.auth.onAuthStateChange(function (event, session) { authChain = authChain.then(function () { return handleAuthEvent(event, session); }).catch(function () {}); });
   try {
-    const { data } = await sb.auth.getSession();
-    if (data && data.session && data.session.user) await adoptSession(data.session.user);
+    const sessRes = await sb.auth.getSession();
+    const session = sessRes && sessRes.data && sessRes.data.session;
+    if (session && session.user) await adoptSession(session.user);
     else showLoggedOutScreen();
   } catch (e) { showLoggedOutScreen(); }
-})();
+});
 </script>
 </body>
 </html>
