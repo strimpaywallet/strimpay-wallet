@@ -1067,6 +1067,9 @@ async function invokeSetSecurityPin(payload) {
 async function verifyTransactionPinRemote(pin) {
   return await invokeSetSecurityPin({ action: "verify_tx_pin", tx_pin: normalizePinValue(pin) });
 }
+async function verifyAppPasscodeRemote(passcode) {
+  return await invokeSetSecurityPin({ action: "verify_app_passcode", app_passcode: normalizePinValue(passcode) });
+}
 async function syncSecurityStatusFromServer() {
   const res = await invokeSetSecurityPin({ action: "get_security_status" });
   if (!res.ok || !res.data || !currentProfile) return;
@@ -1333,7 +1336,19 @@ async function updateAppLockPasscodeFromProfile() {
   if (!requireBackend("passcode-profile-status")) return;
   const oldPassEl = document.getElementById("old-app-passcode"), newPassEl = document.getElementById("new-app-passcode"), confirmPassEl = document.getElementById("confirm-app-passcode");
   const oldPass = oldPassEl ? oldPassEl.value.trim() : "", newPass = newPassEl ? newPassEl.value.trim() : "", confirmPass = confirmPassEl ? confirmPassEl.value.trim() : "", currentPass = getScopedPasscode(currentUser);
-  if (currentPass && oldPass !== currentPass) return setStatus("passcode-profile-status", "Old passcode is incorrect.", "var(--red)");
+  const hasServerPasscode = Boolean(currentProfile && currentProfile.has_app_passcode);
+  if (hasServerPasscode) {
+    if (!/^\d{6}$/.test(oldPass)) return setStatus("passcode-profile-status", "Enter your current 6-digit passcode first.", "var(--red)");
+    setStatus("passcode-profile-status", "Verifying old passcode...", "var(--cyan)");
+    const verifyRes = await verifyAppPasscodeRemote(oldPass);
+    if (!verifyRes.ok) {
+      if (!isNetworkLikeError(verifyRes.error) || !currentPass || oldPass !== currentPass) {
+        return setStatus("passcode-profile-status", verifyRes.error || "Old passcode is incorrect.", "var(--red)");
+      }
+    }
+  } else if (currentPass && oldPass !== currentPass) {
+    return setStatus("passcode-profile-status", "Old passcode is incorrect.", "var(--red)");
+  }
   if (!/^\d{6}$/.test(newPass)) return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
   if (newPass !== confirmPass) return setStatus("passcode-profile-status", "Passcodes do not match.", "var(--red)");
   setStatus("passcode-profile-status", "Saving passcode...", "var(--cyan)");
@@ -1919,9 +1934,21 @@ async function loadTransactions(syncToken) {
   try {
     const res = await sb.from("transactions").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(200);
     if (syncToken != null && syncToken !== activeSyncToken) return;
-    if (res.error) throw res.error;
+    if (res.error) {
+      const rpcRes = await sb.rpc("get_my_transactions");
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        setStatus("history-sync-status", "", "");
+        renderTransactionsList(rpcRes.data);
+        return;
+      }
+      throw res.error;
+    }
+    setStatus("history-sync-status", "", "");
     renderTransactionsList(res.data || []);
-  } catch (e) { setStatus("history-sync-status", "Could not refresh history — check connection.", "var(--amber)"); }
+  } catch (e) {
+    const detail = (e && (e.message || e.details)) ? String(e.message || e.details) : "Could not refresh history.";
+    setStatus("history-sync-status", isNetworkLikeError(e) ? "Could not refresh history — check connection." : ("History error: " + detail), "var(--amber)");
+  }
 }
 function openTransactionReceipt(index) {
   const tx = loadedTransactions[index]; if (!tx) return; activeReceiptTx = tx;
@@ -2001,6 +2028,23 @@ function lockKeyBack() { if (!isAppLocked || !lockPasscode.length) return; lockP
 async function lockKeySubmit() {
   if (!isAppLocked) return; const statusEl = document.getElementById("lock-status");
   if (lockPasscode.length !== PASSCODE_LENGTH) { statusEl.style.color = "#fca5a5"; statusEl.innerText = "Enter all 6 digits, then tap OK."; return; }
+  if (sb && currentUser && currentUser.id) {
+    statusEl.style.color = "#bae6fd";
+    statusEl.innerText = "Verifying passcode...";
+    const verifyRes = await verifyAppPasscodeRemote(lockPasscode);
+    if (verifyRes.ok) {
+      setScopedPasscode(lockPasscode, currentUser);
+      unlockAppSuccess();
+      return;
+    }
+    if (!isNetworkLikeError(verifyRes.error)) {
+      lockPasscode = "";
+      renderLockDots();
+      statusEl.style.color = "#fca5a5";
+      statusEl.innerText = verifyRes.error || "Incorrect passcode. Try again.";
+      return;
+    }
+  }
   const saved = getScopedPasscode(currentUser);
   if (!saved) { statusEl.style.color = "#fca5a5"; statusEl.innerText = "No passcode set. Use Forgot passcode or sign in."; return; }
   if (lockPasscode === saved) unlockAppSuccess(); else { lockPasscode = ""; renderLockDots(); statusEl.style.color = "#fca5a5"; statusEl.innerText = "Incorrect passcode. Try again."; }
