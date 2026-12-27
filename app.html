@@ -701,11 +701,10 @@
     <div class="lock-forgot"><button type="button" onclick="openLockForgotPasscode()">Forgot passcode?</button></div>
   </div>
   <form class="lock-reset-panel" id="lock-reset-panel" onsubmit="handleLockPasscodeReset(event)">
-    <div class="lock-title-wrap"><h2 class="lock-title" style="font-size:20px;">Reset 6-Digit Passcode</h2><p class="lock-subtitle" id="lock-reset-hint">Confirm your account password to set a new 6-digit passcode.</p></div>
-    <div class="form-group" id="lock-reset-password-group"><label>Account Password</label><input type="password" id="lock-reset-account-password" required></div>
+    <div class="lock-title-wrap"><h2 class="lock-title" style="font-size:20px;">Reset 6-Digit Passcode</h2><p class="lock-subtitle" id="lock-reset-hint">Enter your new 6-digit passcode to receive an email OTP code.</p></div>
     <div class="form-group"><label>New 6-Digit Passcode</label><input type="password" id="lock-reset-new-pin" class="pin-entry" maxlength="6" inputmode="numeric" required></div>
     <div class="form-group"><label>Confirm New 6-Digit Passcode</label><input type="password" id="lock-reset-confirm-pin" class="pin-entry" maxlength="6" inputmode="numeric" required></div>
-    <button type="submit" class="full-action-btn">SET NEW PASSCODE & UNLOCK</button>
+    <button type="submit" id="lock-reset-submit-btn" class="full-action-btn">SET NEW PASSCODE</button>
     <div class="auth-back-row"><button type="button" class="auth-link" onclick="closeLockForgotPasscode()">Back to Passcode Entry</button></div>
     <p id="lock-reset-status" class="profile-status" style="text-align:center;"></p>
   </form>
@@ -738,7 +737,7 @@ let txPinSession = null;
 let txPinBuffer = "";
 let pinToggleSession = null;
 let pinToggleBuffer = "";
-let pendingOtpFlow = null; // { mode: 'password' | 'tx_pin', email, oldValue, newValue }
+let pendingOtpFlow = null; // { mode: 'password' | 'tx_pin' | 'app_passcode', email, oldValue, newValue }
 let passwordOtpCooldownTimer = null;
 
 function normalizePinValue(val) {
@@ -1400,6 +1399,10 @@ function openOtpModalForFlow(flow) {
     if (titleEl) titleEl.innerText = "Confirm Transaction PIN Change";
     if (subEl) subEl.innerText = "Enter the 6-digit OTP code sent to " + flow.email + " to save your new Transaction PIN.";
     if (verifyBtn) verifyBtn.innerText = "Verify & Save PIN";
+  } else if (flow.mode === "app_passcode") {
+    if (titleEl) titleEl.innerText = "Confirm App Passcode Reset";
+    if (subEl) subEl.innerText = "Enter the 6-digit OTP code sent to " + flow.email + " to set your new App Passcode.";
+    if (verifyBtn) verifyBtn.innerText = "Verify & Unlock";
   } else {
     if (titleEl) titleEl.innerText = "Verify Email OTP";
     if (subEl) subEl.innerText = "OTP sent to " + flow.email + ". Enter it below to update your password.";
@@ -1422,6 +1425,12 @@ async function sendTxPinChangeOtpToEmail(oldPin, newPin) {
   if (!requireBackend()) return { ok: false, error: "Connection and sign-in are required." };
   const res = await invokeSetSecurityPin({ action: "request_tx_pin_otp", old_tx_pin: oldPin, new_tx_pin: newPin });
   if (!res.ok) return { ok: false, error: res.error || "Could not send OTP to your email." };
+  return { ok: true, message: (res.data && res.data.message) || "OTP sent to your registered email." };
+}
+async function sendAppPasscodeResetOtpToEmail(newPasscode) {
+  if (!requireBackend()) return { ok: false, error: "Connection and sign-in are required." };
+  const res = await invokeSetSecurityPin({ action: "request_app_passcode_otp", new_app_passcode: newPasscode });
+  if (!res.ok) return { ok: false, error: res.error || "Could not send OTP to your registered email." };
   return { ok: true, message: (res.data && res.data.message) || "OTP sent to your registered email." };
 }
 async function startAccountPasswordOtpFlow() {
@@ -1450,6 +1459,13 @@ async function resendOtpModal() {
     startPasswordOtpCooldown(45);
     return;
   }
+  if (pendingOtpFlow.mode === "app_passcode") {
+    const otpRes = await sendAppPasscodeResetOtpToEmail(pendingOtpFlow.newValue);
+    if (!otpRes.ok) return setStatus("password-otp-modal-status", otpRes.error || "Could not resend OTP.", "var(--red)");
+    setStatus("password-otp-modal-status", otpRes.message || ("New OTP sent to " + pendingOtpFlow.email + "."), "var(--green)");
+    startPasswordOtpCooldown(45);
+    return;
+  }
   const otpRes = await sendPasswordChangeOtpToEmail(pendingOtpFlow.email, pendingOtpFlow.oldValue, pendingOtpFlow.newValue);
   if (!otpRes.ok) return setStatus("password-otp-modal-status", otpRes.error || "Could not resend OTP.", "var(--red)");
   setStatus("password-otp-modal-status", otpRes.message || ("New OTP sent to " + pendingOtpFlow.email + "."), "var(--green)");
@@ -1473,6 +1489,21 @@ async function verifyOtpModalAction() {
       syncSecurityHubUI();
       closePasswordOtpModal();
       setStatus("pin-status", "Transaction PIN changed successfully.", "var(--green)");
+      return;
+    }
+    if (flow.mode === "app_passcode") {
+      setStatus("password-otp-modal-status", "Verifying OTP & updating App Passcode...", "var(--cyan)");
+      const fnRes = await invokeSetSecurityPin({ action: "verify_app_passcode_otp", otp: otp, new_app_passcode: flow.newValue });
+      if (!fnRes.ok) return setStatus("password-otp-modal-status", fnRes.error || "Invalid or expired OTP.", "var(--red)");
+      setScopedPasscode(flow.newValue, currentUser);
+      setScopedSecurityFlag("passcode", true, currentUser);
+      if (currentProfile) { currentProfile.has_app_passcode = true; currentProfile.app_passcode_enabled = true; persistProfile(currentProfile); }
+      ["lock-reset-new-pin", "lock-reset-confirm-pin"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
+      syncSecurityHubUI();
+      closePasswordOtpModal();
+      closeLockForgotPasscode();
+      unlockAppSuccess();
+      setStatus("passcode-profile-status", "App Passcode changed successfully.", "var(--green)");
       return;
     }
     setStatus("password-otp-modal-status", "Verifying OTP & updating password...", "var(--cyan)");
@@ -2097,74 +2128,77 @@ function lockKeyPress(num) { if (!isAppLocked || lockPasscode.length >= PASSCODE
 function lockKeyBack() { if (!isAppLocked || !lockPasscode.length) return; lockPasscode = lockPasscode.slice(0, -1); renderLockDots(); }
 async function lockKeySubmit() {
   if (!isAppLocked) return; const statusEl = document.getElementById("lock-status");
-  if (lockPasscode.length !== PASSCODE_LENGTH) { statusEl.style.color = "#fca5a5"; statusEl.innerText = "Enter all 6 digits, then tap OK."; return; }
-  if (sb && currentUser && currentUser.id) {
-    statusEl.style.color = "#bae6fd";
-    statusEl.innerText = "Verifying passcode...";
-    const verifyRes = await verifyAppPasscodeRemote(lockPasscode);
-    if (verifyRes.ok) {
-      setScopedPasscode(lockPasscode, currentUser);
-      unlockAppSuccess();
-      return;
-    }
-    if (!isNetworkLikeError(verifyRes.error)) {
-      lockPasscode = "";
-      renderLockDots();
-      statusEl.style.color = "#fca5a5";
-      statusEl.innerText = verifyRes.error || "Incorrect passcode. Try again.";
-      return;
-    }
-  }
+  if (lockPasscode.length !== PASSCODE_LENGTH) { statusEl.style.color = "var(--red)"; statusEl.innerText = "Enter all 6 digits, then tap OK."; return; }
   const saved = getScopedPasscode(currentUser);
-  if (!saved) { statusEl.style.color = "#fca5a5"; statusEl.innerText = "No passcode set. Use Forgot passcode or sign in."; return; }
-  if (lockPasscode === saved) unlockAppSuccess(); else { lockPasscode = ""; renderLockDots(); statusEl.style.color = "#fca5a5"; statusEl.innerText = "Incorrect passcode. Try again."; }
+  if (lockIsCreating || !saved) {
+    statusEl.style.color = "var(--cyan)"; statusEl.innerText = "Saving passcode...";
+    const res = await saveAppPasscode(lockPasscode);
+    if (!res.ok) { lockPasscode = ""; renderLockDots(); statusEl.style.color = "var(--red)"; statusEl.innerText = res.error || "Could not save passcode."; return; }
+    unlockAppSuccess(); return;
+  }
+  statusEl.style.color = "var(--cyan)"; statusEl.innerText = "Verifying passcode...";
+  const verifyRes = await verifyAppPasscodeRemote(lockPasscode);
+  if (verifyRes.ok) { unlockAppSuccess(); return; }
+  if (isNetworkLikeError(verifyRes.error) && saved && lockPasscode === saved) { unlockAppSuccess(); return; }
+  lockPasscode = ""; renderLockDots(); statusEl.style.color = "var(--red)"; statusEl.innerText = verifyRes.error || "Wrong passcode. Try again.";
 }
-function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); const pwGroup = document.getElementById("lock-reset-password-group"), pwInput = document.getElementById("lock-reset-account-password"), hint = document.getElementById("lock-reset-hint"); if (pwGroup) pwGroup.style.display = "block"; if (pwInput) pwInput.required = true; if (hint) hint.innerText = "Confirm your account password to set a new 6-digit passcode."; setStatus("lock-reset-status", "", ""); }
-function closeLockForgotPasscode() { document.getElementById("lock-reset-panel").classList.remove("active"); document.getElementById("lock-keypad-view").style.display = "block"; setStatus("lock-reset-status", "", ""); }
+function openLockForgotPasscode() {
+  document.getElementById("lock-keypad-view").style.display = "none";
+  document.getElementById("lock-reset-panel").classList.add("active");
+  const newPinEl = document.getElementById("lock-reset-new-pin");
+  const confirmPinEl = document.getElementById("lock-reset-confirm-pin");
+  if (newPinEl) newPinEl.value = "";
+  if (confirmPinEl) confirmPinEl.value = "";
+  setStatus("lock-reset-status", "", "");
+}
+function closeLockForgotPasscode() {
+  document.getElementById("lock-reset-panel").classList.remove("active");
+  document.getElementById("lock-keypad-view").style.display = "block";
+  setStatus("lock-reset-status", "", "");
+}
 async function handleLockPasscodeReset(e) {
-  e.preventDefault(); const pw = document.getElementById("lock-reset-account-password").value, newPin = document.getElementById("lock-reset-new-pin").value.trim(), confirmPin = document.getElementById("lock-reset-confirm-pin").value.trim(), email = (currentUser && currentUser.email) || (currentProfile && currentProfile.email) || "";
-  if (!/^\d{6}$/.test(newPin)) return setStatus("lock-reset-status", "Passcode must be 6 digits.", "var(--red)");
+  e.preventDefault();
+  if (!requireBackend("lock-reset-status")) return;
+  const newPin = (document.getElementById("lock-reset-new-pin") || {}).value.trim() || "";
+  const confirmPin = (document.getElementById("lock-reset-confirm-pin") || {}).value.trim() || "";
+  const btn = document.getElementById("lock-reset-submit-btn");
+  const email = getRegisteredUserEmail();
+  if (!/^\d{6}$/.test(newPin)) return setStatus("lock-reset-status", "New passcode must be 6 digits.", "var(--red)");
   if (newPin !== confirmPin) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
-  if (!sb || !email) return setStatus("lock-reset-status", "Connection and account session are required.", "var(--red)");
-  setStatus("lock-reset-status", "Verifying password...", "var(--cyan)");
+  if (!email) return setStatus("lock-reset-status", "No registered email found on this account.", "var(--red)");
+  if (btn) btn.disabled = true;
+  setStatus("lock-reset-status", "Sending OTP to " + email + "...", "var(--cyan)");
   try {
-    const authRes = await sb.auth.signInWithPassword({ email: email, password: pw });
-    if (authRes.error) return setStatus("lock-reset-status", isNetworkLikeError(authRes.error) ? "Network error. Try again." : "Account password is incorrect.", "var(--red)");
-    const saved = await saveAppPasscode(newPin); if (!saved.ok) return setStatus("lock-reset-status", saved.error || "Could not save passcode.", "var(--red)");
-    document.getElementById("lock-reset-account-password").value = ""; document.getElementById("lock-reset-new-pin").value = ""; document.getElementById("lock-reset-confirm-pin").value = "";
-    closeLockForgotPasscode(); unlockAppSuccess();
-  } catch (err) { setStatus("lock-reset-status", "Network error. Check your connection and try again.", "var(--red)"); }
-}
-function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked) return; inactivityTimer = setTimeout(function () { if (currentUser && !isAppLocked && isPasscodeLockEnabled(currentUser)) lockApp("Idle Lock"); }, IDLE_LOCK_MS); }
-function handleAppHidden() { if (!currentUser || intentionalLogout) return; clearTimeout(awayTimeout); leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); if (isPasscodeLockEnabled(currentUser)) awayTimeout = setTimeout(function () { if (currentUser && !intentionalLogout && leftAppAt && (Date.now() - leftAppAt) >= AWAY_LOCK_MS) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
-function handleAppVisible() {
-  if (!currentUser || intentionalLogout) return; clearTimeout(awayTimeout);
-  const storedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0), effectiveLeftAt = leftAppAt || storedLeftAt, wasLocked = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1";
-  if (!isPasscodeLockEnabled(currentUser)) { leftAppAt = null; isAppLocked = false; sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; }
-  if (wasLocked || isAppLocked || (effectiveLeftAt > 0 && (Date.now() - effectiveLeftAt) >= AWAY_LOCK_MS)) lockApp("Session Locked");
-  else { leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); }
+    const otpRes = await sendAppPasscodeResetOtpToEmail(newPin);
+    if (!otpRes.ok) return setStatus("lock-reset-status", otpRes.error || "Could not send OTP.", "var(--red)");
+    setStatus("lock-reset-status", "OTP sent. Enter it to complete reset.", "var(--green)");
+    openOtpModalForFlow({ mode: "app_passcode", email: email, oldValue: "", newValue: newPin });
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
-document.addEventListener("visibilitychange", function () { if (document.hidden) handleAppHidden(); else handleAppVisible(); });
-window.addEventListener("pagehide", handleAppHidden); window.addEventListener("pageshow", handleAppVisible);
-window.addEventListener("blur", function () { if (currentUser && !intentionalLogout) { leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); } });
-window.addEventListener("focus", handleAppVisible);
-["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (evt) { document.addEventListener(evt, resetInactivityTimer, { passive: true }); });
+function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked) return; inactivityTimer = setTimeout(function () { if (currentUser && isPasscodeLockEnabled(currentUser)) lockApp("Idle Lock"); }, IDLE_LOCK_MS); }
+function handleAwayLockTrigger() { if (!currentUser || isAppLocked) return; if (!isPasscodeLockEnabled(currentUser)) return; const raw = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || leftAppAt || 0); if (raw > 0 && (Date.now() - raw) >= AWAY_LOCK_MS) lockApp("Away 4s Lock"); }
+function markUserLeftApp() { if (!currentUser || intentionalLogout || !isPasscodeLockEnabled(currentUser)) return; const now = Date.now(); if (!leftAppAt) { leftAppAt = now; sessionStorage.setItem(AWAY_STORAGE_KEY, String(now)); } clearTimeout(awayTimeout); awayTimeout = setTimeout(handleAwayLockTrigger, AWAY_LOCK_MS + 120); }
+function handleUserReturnedToApp() { clearTimeout(awayTimeout); if (!currentUser || intentionalLogout) return; if (!isPasscodeLockEnabled(currentUser)) { leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); return; } const raw = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || leftAppAt || 0); if (isAppLocked || (raw > 0 && (Date.now() - raw) >= AWAY_LOCK_MS)) lockApp("Away 4s Lock"); else { leftAppAt = null; sessionStorage.removeItem(AWAY_STORAGE_KEY); resetInactivityTimer(); } }
+["click", "touchstart", "keydown", "scroll"].forEach(function (ev) { document.addEventListener(ev, resetInactivityTimer, { passive: true }); });
+document.addEventListener("visibilitychange", function () { if (document.hidden) markUserLeftApp(); else handleUserReturnedToApp(); });
+window.addEventListener("pagehide", markUserLeftApp); window.addEventListener("blur", function () { setTimeout(function () { if (document.hidden || !document.hasFocus()) markUserLeftApp(); }, 180); });
+window.addEventListener("focus", handleUserReturnedToApp); window.addEventListener("pageshow", handleUserReturnedToApp);
 
-window.addEventListener("DOMContentLoaded", async function () {
-  clearGlobalLegacySecurityKeys();
-  setThemeMode(localStorage.getItem("strimpay_theme") === "light");
+(function initApp() {
+  const savedTheme = localStorage.getItem("strimpay_theme"); setThemeMode(savedTheme === "light");
   setBalanceHidden(localStorage.getItem("strimpay_hide_balance") === "1");
   renderHomeCoinGrid(); syncGasNetworks(); setGasInputUnit("NGN"); syncDataPlans(); syncCablePlans(); updateEpinTotal(); updateA2cEstimate(); calculateJambTotal(); syncAllServiceBrandUI(); renderLockDots();
   if (!sb) { hideBootSplash(); document.getElementById("auth-screen").classList.add("active"); return; }
   sb.auth.onAuthStateChange(function (event, session) { authChain = authChain.then(function () { return handleAuthEvent(event, session); }).catch(function () {}); });
-  try {
-    const sessRes = await sb.auth.getSession();
-    const session = sessRes && sessRes.data && sessRes.data.session;
-    if (session && session.user) await adoptSession(session.user);
-    else showLoggedOutScreen();
-  } catch (e) { showLoggedOutScreen(); }
-});
+  sb.auth.getSession().then(async function (res) {
+    const session = res && res.data && res.data.session;
+    if (session && session.user) { authChain = authChain.then(function () { return adoptSession(session.user); }).catch(function () {}); }
+    else { hideBootSplash(); document.getElementById("auth-screen").classList.add("active"); }
+  }).catch(function () { hideBootSplash(); document.getElementById("auth-screen").classList.add("active"); });
+})();
 </script>
 </body>
 </html>
