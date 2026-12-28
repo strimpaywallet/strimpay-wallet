@@ -72,7 +72,6 @@ jobs:
           EOF
           chmod +x "$ANDROID_HOME/bin/sdkmanager"
 
-          # Also provide a tools/bin/sdkmanager wrapper for older Bubblewrap checks
           mkdir -p "$ANDROID_HOME/tools/bin"
           cat > "$ANDROID_HOME/tools/bin/sdkmanager" <<EOF
           #!/usr/bin/env bash
@@ -80,17 +79,15 @@ jobs:
           EOF
           chmod +x "$ANDROID_HOME/tools/bin/sdkmanager"
 
-          # 3. Symlink lib folder as extra safety for class loading
+          # 3. Symlink lib folder for class loading
           if [ -d "$SDKMANAGER_DIR/../lib" ]; then
             ln -sfn "$SDKMANAGER_DIR/../lib" "$ANDROID_HOME/lib"
           fi
 
-          # 4. Verify the REAL sdkmanager works
-          echo "--- Verifying real sdkmanager ---"
+          # 4. Verify sdkmanager
           "$SDKMANAGER_BIN" --version
-          echo "--- Verification successful ---"
 
-          # 5. Accept licenses & install required SDK components using the REAL path
+          # 5. Accept licenses & install required SDK components
           yes | "$SDKMANAGER_BIN" --licenses >/dev/null || true
           "$SDKMANAGER_BIN" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
 
@@ -122,7 +119,7 @@ jobs:
             "navigationDividerColorDark": "#000000",
             "backgroundColor": "#000000",
             "enableNotifications": false,
-            "startUrl": "/strimpay-wallet/",
+            "startUrl": "/strimpay-wallet/app.html",
             "iconUrl": "https://strimpaywallet.github.io/strimpay-wallet/icon-512.png",
             "maskableIconUrl": "https://strimpaywallet.github.io/strimpay-wallet/icon-512.png",
             "splashScreenFadeOutDuration": 300,
@@ -144,8 +141,10 @@ jobs:
             "isChromeOSOnly": false,
             "isMetaQuest": false,
             "minSdkVersion": 24,
-            "orientation": "default",
-            "fingerprints": [],
+            "orientation": "portrait",
+            "fingerprints": [
+              "57:05:41:F6:D9:00:92:9E:24:AB:78:DB:82:6E:1F:9E:06:00:70:5C:30:86:40:7E:D1:EE:8B:55:E2:B6:BD:9E"
+            ],
             "additionalTrustedOrigins": [],
             "retainedBundles": [],
             "protocolHandlers": [],
@@ -163,13 +162,7 @@ jobs:
         run: |
           set -euo pipefail
           cd twa-build
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "JAVA_HOME=$JAVA_HOME"
-          echo "Testing wrapper sdkmanager:"
-          "$ANDROID_HOME/bin/sdkmanager" --version
-          # 1. Generate Gradle project and checksum file non-interactively
           bubblewrap update --skipPwaValidation --skipVersionUpgrade
-          # 2. Build the signed APK and AAB
           bubblewrap build --manifest=twa-manifest.json --skipPwaValidation
 
       - name: Upload APK and AAB artifacts
