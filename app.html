@@ -90,9 +90,14 @@
       <p id="signup-status" class="profile-status" style="text-align:center;"></p>
     </form>
     <form id="forgot-form" style="display:none;" onsubmit="handleForgotPassword(event)">
-      <p style="font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:14px;">Enter your email or username to receive a password reset link.</p>
+      <p style="font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:14px;">Enter your email or username to receive an OTP code and reset your password.</p>
       <div class="form-group"><label>Email or Username</label><input type="text" id="forgot-identifier" required placeholder="you@example.com or username"></div>
-      <button type="submit" class="full-action-btn">SEND RESET LINK</button>
+      <div id="forgot-otp-step" style="display:none;">
+        <div class="form-group"><label>Email OTP Code</label><input type="text" id="forgot-otp-code" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP"></div>
+        <div class="form-group"><label>New Password (min 6 chars)</label><input type="password" id="forgot-new-password" minlength="6" placeholder="Create new password"></div>
+        <div class="form-group"><label>Confirm New Password</label><input type="password" id="forgot-confirm-password" minlength="6" placeholder="Re-enter new password"></div>
+      </div>
+      <button type="submit" id="forgot-submit-btn" class="full-action-btn">SEND OTP CODE</button>
       <div class="auth-back-row"><button type="button" class="auth-link" onclick="cancelForgotPassword()">Back to Sign In</button></div>
       <p id="forgot-status" class="profile-status" style="text-align:center;"></p>
     </form>
@@ -751,6 +756,7 @@ const HAS_REAL_SUPABASE = !SUPABASE_URL.includes("YOUR_PROJECT_ID") && !SUPABASE
 const sb = HAS_REAL_SUPABASE && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 const CAMPAIGN_EDGE_FUNCTION = "campaign-api";
 const SIGNUP_CHECK_EDGE_FUNCTION = "signup-check";
+const AUTH_OTP_EDGE_FUNCTION = "auth-otp";
 const AWAY_LOCK_MS = 4 * 1000;
 const IDLE_LOCK_MS = 5 * 60 * 1000;
 const PASSCODE_LENGTH = 6;
@@ -775,6 +781,15 @@ let pinToggleSession = null;
 let pinToggleBuffer = "";
 let pendingOtpFlow = null;
 let passwordOtpCooldownTimer = null;
+let forgotOtpStepActive = false;
+let forgotResolvedEmail = "";
+
+function normalizePhoneNumber(phone) {
+  const digits = String(phone || "").replace(/\D+/g, "");
+  if (!digits) return "";
+  if (digits.startsWith("234") && digits.length === 13) return "0" + digits.slice(3);
+  return digits;
+}
 
 function normalizePinValue(val) {
   if (val == null) return "";
@@ -797,7 +812,7 @@ async function ensureProfileRow(user, fallbackMeta) {
   const prefix = email ? email.split("@")[0] : "user";
   const fullName = String(extra.full_name || pending.full_name || meta.full_name || prefix).trim() || "User";
   const username = String(extra.username || pending.username || meta.username || prefix.replace(/[^a-zA-Z0-9_.]/g, "") || "user").replace(/^@+/, "").trim() || "user";
-  const phone = String(extra.phone || pending.phone || meta.phone || "").trim();
+  const phone = normalizePhoneNumber(extra.phone || pending.phone || meta.phone || "");
   const referredBy = extra.referred_by || pending.referred_by || meta.referred_by || null;
 
   const up = await sb.from("profiles").upsert({
@@ -842,25 +857,53 @@ async function invokeCampaignApi(payload) {
 }
 
 async function invokeSignupCheck(payload) {
-  if (!sb) return { ok: false, error: "Connection unavailable. Check your internet and try again.", network: true };
+  if (!sb) return { ok: false, error: "Connection unavailable. Check your internet and try again.", network: true, softSkip: false };
   try {
     const { data, error } = await sb.functions.invoke(SIGNUP_CHECK_EDGE_FUNCTION, { body: payload });
     if (error) {
-      let detail = error.message || "Could not verify signup details right now. Check your connection.";
+      let detail = error.message || "Could not verify signup details right now.";
+      const status = error.context && error.context.status;
       try {
         if (error.context && typeof error.context.json === "function") {
           const body = await error.context.json();
           if (body && body.error) detail = body.error;
         }
       } catch (_) {}
-      return { ok: false, error: detail, network: isNetworkLikeError(error) };
+      const missingFn = status === 404 || /not found|404/i.test(detail);
+      return { ok: false, error: detail, network: isNetworkLikeError(error), softSkip: missingFn };
     }
     if (!data) {
-      return { ok: false, error: "Could not verify signup details right now. Check your connection.", network: false };
+      return { ok: false, error: "Could not verify signup details right now.", network: false, softSkip: true };
     }
     return { ok: true, data: data };
   } catch (e) {
-    return { ok: false, error: "Could not verify signup details right now. Check your connection.", network: true };
+    return { ok: false, error: "Could not verify signup details right now.", network: true, softSkip: false };
+  }
+}
+
+async function invokeAuthOtpFunction(payload) {
+  if (!sb) return { ok: false, error: "Connection unavailable.", unsupported: false };
+  try {
+    const { data, error } = await sb.functions.invoke(AUTH_OTP_EDGE_FUNCTION, { body: payload });
+    if (error) {
+      let detail = error.message || "OTP Edge Function failed.";
+      const status = error.context && error.context.status;
+      try {
+        if (error.context && typeof error.context.json === "function") {
+          const body = await error.context.json();
+          if (body && body.error) detail = body.error;
+        }
+      } catch (_) {}
+      const unsupported = status === 404 || status === 400 || /not found|404|unsupported|unknown action/i.test(detail);
+      return { ok: false, error: detail, unsupported: unsupported };
+    }
+    if (!data || data.ok === false) {
+      const msg = (data && data.error) || "OTP Edge Function returned an error.";
+      return { ok: false, error: msg, unsupported: /unsupported|unknown action/i.test(msg) };
+    }
+    return { ok: true, data: data };
+  } catch (e) {
+    return { ok: false, error: (e && e.message) || "OTP Edge Function network error.", unsupported: true };
   }
 }
 
@@ -1109,8 +1152,9 @@ async function invokeSetSecurityPin(payload) {
     const { data, error } = await sb.functions.invoke("set-security-pin", { body: payload });
     if (error) {
       let detail = isNetworkLikeError(error) ? "Network error. Check your connection and try again." : (error.message || "Unable to complete security request.");
+      const status = error.context && error.context.status;
       try { if (error.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body && body.error) detail = body.error; } } catch (_) {}
-      return { ok: false, error: detail };
+      return { ok: false, error: detail, status: status };
     }
     if (!data || data.ok !== true) return { ok: false, error: (data && data.error) || "Could not save security credentials." };
     return { ok: true, data: data };
@@ -1499,10 +1543,25 @@ async function sendTxPinChangeOtpToEmail(oldPin, newPin) {
   return { ok: true, message: (res.data && res.data.message) || "OTP sent to your registered email." };
 }
 async function sendAppPasscodeResetOtpToEmail(newPasscode) {
-  if (!requireBackend()) return { ok: false, error: "Connection and sign-in are required." };
-  const res = await invokeSetSecurityPin({ action: "request_app_passcode_otp", new_app_passcode: newPasscode });
-  if (!res.ok) return { ok: false, error: res.error || "Could not send OTP to your registered email." };
-  return { ok: true, message: (res.data && res.data.message) || "OTP sent to your registered email." };
+  const email = getRegisteredUserEmail();
+  if (!sb || !email) return { ok: false, error: "Connection and registered email are required." };
+
+  const fnRes = await invokeSetSecurityPin({ action: "request_app_passcode_otp", new_app_passcode: newPasscode });
+  if (fnRes.ok) {
+    return { ok: true, provider: "edge", message: (fnRes.data && fnRes.data.message) || ("OTP sent to " + email + ".") };
+  }
+
+  const authOtpRes = await invokeAuthOtpFunction({ action: "send_passcode_otp", email: email });
+  if (authOtpRes.ok) {
+    return { ok: true, provider: "auth-otp", message: (authOtpRes.data && authOtpRes.data.message) || ("OTP sent to " + email + ".") };
+  }
+
+  const supaOtp = await sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } });
+  if (!supaOtp.error) {
+    return { ok: true, provider: "supabase-otp", message: "OTP sent to " + email + "." };
+  }
+
+  return { ok: false, error: fnRes.error || authOtpRes.error || supaOtp.error.message || "Could not send OTP to your email." };
 }
 async function startAccountPasswordOtpFlow() {
   const oldPassword = (document.getElementById("sec-old-password") || {}).value || "", newPassword = (document.getElementById("sec-new-password") || {}).value || "", confirmPassword = (document.getElementById("sec-confirm-password") || {}).value || "", btn = document.getElementById("sec-password-btn"), email = getRegisteredUserEmail();
@@ -1526,6 +1585,7 @@ async function resendOtpModal() {
   if (pendingOtpFlow.mode === "tx_pin") {
     const otpRes = await sendTxPinChangeOtpToEmail(pendingOtpFlow.oldValue, pendingOtpFlow.newValue);
     if (!otpRes.ok) return setStatus("password-otp-modal-status", otpRes.error || "Could not resend OTP.", "var(--red)");
+    pendingOtpFlow.provider = otpRes.provider || pendingOtpFlow.provider;
     setStatus("password-otp-modal-status", otpRes.message || ("New OTP sent to " + pendingOtpFlow.email + "."), "var(--green)");
     startPasswordOtpCooldown(45);
     return;
@@ -1533,6 +1593,7 @@ async function resendOtpModal() {
   if (pendingOtpFlow.mode === "app_passcode") {
     const otpRes = await sendAppPasscodeResetOtpToEmail(pendingOtpFlow.newValue);
     if (!otpRes.ok) return setStatus("password-otp-modal-status", otpRes.error || "Could not resend OTP.", "var(--red)");
+    pendingOtpFlow.provider = otpRes.provider || pendingOtpFlow.provider;
     setStatus("password-otp-modal-status", otpRes.message || ("New OTP sent to " + pendingOtpFlow.email + "."), "var(--green)");
     startPasswordOtpCooldown(45);
     return;
@@ -1564,8 +1625,26 @@ async function verifyOtpModalAction() {
     }
     if (flow.mode === "app_passcode") {
       setStatus("password-otp-modal-status", "Verifying OTP & updating App Passcode...", "var(--cyan)");
+      let verifiedOk = false;
       const fnRes = await invokeSetSecurityPin({ action: "verify_app_passcode_otp", otp: otp, new_app_passcode: flow.newValue });
-      if (!fnRes.ok) return setStatus("password-otp-modal-status", fnRes.error || "Invalid or expired OTP.", "var(--red)");
+      if (fnRes.ok) {
+        verifiedOk = true;
+      } else if (flow.provider === "auth-otp") {
+        const authVerify = await invokeAuthOtpFunction({ action: "verify_passcode_otp", email: flow.email, otp: otp, new_app_passcode: flow.newValue });
+        if (!authVerify.ok) return setStatus("password-otp-modal-status", authVerify.error || "Invalid or expired OTP.", "var(--red)");
+        const saveRes = await saveAppPasscode(flow.newValue);
+        if (!saveRes.ok) return setStatus("password-otp-modal-status", saveRes.error || "Could not save passcode.", "var(--red)");
+        verifiedOk = true;
+      } else if (flow.provider === "supabase-otp") {
+        const otpRes = await sb.auth.verifyOtp({ email: flow.email, token: otp, type: "email" });
+        if (otpRes.error) return setStatus("password-otp-modal-status", otpRes.error.message || "Invalid or expired OTP.", "var(--red)");
+        const saveRes = await saveAppPasscode(flow.newValue);
+        if (!saveRes.ok) return setStatus("password-otp-modal-status", saveRes.error || "Could not save passcode.", "var(--red)");
+        verifiedOk = true;
+      } else {
+        return setStatus("password-otp-modal-status", fnRes.error || "Invalid or expired OTP.", "var(--red)");
+      }
+      if (!verifiedOk) return;
       setScopedPasscode(flow.newValue, currentUser);
       setScopedSecurityFlag("passcode", true, currentUser);
       if (currentProfile) { currentProfile.has_app_passcode = true; currentProfile.app_passcode_enabled = true; persistProfile(currentProfile); }
@@ -1591,6 +1670,11 @@ async function sendSecurityEmailOtp() {
   if (!sb || !email) return setStatus("security-otp-status", "Connection and registered email are required.", "var(--red)");
   setStatus("security-otp-status", "Sending OTP...", "var(--cyan)");
   try {
+    const authOtpRes = await invokeAuthOtpFunction({ action: "send_security_otp", email: email });
+    if (authOtpRes.ok) {
+      if (box) box.classList.add("active");
+      return setStatus("security-otp-status", "OTP sent to " + email, "var(--green)");
+    }
     const res = await sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false } });
     if (res.error) return setStatus("security-otp-status", isNetworkLikeError(res.error) ? "Network error. Could not send OTP." : (res.error.message || "Could not send email OTP."), "var(--red)");
     if (box) box.classList.add("active");
@@ -1608,8 +1692,11 @@ async function verifyOtpAndResetSecurity() {
   if (needPin && !/^\d{4}$/.test(newPin)) return setStatus("security-otp-status", "Enter a valid 4-digit PIN.", "var(--red)");
   setStatus("security-otp-status", "Verifying OTP...", "var(--cyan)");
   try {
-    const otpRes = await sb.auth.verifyOtp({ email: email, token: otp, type: "email" });
-    if (otpRes.error) return setStatus("security-otp-status", isNetworkLikeError(otpRes.error) ? "Network error. Try again." : (otpRes.error.message || "Invalid OTP."), "var(--red)");
+    const authVerify = await invokeAuthOtpFunction({ action: "verify_security_otp", email: email, otp: otp });
+    if (!authVerify.ok) {
+      const otpRes = await sb.auth.verifyOtp({ email: email, token: otp, type: "email" });
+      if (otpRes.error) return setStatus("security-otp-status", isNetworkLikeError(otpRes.error) ? "Network error. Try again." : (otpRes.error.message || "Invalid OTP."), "var(--red)");
+    }
     const payload = {}; if (needPasscode) payload.app_passcode = newPasscode; if (needPin) payload.tx_pin = newPin;
     const fnRes = await invokeSetSecurityPin(payload);
     if (!fnRes.ok) return setStatus("security-otp-status", fnRes.error || "Could not save credentials.", "var(--red)");
@@ -1730,8 +1817,16 @@ async function handleDeleteAccount() {
   ["strimpay_local_profile","strimpay_local_bens","strimpay_local_chat","strimpay_local_referrals","strimpay_app_passcode","strimpay_banner_img","strimpay_avatar_img",PENDING_SIGNUP_KEY,scopeAvatarKey,scopeBannerKey,scopePassKey,scopePinFlag,scopePassFlag,scopeBioFlag,scopeCredKey].forEach(function (k) { if (k) localStorage.removeItem(k); });
   showLoggedOutScreen();
 }
-function switchAuthTab(mode) { const isLogin = mode === "login"; document.getElementById("auth-tabs").style.display = "grid"; document.getElementById("tab-login").classList.toggle("active", isLogin); document.getElementById("tab-signup").classList.toggle("active", !isLogin); document.getElementById("login-form").style.display = isLogin ? "block" : "none"; document.getElementById("signup-form").style.display = isLogin ? "none" : "block"; document.getElementById("forgot-form").style.display = "none"; }
-function showForgotPassword(fromTab) { forgotReturnTab = fromTab === "signup" ? "signup" : "login"; document.getElementById("auth-tabs").style.display = "none"; document.getElementById("login-form").style.display = "none"; document.getElementById("signup-form").style.display = "none"; document.getElementById("forgot-form").style.display = "block"; }
+function switchAuthTab(mode) { const isLogin = mode === "login"; document.getElementById("auth-tabs").style.display = "grid"; document.getElementById("tab-login").classList.toggle("active", isLogin); document.getElementById("tab-signup").classList.toggle("active", !isLogin); document.getElementById("login-form").style.display = isLogin ? "block" : "none"; document.getElementById("signup-form").style.display = isLogin ? "none" : "block"; document.getElementById("forgot-form").style.display = "none"; resetForgotPasswordForm(); }
+function resetForgotPasswordForm() {
+  forgotOtpStepActive = false;
+  forgotResolvedEmail = "";
+  const stepEl = document.getElementById("forgot-otp-step"); if (stepEl) stepEl.style.display = "none";
+  const btn = document.getElementById("forgot-submit-btn"); if (btn) btn.innerText = "SEND OTP CODE";
+  ["forgot-otp-code", "forgot-new-password", "forgot-confirm-password"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
+  setStatus("forgot-status", "", "");
+}
+function showForgotPassword(fromTab) { forgotReturnTab = fromTab === "signup" ? "signup" : "login"; document.getElementById("auth-tabs").style.display = "none"; document.getElementById("login-form").style.display = "none"; document.getElementById("signup-form").style.display = "none"; document.getElementById("forgot-form").style.display = "block"; resetForgotPasswordForm(); }
 function cancelForgotPassword() { switchAuthTab(forgotReturnTab); }
 function hideBootSplash() { const el = document.getElementById("boot-splash"); if (el) el.classList.add("hidden"); }
 function showAuthenticatedApp(user, profileData) {
@@ -1788,10 +1883,13 @@ async function resolveEmailViaEdgeFunction(identifier) { if (!sb) return null; t
 async function checkSignupViaEdgeFunction(email, username, phone, referrerUsername) {
   const cleanEmail = String(email || "").trim().toLowerCase();
   const cleanUser = String(username || "").trim().replace(/^@+/, "");
-  const cleanPhone = String(phone || "").trim();
+  const cleanPhone = normalizePhoneNumber(phone);
   const cleanRef = String(referrerUsername || "").trim().replace(/^@+/, "");
   const res = await invokeSignupCheck({ email: cleanEmail, username: cleanUser, phone: cleanPhone, referrer_username: cleanRef });
-  if (!res.ok) return { ok: false, error: res.error || "Could not verify username right now. Check your connection." };
+  if (!res.ok) {
+    if (res.softSkip) return { ok: true, skipped: true };
+    return { ok: false, error: res.error || "Could not verify username right now. Check your connection." };
+  }
   const d = res.data || {};
   if (d.error) return { ok: false, error: String(d.error) };
   if (d.email_taken) return { ok: false, error: "Email already registered" };
@@ -1824,7 +1922,7 @@ async function handleLogin(e) {
 async function handleSignup(e) {
   e.preventDefault();
   if (isSubmittingSignup) return;
-  const fullName = document.getElementById("signup-fullname").value.trim(), username = document.getElementById("signup-username").value.trim().replace(/^@+/, ""), referredBy = document.getElementById("signup-referred-by").value.trim().replace(/^@+/, ""), phone = document.getElementById("signup-phone").value.trim(), email = document.getElementById("signup-email").value.trim().toLowerCase(), password = document.getElementById("signup-password").value, confirmPassword = document.getElementById("signup-confirm-password").value, submitBtn = document.getElementById("signup-submit-btn");
+  const fullName = document.getElementById("signup-fullname").value.trim(), username = document.getElementById("signup-username").value.trim().replace(/^@+/, ""), referredBy = document.getElementById("signup-referred-by").value.trim().replace(/^@+/, ""), phone = normalizePhoneNumber(document.getElementById("signup-phone").value.trim()), email = document.getElementById("signup-email").value.trim().toLowerCase(), password = document.getElementById("signup-password").value, confirmPassword = document.getElementById("signup-confirm-password").value, submitBtn = document.getElementById("signup-submit-btn");
   clearSignupUsernameError(); setStatus("signup-status", "", "var(--red)");
   if (!fullName || !username || !phone || !email || !password) return setStatus("signup-status", "Please fill in all required fields.", "var(--red)");
   if (!/^[a-zA-Z0-9_.]{3,20}$/.test(username)) { setSignupUsernameError("Username must be 3-20 letters, numbers, _ or ."); return setStatus("signup-status", "Username must be 3-20 letters, numbers, _ or .", "var(--red)"); }
@@ -1843,12 +1941,13 @@ async function handleSignup(e) {
     const { data, error } = await sb.auth.signUp({ email: email, password: password, options: { data: { full_name: fullName, username: username, phone: phone, referred_by: referrerRef } } });
     if (error) {
       sessionStorage.removeItem(PENDING_SIGNUP_KEY); openOnHome = false;
-      const msg = String(error.message || "").toLowerCase();
+      const rawMsg = String(error.message || "");
+      const msg = rawMsg.toLowerCase();
       if (msg.includes("phone number already exists") || msg.includes("phone_already_exists") || msg.includes("profiles_phone")) return setStatus("signup-status", "Phone number already exists", "var(--red)");
       if (msg.includes("username already taken") || msg.includes("profiles_username")) { setSignupUsernameError("Username already taken"); return setStatus("signup-status", "Username already taken", "var(--red)"); }
       if (msg.includes("already registered") || msg.includes("already exists")) return setStatus("signup-status", "Email already registered", "var(--red)");
-      if (msg.includes("database error saving new user")) return setStatus("signup-status", "Phone number or username already exists", "var(--red)");
-      return setStatus("signup-status", isNetworkLikeError(error) ? "Network error. Check your connection and try again." : (error.message || "Could not create account."), "var(--red)");
+      if (msg.includes("database error saving new user")) return setStatus("signup-status", rawMsg, "var(--red)");
+      return setStatus("signup-status", isNetworkLikeError(error) ? "Network error. Check your connection and try again." : (rawMsg || "Could not create account."), "var(--red)");
     }
     if (data && data.user) {
       if (data.session) {
@@ -1865,20 +1964,83 @@ async function handleSignup(e) {
   finally { isSubmittingSignup = false; if (submitBtn) submitBtn.disabled = false; }
 }
 async function handleForgotPassword(e) {
-  e.preventDefault(); const identifier = document.getElementById("forgot-identifier").value.trim(); if (!identifier) return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
+  e.preventDefault();
+  const identifier = document.getElementById("forgot-identifier").value.trim();
+  const btn = document.getElementById("forgot-submit-btn");
+  if (!identifier) return setStatus("forgot-status", "Enter your email or username.", "var(--red)");
   if (!sb) return setStatus("forgot-status", "Connection unavailable. Check your internet and try again.", "var(--red)");
-  setStatus("forgot-status", "Sending reset link...", "var(--cyan)");
-  try {
-    let emailToUse = identifier;
-    if (!identifier.includes("@")) {
-      const resolved = await resolveEmailViaEdgeFunction(identifier);
-      if (resolved) emailToUse = resolved;
-      else return setStatus("forgot-status", "Enter your registered email address to receive a reset link.", "var(--red)");
+
+  if (!forgotOtpStepActive) {
+    if (btn) btn.disabled = true;
+    setStatus("forgot-status", "Sending OTP code...", "var(--cyan)");
+    try {
+      let emailToUse = identifier;
+      if (!identifier.includes("@")) {
+        const resolved = await resolveEmailViaEdgeFunction(identifier);
+        if (resolved) emailToUse = resolved;
+        else return setStatus("forgot-status", "Enter your registered email address to receive an OTP code.", "var(--red)");
+      }
+      forgotResolvedEmail = emailToUse;
+
+      const edgeRes = await invokeAuthOtpFunction({ action: "send_password_reset_otp", email: emailToUse });
+      if (edgeRes.ok) {
+        forgotOtpStepActive = true;
+        document.getElementById("forgot-otp-step").style.display = "block";
+        if (btn) btn.innerText = "VERIFY OTP & RESET PASSWORD";
+        return setStatus("forgot-status", (edgeRes.data && edgeRes.data.message) || ("OTP sent to " + emailToUse + "."), "var(--green)");
+      }
+
+      const otpRes = await sb.auth.signInWithOtp({ email: emailToUse, options: { shouldCreateUser: false } });
+      if (!otpRes.error) {
+        forgotOtpStepActive = true;
+        document.getElementById("forgot-otp-step").style.display = "block";
+        if (btn) btn.innerText = "VERIFY OTP & RESET PASSWORD";
+        return setStatus("forgot-status", "OTP sent to " + emailToUse + ".", "var(--green)");
+      }
+
+      const { error } = await sb.auth.resetPasswordForEmail(emailToUse, { redirectTo: window.location.origin + window.location.pathname });
+      if (error) return setStatus("forgot-status", isNetworkLikeError(error) ? "Network error. Could not send OTP." : (error.message || "Could not send OTP."), "var(--red)");
+      setStatus("forgot-status", "Password reset link sent to " + emailToUse + ".", "var(--green)");
+    } catch (err) {
+      setStatus("forgot-status", "Network error. Check your connection and try again.", "var(--red)");
+    } finally {
+      if (btn) btn.disabled = false;
     }
-    const { error } = await sb.auth.resetPasswordForEmail(emailToUse, { redirectTo: window.location.origin + window.location.pathname });
-    if (error) return setStatus("forgot-status", isNetworkLikeError(error) ? "Network error. Could not send reset link." : (error.message || "Could not send reset link."), "var(--red)");
-    setStatus("forgot-status", "Password reset link sent to " + emailToUse + ".", "var(--green)");
-  } catch (err) { setStatus("forgot-status", "Network error. Check your connection and try again.", "var(--red)"); }
+    return;
+  }
+
+  const otp = (document.getElementById("forgot-otp-code").value || "").trim();
+  const newPass = (document.getElementById("forgot-new-password").value || "");
+  const confirmPass = (document.getElementById("forgot-confirm-password").value || "");
+  if (!/^\d{6}$/.test(otp)) return setStatus("forgot-status", "Enter the 6-digit OTP code sent to your email.", "var(--red)");
+  if (newPass.length < 6) return setStatus("forgot-status", "New password must be at least 6 characters.", "var(--red)");
+  if (newPass !== confirmPass) return setStatus("forgot-status", "Passwords do not match.", "var(--red)");
+
+  if (btn) btn.disabled = true;
+  setStatus("forgot-status", "Verifying OTP & resetting password...", "var(--cyan)");
+  try {
+    const edgeVerify = await invokeAuthOtpFunction({ action: "verify_password_reset_otp", email: forgotResolvedEmail, otp: otp, new_password: newPass });
+    if (edgeVerify.ok) {
+      setStatus("forgot-status", "Password reset successful! You can now sign in.", "var(--green)");
+      resetForgotPasswordForm();
+      switchAuthTab("login");
+      const loginId = document.getElementById("login-identifier");
+      if (loginId) loginId.value = forgotResolvedEmail || identifier;
+      return;
+    }
+
+    const vRes = await sb.auth.verifyOtp({ email: forgotResolvedEmail, token: otp, type: "email" });
+    if (vRes.error) return setStatus("forgot-status", vRes.error.message || "Invalid or expired OTP.", "var(--red)");
+    const uRes = await sb.auth.updateUser({ password: newPass });
+    if (uRes.error) return setStatus("forgot-status", uRes.error.message || "Could not update password.", "var(--red)");
+    setStatus("forgot-status", "Password reset successful! You can now sign in.", "var(--green)");
+    resetForgotPasswordForm();
+    switchAuthTab("login");
+  } catch (err) {
+    setStatus("forgot-status", "Network error. Check your connection and try again.", "var(--red)");
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 async function logoutUser() {
   intentionalLogout = true; openOnHome = false; activeSyncToken++; forcingLocalSignOut = true;
@@ -2091,226 +2253,139 @@ async function submitWalletDeposit() {
     const res = await sb.rpc("execute_wallet_credit", { p_amount: amt, p_title: "Wallet Funding", p_subtitle: "Deposit confirmed", p_tx_type: "credit", p_reference: ref });
     if (res.error || !res.data || !res.data.ok) return setStatus("fund-status", isNetworkLikeError(res.error) ? "Network error. Deposit not completed." : ((res.error && res.error.message) || "Deposit failed."), "var(--red)");
     if (typeof res.data.balance === "number") setUserBalance(res.data.balance);
-    setStatus("fund-status", "Wallet funded • Ref: " + ref, "var(--green)"); document.getElementById("fund-amount").value = ""; await loadTransactions(activeSyncToken);
+    setStatus("fund-status", "Wallet credited " + formatNaira(amt) + " • Ref: " + ref, "var(--green)");
+    document.getElementById("fund-amount").value = ""; await loadTransactions(activeSyncToken);
   } catch (e) { setStatus("fund-status", "Network error. Deposit not completed.", "var(--red)"); }
 }
 
-function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String((loadedTransactions || []).length); }
-function renderTransactionsList(txs) {
-  loadedTransactions = Array.isArray(txs) ? txs : []; updateTxCountBadge();
-  const html = !loadedTransactions.length ? '<div class="task-card"><p style="font-size:13px;color:var(--muted);text-align:center;">No transactions yet.</p></div>' : loadedTransactions.map(function (t, idx) {
-    const isCredit = t.tx_type === "credit" || t.tx_type === "referral_bonus" || t.tx_type === "campaign_withdraw" || t.tx_type === "welcome_bonus";
-    const dt = t.created_at ? new Date(t.created_at).toLocaleString() : "";
-    return '<div class="list-item tx-item" onclick="openTransactionReceipt(' + idx + ')"><div style="min-width:0;flex:1;"><div class="list-title">' + escapeHtml(t.title || "Transaction") + '</div><div class="list-sub">' + escapeHtml(t.subtitle || "") + (dt ? " • " + escapeHtml(dt) : "") + '</div><div class="tx-meta-hint">Tap for receipt & PDF</div></div><div class="list-amt" style="color:' + (isCredit ? "var(--green)" : "var(--red)") + ';">' + (isCredit ? "+" : "-") + formatNaira(t.amount || 0) + '</div></div>';
+function normalizeTxRecord(row) {
+  const type = String(row.tx_type || row.type || "debit").toLowerCase(), isCredit = type === "credit" || type === "deposit" || type === "refund" || type === "bonus" || type === "commission" || type === "campaign_withdrawal";
+  return { id: row.id || row.reference || ("tx-" + Math.random().toString(36).slice(2, 8)), title: row.title || "Wallet Transaction", subtitle: row.subtitle || "", amount: Number(row.amount || 0), type: type, isCredit: isCredit, status: row.status || "Completed", reference: row.reference || row.id || "N/A", created_at: row.created_at || new Date().toISOString() };
+}
+function updateTxCountBadge() { const pill = document.getElementById("prof-tx-count-pill"); if (pill) pill.innerText = String(loadedTransactions.length); }
+function renderTransactionList(containerId, list) {
+  const el = document.getElementById(containerId); if (!el) return;
+  if (!list.length) { el.innerHTML = '<div class="task-card"><p style="font-size:12.5px;color:var(--muted);text-align:center;">No transactions yet.</p></div>'; return; }
+  el.innerHTML = list.map(function (tx, i) {
+    const sign = tx.isCredit ? "+" : "-", color = tx.isCredit ? "var(--green)" : "var(--text-main)", dateText = new Date(tx.created_at).toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short" });
+    return '<div class="tx-item" onclick="openTransactionReceiptByIndex(' + i + ')"><div class="tx-left"><div class="tx-title">' + escapeHtml(tx.title) + '</div><div class="tx-sub">' + escapeHtml(tx.subtitle || tx.reference) + '</div><div class="tx-time">' + escapeHtml(dateText) + '</div></div><div class="tx-right"><div class="tx-amt" style="color:' + color + ';">' + sign + formatNaira(tx.amount) + '</div><div class="tx-status">' + escapeHtml(tx.status) + '</div></div></div>';
   }).join("");
-  const histEl = document.getElementById("history-list"); if (histEl) histEl.innerHTML = html;
-  const profHistEl = document.getElementById("profile-history-list"); if (profHistEl) profHistEl.innerHTML = html;
 }
-async function loadTransactions(syncToken) {
-  if (syncToken != null && syncToken !== activeSyncToken) return;
-  if (!sb || !currentUser || !currentUser.id) { renderTransactionsList([]); return; }
+async function loadTransactions(token) {
+  if (!sb || !currentUser || !currentUser.id) return;
+  const userId = currentUser.id, myToken = token || activeSyncToken;
   try {
-    const res = await sb.from("transactions").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: false }).limit(200);
-    if (syncToken != null && syncToken !== activeSyncToken) return;
-    if (res.error) {
-      const rpcRes = await sb.rpc("get_my_transactions");
-      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
-        setStatus("history-sync-status", "", "");
-        renderTransactionsList(rpcRes.data);
-        return;
-      }
-      throw res.error;
-    }
-    setStatus("history-sync-status", "", "");
-    renderTransactionsList(res.data || []);
-  } catch (e) {
-    const detail = (e && (e.message || e.details)) ? String(e.message || e.details) : "Could not refresh history.";
-    setStatus("history-sync-status", isNetworkLikeError(e) ? "Could not refresh history — check connection." : ("History error: " + detail), "var(--amber)");
-  }
+    const res = await sb.from("transactions").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(100);
+    if (res.error) throw res.error;
+    if (myToken !== activeSyncToken || !currentUser || currentUser.id !== userId) return;
+    loadedTransactions = (res.data || []).map(normalizeTxRecord);
+    renderTransactionList("history-list", loadedTransactions); renderTransactionList("profile-history-list", loadedTransactions); updateTxCountBadge();
+  } catch (e) { setStatus("history-sync-status", "Could not refresh history — check your connection.", "var(--amber)"); }
 }
-function openTransactionReceipt(index) {
-  const tx = loadedTransactions[index]; if (!tx) return; activeReceiptTx = tx;
-  const isCredit = tx.tx_type === "credit" || tx.tx_type === "referral_bonus" || tx.tx_type === "campaign_withdraw" || tx.tx_type === "welcome_bonus";
-  const amtEl = document.getElementById("receipt-amount"); amtEl.innerText = (isCredit ? "+" : "-") + formatNaira(tx.amount || 0); amtEl.style.color = isCredit ? "var(--green)" : "var(--red)";
-  document.getElementById("receipt-title").innerText = tx.title || "Transaction";
-  document.getElementById("receipt-subtitle").innerText = tx.subtitle || "—";
-  document.getElementById("receipt-type").innerText = isCredit ? "Credit" : (tx.tx_type === "gas" ? "Crypto Gas Debit" : "Debit");
-  document.getElementById("receipt-status").innerText = tx.status || "Completed";
-  document.getElementById("receipt-ref").innerText = tx.reference || ("TX-" + (tx.id || index));
-  document.getElementById("receipt-date").innerText = tx.created_at ? new Date(tx.created_at).toLocaleString() : "—";
-  setStatus("receipt-status-msg", "", ""); document.getElementById("receipt-modal").classList.add("active");
-}
-function closeTransactionReceipt() { const m = document.getElementById("receipt-modal"); if (m) m.classList.remove("active"); activeReceiptTx = null; }
-function buildReceiptText(tx) { const isCredit = tx.tx_type === "credit" || tx.tx_type === "referral_bonus" || tx.tx_type === "campaign_withdraw" || tx.tx_type === "welcome_bonus"; return ["STRIMPAY TRANSACTION RECEIPT", "Title: " + (tx.title || "Transaction"), "Amount: " + (isCredit ? "+" : "-") + formatNaira(tx.amount || 0), "Details: " + (tx.subtitle || "—"), "Status: " + (tx.status || "Completed"), "Reference: " + (tx.reference || "—"), "Date: " + (tx.created_at ? new Date(tx.created_at).toLocaleString() : "—")].join("\n"); }
-async function shareTransactionReceipt() { if (!activeReceiptTx) return; const text = buildReceiptText(activeReceiptTx); if (navigator.share) { try { await navigator.share({ title: "StrimPay Receipt", text: text }); setStatus("receipt-status-msg", "Receipt shared.", "var(--green)"); return; } catch (e) {} } copyText(text, "receipt-status-msg"); }
-function escapePdfText(str) { return String(str || "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
-function downloadTransactionReceiptPdf() {
-  if (!activeReceiptTx) return;
-  const tx = activeReceiptTx, isCredit = tx.tx_type === "credit" || tx.tx_type === "referral_bonus" || tx.tx_type === "campaign_withdraw" || tx.tx_type === "welcome_bonus", amountStr = (isCredit ? "+" : "-") + "NGN " + Number(tx.amount || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const lines = ["STRIMPAY TRANSACTION RECEIPT", "----------------------------------------", "Title:     " + (tx.title || "Transaction"), "Amount:    " + amountStr, "Details:   " + (tx.subtitle || "-"), "Type:      " + (isCredit ? "Credit" : "Debit"), "Status:    " + (tx.status || "Completed"), "Reference: " + (tx.reference || "-"), "Date:      " + (tx.created_at ? new Date(tx.created_at).toLocaleString() : "-")];
-  let stream = "BT\n/F1 14 Tf\n50 740 Td\n18 TL\n";
-  lines.forEach(function (line, idx) { if (idx === 0) stream += "/F1 18 Tf (" + escapePdfText(line) + ") Tj T* /F1 12 Tf\n"; else stream += "(" + escapePdfText(line) + ") Tj T*\n"; });
-  stream += "ET";
-  const objects = ["1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj", "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj", "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj", "4 0 obj << /Length " + stream.length + " >> stream\n" + stream + "\nendstream endobj", "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj"];
-  let pdf = "%PDF-1.4\n"; const offsets = [0];
-  objects.forEach(function (obj) { offsets.push(pdf.length); pdf += obj + "\n"; });
-  const xrefStart = pdf.length; pdf += "xref\n0 " + (objects.length + 1) + "\n0000000000 65535 f \n";
-  for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-  pdf += "trailer << /Size " + (objects.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefStart + "\n%%EOF";
-  const blob = new Blob([pdf], { type: "application/pdf" }), url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = "StrimPay-Receipt-" + (tx.reference || "TX") + ".pdf"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-  setStatus("receipt-status-msg", "PDF receipt downloaded.", "var(--green)");
-}
-function copyReferralLink() { const text = document.getElementById("referral-link-text").innerText; copyText(text, "ref-copy-status"); }
-function copyText(text, statusId) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { setStatus(statusId, "Copied to clipboard.", "var(--green)"); }).catch(function () { fallbackCopy(text, statusId); }); else fallbackCopy(text, statusId); }
-function fallbackCopy(text, statusId) { const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); setStatus(statusId, "Copied to clipboard.", "var(--green)"); } catch (e) { setStatus(statusId, "Copy failed.", "var(--red)"); } document.body.removeChild(ta); }
+function openTransactionReceiptByIndex(index) { const tx = loadedTransactions[index]; if (!tx) return; activeReceiptTx = tx; document.getElementById("receipt-amount").innerText = (tx.isCredit ? "+" : "-") + formatNaira(tx.amount); document.getElementById("receipt-title").innerText = tx.title; document.getElementById("receipt-subtitle").innerText = tx.subtitle || "—"; document.getElementById("receipt-type").innerText = tx.isCredit ? "Credit" : "Debit"; document.getElementById("receipt-status").innerText = tx.status || "Completed"; document.getElementById("receipt-ref").innerText = tx.reference || "—"; document.getElementById("receipt-date").innerText = new Date(tx.created_at).toLocaleString("en-NG", { dateStyle: "full", timeStyle: "short" }); setStatus("receipt-status-msg", "", ""); document.getElementById("receipt-modal").classList.add("active"); document.body.style.overflow = "hidden"; }
+function closeTransactionReceipt() { const m = document.getElementById("receipt-modal"); if (m) m.classList.remove("active"); if (!isAppLocked && !pendingOtpFlow) document.body.style.overflow = ""; activeReceiptTx = null; }
+async function shareTransactionReceipt() { if (!activeReceiptTx) return; const text = "StrimPay Receipt\n" + activeReceiptTx.title + "\nAmount: " + (activeReceiptTx.isCredit ? "+" : "-") + formatNaira(activeReceiptTx.amount) + "\nRef: " + activeReceiptTx.reference + "\nStatus: " + activeReceiptTx.status; if (navigator.share) { try { await navigator.share({ title: "StrimPay Receipt", text: text }); return; } catch (e) {} } await copyText(text, "receipt-status-msg"); }
+function downloadTransactionReceiptPdf() { if (!activeReceiptTx) return; const tx = activeReceiptTx, w = window.open("", "_blank", "width=480,height=640"); if (!w) return setStatus("receipt-status-msg", "Allow pop-ups to download PDF receipt.", "var(--amber)"); w.document.write("<!DOCTYPE html><html><head><title>StrimPay Receipt</title><style>body{font-family:Inter,Arial,sans-serif;padding:28px;color:#0f172a;}h1{margin:0 0 6px;font-size:22px;}.amt{font-size:28px;font-weight:800;margin:16px 0;}.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #e2e8f0;font-size:14px;}</style></head><body><h1>StrimPay</h1><div>Official Transaction Receipt</div><div class=\"amt\">" + (tx.isCredit ? "+" : "-") + formatNaira(tx.amount) + "</div><div class=\"row\"><span>Service</span><strong>" + escapeHtml(tx.title) + "</strong></div><div class=\"row\"><span>Details</span><span>" + escapeHtml(tx.subtitle || "—") + "</span></div><div class=\"row\"><span>Reference</span><span>" + escapeHtml(tx.reference) + "</span></div><div class=\"row\"><span>Status</span><span>" + escapeHtml(tx.status) + "</span></div><div class=\"row\"><span>Date</span><span>" + escapeHtml(new Date(tx.created_at).toLocaleString("en-NG")) + "</span></div><script>window.onload=function(){window.print();};<\/script></body></html>"); w.document.close(); }
 
 async function loadSupportMessages() {
   const box = document.getElementById("support-chat-box"); if (!box) return;
   if (!sb || !currentUser || !currentUser.id) { box.innerHTML = '<div class="chat-msg admin">Sign in to chat with StrimPay support.</div>'; return; }
   try {
-    const res = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true });
+    const res = await sb.from("support_messages").select("*").eq("user_id", currentUser.id).order("created_at", { ascending: true }).limit(100);
     if (res.error) throw res.error;
-    const msgs = res.data || [];
-    box.innerHTML = !msgs.length ? '<div class="chat-msg admin">Welcome to StrimPay Support. How can we help you today?</div>' : msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "user" ? "user" : "admin") + '">' + escapeHtml(m.message) + '</div>'; }).join("");
+    const rows = res.data || [];
+    if (!rows.length) { box.innerHTML = '<div class="chat-msg admin">Welcome to StrimPay Support. Send a message and our team will reply here.</div>'; return; }
+    box.innerHTML = rows.map(function (m) { const isUser = m.sender === "user" || m.sender_role === "user"; return '<div class="chat-msg ' + (isUser ? "user" : "admin") + '">' + escapeHtml(m.message || m.body || "") + '</div>'; }).join("");
     box.scrollTop = box.scrollHeight;
   } catch (e) { box.innerHTML = '<div class="chat-msg admin">Could not load messages. Check your connection.</div>'; }
 }
 async function sendSupportMessage() {
-  const input = document.getElementById("support-input"), text = input.value.trim(); if (!text) return;
+  const input = document.getElementById("support-input"), text = (input && input.value.trim()) || "";
+  if (!text) return;
   if (!requireBackend("support-status")) return;
+  setStatus("support-status", "Sending...", "var(--cyan)");
   try {
     const res = await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: text });
-    if (res.error) return setStatus("support-status", isNetworkLikeError(res.error) ? "Network error. Message not sent." : (res.error.message || "Could not send message."), "var(--red)");
+    if (res.error) return setStatus("support-status", isNetworkLikeError(res.error) ? "Network error. Message not sent." : (res.error.message || "Could not send."), "var(--red)");
     input.value = ""; setStatus("support-status", "", ""); await loadSupportMessages();
   } catch (e) { setStatus("support-status", "Network error. Message not sent.", "var(--red)"); }
 }
 
-function renderLockDots() { const box = document.getElementById("lock-dots-container"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const dot = document.createElement("div"); dot.className = "lock-dot" + (i < lockPasscode.length ? " filled" : ""); dot.innerText = i < lockPasscode.length ? "•" : ""; box.appendChild(dot); } }
-function lockApp(reason) {
-  if (!currentUser || intentionalLogout || !isPasscodeLockEnabled(currentUser)) return;
-  isAppLocked = true; lockPasscode = ""; lockIsCreating = false; sessionStorage.setItem(LOCKED_STORAGE_KEY, "1");
-  document.getElementById("lock-reason-badge").innerText = reason || "Session Locked";
+async function copyText(text, statusId) { try { await navigator.clipboard.writeText(text); if (statusId) setStatus(statusId, "Copied to clipboard.", "var(--green)"); } catch (e) { if (statusId) setStatus(statusId, text, "var(--cyan)"); } }
+async function copyReferralLink() { const el = document.getElementById("referral-link-text"); await copyText((el && el.innerText) || "", "ref-copy-status"); }
+
+function renderLockDots() { const wrap = document.getElementById("lock-dots-container"); if (!wrap) return; let html = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const filled = i < lockPasscode.length; html += '<div class="lock-dot' + (filled ? " filled" : "") + '">' + (filled ? "•" : "") + '</div>'; } wrap.innerHTML = html; }
+function lockApp(reasonText) {
+  if (!currentUser || intentionalLogout) return;
+  if (!isPasscodeLockEnabled(currentUser)) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; }
+  isAppLocked = true; sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); clearTimeout(inactivityTimer); clearTimeout(awayTimeout);
+  lockIsCreating = false; lockPasscode = "";
+  document.getElementById("lock-reason-badge").innerText = reasonText || "Session Locked";
   document.getElementById("lock-title").innerText = "Enter your passcode";
   document.getElementById("lock-subtitle-text").innerText = "Enter your 6 digit passcode";
-  document.getElementById("lock-status").innerText = "";
-  closeLockForgotPasscode(); renderLockDots(); syncLockBiometricButton();
+  document.getElementById("lock-keypad-view").style.display = "block";
+  document.getElementById("lock-reset-panel").classList.remove("active");
+  setStatus("lock-status", "", "var(--red)"); syncLockBiometricButton(); renderLockDots();
   document.getElementById("lock-overlay").classList.add("active"); document.body.style.overflow = "hidden";
 }
-function unlockAppSuccess() {
-  isAppLocked = false; lockPasscode = ""; lockIsCreating = false; leftAppAt = null;
-  sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY);
-  document.getElementById("lock-overlay").classList.remove("active"); document.body.style.overflow = "";
-  const st = document.getElementById("lock-status"); if (st) st.innerText = ""; resetInactivityTimer();
-}
-function lockKeyPress(num) { if (lockPasscode.length >= PASSCODE_LENGTH) return; lockPasscode += num; renderLockDots(); const st = document.getElementById("lock-status"); if (st) st.innerText = ""; }
+function unlockAppSuccess() { isAppLocked = false; leftAppAt = null; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); lockPasscode = ""; lockIsCreating = false; document.getElementById("lock-overlay").classList.remove("active"); document.body.style.overflow = ""; resetInactivityTimer(); }
+function lockKeyPress(num) { if (lockPasscode.length >= PASSCODE_LENGTH) return; lockPasscode += num; setStatus("lock-status", "", "var(--red)"); renderLockDots(); }
 function lockKeyBack() { if (!lockPasscode.length) return; lockPasscode = lockPasscode.slice(0, -1); renderLockDots(); }
 async function lockKeySubmit() {
-  const st = document.getElementById("lock-status");
-  if (lockPasscode.length !== PASSCODE_LENGTH) { if (st) { st.style.color = "var(--amber)"; st.innerText = "Enter all 6 digits."; } return; }
-  const saved = getScopedPasscode(currentUser);
-  if (st) { st.style.color = "var(--cyan)"; st.innerText = "Verifying passcode..."; }
-  const verifyRes = await verifyAppPasscodeRemote(lockPasscode);
+  if (lockPasscode.length !== PASSCODE_LENGTH) return setStatus("lock-status", "Enter all 6 digits.", "var(--red)");
+  const entered = lockPasscode;
+  if (lockIsCreating) {
+    setStatus("lock-status", "Saving passcode...", "var(--cyan)");
+    const res = await saveAppPasscode(entered); if (!res.ok) { lockPasscode = ""; renderLockDots(); return setStatus("lock-status", res.error || "Could not save passcode.", "var(--red)"); }
+    unlockAppSuccess(); return;
+  }
+  setStatus("lock-status", "Verifying passcode...", "var(--cyan)");
+  const verifyRes = await verifyAppPasscodeRemote(entered);
   if (verifyRes.ok) { unlockAppSuccess(); return; }
-  if (isNetworkLikeError(verifyRes.error) && saved && lockPasscode === saved) { unlockAppSuccess(); return; }
+  const saved = getScopedPasscode(currentUser);
+  if (saved && entered === saved) { unlockAppSuccess(); return; }
   lockPasscode = ""; renderLockDots();
-  if (st) { st.style.color = "var(--red)"; st.innerText = verifyRes.error || "Incorrect passcode. Try again."; }
+  setStatus("lock-status", verifyRes.error || "Incorrect passcode. Try again.", "var(--red)");
 }
-function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); setStatus("lock-reset-status", "", ""); }
-function closeLockForgotPasscode() { document.getElementById("lock-reset-panel").classList.remove("active"); document.getElementById("lock-keypad-view").style.display = "block"; setStatus("lock-reset-status", "", ""); }
+function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); setStatus("lock-reset-status", "", "var(--red)"); }
+function closeLockForgotPasscode() { document.getElementById("lock-reset-panel").classList.remove("active"); document.getElementById("lock-keypad-view").style.display = "block"; setStatus("lock-reset-status", "", "var(--red)"); }
 async function handleLockPasscodeReset(e) {
   e.preventDefault();
-  const p1 = document.getElementById("lock-reset-new-pin").value.trim(), p2 = document.getElementById("lock-reset-confirm-pin").value.trim(), btn = document.getElementById("lock-reset-submit-btn"), email = getRegisteredUserEmail();
-  if (!/^\d{6}$/.test(p1)) return setStatus("lock-reset-status", "Passcode must be 6 digits.", "var(--red)");
-  if (p1 !== p2) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
+  const newPin = document.getElementById("lock-reset-new-pin").value.trim(), confirmPin = document.getElementById("lock-reset-confirm-pin").value.trim(), btn = document.getElementById("lock-reset-submit-btn"), email = getRegisteredUserEmail();
+  if (!/^\d{6}$/.test(newPin)) return setStatus("lock-reset-status", "Passcode must be 6 digits.", "var(--red)");
+  if (newPin !== confirmPin) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
   if (!email) return setStatus("lock-reset-status", "No registered email found on this account.", "var(--red)");
-  if (btn) btn.disabled = true; setStatus("lock-reset-status", "Sending OTP to " + email + "...", "var(--cyan)");
+  if (btn) btn.disabled = true; setStatus("lock-reset-status", "Sending OTP to your email...", "var(--cyan)");
   try {
-    const otpRes = await sendAppPasscodeResetOtpToEmail(p1);
+    const otpRes = await sendAppPasscodeResetOtpToEmail(newPin);
     if (!otpRes.ok) return setStatus("lock-reset-status", otpRes.error || "Could not send OTP.", "var(--red)");
     setStatus("lock-reset-status", "OTP sent. Enter it to finish resetting your passcode.", "var(--green)");
-    openOtpModalForFlow({ mode: "app_passcode", email: email, oldValue: "", newValue: p1 });
+    openOtpModalForFlow({ mode: "app_passcode", email: email, newValue: newPin, provider: otpRes.provider || "edge" });
   } finally { if (btn) btn.disabled = false; }
 }
-function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked || !isPasscodeLockEnabled(currentUser)) return; inactivityTimer = setTimeout(function () { if (currentUser && !isAppLocked && isPasscodeLockEnabled(currentUser)) lockApp("Idle Timeout"); }, IDLE_LOCK_MS); }
-function handleAppBackgrounded() {
-  if (!currentUser || intentionalLogout || !isPasscodeLockEnabled(currentUser)) return;
-  const now = Date.now(); leftAppAt = now; sessionStorage.setItem(AWAY_STORAGE_KEY, String(now));
-  clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (currentUser && !intentionalLogout && document.hidden && isPasscodeLockEnabled(currentUser)) lockApp("Session Locked"); }, AWAY_LOCK_MS);
-}
-function handleAppForegrounded() {
-  clearTimeout(awayTimeout); if (!currentUser || intentionalLogout) return;
-  if (!isPasscodeLockEnabled(currentUser)) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; }
-  const persistedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || 0), referenceLeftAt = leftAppAt || persistedLeftAt;
-  if (sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1" || (referenceLeftAt > 0 && (Date.now() - referenceLeftAt) >= AWAY_LOCK_MS)) lockApp("Session Locked");
-  else { sessionStorage.removeItem(AWAY_STORAGE_KEY); leftAppAt = null; resetInactivityTimer(); }
-}
 
-async function updateTransactionPin() {
-  if (!requireBackend("pin-status")) return;
-  const oldPinEl = document.getElementById("old-tx-pin"), newPinEl = document.getElementById("new-tx-pin"), confirmPinEl = document.getElementById("confirm-tx-pin"), saveBtn = document.getElementById("sec-pin-save-btn");
-  const oldPin = oldPinEl ? oldPinEl.value.trim() : "", newPin = newPinEl ? newPinEl.value.trim() : "", confirmPin = confirmPinEl ? confirmPinEl.value.trim() : "";
-  const alreadyHasPin = hasTransactionPinSet(), email = getRegisteredUserEmail();
-  if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be exactly 4 digits.", "var(--red)");
-  if (newPin !== confirmPin) return setStatus("pin-status", "PINs do not match.", "var(--red)");
-  if (alreadyHasPin) {
-    if (!/^\d{4}$/.test(oldPin)) return setStatus("pin-status", "Enter your current 4-digit PIN first.", "var(--red)");
-    if (oldPin === newPin) return setStatus("pin-status", "New PIN must be different from old PIN.", "var(--red)");
-    if (!email) return setStatus("pin-status", "No registered email found on this account.", "var(--red)");
-    if (saveBtn) saveBtn.disabled = true;
-    setStatus("pin-status", "Verifying old PIN & sending email OTP...", "var(--cyan)");
-    try {
-      const otpRes = await sendTxPinChangeOtpToEmail(oldPin, newPin);
-      if (!otpRes.ok) return setStatus("pin-status", otpRes.error || "Could not send OTP.", "var(--red)");
-      setStatus("pin-status", "OTP sent to " + email + ". Complete verification in the modal.", "var(--cyan)");
-      openOtpModalForFlow({ mode: "tx_pin", email: email, oldValue: oldPin, newValue: newPin });
-    } finally { if (saveBtn) saveBtn.disabled = false; }
-    return;
-  }
-  if (saveBtn) saveBtn.disabled = true;
-  setStatus("pin-status", "Saving PIN...", "var(--cyan)");
-  try {
-    const res = await invokeSetSecurityPin({ tx_pin: newPin });
-    if (!res.ok) return setStatus("pin-status", res.error || "Could not save PIN.", "var(--red)");
-    if (oldPinEl) oldPinEl.value = ""; if (newPinEl) newPinEl.value = ""; if (confirmPinEl) confirmPinEl.value = "";
-    setScopedSecurityFlag("pin", true, currentUser);
-    if (currentProfile) { currentProfile.has_tx_pin = true; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
-    syncSecurityHubUI(); setStatus("pin-status", "4-digit Transaction PIN saved and enabled.", "var(--green)");
-  } finally { if (saveBtn) saveBtn.disabled = false; }
-}
-
-function wireSecurityEvents() {
-  ["click", "touchstart", "keydown", "scroll"].forEach(function (ev) { document.addEventListener(ev, resetInactivityTimer, { passive: true }); });
+function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked || intentionalLogout) return; inactivityTimer = setTimeout(function () { if (currentUser && !isAppLocked && isPasscodeLockEnabled(currentUser)) lockApp("Idle Timeout"); }, IDLE_LOCK_MS); }
+function handleAppBackgrounded() { if (!currentUser || intentionalLogout) return; if (!isPasscodeLockEnabled(currentUser)) { sessionStorage.removeItem(AWAY_STORAGE_KEY); return; } if (!leftAppAt) leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (document.hidden && currentUser && !intentionalLogout && isPasscodeLockEnabled(currentUser)) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
+function handleAppForegrounded() { clearTimeout(awayTimeout); if (!currentUser || intentionalLogout) return; if (!isPasscodeLockEnabled(currentUser)) { leftAppAt = null; isAppLocked = false; sessionStorage.removeItem(AWAY_STORAGE_KEY); sessionStorage.removeItem(LOCKED_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; } const storedLeft = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || leftAppAt || 0); sessionStorage.removeItem(AWAY_STORAGE_KEY); leftAppAt = null; if (isAppLocked || (storedLeft > 0 && (Date.now() - storedLeft) >= AWAY_LOCK_MS)) lockApp("Session Locked"); else resetInactivityTimer(); }
+function setupSecurityListeners() {
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (evt) { document.addEventListener(evt, resetInactivityTimer, { passive: true }); });
   document.addEventListener("visibilitychange", function () { if (document.hidden) handleAppBackgrounded(); else handleAppForegrounded(); });
-  window.addEventListener("pagehide", handleAppBackgrounded);
-  window.addEventListener("pageshow", handleAppForegrounded);
-  window.addEventListener("focus", handleAppForegrounded);
-  window.addEventListener("blur", function () { if (!currentUser || intentionalLogout || !isPasscodeLockEnabled(currentUser)) return; if (!leftAppAt) { leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); } });
-  document.addEventListener("keydown", function (e) {
-    const otpModal = document.getElementById("password-otp-modal");
-    if (otpModal && otpModal.classList.contains("active")) { if (e.key === "Escape") closePasswordOtpModal(); if (e.key === "Enter") { e.preventDefault(); verifyOtpModalAction(); } return; }
-    const campModal = document.getElementById("campaign-withdraw-modal");
-    if (campModal && campModal.classList.contains("active")) { if (e.key === "Escape") closeCampaignWithdrawModal(); return; }
-    if (!isAppLocked) return;
-    if (/^[0-9]$/.test(e.key)) lockKeyPress(e.key); else if (e.key === "Backspace") lockKeyBack(); else if (e.key === "Enter") lockKeySubmit();
-  });
+  window.addEventListener("pagehide", handleAppBackgrounded); window.addEventListener("pageshow", handleAppForegrounded); window.addEventListener("blur", handleAppBackgrounded); window.addEventListener("focus", handleAppForegrounded);
 }
 
-(async function boot() {
-  clearGlobalLegacySecurityKeys();
+async function initApp() {
   setThemeMode(localStorage.getItem("strimpay_theme") === "light");
   setBalanceHidden(localStorage.getItem("strimpay_hide_balance") === "1");
-  renderHomeCoinGrid(); syncGasNetworks(); setGasInputUnit("NGN"); syncDataPlans(); syncCablePlans(); updateEpinTotal(); updateA2cEstimate(); calculateJambTotal(); syncAllServiceBrandUI(); wireSecurityEvents();
-  const urlParams = new URLSearchParams(window.location.search), refCode = urlParams.get("ref");
-  if (refCode) { const refInput = document.getElementById("signup-referred-by"); if (refInput && !refInput.value) refInput.value = refCode.replace(/^@+/, ""); switchAuthTab("signup"); }
-  if (!sb) { hideBootSplash(); showLoggedOutScreen(); return; }
+  renderHomeCoinGrid(); syncGasNetworks(); setGasInputUnit("NGN"); syncDataPlans(); syncCablePlans(); updateEpinTotal(); updateA2cEstimate(); calculateJambTotal(); syncAllServiceBrandUI(); setupSecurityListeners();
+  if (!sb) { hideBootSplash(); document.getElementById("auth-screen").classList.add("active"); setStatus("login-status", "Connection unavailable. Check your internet and try again.", "var(--red)"); return; }
   sb.auth.onAuthStateChange(function (event, session) { authChain = authChain.then(function () { return handleAuthEvent(event, session); }).catch(function () {}); });
   try {
     const { data } = await sb.auth.getSession();
-    if (data && data.session && data.session.user) { await adoptSession(data.session.user); }
-    else { hideBootSplash(); showLoggedOutScreen(); }
-  } catch (e) { hideBootSplash(); showLoggedOutScreen(); }
-})();
+    if (data && data.session && data.session.user) { await adoptSession(data.session.user); return; }
+  } catch (e) {}
+  showLoggedOutScreen();
+}
+window.addEventListener("DOMContentLoaded", initApp);
 </script>
 </body>
 </html>
