@@ -143,7 +143,7 @@ jobs:
             "enableSiteSettingsShortcut": true,
             "isChromeOSOnly": false,
             "isMetaQuest": false,
-            "minSdkVersion": 21,
+            "minSdkVersion": 24,
             "orientation": "default",
             "fingerprints": [],
             "additionalTrustedOrigins": [],
@@ -167,6 +167,9 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME"
           echo "Testing wrapper sdkmanager:"
           "$ANDROID_HOME/bin/sdkmanager" --version
+          # 1. Generate Gradle project and checksum file non-interactively
+          bubblewrap update --skipPwaValidation --skipVersionUpgrade
+          # 2. Build the signed APK and AAB
           bubblewrap build --manifest=twa-manifest.json --skipPwaValidation
 
       - name: Upload APK and AAB artifacts
