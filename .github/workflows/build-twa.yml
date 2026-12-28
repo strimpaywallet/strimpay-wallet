@@ -47,14 +47,17 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
+          JDK_DIR="${JAVA_HOME:-$(dirname $(dirname $(readlink -f $(which java))))}"
           mkdir -p "$HOME/.bubblewrap"
           cat <<EOF > "$HOME/.bubblewrap/config.json"
           {
-            "jdkPath": "${JAVA_HOME}",
+            "jdkPath": "${JDK_DIR}",
             "androidSdkPath": "${SDK_DIR}"
           }
           EOF
           echo "SDK_DIR=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "JDK_DIR=$JDK_DIR" >> "$GITHUB_ENV"
+          ls -la "$SDK_DIR/platform-tools"
 
       - name: Initialize TWA project
         run: |
@@ -109,28 +112,17 @@ jobs:
             "appVersion": "1.0.0"
           }
           EOF
-          curl -fsSL https://strimpaywallet.github.io/strimpay-wallet/manifest.json -o manifest.json || cp ../manifest.json manifest.json
-          bubblewrap update --manifest=./manifest.json || true
 
       - name: Build TWA
         env:
           ANDROID_HOME: ${{ env.SDK_DIR }}
           ANDROID_SDK_ROOT: ${{ env.SDK_DIR }}
+          JAVA_HOME: ${{ env.JDK_DIR }}
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_ALIAS_PASSWORD }}
         run: |
           set -e
           cd twa-build
-          node -e '
-            const fs = require("fs");
-            const p = `${process.env.HOME}/.bubblewrap/config.json`;
-            if (fs.existsSync(p)) {
-              const cfg = JSON.parse(fs.readFileSync(p, "utf8"));
-              cfg.androidSdkPath = process.env.SDK_DIR;
-              if (process.env.JAVA_HOME) cfg.jdkPath = process.env.JAVA_HOME;
-              fs.writeFileSync(p, JSON.stringify(cfg, null, 2));
-            }
-          '
           bubblewrap build --skipPwaValidation
 
       - name: Upload APK and AAB artifacts
