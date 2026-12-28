@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 25
     steps:
       - name: Checkout repository
@@ -30,41 +30,38 @@ jobs:
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
 
-      - name: Install Android SDK & configure Bubblewrap
+      - name: Configure Android SDK & Bubblewrap
         run: |
           set -e
-          SDK_DIR="$HOME/android-sdk"
-          mkdir -p "$SDK_DIR/cmdline-tools"
-          curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o cmdline-tools.zip
-          unzip -q cmdline-tools.zip -d "$SDK_DIR/cmdline-tools"
-          mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
-          rm -f cmdline-tools.zip
+          # Use the pre-installed Android SDK on the GitHub runner
+          export ANDROID_HOME="/usr/local/lib/android/sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
 
-          export ANDROID_HOME="$SDK_DIR"
-          export ANDROID_SDK_ROOT="$SDK_DIR"
-          export PATH="$SDK_DIR/cmdline-tools/latest/bin:$SDK_DIR/platform-tools:$PATH"
+          # The critical fix: symlink bin/ from cmdline-tools/latest to the SDK root
+          ln -sfn "$ANDROID_HOME/cmdline-tools/latest/bin" "$ANDROID_HOME/bin"
 
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-
-          JDK_DIR="${JAVA_HOME:-$(dirname $(dirname $(readlink -f $(which java))))}"
+          # Write Bubblewrap config pointing to the SDK and JDK
           mkdir -p "$HOME/.bubblewrap"
           cat <<EOF > "$HOME/.bubblewrap/config.json"
           {
-            "jdkPath": "${JDK_DIR}",
-            "androidSdkPath": "${SDK_DIR}"
+            "jdkPath": "${JAVA_HOME}",
+            "androidSdkPath": "${ANDROID_HOME}"
           }
           EOF
-          echo "SDK_DIR=$SDK_DIR" >> "$GITHUB_ENV"
-          echo "JDK_DIR=$JDK_DIR" >> "$GITHUB_ENV"
-          ls -la "$SDK_DIR/platform-tools"
 
-      - name: Initialize TWA project
+          # Export for subsequent steps
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+
+          # Quick sanity check
+          echo "sdkmanager location: $(which sdkmanager || true)"
+          ls -la "$ANDROID_HOME/bin" | head -5
+
+      - name: Create TWA manifest
         run: |
-          set -e
           mkdir -p twa-build
-          cd twa-build
-          cat <<'EOF' > twa-manifest.json
+          cat <<'EOF' > twa-build/twa-manifest.json
           {
             "packageId": "io.github.strimpaywallet.strimpay_wallet",
             "host": "strimpaywallet.github.io",
@@ -115,15 +112,12 @@ jobs:
 
       - name: Build TWA
         env:
-          ANDROID_HOME: ${{ env.SDK_DIR }}
-          ANDROID_SDK_ROOT: ${{ env.SDK_DIR }}
-          JAVA_HOME: ${{ env.JDK_DIR }}
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_ALIAS_PASSWORD }}
         run: |
           set -e
           cd twa-build
-          bubblewrap build --skipPwaValidation
+          bubblewrap build --manifest=twa-manifest.json --skipPwaValidation
 
       - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
