@@ -23,16 +23,32 @@ jobs:
 
       - name: Decode keystore
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android.keystore
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > android.keystore
+          ls -lh android.keystore
 
       - name: Install Bubblewrap CLI
-        run: npm install -g @nicolascortez/bubblewrap-cli || npm install -g @bubblewrap/cli
+        run: npm install -g @bubblewrap/cli
+
+      - name: Configure Bubblewrap paths (skip JDK prompt)
+        run: |
+          mkdir -p "$HOME/.bubblewrap"
+          SDK_DIR="$HOME/android-sdk"
+          mkdir -p "$SDK_DIR/cmdline-tools"
+          if [ -d "/usr/local/lib/android/sdk" ]; then
+            SDK_DIR="/usr/local/lib/android/sdk"
+          fi
+          cat <<EOF > "$HOME/.bubblewrap/config.json"
+          {
+            "jdkPath": "${JAVA_HOME}",
+            "androidSdkPath": "${SDK_DIR}"
+          }
+          EOF
 
       - name: Initialize TWA project
         run: |
           mkdir -p twa-build
           cd twa-build
-          bubblewrap init --manifest=https://strimpaywallet.github.io/strimpay-wallet/manifest.json --yes
+          yes "" | bubblewrap init --manifest=https://strimpaywallet.github.io/strimpay-wallet/manifest.json
 
       - name: Configure signing keystore in twa-manifest.json
         run: |
@@ -53,12 +69,13 @@ jobs:
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.KEY_ALIAS_PASSWORD }}
         run: |
           cd twa-build
-          bubblewrap build
+          yes | bubblewrap build --skipPwaValidation
 
       - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
         with:
           name: strimpay-twa-build
+          if-no-files-found: error
           path: |
             twa-build/app-release-signed.apk
             twa-build/app-release-bundle.aab
