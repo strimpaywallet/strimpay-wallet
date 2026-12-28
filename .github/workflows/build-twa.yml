@@ -6,6 +6,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -48,20 +49,55 @@ jobs:
         run: |
           mkdir -p twa-build
           cd twa-build
-          yes "" | bubblewrap init --manifest=https://strimpaywallet.github.io/strimpay-wallet/manifest.json
-
-      - name: Configure signing keystore in twa-manifest.json
-        run: |
-          node -e '
-            const fs = require("fs");
-            const p = "twa-build/twa-manifest.json";
-            const m = JSON.parse(fs.readFileSync(p, "utf8"));
-            m.signingKey = {
-              path: "../android.keystore",
-              alias: "strimpay"
-            };
-            fs.writeFileSync(p, JSON.stringify(m, null, 2));
-          '
+          cat <<'EOF' > twa-manifest.json
+          {
+            "packageId": "io.github.strimpaywallet.strimpay_wallet",
+            "host": "strimpaywallet.github.io",
+            "name": "StrimPay Wallet",
+            "launcherName": "StrimPay",
+            "display": "standalone",
+            "themeColor": "#000000",
+            "themeColorDark": "#000000",
+            "navigationColor": "#000000",
+            "navigationColorDark": "#000000",
+            "navigationDividerColor": "#000000",
+            "navigationDividerColorDark": "#000000",
+            "backgroundColor": "#000000",
+            "enableNotifications": false,
+            "startUrl": "/strimpay-wallet/",
+            "iconUrl": "https://strimpaywallet.github.io/strimpay-wallet/icon-512.png",
+            "maskableIconUrl": "https://strimpaywallet.github.io/strimpay-wallet/icon-512.png",
+            "splashScreenFadeOutDuration": 300,
+            "signingKey": {
+              "path": "../android.keystore",
+              "alias": "strimpay"
+            },
+            "appVersionName": "1.0.0",
+            "appVersionCode": 1,
+            "shortcuts": [],
+            "generatorApp": "bubblewrap-cli",
+            "webManifestUrl": "https://strimpaywallet.github.io/strimpay-wallet/manifest.json",
+            "fallbackType": "customtabs",
+            "features": {},
+            "alphaDependencies": {
+              "enabled": false
+            },
+            "enableSiteSettingsShortcut": true,
+            "isChromeOSOnly": false,
+            "isMetaQuest": false,
+            "minSdkVersion": 21,
+            "orientation": "default",
+            "fingerprints": [],
+            "additionalTrustedOrigins": [],
+            "retainedBundles": [],
+            "protocolHandlers": [],
+            "fileHandlers": [],
+            "launchHandlerClientMode": "",
+            "displayOverride": [],
+            "appVersion": "1.0.0"
+          }
+          EOF
+          yes | bubblewrap update --manifest=https://strimpaywallet.github.io/strimpay-wallet/manifest.json || true
 
       - name: Build TWA
         env:
