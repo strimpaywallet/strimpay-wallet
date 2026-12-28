@@ -1,12 +1,11 @@
-
 /* ==========================================
-   StrimPay Wallet — Service Worker v3
+   StrimPay Wallet — Service Worker v4
    Network Reliability & PWA Optimization
 ========================================== */
 
 const CACHE_PREFIX = 'strimpay-';
-const CACHE_NAME = 'strimpay-v3';
-const NETWORK_TIMEOUT = 3000;
+const CACHE_NAME = 'strimpay-v4';
+const NETWORK_TIMEOUT = 6000;
 
 const BASE = self.registration.scope;
 
@@ -59,6 +58,14 @@ self.addEventListener('activate', event => {
 
     await self.clients.claim();
   })());
+});
+
+/* MESSAGE HANDLER */
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 /* NETWORK TIMEOUT */
