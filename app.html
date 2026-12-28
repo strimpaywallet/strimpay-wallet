@@ -804,7 +804,10 @@ async function ensureProfileRow(user, fallbackMeta) {
     phone: phone,
     email: email,
     referred_by: referredBy,
-    balance: 0
+    balance: 0,
+    campaign_balance: 0,
+    qualifying_spend_ngn: 0,
+    welcome_bonus_claimed: false
   }, { onConflict: "id", ignoreDuplicates: false }).select("*").maybeSingle();
 
   if (!up.error && up.data) return up.data;
@@ -1066,7 +1069,7 @@ function buildMergedProfile(user, profileData) {
   const balance = profileData && typeof profileData.balance === "number" ? profileData.balance : Number((profileData && profileData.balance) || 0);
   const campaignAvail = Number((profileData && (profileData.campaign_balance != null ? profileData.campaign_balance : profileData.referral_balance)) || 0);
   const qualifyingSpend = Number((profileData && (profileData.qualifying_spend_ngn != null ? profileData.qualifying_spend_ngn : profileData.self_spend_ngn)) || 0);
-  const welcomeClaimed = Boolean(profileData && (profileData.welcome_bonus_claimed || profileData.welcome_bonus_unlocked));
+  const welcomeClaimed = Boolean(profileData && (profileData.welcome_bonus_claimed || profileData.welcome_bonus_unlocked)) && qualifyingSpend >= REFERRAL_QUALIFYING_SPEND_NGN;
   const scopedPass = getScopedPasscode(user), scopedPassFlag = getScopedSecurityFlag("passcode", user);
   const passEnabledFromDb = profileData && typeof profileData.app_passcode_enabled === "boolean" ? profileData.app_passcode_enabled : (scopedPassFlag !== null ? scopedPassFlag !== "0" : false);
   const txPin = normalizePinValue(profileData && profileData.transaction_pin);
@@ -1146,7 +1149,7 @@ function setCampaignBalances(avail) {
 }
 function setWelcomeBonusState(spendNgn, claimed) {
   selfQualifyingSpendNgn = Math.max(0, Number(spendNgn || 0));
-  welcomeBonusClaimed = Boolean(claimed);
+  welcomeBonusClaimed = Boolean(claimed) && selfQualifyingSpendNgn >= REFERRAL_QUALIFYING_SPEND_NGN;
   renderWelcomeBonusProgress();
   if (currentProfile) {
     currentProfile.qualifying_spend_ngn = selfQualifyingSpendNgn;
@@ -1159,7 +1162,7 @@ function renderWelcomeBonusProgress() {
   const textEl = document.getElementById("welcome-bonus-progress-text");
   if (welcomeBonusClaimed) {
     if (badge) { badge.innerText = "Unlocked"; badge.className = "status-pill-qualified"; }
-    if (textEl) textEl.innerText = "Your ₦50 welcome bonus has been unlocked and added to your balance.";
+    if (textEl) textEl.innerText = "Your ₦50 welcome bonus has been unlocked.";
     return;
   }
   if (badge) { badge.innerText = "Locked"; badge.className = "status-pill-pending"; }
@@ -1260,7 +1263,7 @@ function subscribeRealtimeSync(userId) {
         const nextAvail = Number((payload.new.campaign_balance != null ? payload.new.campaign_balance : payload.new.referral_balance) || 0);
         setCampaignBalances(nextAvail);
         const nextSpend = Number((payload.new.qualifying_spend_ngn != null ? payload.new.qualifying_spend_ngn : payload.new.self_spend_ngn) || 0);
-        const nextWelcomeClaimed = Boolean(payload.new.welcome_bonus_claimed || payload.new.welcome_bonus_unlocked);
+        const nextWelcomeClaimed = Boolean(payload.new.welcome_bonus_claimed || payload.new.welcome_bonus_unlocked) && nextSpend >= REFERRAL_QUALIFYING_SPEND_NGN;
         setWelcomeBonusState(nextSpend, nextWelcomeClaimed);
         const merged = Object.assign({}, currentProfile || {}, payload.new);
         if (payload.new.transaction_pin == null && currentProfile && currentProfile.transaction_pin) merged.transaction_pin = currentProfile.transaction_pin;
@@ -1690,7 +1693,7 @@ async function loadReferralStats() {
       }
     } catch (e) {}
   }
-  setWelcomeBonusState(profileSpend, profileWelcomeClaimed || profileSpend >= REFERRAL_QUALIFYING_SPEND_NGN);
+  setWelcomeBonusState(profileSpend, profileSpend >= REFERRAL_QUALIFYING_SPEND_NGN && profileWelcomeClaimed);
   const countEl = document.getElementById("referral-total-count"); if (countEl) countEl.innerText = String(invited.length);
   const pill = document.getElementById("ref-count-pill"); if (pill) pill.innerText = invited.length + " invited";
   const listEl = document.getElementById("referral-invited-list"); if (!listEl) return;
@@ -1789,7 +1792,7 @@ async function checkSignupViaEdgeFunction(email, username, phone, referrerUserna
   const d = res.data || {};
   if (d.error) return { ok: false, error: String(d.error) };
   if (d.email_taken) return { ok: false, error: "Email already registered" };
-  if (d.phone_taken) return { ok: false, error: "Phone number already registered" };
+  if (d.phone_taken) return { ok: false, error: "Phone number already exists" };
   if (d.username_taken || d.username_available === false) { setSignupUsernameError("Username already taken"); return { ok: false, error: "Username already taken" }; }
   if (d.signup_available === false) return { ok: false, error: "An account with that email or phone already exists." };
   if (cleanRef && d.referrer_valid === false) return { ok: false, error: "Referral code " + cleanRef + " was not found." };
@@ -1838,7 +1841,10 @@ async function handleSignup(e) {
     if (error) {
       sessionStorage.removeItem(PENDING_SIGNUP_KEY); openOnHome = false;
       const msg = String(error.message || "").toLowerCase();
+      if (msg.includes("phone number already exists") || msg.includes("phone_already_exists") || msg.includes("profiles_phone")) return setStatus("signup-status", "Phone number already exists", "var(--red)");
+      if (msg.includes("username already taken") || msg.includes("profiles_username")) { setSignupUsernameError("Username already taken"); return setStatus("signup-status", "Username already taken", "var(--red)"); }
       if (msg.includes("already registered") || msg.includes("already exists")) return setStatus("signup-status", "Email already registered", "var(--red)");
+      if (msg.includes("database error saving new user")) return setStatus("signup-status", "Phone number or username already exists", "var(--red)");
       return setStatus("signup-status", isNetworkLikeError(error) ? "Network error. Check your connection and try again." : (error.message || "Could not create account."), "var(--red)");
     }
     if (data && data.user) {
@@ -1997,10 +2003,9 @@ async function executeWalletDebitTransaction(opts) {
     if (typeof payload.balance === "number") setUserBalance(payload.balance);
     if (payload.campaign_balance != null) setCampaignBalances(payload.campaign_balance);
     if (payload.qualifying_spend_ngn != null || payload.welcome_bonus_claimed != null) {
-      setWelcomeBonusState(
-        payload.qualifying_spend_ngn != null ? payload.qualifying_spend_ngn : (selfQualifyingSpendNgn + amount),
-        payload.welcome_bonus_claimed != null ? payload.welcome_bonus_claimed : welcomeBonusClaimed
-      );
+      const nextSpend = payload.qualifying_spend_ngn != null ? payload.qualifying_spend_ngn : (selfQualifyingSpendNgn + amount);
+      const nextClaimed = payload.welcome_bonus_claimed != null ? payload.welcome_bonus_claimed : welcomeBonusClaimed;
+      setWelcomeBonusState(nextSpend, nextClaimed);
     }
     const unlockedMsg = payload.welcome_bonus_unlocked_now ? (" • +" + formatNaira(WELCOME_BONUS_NGN) + " welcome bonus unlocked!") : "";
     setStatus(statusId, (opts.successText || "Completed") + unlockedMsg + " • Ref: " + ref, "var(--green)");
@@ -2166,117 +2171,127 @@ async function loadSupportMessages() {
     const msgs = res.data || [];
     box.innerHTML = !msgs.length ? '<div class="chat-msg admin">Welcome to StrimPay Support. How can we help you today?</div>' : msgs.map(function (m) { return '<div class="chat-msg ' + (m.sender === "user" ? "user" : "admin") + '">' + escapeHtml(m.message) + '</div>'; }).join("");
     box.scrollTop = box.scrollHeight;
-  } catch (e) { box.innerHTML = '<div class="chat-msg admin">Could not load support messages. Check your connection.</div>'; }
+  } catch (e) { box.innerHTML = '<div class="chat-msg admin">Could not load messages. Check your connection.</div>'; }
 }
 async function sendSupportMessage() {
-  const input = document.getElementById("support-input"), text = input.value.trim(); if (!text) return;
+  const input = document.getElementById("support-input"), msg = input.value.trim(); if (!msg) return;
   if (!requireBackend("support-status")) return;
   input.value = "";
   try {
-    const res = await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: text });
-    if (res.error) return setStatus("support-status", isNetworkLikeError(res.error) ? "Network error. Message not sent." : (res.error.message || "Could not send message."), "var(--red)");
+    const res = await sb.from("support_messages").insert({ user_id: currentUser.id, sender: "user", message: msg });
+    if (res.error) throw res.error;
     setStatus("support-status", "", ""); await loadSupportMessages();
-  } catch (e) { setStatus("support-status", "Network error. Message not sent.", "var(--red)"); }
+  } catch (e) { setStatus("support-status", isNetworkLikeError(e) ? "Network error. Message not sent." : ((e && e.message) || "Failed to send message."), "var(--red)"); }
 }
-
-function renderLockDots() { const container = document.getElementById("lock-dots-container"); if (!container) return; container.innerHTML = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const dot = document.createElement("div"); dot.className = "lock-dot" + (i < lockPasscode.length ? " filled" : ""); dot.innerText = i < lockPasscode.length ? "•" : ""; container.appendChild(dot); } }
-function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); setStatus("lock-reset-status", "", "var(--red)"); }
-function closeLockForgotPasscode() { document.getElementById("lock-reset-panel").classList.remove("active"); document.getElementById("lock-keypad-view").style.display = "block"; }
-async function handleLockPasscodeReset(e) {
-  e.preventDefault();
-  if (!requireBackend("lock-reset-status")) return;
-  const p1 = document.getElementById("lock-reset-new-pin").value.trim(), p2 = document.getElementById("lock-reset-confirm-pin").value.trim(), btn = document.getElementById("lock-reset-submit-btn"), email = getRegisteredUserEmail();
-  if (!/^\d{6}$/.test(p1)) return setStatus("lock-reset-status", "Passcode must be 6 digits.", "var(--red)");
-  if (p1 !== p2) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
-  if (!email) return setStatus("lock-reset-status", "No registered email found on this account.", "var(--red)");
-  if (btn) btn.disabled = true; setStatus("lock-reset-status", "Sending OTP to your email...", "var(--cyan)");
-  try {
-    const otpRes = await sendAppPasscodeResetOtpToEmail(p1);
-    if (!otpRes.ok) return setStatus("lock-reset-status", otpRes.error || "Could not send OTP.", "var(--red)");
-    setStatus("lock-reset-status", "OTP sent. Verify in the modal to unlock.", "var(--cyan)");
-    openOtpModalForFlow({ mode: "app_passcode", email: email, oldValue: "", newValue: p1 });
-  } finally { if (btn) btn.disabled = false; }
-}
-function lockApp(reason) {
-  if (!currentUser || intentionalLogout) return;
-  if (!isPasscodeLockEnabled(currentUser)) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; }
-  clearTimeout(inactivityTimer); clearTimeout(awayTimeout); isAppLocked = true; sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); lockPasscode = ""; lockIsCreating = false;
-  document.getElementById("lock-reason-badge").innerText = reason || "Session Locked"; document.getElementById("lock-title").innerText = "Enter your passcode"; document.getElementById("lock-subtitle-text").innerText = "Enter your 6 digit passcode"; setStatus("lock-status", "", "var(--red)");
-  closeLockForgotPasscode(); renderLockDots(); syncLockBiometricButton(); document.getElementById("lock-overlay").classList.add("active"); document.body.style.overflow = "hidden";
-}
-function unlockAppSuccess() { isAppLocked = false; leftAppAt = null; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); lockPasscode = ""; lockIsCreating = false; document.getElementById("lock-overlay").classList.remove("active"); document.body.style.overflow = ""; resetInactivityTimer(); }
-function lockKeyPress(num) { if (lockPasscode.length >= PASSCODE_LENGTH) return; lockPasscode += num; setStatus("lock-status", "", "var(--red)"); renderLockDots(); }
-function lockKeyBack() { if (!lockPasscode.length) return; lockPasscode = lockPasscode.slice(0, -1); renderLockDots(); }
-async function lockKeySubmit() {
-  if (lockPasscode.length !== PASSCODE_LENGTH) return setStatus("lock-status", "Enter all 6 digits, then tap OK.", "var(--red)");
-  const entered = lockPasscode, saved = getScopedPasscode(currentUser);
-  if (lockIsCreating) {
-    const res = await saveAppPasscode(entered); if (!res.ok) { lockPasscode = ""; renderLockDots(); return setStatus("lock-status", res.error || "Could not save passcode.", "var(--red)"); }
-    unlockAppSuccess(); return;
-  }
-  if (sb && currentUser && currentUser.id) {
-    setStatus("lock-status", "Verifying passcode...", "var(--cyan)");
-    const verifyRes = await verifyAppPasscodeRemote(entered);
-    if (verifyRes.ok) { setScopedPasscode(entered, currentUser); unlockAppSuccess(); return; }
-    if (!isNetworkLikeError(verifyRes.error) || !saved || entered !== saved) {
-      lockPasscode = ""; renderLockDots(); return setStatus("lock-status", verifyRes.error || "Incorrect passcode. Try again.", "var(--red)");
-    }
-  }
-  if (saved && entered === saved) unlockAppSuccess();
-  else { lockPasscode = ""; renderLockDots(); setStatus("lock-status", "Incorrect passcode. Try again.", "var(--red)"); }
-}
-function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked) return; inactivityTimer = setTimeout(function () { if (currentUser && isPasscodeLockEnabled(currentUser)) lockApp("Locked after inactivity"); }, IDLE_LOCK_MS); }
-function handleAppBackgrounded() { if (!currentUser || intentionalLogout || !isPasscodeLockEnabled(currentUser)) return; leftAppAt = Date.now(); sessionStorage.setItem(AWAY_STORAGE_KEY, String(leftAppAt)); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (document.hidden && currentUser && isPasscodeLockEnabled(currentUser)) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
-function handleAppForegrounded() { clearTimeout(awayTimeout); if (!currentUser || intentionalLogout) return; if (!isPasscodeLockEnabled(currentUser)) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; } const storedLeftAt = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || leftAppAt || 0), persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1"; if (persistedLock || (storedLeftAt > 0 && (Date.now() - storedLeftAt) >= AWAY_LOCK_MS)) lockApp("Session Locked"); else { sessionStorage.removeItem(AWAY_STORAGE_KEY); leftAppAt = null; resetInactivityTimer(); } }
-function bindSecurityListeners() { ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (evt) { document.addEventListener(evt, resetInactivityTimer, { passive: true }); }); document.addEventListener("visibilitychange", function () { if (document.hidden) handleAppBackgrounded(); else handleAppForegrounded(); }); window.addEventListener("pagehide", handleAppBackgrounded); window.addEventListener("pageshow", handleAppForegrounded); window.addEventListener("blur", handleAppBackgrounded); window.addEventListener("focus", handleAppForegrounded); }
 
 async function updateTransactionPin() {
   if (!requireBackend("pin-status")) return;
-  const oldPin = document.getElementById("old-tx-pin").value.trim(), newPin = document.getElementById("new-tx-pin").value.trim(), confirmPin = document.getElementById("confirm-tx-pin").value.trim();
+  const oldPin = document.getElementById("old-tx-pin").value.trim(), newPin = document.getElementById("new-tx-pin").value.trim(), confirmPin = document.getElementById("confirm-tx-pin").value.trim(), saveBtn = document.getElementById("sec-pin-save-btn");
+  if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "Transaction PIN must be exactly 4 digits.", "var(--red)");
+  if (newPin !== confirmPin) return setStatus("pin-status", "PINs do not match.", "var(--red)");
   const hadExistingPin = hasTransactionPinSet();
   if (hadExistingPin) {
     if (!/^\d{4}$/.test(oldPin)) return setStatus("pin-status", "Enter your current 4-digit PIN first.", "var(--red)");
-    setStatus("pin-status", "Verifying current PIN...", "var(--cyan)");
-    const verifyRes = await verifyTransactionPinRemote(oldPin);
-    if (!verifyRes.ok) return setStatus("pin-status", verifyRes.error || "Current PIN is incorrect.", "var(--red)");
-  }
-  if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "PIN must be 4 digits.", "var(--red)");
-  if (newPin !== confirmPin) return setStatus("pin-status", "PINs do not match.", "var(--red)");
-  if (hadExistingPin && oldPin === newPin) return setStatus("pin-status", "New PIN must be different from old PIN.", "var(--red)");
-  if (hadExistingPin) {
-    const email = getRegisteredUserEmail();
-    if (!email) return setStatus("pin-status", "No registered email found for OTP confirmation.", "var(--red)");
-    const btn = document.getElementById("sec-pin-save-btn");
-    if (btn) btn.disabled = true;
-    setStatus("pin-status", "Sending OTP to your email...", "var(--cyan)");
+    if (saveBtn) saveBtn.disabled = true; setStatus("pin-status", "Verifying old PIN & sending email OTP...", "var(--cyan)");
     try {
       const otpRes = await sendTxPinChangeOtpToEmail(oldPin, newPin);
-      if (!otpRes.ok) return setStatus("pin-status", otpRes.error || "Could not send OTP.", "var(--red)");
-      setStatus("pin-status", "OTP sent. Confirm in the modal to save your new PIN.", "var(--cyan)");
+      if (!otpRes.ok) return setStatus("pin-status", otpRes.error || "Could not send email OTP.", "var(--red)");
+      const email = getRegisteredUserEmail();
+      setStatus("pin-status", "OTP sent to " + email + ". Verify in the modal to save.", "var(--cyan)");
       openOtpModalForFlow({ mode: "tx_pin", email: email, oldValue: oldPin, newValue: newPin });
-    } finally { if (btn) btn.disabled = false; }
+    } finally { if (saveBtn) saveBtn.disabled = false; }
     return;
   }
-  setStatus("pin-status", "Saving PIN...", "var(--cyan)");
-  const res = await invokeSetSecurityPin({ tx_pin: newPin });
-  if (!res.ok) return setStatus("pin-status", res.error || "Could not save PIN.", "var(--red)");
-  document.getElementById("old-tx-pin").value = ""; document.getElementById("new-tx-pin").value = ""; document.getElementById("confirm-tx-pin").value = "";
-  setScopedSecurityFlag("pin", true, currentUser);
-  if (currentProfile) { currentProfile.has_tx_pin = true; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
-  syncSecurityHubUI(); setStatus("pin-status", "4-digit Transaction PIN saved.", "var(--green)");
+  if (saveBtn) saveBtn.disabled = true; setStatus("pin-status", "Saving PIN...", "var(--cyan)");
+  try {
+    const res = await invokeSetSecurityPin({ tx_pin: newPin });
+    if (!res.ok) return setStatus("pin-status", res.error || "Could not save PIN.", "var(--red)");
+    ["old-tx-pin", "new-tx-pin", "confirm-tx-pin"].forEach(function (id) { document.getElementById(id).value = ""; });
+    setScopedSecurityFlag("pin", true, currentUser);
+    if (currentProfile) { currentProfile.has_tx_pin = true; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
+    syncSecurityHubUI(); setStatus("pin-status", "4-digit Transaction PIN saved.", "var(--green)");
+  } finally { if (saveBtn) saveBtn.disabled = false; }
+}
+function renderLockDots() { const box = document.getElementById("lock-dots-container"); if (!box) return; box.innerHTML = ""; for (let i = 0; i < PASSCODE_LENGTH; i++) { const dot = document.createElement("div"); dot.className = "lock-dot" + (i < lockPasscode.length ? " filled" : ""); dot.innerText = i < lockPasscode.length ? "•" : ""; box.appendChild(dot); } }
+function lockApp(reason) {
+  if (!currentUser || intentionalLogout) return;
+  if (!isPasscodeLockEnabled(currentUser)) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; }
+  clearTimeout(inactivityTimer); clearTimeout(awayTimeout); isAppLocked = true; sessionStorage.setItem(LOCKED_STORAGE_KEY, "1"); lockPasscode = "";
+  const storedCode = getScopedPasscode(currentUser); lockIsCreating = !storedCode;
+  document.getElementById("lock-reason-badge").innerText = reason || "Session Locked";
+  document.getElementById("lock-title").innerText = lockIsCreating ? "Set your 6-digit passcode" : "Enter your passcode";
+  document.getElementById("lock-subtitle-text").innerText = lockIsCreating ? "Create a 6-digit passcode to protect your wallet" : "Enter your 6 digit passcode";
+  setStatus("lock-status", "", "var(--red)"); closeLockForgotPasscode(); renderLockDots(); syncLockBiometricButton();
+  document.getElementById("lock-overlay").classList.add("active"); document.body.style.overflow = "hidden";
+}
+function lockKeyPress(num) { if (!isAppLocked || lockPasscode.length >= PASSCODE_LENGTH) return; lockPasscode += num; setStatus("lock-status", "", "var(--red)"); renderLockDots(); }
+function lockKeyBack() { if (!isAppLocked || !lockPasscode.length) return; lockPasscode = lockPasscode.slice(0, -1); renderLockDots(); }
+function unlockAppSuccess() { isAppLocked = false; lockPasscode = ""; leftAppAt = null; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); document.body.style.overflow = ""; resetInactivityTimer(); }
+async function lockKeySubmit() {
+  if (!isAppLocked) return;
+  if (lockPasscode.length !== PASSCODE_LENGTH) return setStatus("lock-status", "Enter all 6 digits, then tap OK.", "var(--red)");
+  if (lockIsCreating) {
+    setStatus("lock-status", "Saving passcode...", "var(--cyan)");
+    const res = await saveAppPasscode(lockPasscode);
+    if (!res.ok) { lockPasscode = ""; renderLockDots(); return setStatus("lock-status", res.error || "Could not save passcode.", "var(--red)"); }
+    syncSecurityHubUI(); unlockAppSuccess(); return;
+  }
+  setStatus("lock-status", "Verifying passcode...", "var(--cyan)");
+  const verifyRes = await verifyAppPasscodeRemote(lockPasscode);
+  if (verifyRes.ok) { unlockAppSuccess(); return; }
+  const fallbackLocal = getScopedPasscode(currentUser);
+  if (isNetworkLikeError(verifyRes.error) && fallbackLocal && lockPasscode === fallbackLocal) {
+    unlockAppSuccess(); return;
+  }
+  lockPasscode = ""; renderLockDots();
+  setStatus("lock-status", verifyRes.error || "Incorrect passcode. Try again.", "var(--red)");
+}
+function openLockForgotPasscode() { document.getElementById("lock-keypad-view").style.display = "none"; document.getElementById("lock-reset-panel").classList.add("active"); setStatus("lock-reset-status", "", "var(--red)"); }
+function closeLockForgotPasscode() { document.getElementById("lock-reset-panel").classList.remove("active"); document.getElementById("lock-keypad-view").style.display = "block"; setStatus("lock-reset-status", "", "var(--red)"); }
+async function handleLockPasscodeReset(e) {
+  e.preventDefault();
+  if (!requireBackend("lock-reset-status")) return;
+  const newPass = document.getElementById("lock-reset-new-pin").value.trim(), confirmPass = document.getElementById("lock-reset-confirm-pin").value.trim(), btn = document.getElementById("lock-reset-submit-btn");
+  if (!/^\d{6}$/.test(newPass)) return setStatus("lock-reset-status", "Passcode must be exactly 6 digits.", "var(--red)");
+  if (newPass !== confirmPass) return setStatus("lock-reset-status", "Passcodes do not match.", "var(--red)");
+  const email = getRegisteredUserEmail();
+  if (!email) return setStatus("lock-reset-status", "No registered email found on this account.", "var(--red)");
+  if (btn) btn.disabled = true; setStatus("lock-reset-status", "Sending email OTP code...", "var(--cyan)");
+  try {
+    const otpRes = await sendAppPasscodeResetOtpToEmail(newPass);
+    if (!otpRes.ok) return setStatus("lock-reset-status", otpRes.error || "Could not send email OTP.", "var(--red)");
+    setStatus("lock-reset-status", "OTP sent to " + email + ". Verify in the modal to unlock.", "var(--cyan)");
+    openOtpModalForFlow({ mode: "app_passcode", email: email, oldValue: "", newValue: newPass });
+  } finally { if (btn) btn.disabled = false; }
+}
+function resetInactivityTimer() { clearTimeout(inactivityTimer); if (!currentUser || isAppLocked || !isPasscodeLockEnabled(currentUser)) return; inactivityTimer = setTimeout(function () { if (currentUser && !isAppLocked && isPasscodeLockEnabled(currentUser)) lockApp("Session Locked"); }, IDLE_LOCK_MS); }
+function handleAppBackgrounded() { if (!currentUser || intentionalLogout) return; if (!isPasscodeLockEnabled(currentUser)) return; const now = Date.now(); leftAppAt = now; sessionStorage.setItem(AWAY_STORAGE_KEY, String(now)); clearTimeout(awayTimeout); awayTimeout = setTimeout(function () { if (currentUser && !isAppLocked && isPasscodeLockEnabled(currentUser)) lockApp("Session Locked"); }, AWAY_LOCK_MS); }
+function handleAppForegrounded() { clearTimeout(awayTimeout); if (!currentUser || intentionalLogout) return; if (!isPasscodeLockEnabled(currentUser)) { isAppLocked = false; sessionStorage.removeItem(LOCKED_STORAGE_KEY); sessionStorage.removeItem(AWAY_STORAGE_KEY); document.getElementById("lock-overlay").classList.remove("active"); return; } const savedLeft = Number(sessionStorage.getItem(AWAY_STORAGE_KEY) || leftAppAt || 0), persistedLock = sessionStorage.getItem(LOCKED_STORAGE_KEY) === "1"; if (persistedLock || (savedLeft > 0 && (Date.now() - savedLeft) >= AWAY_LOCK_MS)) lockApp("Session Locked"); else resetInactivityTimer(); }
+function bindSecurityListeners() {
+  ["pointerdown", "keydown", "touchstart", "scroll"].forEach(function (ev) { document.addEventListener(ev, resetInactivityTimer, { passive: true }); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) handleAppBackgrounded(); else handleAppForegrounded(); });
+  window.addEventListener("pagehide", handleAppBackgrounded); window.addEventListener("pageshow", handleAppForegrounded); window.addEventListener("blur", handleAppBackgrounded); window.addEventListener("focus", handleAppForegrounded);
 }
 
 async function initApp() {
-  if (localStorage.getItem("strimpay_theme") === "light") { document.body.classList.add("light-mode"); const lt = document.getElementById("setting-light-mode"); if (lt) lt.checked = true; }
-  balanceHidden = localStorage.getItem("strimpay_hide_balance") === "1";
-  const bBtn = document.getElementById("toggle-bal-btn"); if (bBtn) bBtn.innerText = balanceHidden ? "SHOW" : "HIDE";
+  clearGlobalLegacySecurityKeys();
+  setThemeMode(localStorage.getItem("strimpay_theme") === "light");
+  setBalanceHidden(localStorage.getItem("strimpay_hide_balance") === "1");
   renderHomeCoinGrid(); syncGasNetworks(); setGasInputUnit("NGN"); syncDataPlans(); syncCablePlans(); updateEpinTotal(); updateA2cEstimate(); calculateJambTotal(); syncAllServiceBrandUI(); bindSecurityListeners();
-  if (!sb) { showLoggedOutScreen(); setStatus("login-status", "Connection unavailable. Check your internet and try again.", "var(--red)"); return; }
+  if (!sb) { hideBootSplash(); showLoggedOutScreen(); return; }
   sb.auth.onAuthStateChange(function (event, session) { authChain = authChain.then(function () { return handleAuthEvent(event, session); }).catch(function () {}); });
-  try { const { data } = await sb.auth.getSession(); if (data && data.session && data.session.user) await adoptSession(data.session.user); else showLoggedOutScreen(); }
-  catch (e) { showLoggedOutScreen(); }
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data && data.session && data.session.user) {
+      await adoptSession(data.session.user);
+    } else {
+      showLoggedOutScreen();
+    }
+  } catch (e) {
+    showLoggedOutScreen();
+  }
 }
-initApp();
+window.addEventListener("DOMContentLoaded", initApp);
 </script>
 </body>
 </html>
