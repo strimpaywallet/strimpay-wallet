@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,6 +53,65 @@
             font-family: Arial, Helvetica, sans-serif;
             line-height: 1.6;
             overflow-x: hidden;
+        }
+
+        #landing-splash {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        #landing-splash.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .landing-splash-logo {
+            width: 88px;
+            height: 88px;
+            border-radius: 22px;
+            padding: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            box-shadow: 0 14px 36px rgba(56, 189, 248, 0.2);
+            animation: landingSplashPulse 1.5s ease-in-out infinite;
+        }
+
+        .landing-splash-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+            display: block;
+        }
+
+        .landing-splash-title {
+            font-size: 24px;
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: -0.6px;
+        }
+
+        .landing-splash-title span {
+            color: var(--cyan);
+        }
+
+        .landing-splash-sub {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        @keyframes landingSplashPulse {
+            0%, 100% { transform: scale(1); opacity: 0.96; }
+            50% { transform: scale(1.04); opacity: 1; }
         }
 
         .landing-body a {
@@ -567,14 +625,27 @@
                 scroll-behavior: auto;
             }
 
-            .service-card {
+            .service-card,
+            #landing-splash {
                 transition: none;
+            }
+
+            .landing-splash-logo {
+                animation: none;
             }
         }
     </style>
 </head>
 
 <body class="landing-body">
+
+<div id="landing-splash" aria-hidden="true">
+    <div class="landing-splash-logo">
+        <img src="./icon-512.png" alt="StrimPay Logo">
+    </div>
+    <div class="landing-splash-title">Strim<span>Pay</span></div>
+    <div class="landing-splash-sub">Opening StrimPay Wallet...</div>
+</div>
 
 <!-- HEADER -->
 
@@ -1044,6 +1115,24 @@
 
     'use strict';
 
+    const landingSplashStart = Date.now();
+
+    function hideLandingSplash() {
+        const splash = document.getElementById('landing-splash');
+        if (!splash) return;
+        const elapsed = Date.now() - landingSplashStart;
+        const wait = Math.max(0, 700 - elapsed);
+        setTimeout(function() {
+            splash.classList.add('hidden');
+        }, wait);
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(hideLandingSplash, 900);
+    });
+
+    window.addEventListener('load', hideLandingSplash);
+
     // COPYRIGHT YEAR
 
     document.getElementById('year').textContent =
@@ -1369,9 +1458,32 @@
 
         window.addEventListener('load', function() {
 
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', function() {
+                if (refreshing) return;
+                refreshing = true;
+                window.location.reload();
+            });
+
             navigator.serviceWorker.register('./sw.js', {
 
                 updateViaCache: 'none'
+
+            }).then(function(registration) {
+
+                if (registration.waiting) {
+                    registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                }
+
+                registration.addEventListener('updatefound', function() {
+                    const installing = registration.installing;
+                    if (!installing) return;
+                    installing.addEventListener('statechange', function() {
+                        if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+                            installing.postMessage({ type: 'SKIP_WAITING' });
+                        }
+                    });
+                });
 
             }).catch(function(error) {
 
