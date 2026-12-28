@@ -34,7 +34,6 @@ jobs:
         run: |
           set -euo pipefail
 
-          # 1. Use the pre-installed SDK on the GitHub runner
           export ANDROID_HOME="/usr/local/lib/android/sdk"
           export ANDROID_SDK_ROOT="$ANDROID_HOME"
           export JAVA_HOME="${JAVA_HOME:-$JAVA_HOME_17_X64}"
@@ -43,7 +42,7 @@ jobs:
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
 
-          # 2. Locate the actual sdkmanager binary
+          # 1. Find the real sdkmanager binary
           SDKMANAGER_BIN=""
           for candidate in \
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
@@ -61,19 +60,41 @@ jobs:
             exit 1
           fi
 
-          echo "Found sdkmanager at: $SDKMANAGER_BIN"
+          echo "Found real sdkmanager at: $SDKMANAGER_BIN"
           SDKMANAGER_DIR="$(dirname "$SDKMANAGER_BIN")"
 
-          # 3. CRITICAL FIX: create <sdk>/bin symlink pointing to the directory that contains sdkmanager
-          mkdir -p "$ANDROID_HOME"
-          ln -sfn "$SDKMANAGER_DIR" "$ANDROID_HOME/bin"
-          ls -la "$ANDROID_HOME/bin" | head -10
+          # 2. Create wrapper scripts so Bubblewrap validation succeeds
+          rm -rf "$ANDROID_HOME/bin"
+          mkdir -p "$ANDROID_HOME/bin"
+          cat > "$ANDROID_HOME/bin/sdkmanager" <<EOF
+          #!/usr/bin/env bash
+          exec "$SDKMANAGER_BIN" "\$@"
+          EOF
+          chmod +x "$ANDROID_HOME/bin/sdkmanager"
 
-          # 4. Also accept licenses and install required platform/build-tools
-          yes | "$ANDROID_HOME/bin/sdkmanager" --licenses >/dev/null || true
-          "$ANDROID_HOME/bin/sdkmanager" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+          # Also provide a tools/bin/sdkmanager wrapper for older Bubblewrap checks
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          cat > "$ANDROID_HOME/tools/bin/sdkmanager" <<EOF
+          #!/usr/bin/env bash
+          exec "$SDKMANAGER_BIN" "\$@"
+          EOF
+          chmod +x "$ANDROID_HOME/tools/bin/sdkmanager"
 
-          # 5. Write Bubblewrap config so it finds both JDK and SDK
+          # 3. Symlink lib folder as extra safety for class loading
+          if [ -d "$SDKMANAGER_DIR/../lib" ]; then
+            ln -sfn "$SDKMANAGER_DIR/../lib" "$ANDROID_HOME/lib"
+          fi
+
+          # 4. Verify the REAL sdkmanager works
+          echo "--- Verifying real sdkmanager ---"
+          "$SDKMANAGER_BIN" --version
+          echo "--- Verification successful ---"
+
+          # 5. Accept licenses & install required SDK components using the REAL path
+          yes | "$SDKMANAGER_BIN" --licenses >/dev/null || true
+          "$SDKMANAGER_BIN" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null
+
+          # 6. Write Bubblewrap config
           mkdir -p "$HOME/.bubblewrap"
           cat > "$HOME/.bubblewrap/config.json" <<EOF
           {
@@ -144,8 +165,8 @@ jobs:
           cd twa-build
           echo "ANDROID_HOME=$ANDROID_HOME"
           echo "JAVA_HOME=$JAVA_HOME"
-          echo "Checking SDK root bin:"
-          ls -la "$ANDROID_HOME/bin/sdkmanager" || true
+          echo "Testing wrapper sdkmanager:"
+          "$ANDROID_HOME/bin/sdkmanager" --version
           bubblewrap build --manifest=twa-manifest.json --skipPwaValidation
 
       - name: Upload APK and AAB artifacts
