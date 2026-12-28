@@ -1,10 +1,12 @@
+
 /* ==========================================
-   StrimPay Wallet — Service Worker v4
+   StrimPay Wallet — Service Worker v5
    Network Reliability & PWA Optimization
+   Updated App Logo & Cache Refresh
 ========================================== */
 
 const CACHE_PREFIX = 'strimpay-';
-const CACHE_NAME = 'strimpay-v4';
+const CACHE_NAME = 'strimpay-v5';
 const NETWORK_TIMEOUT = 6000;
 
 const BASE = self.registration.scope;
@@ -112,7 +114,7 @@ async function updateCache(request, key, cache) {
 self.addEventListener('fetch', event => {
   const request = event.request;
 
-  // Never intercept payment or POST requests
+  // Never intercept non-GET requests
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
@@ -251,4 +253,4 @@ self.addEventListener('fetch', event => {
   })());
 });
 
-/* END — STRIMPAY SERVICE WORKER */
+/* END — STRIMPAY SERVICE WORKER V5 */
