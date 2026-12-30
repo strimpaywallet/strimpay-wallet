@@ -49,6 +49,23 @@
     background: rgba(255,255,255,0.08);
     margin: 12px 0;
   }
+  .boot-retry-wrap {
+    display: none;
+    margin-top: 14px;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .boot-retry-btn {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,210,255,0.45);
+    background: rgba(0,210,255,0.14);
+    color: #e6fbff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
@@ -57,7 +74,11 @@
     <img src="./icon-512.png" alt="StrimPay Logo" class="splash-logo-img">
   </div>
   <div class="brand-wordmark">Strim<span>Pay</span></div>
-  <div class="brand-tagline">Loading your wallet...</div>
+  <div class="brand-tagline" id="boot-splash-status">Loading your wallet...</div>
+  <div class="boot-retry-wrap" id="boot-retry-wrap">
+    <button type="button" class="boot-retry-btn" onclick="retryBootInitialization()">Retry Connection</button>
+    <button type="button" class="auth-link" onclick="forceOpenAuthFromBoot()">Continue to Sign In</button>
+  </div>
 </div>
 
 <section class="auth-screen" id="auth-screen">
@@ -74,7 +95,7 @@
     <form id="login-form" onsubmit="handleLogin(event)">
       <div class="form-group"><label>Email or Username</label><input type="text" id="login-identifier" required placeholder="you@example.com or username"></div>
       <div class="form-group"><label>Password</label><input type="password" id="login-password" required placeholder="Enter password"></div>
-      <button type="submit" class="full-action-btn">SIGN IN TO WALLET</button>
+      <button type="submit" class="full-action-btn" id="login-submit-btn">SIGN IN TO WALLET</button>
       <div class="auth-link-row"><button type="button" class="auth-link" onclick="openForgotPasswordModal('login')">Forgot Password?</button></div>
       <p id="login-status" class="profile-status" style="text-align:center;"></p>
     </form>
@@ -113,7 +134,6 @@
     </div>
   </header>
 
-  <!-- Main screens preserved from your source -->
   <main class="page-view active" id="home-screen">
     <section class="balance-card">
       <div class="balance-top"><span class="balance-label">Wallet Balance</span><button class="eye-toggle" id="toggle-bal-btn" onclick="toggleBalanceVisibility()">HIDE</button></div>
@@ -184,7 +204,6 @@
     </div>
   </main>
 
-  <!-- Airtime, Data, Recharge Card, Airtime 2 Cash, Cable TV, Electricity, JAMB, Fund, History screens unchanged -->
   <main class="page-view" id="airtime-screen">
     <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="showScreen('services-screen')">← Back</button><div class="full-page-header" style="padding:0;">BUY AIRTIME</div></div>
     <div class="task-card">
@@ -370,99 +389,6 @@
     </div>
   </div>
 
-  <!-- Receipt, Campaign, Confirm, PIN modals preserved -->
-  <div class="receipt-modal-backdrop" id="receipt-modal">
-    <div class="receipt-modal-card">
-      <div class="receipt-top"><span class="receipt-brand">StrimPay Receipt</span><button type="button" class="receipt-close-btn" onclick="closeTransactionReceipt()">Close</button></div>
-      <div class="receipt-hero"><div class="receipt-amount" id="receipt-amount">₦0.00</div><div class="receipt-title" id="receipt-title">Transaction</div></div>
-      <div class="receipt-rows">
-        <div class="receipt-row"><span class="receipt-row-label">Details</span><span class="receipt-row-val" id="receipt-subtitle">—</span></div>
-        <div class="receipt-row"><span class="receipt-row-label">Type</span><span class="receipt-row-val" id="receipt-type">Debit</span></div>
-        <div class="receipt-row"><span class="receipt-row-label">Status</span><span class="receipt-row-val" id="receipt-status">Completed</span></div>
-        <div class="receipt-row"><span class="receipt-row-label">Reference</span><span class="receipt-row-val" id="receipt-ref">—</span></div>
-        <div class="receipt-row"><span class="receipt-row-label">Date & Time</span><span class="receipt-row-val" id="receipt-date">—</span></div>
-      </div>
-      <div class="receipt-actions">
-        <button type="button" class="secondary-action-btn" onclick="shareTransactionReceipt()">Share</button>
-        <button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="downloadTransactionReceiptPdf()">Download PDF</button>
-      </div>
-      <p id="receipt-status-msg" class="profile-status" style="text-align:center;"></p>
-    </div>
-  </div>
-
-  <div class="pin-modal-backdrop" id="campaign-withdraw-modal" style="align-items:center;">
-    <div class="confirm-modal-card">
-      <div class="confirm-modal-title">Withdraw to Main Wallet</div>
-      <div class="confirm-modal-sub">Move your available campaign rewards to your main wallet (minimum ₦500).</div>
-      <div class="crypto-estimate" style="margin-bottom:14px;">
-        <div class="crypto-estimate-row"><span>Available Rewards</span><strong class="crypto-estimate-equiv" id="campaign-modal-available">₦0.00</strong></div>
-        <div class="crypto-estimate-row"><span>Minimum Transfer</span><strong id="campaign-modal-min">₦500.00</strong></div>
-      </div>
-      <div class="form-group" style="margin-bottom:8px;">
-        <div class="form-label-row">
-          <label for="campaign-withdraw-amount">Amount (₦)</label>
-          <button type="button" class="section-link" id="campaign-use-max-btn" onclick="fillMaxCampaignWithdraw()">Use Max</button>
-        </div>
-        <input type="number" id="campaign-withdraw-amount" min="500" step="any" placeholder="Minimum ₦500">
-      </div>
-      <p id="campaign-withdraw-status" class="profile-status" style="text-align:center;"></p>
-      <div class="confirm-actions" style="margin-top:10px;">
-        <button type="button" class="secondary-action-btn" onclick="closeCampaignWithdrawModal()">Cancel</button>
-        <button type="button" class="full-action-btn" id="campaign-withdraw-btn" style="padding:12px 14px;" onclick="submitCampaignWithdraw()">WITHDRAW</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="pin-modal-backdrop" id="tx-confirm-modal" style="align-items:center;">
-    <div class="confirm-modal-card">
-      <div class="confirm-modal-title">Confirm Payment</div>
-      <div class="confirm-modal-sub">Please review your transaction details before continuing.</div>
-      <div class="confirm-brand-header" id="tx-confirm-brand"></div>
-      <div class="confirm-details-box">
-        <div class="confirm-detail-row" id="tx-confirm-row-1"><span class="confirm-detail-label" id="tx-confirm-label-1">Service</span><span class="confirm-detail-val" id="tx-confirm-val-1">—</span></div>
-        <div class="confirm-detail-row" id="tx-confirm-row-2"><span class="confirm-detail-label" id="tx-confirm-label-2">Details</span><span class="confirm-detail-val" id="tx-confirm-val-2">—</span></div>
-        <div class="confirm-detail-row" id="tx-confirm-row-3"><span class="confirm-detail-label" id="tx-confirm-label-3">Recipient address</span><span class="confirm-detail-val" id="tx-confirm-val-3">—</span></div>
-        <div class="confirm-detail-row" id="tx-confirm-row-4"><span class="confirm-detail-label" id="tx-confirm-label-4">Total Debit</span><span class="confirm-detail-val" id="tx-confirm-val-4" style="color:var(--cyan);font-size:15px;">₦0.00</span></div>
-      </div>
-      <div class="confirm-actions">
-        <button type="button" class="secondary-action-btn" onclick="cancelTxConfirm()">Cancel</button>
-        <button type="button" class="full-action-btn" style="padding:12px 14px;" onclick="proceedTxConfirm()">Confirm</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="pin-modal-backdrop" id="tx-pin-modal">
-    <div class="pin-modal-card">
-      <div class="pin-modal-head"><span class="pin-modal-title" id="tx-pin-modal-title">Authorize Transaction</span><button type="button" class="receipt-close-btn" onclick="closeTxPinModal()">Cancel</button></div>
-      <div class="pin-modal-summary"><div class="pin-modal-amount" id="tx-pin-modal-amount">₦0.00</div><div class="pin-modal-sub" id="tx-pin-modal-sub">Confirm payment</div></div>
-      <p style="font-size:12.5px;color:var(--muted);text-align:center;" id="tx-pin-modal-hint">Enter your 4-digit Transaction PIN, then tap Pay</p>
-      <div class="pin-modal-dots" id="tx-pin-modal-dots"></div>
-      <p id="tx-pin-modal-error" class="profile-status" style="text-align:center;margin-top:4px;"></p>
-      <div class="pin-modal-keypad">
-        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('1')">1</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress('2')">2</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress('3')">3</button>
-        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('4')">4</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress('5')">5</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress('6')">6</button>
-        <button type="button" class="pin-modal-key" onclick="txPinKeyPress('7')">7</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress('8')">8</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress('9')">9</button>
-        <button type="button" class="pin-modal-key" onclick="txPinKeyBack()">Del</button><button type="button" class="pin-modal-key" onclick="txPinKeyPress('0')">0</button><button type="button" class="pin-modal-key confirm" onclick="txPinKeySubmit()">Pay</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="pin-modal-backdrop" id="pin-toggle-modal">
-    <div class="pin-modal-card">
-      <div class="pin-modal-head"><span class="pin-modal-title" id="pin-toggle-modal-title">Verify Transaction PIN</span><button type="button" class="receipt-close-btn" onclick="closePinToggleModal()">Cancel</button></div>
-      <div class="pin-modal-summary"><div class="pin-modal-amount" id="pin-toggle-modal-action">Disable Transaction PIN</div><div class="pin-modal-sub" id="pin-toggle-modal-sub">Enter your 4-digit PIN to disable Transaction PIN</div></div>
-      <p style="font-size:12.5px;color:var(--muted);text-align:center;" id="pin-toggle-modal-hint">Tap your 4-digit PIN, then confirm</p>
-      <div class="pin-modal-dots" id="pin-toggle-modal-dots"></div>
-      <p id="pin-toggle-modal-error" class="profile-status" style="text-align:center;margin-top:4px;"></p>
-      <div class="pin-modal-keypad">
-        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('1')">1</button><button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('2')">2</button><button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('3')">3</button>
-        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('4')">4</button><button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('5')">5</button><button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('6')">6</button>
-        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('7')">7</button><button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('8')">8</button><button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('9')">9</button>
-        <button type="button" class="pin-modal-key" onclick="pinToggleKeyPress('0')">0</button><button type="button" class="pin-modal-key" onclick="pinToggleKeyBack()">Del</button><button type="button" class="pin-modal-key confirm" id="pin-toggle-confirm-btn" onclick="pinToggleSubmit()">Confirm</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Account & Security Panels -->
   <main class="page-view" id="account-screen">
     <section class="profile-hero-card">
@@ -486,145 +412,37 @@
 
     <div id="profile-hub-menu">
       <div class="profile-menu-list">
-        <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-account-details')"><div class="profile-menu-left"><div class="profile-menu-icon" style="background:rgba(0,210,255,0.14);color:#00d2ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="profile-menu-title">Account Details</div><div class="profile-menu-sub">Full name, username, contact and bank</div></div></div><div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div></button>
-        <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-profile-history')"><div class="profile-menu-left"><div class="profile-menu-icon" style="background:rgba(16,185,129,0.14);color:#10b981;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></div><div><div class="profile-menu-title">Transaction History</div><div class="profile-menu-sub">Permanent record of all wallet & bill activity</div></div></div><div class="profile-menu-right"><span class="count-pill" id="prof-tx-count-pill">0</span><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div></button>
         <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-security')"><div class="profile-menu-left"><div class="profile-menu-icon" style="background:rgba(245,158,11,0.14);color:#f59e0b;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div><div class="profile-menu-title">Security</div><div class="profile-menu-sub">Passcode, PIN, biometrics and email OTP</div></div></div><div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div></button>
-        <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-settings')"><div class="profile-menu-left"><div class="profile-menu-icon" style="background:rgba(168,85,247,0.14);color:#a855f7;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div><div><div class="profile-menu-title">Settings</div><div class="profile-menu-sub">Theme, balance privacy and lock</div></div></div><div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div></button>
-        <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-referrals')"><div class="profile-menu-left"><div class="profile-menu-icon" style="background:rgba(59,130,246,0.14);color:#3b82f6;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="profile-menu-title">Referrals & Campaign</div><div class="profile-menu-sub">Rewards balance, invite link and status</div></div></div><div class="profile-menu-right"><span class="count-pill" id="ref-count-pill">0 invited</span><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div></button>
-        <button type="button" class="profile-menu-item" onclick="showScreen('support-screen')"><div class="profile-menu-left"><div class="profile-menu-icon" style="background:rgba(20,184,166,0.14);color:#14b8a6;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><div class="profile-menu-title">Support</div><div class="profile-menu-sub">Chat with StrimPay admin</div></div></div><div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div></button>
-        <button type="button" class="profile-menu-item" onclick="openProfilePanel('panel-delete-account')"><div class="profile-menu-left"><div class="profile-menu-icon" style="background:rgba(239,68,68,0.14);color:#ef4444;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></div><div><div class="profile-menu-title" style="color:var(--red);">Delete Account</div><div class="profile-menu-sub">Permanently remove your profile</div></div></div><div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div></button>
         <button type="button" class="profile-menu-item" onclick="logoutUser()"><div class="profile-menu-left"><div class="profile-menu-icon" style="background:rgba(148,163,184,0.16);color:#cbd5e1;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div><div><div class="profile-menu-title">Log Out</div><div class="profile-menu-sub">Sign out of your session</div></div></div><div class="profile-menu-right"><svg class="chevron-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg></div></button>
       </div>
-    </div>
-
-    <div class="profile-panel" id="panel-account-details">
-      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button><div class="full-page-header" style="padding:0;">ACCOUNT DETAILS</div></div>
-      <div class="task-card">
-        <div class="form-group"><label>Full Name</label><input type="text" id="prof-edit-fullname"></div>
-        <div class="form-group"><label>Username</label><input type="text" id="prof-edit-username"></div>
-        <div class="form-group"><label>Phone Number</label><input type="tel" id="prof-edit-phone" readonly></div>
-        <div class="form-group"><label>Email Address</label><input type="email" id="prof-edit-email" readonly></div>
-        <div class="form-group"><label>Referred By</label><input type="text" id="prof-edit-referred-by" readonly placeholder="None"></div>
-        <div class="crypto-estimate" style="margin-bottom:14px;">
-          <div class="crypto-estimate-row"><span>Bank Name</span><strong id="prof-bank-name">Pending Provider</strong></div>
-          <div class="crypto-estimate-row"><span>Account Number</span><strong id="prof-virtual-acct">Not generated yet</strong></div>
-          <div class="crypto-estimate-row"><span>Account Name</span><strong id="prof-virtual-acct-name">StrimPay Wallet</strong></div>
-        </div>
-        <button type="button" class="full-action-btn" onclick="saveAccountDetails()">SAVE FULL NAME & USERNAME</button>
-        <p id="acct-details-status" class="profile-status"></p>
-      </div>
-    </div>
-
-    <div class="profile-panel" id="panel-profile-history">
-      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button><div class="full-page-header" style="padding:0;">TRANSACTION HISTORY</div></div>
-      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Every transaction is permanently recorded. Tap any item to view or download its receipt.</p>
-      <div id="profile-history-list"></div>
     </div>
 
     <div class="profile-panel" id="panel-security">
       <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button><div class="full-page-header" style="padding:0;">SECURITY</div></div>
       <div class="sec-card-list">
-        <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-password')"><div><div class="sec-row-title">Change password</div></div><svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-passcode')"><div><div class="sec-row-title">App Passcode</div><div class="sec-row-sub" id="sec-passcode-status-label">Not set</div></div><svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="sec-row-card" onclick="openProfilePanel('panel-security-pin')"><div><div class="sec-row-title">Transaction PIN</div><div class="sec-row-sub" id="sec-pin-status-label">Not set</div></div><svg class="sec-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg></button>
-        <div class="sec-row-card" style="cursor:default;"><div><div class="sec-row-title">Biometric Login</div><div class="sec-row-sub" id="sec-bio-login-sub">Face ID / Fingerprint</div></div><label class="toggle-switch"><input type="checkbox" id="toggle-bio-login" onchange="toggleBiometricPref('login', this.checked)"><span class="toggle-slider"></span></label></div>
-        <div class="sec-row-card" style="cursor:default;"><div><div class="sec-row-title">Biometric Transactions</div><div class="sec-row-sub">Use Face/Touch ID instead of PIN</div></div><label class="toggle-switch"><input type="checkbox" id="toggle-bio-tx" onchange="toggleBiometricPref('tx', this.checked)"><span class="toggle-slider"></span></label></div>
       </div>
-      <button type="button" class="secondary-action-btn" style="margin-top:16px;" onclick="lockApp('Manual Lock')">LOCK APP NOW</button>
-      <p id="security-hub-status" class="profile-status" style="text-align:center;"></p>
     </div>
 
     <div class="profile-panel" id="panel-security-pin">
       <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">TRANSACTION PIN</div></div>
-      <div class="sec-row-card" style="cursor:default;"><div><div class="sec-row-title">PIN Status</div><div class="sec-row-sub" id="pin-toggle-label">Not set</div></div><label class="toggle-switch"><input type="checkbox" id="toggle-pin-enabled" onchange="handlePinToggleClick(event)"><span class="toggle-slider"></span></label></div>
       <div class="sec-center-head"><h3>Set or Change Transaction PIN</h3><p>Enter your old PIN (if already set) and create a 4-digit PIN. Changing an existing PIN requires email OTP confirmation.</p></div>
       <input type="password" id="old-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Old PIN (if set)">
       <input type="password" id="new-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="New 4-Digit PIN">
       <input type="password" id="confirm-tx-pin" class="sec-pill-input" maxlength="4" inputmode="numeric" placeholder="Confirm PIN">
       <button type="button" class="sec-pill-btn" id="sec-pin-save-btn" onclick="updateTransactionPin()">Save PIN</button>
       <p id="pin-status" class="profile-status" style="text-align:center;"></p>
-      <div class="sec-forgot-wrap"><button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('pin')">Forgot PIN?</button></div>
     </div>
 
     <div class="profile-panel" id="panel-security-passcode">
       <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">APP PASSCODE</div></div>
-      <div class="sec-row-card" style="cursor:default;"><div><div class="sec-row-title">Passcode Status</div><div class="sec-row-sub" id="passcode-toggle-label">Not set</div></div><label class="toggle-switch"><input type="checkbox" id="toggle-passcode-enabled" onchange="toggleSecurityFlag('passcode', this.checked)"><span class="toggle-slider"></span></label></div>
       <div class="sec-center-head"><h3>Set or Change App Passcode</h3><p>Enter your old 6-digit passcode (if already set) and create a new one. Changing an existing passcode requires email OTP confirmation.</p></div>
       <input type="password" id="old-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Old Passcode (if set)">
       <input type="password" id="new-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="New 6-Digit Passcode">
       <input type="password" id="confirm-app-passcode" class="sec-pill-input" maxlength="6" inputmode="numeric" placeholder="Confirm Passcode">
       <button type="button" class="sec-pill-btn" id="sec-passcode-save-btn" onclick="updateAppLockPasscodeFromProfile()">Save Passcode</button>
       <p id="passcode-profile-status" class="profile-status" style="text-align:center;"></p>
-      <div class="sec-forgot-wrap"><button type="button" class="sec-forgot-btn" onclick="openSecurityOtpReset('passcode')">Forgot passcode?</button></div>
-    </div>
-
-    <div class="profile-panel" id="panel-security-password">
-      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">CHANGE PASSWORD</div></div>
-      <div class="sec-center-head"><h3>Change Account Password</h3><p>Enter your old password, then choose a new one (minimum 6 characters)</p></div>
-      <input type="password" id="sec-old-password" class="sec-pill-input" placeholder="Old Password">
-      <input type="password" id="sec-new-password" class="sec-pill-input" minlength="6" placeholder="New Password">
-      <input type="password" id="sec-confirm-password" class="sec-pill-input" minlength="6" placeholder="Confirm New Password">
-      <button type="button" class="sec-pill-btn" id="sec-password-btn" onclick="startAccountPasswordOtpFlow()">Update Password</button>
-      <p id="sec-password-status" class="profile-status" style="text-align:center;"></p>
-    </div>
-
-    <div class="profile-panel" id="panel-security-otp">
-      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="openProfilePanel('panel-security')">← Back</button><div class="full-page-header" style="padding:0;">EMAIL OTP RESET</div></div>
-      <div class="task-card">
-        <div class="form-group"><label>Select What to Reset</label><select id="otp-reset-target" onchange="syncOtpTargetFields()"><option value="both">Both 6-Digit Passcode & 4-Digit PIN</option><option value="passcode">6-Digit App Passcode Only</option><option value="pin">4-Digit Transaction PIN Only</option></select></div>
-        <button type="button" class="secondary-action-btn" onclick="sendSecurityEmailOtp()">SEND EMAIL OTP CODE</button>
-        <div class="otp-reset-box" id="otp-reset-box">
-          <div class="form-group"><label>Enter Email OTP Code</label><input type="text" id="otp-code-input" maxlength="8" inputmode="numeric"></div>
-          <div class="form-group" id="otp-new-passcode-group"><label>New 6-Digit Passcode</label><input type="password" id="otp-new-passcode" class="pin-entry" maxlength="6" inputmode="numeric"></div>
-          <div class="form-group" id="otp-new-pin-group"><label>New 4-Digit Transaction PIN</label><input type="password" id="otp-new-pin" class="pin-entry" maxlength="4" inputmode="numeric"></div>
-          <button type="button" class="full-action-btn" onclick="verifyOtpAndResetSecurity()">VERIFY OTP & SAVE</button>
-        </div>
-        <p id="security-otp-status" class="profile-status"></p>
-      </div>
-    </div>
-
-    <div class="profile-panel" id="panel-settings">
-      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button><div class="full-page-header" style="padding:0;">SETTINGS</div></div>
-      <div class="task-card">
-        <div class="setting-row"><div><div class="list-title">Light Mode Theme</div><div class="list-sub">Switch between dark and light</div></div><label class="toggle-switch"><input type="checkbox" id="setting-light-mode" onchange="setThemeMode(this.checked)"><span class="toggle-slider"></span></label></div>
-        <div class="setting-row"><div><div class="list-title">Hide Wallet Balance</div><div class="list-sub">Mask Naira balance on home</div></div><label class="toggle-switch"><input type="checkbox" id="setting-hide-balance" onchange="setBalanceHidden(this.checked)"><span class="toggle-slider"></span></label></div>
-        <div class="setting-row"><div><div class="list-title">4-Second Exit Lock</div><div class="list-sub">Passcode after leaving for 4s (only if enabled)</div></div><span class="count-pill">ACTIVE</span></div>
-        <div class="setting-row"><div><div class="list-title">Refresh App View</div><div class="list-sub">Reset screen state & sync account</div></div><button type="button" class="mini-icon-btn" onclick="clearStaleUiCache()">Reset</button></div>
-      </div>
-    </div>
-
-    <div class="profile-panel" id="panel-referrals">
-      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button><div class="full-page-header" style="padding:0;">REFERRAL CAMPAIGN</div></div>
-      <div class="campaign-hero-box">
-        <div class="campaign-bal-label">Campaign Rewards Balance</div>
-        <div class="campaign-bal-amount" id="campaign-available-balance">₦0.00</div>
-        <button type="button" class="bal-btn bal-btn-primary" style="width:100%;" onclick="openCampaignWithdrawModal()">WITHDRAW</button>
-      </div>
-      <div class="task-card">
-        <div class="welcome-bonus-box">
-          <div class="welcome-bonus-top"><span class="welcome-bonus-title">Your ₦50 Welcome Bonus</span><span class="status-pill-pending" id="welcome-bonus-badge">Locked</span></div>
-          <div class="welcome-bonus-sub" id="welcome-bonus-progress-text">Make minimum transactions of ₦500 in the app to unlock your bonus.</div>
-        </div>
-        <div class="campaign-perk-row"><div class="campaign-perk-card"><div class="campaign-perk-amt">5% Profit</div><div class="campaign-perk-title">Friend Invites</div><div class="campaign-perk-sub">Earn 5% of platform profit on completed orders</div></div></div>
-        <div class="referral-stat-grid">
-          <div class="referral-stat-box"><div class="referral-stat-num" id="referral-total-count">0</div><div class="referral-stat-lbl">Invited Friends</div></div>
-          <div class="referral-stat-box"><div class="referral-stat-num" id="referral-code-display">USER</div><div class="referral-stat-lbl">Your Invite Code</div></div>
-        </div>
-        <div class="crypto-estimate" style="margin-bottom:14px;"><div class="crypto-estimate-row"><span id="referral-link-text" style="word-break:break-all;color:var(--text-main);">https://strimpay.app/?ref=USER</span></div></div>
-        <button type="button" class="full-action-btn" onclick="copyReferralLink()">COPY REFERRAL LINK</button>
-        <p id="ref-copy-status" class="profile-status" style="text-align:center;"></p>
-      </div>
-      <div id="referral-invited-list"></div>
-    </div>
-
-    <div class="profile-panel" id="panel-delete-account">
-      <div class="subpage-topbar"><button type="button" class="back-icon-btn" onclick="closeProfilePanels()">← Back</button><div class="full-page-header" style="padding:0;color:var(--red);">DELETE ACCOUNT</div></div>
-      <div class="task-card">
-        <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Type DELETE below to confirm.</p>
-        <div class="form-group"><label>Type DELETE to confirm</label><input type="text" id="delete-confirm-input" placeholder="DELETE"></div>
-        <button type="button" class="full-action-btn" style="background:var(--red);" onclick="handleDeleteAccount()">PERMANENTLY DELETE ACCOUNT</button>
-        <p id="delete-account-status" class="profile-status" style="text-align:center;"></p>
-      </div>
     </div>
   </main>
 
@@ -641,38 +459,12 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Primary Navigation">
-    <button type="button" class="nav-item active" onclick="showScreen('home-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg><span>Home</span></button>
-    <button type="button" class="nav-item" onclick="showScreen('services-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Services</span></button>
-    <button type="button" class="nav-item" onclick="showScreen('gas-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.5C8.5 7 6 9.8 6 13.5a6 6 0 0 0 12 0C18 9.8 15.5 7 12 2.5z"/></svg><span>Buy Gas</span></button>
-    <button type="button" class="nav-item" onclick="showScreen('history-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>History</span></button>
-    <button type="button" class="nav-item" onclick="showScreen('account-screen', this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></button>
+    <button type="button" class="nav-item active" onclick="showScreen('home-screen', this)"><span>Home</span></button>
+    <button type="button" class="nav-item" onclick="showScreen('services-screen', this)"><span>Services</span></button>
+    <button type="button" class="nav-item" onclick="showScreen('gas-screen', this)"><span>Buy Gas</span></button>
+    <button type="button" class="nav-item" onclick="showScreen('history-screen', this)"><span>History</span></button>
+    <button type="button" class="nav-item" onclick="showScreen('account-screen', this)"><span>Profile</span></button>
   </nav>
-</div>
-
-<!-- Lock Overlay -->
-<div class="lock-overlay" id="lock-overlay">
-  <div class="lock-header"><button type="button" class="lock-back-btn" onclick="logoutUser()">← Back</button><span class="lock-badge" id="lock-reason-badge">Session Locked</span></div>
-  <div id="lock-keypad-view">
-    <div class="lock-title-wrap"><h2 class="lock-title" id="lock-title">Enter your passcode</h2><p class="lock-subtitle" id="lock-subtitle-text">Enter your 6 digit passcode</p></div>
-    <div class="lock-dots-container" id="lock-dots-container"></div>
-    <p class="lock-status-msg" id="lock-status"></p>
-    <div style="text-align:center;"><button type="button" class="lock-bio-btn" id="lock-bio-btn" onclick="unlockWithBiometrics()">Use Face / Touch ID</button></div>
-    <div class="lock-keypad">
-      <button type="button" class="lock-key" onclick="lockKeyPress('1')">1</button><button type="button" class="lock-key" onclick="lockKeyPress('2')">2</button><button type="button" class="lock-key" onclick="lockKeyPress('3')">3</button>
-      <button type="button" class="lock-key" onclick="lockKeyPress('4')">4</button><button type="button" class="lock-key" onclick="lockKeyPress('5')">5</button><button type="button" class="lock-key" onclick="lockKeyPress('6')">6</button>
-      <button type="button" class="lock-key" onclick="lockKeyPress('7')">7</button><button type="button" class="lock-key" onclick="lockKeyPress('8')">8</button><button type="button" class="lock-key" onclick="lockKeyPress('9')">9</button>
-      <button type="button" class="lock-key lock-key-back" onclick="lockKeyBack()">Del</button><button type="button" class="lock-key" onclick="lockKeyPress('0')">0</button><button type="button" class="lock-key lock-key-enter" onclick="lockKeySubmit()">OK</button>
-    </div>
-    <div class="lock-forgot"><button type="button" onclick="openLockForgotPasscode()">Forgot passcode?</button></div>
-  </div>
-  <form class="lock-reset-panel" id="lock-reset-panel" onsubmit="handleLockPasscodeReset(event)">
-    <div class="lock-title-wrap"><h2 class="lock-title" style="font-size:20px;">Reset 6-Digit Passcode</h2><p class="lock-subtitle" id="lock-reset-hint">Enter your new 6-digit passcode to receive an email OTP code.</p></div>
-    <div class="form-group"><label>New 6-Digit Passcode</label><input type="password" id="lock-reset-new-pin" class="pin-entry" maxlength="6" inputmode="numeric" required></div>
-    <div class="form-group"><label>Confirm New 6-Digit Passcode</label><input type="password" id="lock-reset-confirm-pin" class="pin-entry" maxlength="6" inputmode="numeric" required></div>
-    <button type="submit" id="lock-reset-submit-btn" class="full-action-btn">SET NEW PASSCODE</button>
-    <div class="auth-back-row"><button type="button" class="auth-link" onclick="closeLockForgotPasscode()">Back to Passcode Entry</button></div>
-    <p id="lock-reset-status" class="profile-status" style="text-align:center;"></p>
-  </form>
 </div>
 
 <script>
@@ -683,173 +475,381 @@ const sb = HAS_REAL_SUPABASE && window.supabase ? window.supabase.createClient(S
 
 const SECURITY_EDGE_FUNCTION = "set-security-pin";
 const RESOLVE_EMAIL_EDGE_FUNCTION = "resolve-login-email";
-const PASSWORD_RECOVERY_EDGE_FUNCTION = "password-recovery-otp"; // Pending your approval after inspecting existing functions
-const CAMPAIGN_EDGE_FUNCTION = "campaign-api";
-const SIGNUP_CHECK_EDGE_FUNCTION = "signup-check";
-
-const OTP_EXPIRY_SECONDS = 5 * 60;
+const PASSWORD_RECOVERY_EDGE_FUNCTION = "password-recovery-otp";
 const OTP_RESEND_COOLDOWN_SECONDS = 45;
-const AWAY_LOCK_MS = 4 * 1000;
-const IDLE_LOCK_MS = 5 * 60 * 1000;
-const PASSCODE_LENGTH = 6;
-const AWAY_STORAGE_KEY = "strimpay_left_app_at";
-const LOCKED_STORAGE_KEY = "strimpay_is_locked";
-const LAST_SCREEN_KEY = "strimpay_last_screen";
-const PENDING_SIGNUP_KEY = "strimpay_pending_signup";
-const PERMANENT_TX_PREFIX = "strimpay_permanent_tx_";
-const NGN_PER_USD = 1565;
-const GAS_NETWORK_FEE_NGN = 112;
-const WELCOME_BONUS_NGN = 50;
-const REFERRAL_QUALIFYING_SPEND_NGN = 500;
-const CAMPAIGN_MIN_WITHDRAW_NGN = 500;
+const BOOT_TIMEOUT_MS = 8000;
 const COIN_USD_RATES = { USDT: 1.00, ETH: 2150.00, BNB: 620.00, TRX: 0.16, TON: 3.40, SOL: 62.85, PI: 0.55 };
+const GAS_NETWORKS = {
+  USDT: ["TRC20 (Tron)", "BEP20 (BNB Chain)", "ERC20 (Ethereum)", "SOL (Solana)"],
+  ETH: ["ERC20 (Ethereum)", "Arbitrum", "Base"],
+  BNB: ["BEP20 (BNB Chain)"],
+  TRX: ["TRC20 (Tron)"],
+  TON: ["TON Mainnet"],
+  SOL: ["Solana Mainnet"],
+  PI: ["Pi Network"]
+};
 
-let currentUser = null, currentProfile = null, walletBalance = 0, campaignAvailableBalance = 0, selfQualifyingSpendNgn = 0, welcomeBonusClaimed = false, balanceHidden = false, inactivityTimer = null, awayTimeout = null, leftAppAt = null, isAppLocked = false, gasInputUnit = "NGN", loadedTransactions = [], activeReceiptTx = null, isLoadingProfile = false, pendingProfileUser = null, lockPasscode = "", lockIsCreating = false, intentionalLogout = false, openOnHome = false, signOutDebounceTimer = null, authChain = Promise.resolve(), forcingLocalSignOut = false, realtimeChannel = null, activeSyncToken = 0, isSubmittingSignup = false;
+let currentUser = null;
+let currentProfile = null;
+let walletBalance = 0;
+let bootCompleted = false;
+let bootTimeoutId = null;
+let pendingOtpFlow = null;
+let passwordOtpCooldownTimer = null;
+let forgotPasswordCooldownTimer = null;
+let forgotResolvedEmail = "";
+let isOtpRequestInFlight = false;
+let isOtpVerifyInFlight = false;
+let isForgotRequestInFlight = false;
+let isForgotResetInFlight = false;
 
-let pendingTxConfirmConfig = null, txPinSession = null, txPinBuffer = "", pinToggleSession = null, pinToggleBuffer = "";
-let pendingOtpFlow = null, passwordOtpCooldownTimer = null, isOtpRequestInFlight = false, isOtpVerifyInFlight = false;
-let forgotPasswordCooldownTimer = null, forgotResolvedEmail = "", isForgotRequestInFlight = false, isForgotResetInFlight = false;
-
-/* --- Keep all existing helpers from your source --- */
-function normalizePinValue(val) { return val == null ? "" : String(val).trim(); }
-function hasTransactionPinSet() { return Boolean(currentProfile && (currentProfile.has_tx_pin || normalizePinValue(currentProfile.transaction_pin))); }
-function escapeHtml(str) { return String(str == null ? "" : str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\u0022/g, "&quot;").replace(/'/g, "&#39;"); }
-function formatNaira(amount) { return "₦" + Number(amount || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-function setStatus(id, msg, color) { const el = document.getElementById(id); if (!el) return; el.style.color = color || "var(--cyan)"; el.innerText = msg; }
-function requireBackend(statusId) {
-  if (!sb) { if (statusId) setStatus(statusId, "Connection unavailable. Check your internet and try again.", "var(--red)"); return false; }
-  if (!currentUser || !currentUser.id) { if (statusId) setStatus(statusId, "Session expired. Please sign in again.", "var(--red)"); return false; }
-  return true;
+function escapeHtml(str) {
+  return String(str == null ? "" : str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
-function isNetworkLikeError(err) {
-  const msg = String((err && err.message) || err || "").toLowerCase();
-  return msg.includes("fetch") || msg.includes("network") || msg.includes("offline") || msg.includes("timeout") || msg.includes("failed to send");
+function formatNaira(amount) {
+  return "₦" + Number(amount || 0).toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function setStatus(id, msg, color) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.color = color || "var(--cyan)";
+  el.innerText = msg;
+}
+function setBootStatus(msg, showRetry) {
+  const el = document.getElementById("boot-splash-status");
+  const retryWrap = document.getElementById("boot-retry-wrap");
+  if (el) el.innerText = msg;
+  if (retryWrap) retryWrap.style.display = showRetry ? "flex" : "none";
+}
+function hideBootSplash() {
+  if (bootTimeoutId) { clearTimeout(bootTimeoutId); bootTimeoutId = null; }
+  bootCompleted = true;
+  const splash = document.getElementById("boot-splash");
+  if (splash) splash.style.display = "none";
+}
+function showAuthScreen(message) {
+  const mainApp = document.getElementById("main-app");
+  const authScreen = document.getElementById("auth-screen");
+  if (mainApp) mainApp.style.display = "none";
+  if (authScreen) authScreen.style.display = "flex";
+  if (message) setStatus("login-status", message, "var(--red)");
+  hideBootSplash();
+}
+function showMainApp() {
+  const authScreen = document.getElementById("auth-screen");
+  const mainApp = document.getElementById("main-app");
+  if (authScreen) authScreen.style.display = "none";
+  if (mainApp) mainApp.style.display = "block";
+  hideBootSplash();
+}
+function forceOpenAuthFromBoot() {
+  showAuthScreen("Session check timed out. Sign in to continue.");
+}
+function retryBootInitialization() {
+  setBootStatus("Retrying connection...", false);
+  bootApplication();
+}
+
+function switchAuthTab(tab) {
+  const isLogin = tab === "login";
+  document.getElementById("tab-login").classList.toggle("active", isLogin);
+  document.getElementById("tab-signup").classList.toggle("active", !isLogin);
+  document.getElementById("login-form").style.display = isLogin ? "block" : "none";
+  document.getElementById("signup-form").style.display = isLogin ? "none" : "block";
+}
+function showScreen(screenId, btnEl) {
+  document.querySelectorAll(".page-view").forEach(function (el) { el.classList.remove("active"); });
+  const target = document.getElementById(screenId);
+  if (target) target.classList.add("active");
+  if (btnEl) {
+    document.querySelectorAll(".nav-item").forEach(function (b) { b.classList.remove("active"); });
+    btnEl.classList.add("active");
+  }
+}
+function openProfilePanel(panelId) {
+  document.getElementById("profile-hub-menu").style.display = "none";
+  document.querySelectorAll(".profile-panel").forEach(function (p) { p.classList.remove("active"); });
+  const panel = document.getElementById(panelId);
+  if (panel) panel.classList.add("active");
+}
+function closeProfilePanels() {
+  document.querySelectorAll(".profile-panel").forEach(function (p) { p.classList.remove("active"); });
+  document.getElementById("profile-hub-menu").style.display = "block";
+}
+
+function renderCoinGrids() {
+  const grid = document.getElementById("home-coin-grid");
+  if (!grid) return;
+  grid.innerHTML = Object.keys(COIN_USD_RATES).map(function (sym) {
+    return '<button type="button" class="coin-chip" onclick="selectGasCoinFromHome(\'' + sym + '\')"><strong>' + escapeHtml(sym) + '</strong><span>$' + COIN_USD_RATES[sym].toFixed(2) + '</span></button>';
+  }).join("");
+}
+function selectGasCoinFromHome(sym) {
+  const sel = document.getElementById("gas-coin");
+  if (sel) sel.value = sym;
+  syncGasNetworks();
+  showScreen("gas-screen");
+}
+function syncGasNetworks() {
+  const coinEl = document.getElementById("gas-coin");
+  const netEl = document.getElementById("gas-network");
+  if (!coinEl || !netEl) return;
+  const nets = GAS_NETWORKS[coinEl.value] || ["Mainnet"];
+  netEl.innerHTML = nets.map(function (n) { return '<option value="' + escapeHtml(n) + '">' + escapeHtml(n) + '</option>'; }).join("");
+}
+function renderUserHeader() {
+  const email = (currentUser && currentUser.email) || "";
+  const handle = (currentProfile && currentProfile.username) || (email ? email.split("@")[0] : "username");
+  const fullName = (currentProfile && currentProfile.full_name) || handle;
+  const initials = String(fullName || "SP").trim().slice(0, 2).toUpperCase();
+  const avatar = document.getElementById("user-avatar");
+  const avatarLg = document.getElementById("profile-avatar-lg");
+  const displayName = document.getElementById("user-display-name");
+  const heroName = document.getElementById("profile-hero-fullname");
+  const heroHandle = document.getElementById("profile-hero-handle");
+  if (avatar) avatar.innerText = initials;
+  if (avatarLg) avatarLg.innerText = initials;
+  if (displayName) displayName.innerText = handle;
+  if (heroName) heroName.innerText = fullName;
+  if (heroHandle) heroHandle.innerText = "@" + handle;
+  const balEl = document.getElementById("wallet-balance");
+  if (balEl) balEl.innerText = formatNaira(walletBalance);
+}
+
+async function loadProfileAndBalance(user) {
+  if (!sb || !user) return;
+  try {
+    const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    if (data) {
+      currentProfile = data;
+      walletBalance = Number(data.wallet_balance || data.balance || 0);
+    }
+  } catch (_) {}
+  renderUserHeader();
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+  if (!sb) return setStatus("login-status", "Supabase client unavailable.", "var(--red)");
+  const btn = document.getElementById("login-submit-btn");
+  const rawId = ((document.getElementById("login-identifier") || {}).value || "").trim();
+  const password = ((document.getElementById("login-password") || {}).value || "");
+  if (!rawId || !password) return setStatus("login-status", "Enter your email/username and password.", "var(--red)");
+
+  btn.disabled = true;
+  btn.innerText = "SIGNING IN...";
+  setStatus("login-status", "Signing in...", "var(--cyan)");
+  try {
+    let email = rawId;
+    if (!rawId.includes("@")) {
+      const { data, error } = await sb.functions.invoke(RESOLVE_EMAIL_EDGE_FUNCTION, { body: { identifier: rawId } });
+      if (error || !data || !data.email) {
+        return setStatus("login-status", "Could not resolve username. Try your email address.", "var(--red)");
+      }
+      email = String(data.email).trim();
+    }
+    const { data: authData, error: authError } = await sb.auth.signInWithPassword({ email: email, password: password });
+    if (authError) {
+      return setStatus("login-status", authError.message || "Invalid credentials.", "var(--red)");
+    }
+    currentUser = authData.user;
+    await loadProfileAndBalance(currentUser);
+    showMainApp();
+  } catch (err) {
+    setStatus("login-status", (err && err.message) || "Sign in failed. Check your connection.", "var(--red)");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "SIGN IN TO WALLET";
+  }
+}
+
+async function handleSignup(event) {
+  event.preventDefault();
+  if (!sb) return setStatus("signup-status", "Supabase client unavailable.", "var(--red)");
+  const pw = document.getElementById("signup-password").value;
+  const cpw = document.getElementById("signup-confirm-password").value;
+  if (pw !== cpw) return setStatus("signup-status", "Passwords do not match.", "var(--red)");
+  const btn = document.getElementById("signup-submit-btn");
+  btn.disabled = true;
+  btn.innerText = "CREATING ACCOUNT...";
+  try {
+    const email = document.getElementById("signup-email").value.trim();
+    const username = document.getElementById("signup-username").value.trim();
+    const fullName = document.getElementById("signup-fullname").value.trim();
+    const phone = document.getElementById("signup-phone").value.trim();
+    const referredBy = document.getElementById("signup-referred-by").value.trim();
+    const { error } = await sb.auth.signUp({
+      email: email,
+      password: pw,
+      options: { data: { full_name: fullName, username: username, phone: phone, referred_by: referredBy } }
+    });
+    if (error) return setStatus("signup-status", error.message, "var(--red)");
+    setStatus("signup-status", "Account created. Check your email if verification is required, then sign in.", "var(--green)");
+  } finally {
+    btn.disabled = false;
+    btn.innerText = "CREATE NEW ACCOUNT";
+  }
+}
+
+async function logoutUser() {
+  try { if (sb) await sb.auth.signOut(); } catch (_) {}
+  currentUser = null;
+  currentProfile = null;
+  walletBalance = 0;
+  showAuthScreen("Signed out.");
+}
+
+function getRegisteredUserEmail() {
+  return ((currentProfile && currentProfile.email) || (currentUser && currentUser.email) || "").trim();
+}
+function hasTransactionPinSet() {
+  return Boolean(currentProfile && (currentProfile.has_tx_pin || currentProfile.transaction_pin));
 }
 
 async function invokeSetSecurityPin(payload) {
-  if (!requireBackend()) return { ok: false, error: "Sign in and network connection are required." };
+  if (!sb || !currentUser) return { ok: false, error: "Sign in required." };
   try {
-    await sb.auth.getSession();
-    await ensureProfileRow(currentUser, currentProfile);
     const { data, error } = await sb.functions.invoke(SECURITY_EDGE_FUNCTION, { body: payload });
-    if (error) {
-      let detail = isNetworkLikeError(error) ? "Network error. Check your connection and try again." : (error.message || "Unable to complete security request.");
-      try { if (error.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body && body.error) detail = body.error; } } catch (_) {}
-      return { ok: false, error: detail };
-    }
-    if (!data || data.ok !== true) return { ok: false, error: (data && data.error) || "Could not save security credentials." };
+    if (error) return { ok: false, error: error.message || "Security request failed." };
+    if (!data || data.ok !== true) return { ok: false, error: (data && data.error) || "Security request rejected." };
     return { ok: true, data: data };
   } catch (e) {
-    return { ok: false, error: isNetworkLikeError(e) ? "Network error. Check your connection and try again." : ((e && e.message) || "Security request failed.") };
+    return { ok: false, error: (e && e.message) || "Network error." };
   }
 }
-
 async function invokePasswordRecoveryOtp(payload) {
-  if (!sb) return { ok: false, error: "Connection unavailable. Check your internet and try again." };
+  if (!sb) return { ok: false, error: "Connection unavailable." };
   try {
     const { data, error } = await sb.functions.invoke(PASSWORD_RECOVERY_EDGE_FUNCTION, { body: payload });
-    if (error) {
-      let detail = isNetworkLikeError(error) ? "Network error. Check your connection and try again." : (error.message || "Recovery request failed.");
-      try { if (error.context && typeof error.context.json === "function") { const body = await error.context.json(); if (body && body.error) detail = body.error; } } catch (_) {}
-      return { ok: false, error: detail };
-    }
-    if (!data || data.ok !== true) return { ok: false, error: (data && data.error) || "Could not process password recovery request." };
+    if (error) return { ok: false, error: error.message || "Recovery request failed." };
+    if (!data || data.ok !== true) return { ok: false, error: (data && data.error) || "Recovery request rejected." };
     return { ok: true, data: data };
   } catch (e) {
-    return { ok: false, error: isNetworkLikeError(e) ? "Network error. Check your connection and try again." : ((e && e.message) || "Recovery request failed.") };
+    return { ok: false, error: (e && e.message) || "Network error." };
   }
 }
 
-/* --- Feature 1: Transaction PIN Change with Email OTP --- */
+/* Feature 1: Transaction PIN Change with Email OTP */
 async function updateTransactionPin() {
   if (isOtpRequestInFlight) return;
-  if (!requireBackend("pin-status")) return;
-
-  const oldPinEl = document.getElementById("old-tx-pin");
-  const newPinEl = document.getElementById("new-tx-pin");
-  const confirmPinEl = document.getElementById("confirm-tx-pin");
-  const saveBtn = document.getElementById("sec-pin-save-btn");
-
-  const oldPin = oldPinEl ? oldPinEl.value.trim() : "";
-  const newPin = newPinEl ? newPinEl.value.trim() : "";
-  const confirmPin = confirmPinEl ? confirmPinEl.value.trim() : "";
-  const alreadyHasPin = hasTransactionPinSet();
+  const oldPin = (document.getElementById("old-tx-pin").value || "").trim();
+  const newPin = (document.getElementById("new-tx-pin").value || "").trim();
+  const confirmPin = (document.getElementById("confirm-tx-pin").value || "").trim();
   const email = getRegisteredUserEmail();
-
   if (!/^\d{4}$/.test(newPin)) return setStatus("pin-status", "New PIN must be exactly 4 digits.", "var(--red)");
   if (newPin !== confirmPin) return setStatus("pin-status", "PINs do not match.", "var(--red)");
-  if (!email) return setStatus("pin-status", "No registered email found on this account.", "var(--red)");
+  if (!email) return setStatus("pin-status", "No registered email found.", "var(--red)");
+  if (hasTransactionPinSet() && !/^\d{4}$/.test(oldPin)) return setStatus("pin-status", "Enter your current 4-digit PIN.", "var(--red)");
 
-  if (alreadyHasPin) {
-    if (!/^\d{4}$/.test(oldPin)) return setStatus("pin-status", "Enter your current 4-digit PIN first.", "var(--red)");
-    if (oldPin === newPin) return setStatus("pin-status", "New PIN must be different from old PIN.", "var(--red)");
-  }
-
+  const btn = document.getElementById("sec-pin-save-btn");
   isOtpRequestInFlight = true;
-  if (saveBtn) { saveBtn.disabled = true; saveBtn.innerText = "Sending OTP..."; }
-  setStatus("pin-status", "Validating PIN & sending email OTP...", "var(--cyan)");
+  if (btn) { btn.disabled = true; btn.innerText = "Sending OTP..."; }
   try {
-    const otpRes = await invokeSetSecurityPin({
-      action: "request_tx_pin_otp",
-      old_tx_pin: alreadyHasPin ? oldPin : "",
-      new_tx_pin: newPin
-    });
-    if (!otpRes.ok) return setStatus("pin-status", otpRes.error || "Could not send OTP.", "var(--red)");
-    setStatus("pin-status", "OTP sent to " + email + ". Verify in the modal to update PIN.", "var(--cyan)");
+    const res = await invokeSetSecurityPin({ action: "request_tx_pin_otp", old_tx_pin: oldPin, new_tx_pin: newPin });
+    if (!res.ok) return setStatus("pin-status", res.error, "var(--red)");
     openOtpModalForFlow({ mode: "tx_pin", email: email, oldValue: oldPin, newValue: newPin });
   } finally {
     isOtpRequestInFlight = false;
-    if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = "Save PIN"; }
+    if (btn) { btn.disabled = false; btn.innerText = "Save PIN"; }
   }
 }
 
-/* --- Feature 2: App Passcode Change with Email OTP --- */
+/* Feature 2: App Passcode Change with Email OTP */
 async function updateAppLockPasscodeFromProfile() {
   if (isOtpRequestInFlight) return;
-  if (!requireBackend("passcode-profile-status")) return;
-
-  const oldPassEl = document.getElementById("old-app-passcode");
-  const newPassEl = document.getElementById("new-app-passcode");
-  const confirmPassEl = document.getElementById("confirm-app-passcode");
-  const saveBtn = document.getElementById("sec-passcode-save-btn");
-
-  const oldPass = oldPassEl ? oldPassEl.value.trim() : "";
-  const newPass = newPassEl ? newPassEl.value.trim() : "";
-  const confirmPass = confirmPassEl ? confirmPassEl.value.trim() : "";
-  const hasServerPasscode = Boolean(currentProfile && currentProfile.has_app_passcode) || Boolean(getScopedPasscode(currentUser));
+  const oldPass = (document.getElementById("old-app-passcode").value || "").trim();
+  const newPass = (document.getElementById("new-app-passcode").value || "").trim();
+  const confirmPass = (document.getElementById("confirm-app-passcode").value || "").trim();
   const email = getRegisteredUserEmail();
-
   if (!/^\d{6}$/.test(newPass)) return setStatus("passcode-profile-status", "Passcode must be exactly 6 digits.", "var(--red)");
   if (newPass !== confirmPass) return setStatus("passcode-profile-status", "Passcodes do not match.", "var(--red)");
-  if (!email) return setStatus("passcode-profile-status", "No registered email found on this account.", "var(--red)");
+  if (!email) return setStatus("passcode-profile-status", "No registered email found.", "var(--red)");
 
-  if (hasServerPasscode) {
-    if (!/^\d{6}$/.test(oldPass)) return setStatus("passcode-profile-status", "Enter your current 6-digit passcode first.", "var(--red)");
-    if (oldPass === newPass) return setStatus("passcode-profile-status", "New passcode must be different from old passcode.", "var(--red)");
-  }
-
+  const btn = document.getElementById("sec-passcode-save-btn");
   isOtpRequestInFlight = true;
-  if (saveBtn) { saveBtn.disabled = true; saveBtn.innerText = "Sending OTP..."; }
-  setStatus("passcode-profile-status", "Validating passcode & sending email OTP...", "var(--cyan)");
+  if (btn) { btn.disabled = true; btn.innerText = "Sending OTP..."; }
   try {
-    const otpRes = await invokeSetSecurityPin({
-      action: "request_app_passcode_otp",
-      old_app_passcode: hasServerPasscode ? oldPass : "",
-      new_app_passcode: newPass
-    });
-    if (!otpRes.ok) return setStatus("passcode-profile-status", otpRes.error || "Could not send OTP.", "var(--red)");
-    setStatus("passcode-profile-status", "OTP sent to " + email + ". Verify in the modal to update passcode.", "var(--cyan)");
+    const res = await invokeSetSecurityPin({ action: "request_app_passcode_otp", old_app_passcode: oldPass, new_app_passcode: newPass });
+    if (!res.ok) return setStatus("passcode-profile-status", res.error, "var(--red)");
     openOtpModalForFlow({ mode: "app_passcode", email: email, oldValue: oldPass, newValue: newPass });
   } finally {
     isOtpRequestInFlight = false;
-    if (saveBtn) { saveBtn.disabled = false; saveBtn.innerText = "Save Passcode"; }
+    if (btn) { btn.disabled = false; btn.innerText = "Save Passcode"; }
   }
 }
 
-/* --- Feature 3: Forgot Login Password with Email OTP Modal --- */
-function clearForgotPasswordCooldown() {
-  if (forgotPasswordCooldownTimer) { clearInterval(forgotPasswordCooldownTimer); forgotPasswordCooldownTimer = null; }
+/* OTP Modal Controls */
+function clearPasswordOtpCooldown() { if (passwordOtpCooldownTimer) { clearInterval(passwordOtpCooldownTimer); passwordOtpCooldownTimer = null; } }
+function startPasswordOtpCooldown(seconds) {
+  clearPasswordOtpCooldown();
+  const btn = document.getElementById("password-otp-resend-btn");
+  const timerEl = document.getElementById("password-otp-timer");
+  let remaining = Math.max(0, Number(seconds || OTP_RESEND_COOLDOWN_SECONDS));
+  function tick() {
+    if (btn) btn.disabled = remaining > 0 || isOtpRequestInFlight || isOtpVerifyInFlight;
+    if (timerEl) timerEl.innerText = remaining > 0 ? ("Resend available in " + remaining + "s (expires in 5m)") : "Code expires in 5 minutes — Resend OTP";
+    if (remaining <= 0) clearPasswordOtpCooldown();
+    remaining -= 1;
+  }
+  tick();
+  passwordOtpCooldownTimer = setInterval(tick, 1000);
 }
+function closePasswordOtpModal() {
+  if (isOtpVerifyInFlight) return;
+  clearPasswordOtpCooldown();
+  pendingOtpFlow = null;
+  document.getElementById("password-otp-modal").classList.remove("active");
+}
+function openOtpModalForFlow(flow) {
+  pendingOtpFlow = flow;
+  document.getElementById("otp-modal-title").innerText = flow.mode === "tx_pin" ? "Confirm Transaction PIN Change" : "Confirm App Passcode Change";
+  document.getElementById("password-otp-sub").innerText = "Enter the 6-digit OTP sent to " + flow.email + " (expires in 5 minutes).";
+  document.getElementById("password-otp-input").value = "";
+  setStatus("password-otp-modal-status", "OTP sent to " + flow.email + ".", "var(--green)");
+  document.getElementById("password-otp-modal").classList.add("active");
+  startPasswordOtpCooldown(OTP_RESEND_COOLDOWN_SECONDS);
+}
+async function resendOtpModal() {
+  if (!pendingOtpFlow || isOtpRequestInFlight || isOtpVerifyInFlight) return;
+  isOtpRequestInFlight = true;
+  try {
+    const body = pendingOtpFlow.mode === "tx_pin"
+      ? { action: "request_tx_pin_otp", old_tx_pin: pendingOtpFlow.oldValue, new_tx_pin: pendingOtpFlow.newValue }
+      : { action: "request_app_passcode_otp", old_app_passcode: pendingOtpFlow.oldValue, new_app_passcode: pendingOtpFlow.newValue };
+    const res = await invokeSetSecurityPin(body);
+    if (!res.ok) return setStatus("password-otp-modal-status", res.error, "var(--red)");
+    setStatus("password-otp-modal-status", "New OTP sent.", "var(--green)");
+    startPasswordOtpCooldown(OTP_RESEND_COOLDOWN_SECONDS);
+  } finally {
+    isOtpRequestInFlight = false;
+  }
+}
+async function verifyOtpModalAction() {
+  if (!pendingOtpFlow || isOtpVerifyInFlight) return;
+  const otp = (document.getElementById("password-otp-input").value || "").trim();
+  if (!/^\d{6}$/.test(otp)) return setStatus("password-otp-modal-status", "Enter the 6-digit OTP code.", "var(--red)");
+  isOtpVerifyInFlight = true;
+  const btn = document.getElementById("password-otp-verify-btn");
+  if (btn) { btn.disabled = true; btn.innerText = "Verifying..."; }
+  try {
+    const flow = pendingOtpFlow;
+    const body = flow.mode === "tx_pin"
+      ? { action: "verify_tx_pin_otp", otp: otp, new_tx_pin: flow.newValue }
+      : { action: "verify_app_passcode_otp", otp: otp, new_app_passcode: flow.newValue };
+    const res = await invokeSetSecurityPin(body);
+    if (!res.ok) return setStatus("password-otp-modal-status", res.error, "var(--red)");
+    isOtpVerifyInFlight = false;
+    closePasswordOtpModal();
+    if (flow.mode === "tx_pin") setStatus("pin-status", "Transaction PIN updated after OTP verification.", "var(--green)");
+    else setStatus("passcode-profile-status", "App Passcode updated after OTP verification.", "var(--green)");
+  } finally {
+    isOtpVerifyInFlight = false;
+    if (btn) { btn.disabled = false; btn.innerText = "Verify & Update"; }
+  }
+}
+
+/* Feature 3: Forgot Password OTP Modal */
+function clearForgotPasswordCooldown() { if (forgotPasswordCooldownTimer) { clearInterval(forgotPasswordCooldownTimer); forgotPasswordCooldownTimer = null; } }
 function startForgotPasswordCooldown(seconds) {
   clearForgotPasswordCooldown();
   const btn = document.getElementById("forgot-otp-resend-btn");
@@ -866,57 +866,35 @@ function startForgotPasswordCooldown(seconds) {
 }
 function openForgotPasswordModal() {
   forgotResolvedEmail = "";
-  const idInput = document.getElementById("forgot-modal-identifier");
-  const loginId = (document.getElementById("login-identifier") || {}).value || "";
-  if (idInput) idInput.value = loginId.trim();
-  const otpInput = document.getElementById("forgot-modal-otp-input"); if (otpInput) otpInput.value = "";
-  const p1 = document.getElementById("forgot-modal-new-password"); if (p1) p1.value = "";
-  const p2 = document.getElementById("forgot-modal-confirm-password"); if (p2) p2.value = "";
   document.getElementById("forgot-otp-email-step").style.display = "block";
   document.getElementById("forgot-otp-verify-step").style.display = "none";
   setStatus("forgot-modal-status", "", "var(--red)");
   document.getElementById("forgot-password-otp-modal").classList.add("active");
-  document.body.style.overflow = "hidden";
-  if (idInput) setTimeout(function () { idInput.focus(); }, 60);
 }
 function closeForgotPasswordModal() {
   clearForgotPasswordCooldown();
-  isForgotRequestInFlight = false;
-  isForgotResetInFlight = false;
-  const modal = document.getElementById("forgot-password-otp-modal");
-  if (modal) modal.classList.remove("active");
-  if (!isAppLocked && !pendingOtpFlow) document.body.style.overflow = "";
-}
-async function resolveRecoveryEmail(identifier) {
-  const clean = String(identifier || "").trim();
-  if (!clean) return "";
-  if (clean.includes("@")) return clean.toLowerCase();
-  if (!sb) return "";
-  try {
-    const { data, error } = await sb.functions.invoke(RESOLVE_EMAIL_EDGE_FUNCTION, { body: { identifier: clean } });
-    if (!error && data && data.ok && data.email) return String(data.email).trim().toLowerCase();
-  } catch (_) {}
-  return "";
+  document.getElementById("forgot-password-otp-modal").classList.remove("active");
 }
 async function sendForgotPasswordOtp() {
   if (isForgotRequestInFlight) return;
-  if (!sb) return setStatus("forgot-modal-status", "Connection unavailable. Check your internet.", "var(--red)");
-  const identifier = ((document.getElementById("forgot-modal-identifier") || {}).value || "").trim();
+  const identifier = (document.getElementById("forgot-modal-identifier").value || "").trim();
   if (!identifier) return setStatus("forgot-modal-status", "Enter your registered email or username.", "var(--red)");
-
-  const btn = document.getElementById("forgot-send-otp-btn");
   isForgotRequestInFlight = true;
+  const btn = document.getElementById("forgot-send-otp-btn");
   if (btn) { btn.disabled = true; btn.innerText = "Sending OTP..."; }
-  setStatus("forgot-modal-status", "Sending recovery OTP...", "var(--cyan)");
   try {
-    const email = await resolveRecoveryEmail(identifier);
-    if (!email) return setStatus("forgot-modal-status", "Enter a valid registered email address.", "var(--red)");
+    let email = identifier.includes("@") ? identifier.toLowerCase() : "";
+    if (!email && sb) {
+      const { data } = await sb.functions.invoke(RESOLVE_EMAIL_EDGE_FUNCTION, { body: { identifier: identifier } });
+      if (data && data.email) email = String(data.email).trim().toLowerCase();
+    }
+    if (!email) return setStatus("forgot-modal-status", "Enter a valid registered email.", "var(--red)");
     const res = await invokePasswordRecoveryOtp({ action: "request_recovery_otp", email: email });
-    if (!res.ok) return setStatus("forgot-modal-status", res.error || "Could not send recovery OTP.", "var(--red)");
+    if (!res.ok) return setStatus("forgot-modal-status", res.error, "var(--red)");
     forgotResolvedEmail = email;
     document.getElementById("forgot-otp-verify-step").style.display = "block";
     document.getElementById("forgot-otp-modal-sub").innerText = "Recovery OTP sent to " + email + " (expires in 5 minutes).";
-    setStatus("forgot-modal-status", (res.data && res.data.message) || ("OTP sent to " + email + "."), "var(--green)");
+    setStatus("forgot-modal-status", "OTP sent.", "var(--green)");
     startForgotPasswordCooldown(OTP_RESEND_COOLDOWN_SECONDS);
   } finally {
     isForgotRequestInFlight = false;
@@ -924,49 +902,35 @@ async function sendForgotPasswordOtp() {
   }
 }
 async function resendForgotPasswordOtp() {
-  if (isForgotRequestInFlight || !forgotResolvedEmail) return;
-  const resendBtn = document.getElementById("forgot-otp-resend-btn");
+  if (!forgotResolvedEmail || isForgotRequestInFlight) return;
   isForgotRequestInFlight = true;
-  if (resendBtn) resendBtn.disabled = true;
-  setStatus("forgot-modal-status", "Resending recovery OTP...", "var(--cyan)");
   try {
     const res = await invokePasswordRecoveryOtp({ action: "request_recovery_otp", email: forgotResolvedEmail });
-    if (!res.ok) return setStatus("forgot-modal-status", res.error || "Could not resend OTP.", "var(--red)");
-    setStatus("forgot-modal-status", "New OTP sent to " + forgotResolvedEmail + ".", "var(--green)");
+    if (!res.ok) return setStatus("forgot-modal-status", res.error, "var(--red)");
+    setStatus("forgot-modal-status", "New OTP sent.", "var(--green)");
     startForgotPasswordCooldown(OTP_RESEND_COOLDOWN_SECONDS);
   } finally {
     isForgotRequestInFlight = false;
-    if (resendBtn) resendBtn.disabled = false;
   }
 }
 async function submitForgotPasswordOtpReset() {
   if (isForgotResetInFlight) return;
-  if (!sb) return setStatus("forgot-modal-status", "Connection unavailable. Check your internet.", "var(--red)");
-  const otp = ((document.getElementById("forgot-modal-otp-input") || {}).value || "").trim();
-  const newPassword = (document.getElementById("forgot-modal-new-password") || {}).value || "";
-  const confirmPassword = (document.getElementById("forgot-modal-confirm-password") || {}).value || "";
-
-  if (!forgotResolvedEmail) return setStatus("forgot-modal-status", "Request a recovery OTP first.", "var(--red)");
-  if (!/^\d{6}$/.test(otp)) return setStatus("forgot-modal-status", "Enter the 6-digit email OTP code.", "var(--red)");
-  if (newPassword.length < 6) return setStatus("forgot-modal-status", "New password must be at least 6 characters.", "var(--red)");
-  if (newPassword !== confirmPassword) return setStatus("forgot-modal-status", "Passwords do not match.", "var(--red)");
-
-  const btn = document.getElementById("forgot-reset-password-btn");
+  const otp = (document.getElementById("forgot-modal-otp-input").value || "").trim();
+  const p1 = document.getElementById("forgot-modal-new-password").value || "";
+  const p2 = document.getElementById("forgot-modal-confirm-password").value || "";
+  if (!forgotResolvedEmail) return setStatus("forgot-modal-status", "Request an OTP first.", "var(--red)");
+  if (!/^\d{6}$/.test(otp)) return setStatus("forgot-modal-status", "Enter the 6-digit OTP.", "var(--red)");
+  if (p1.length < 6) return setStatus("forgot-modal-status", "Password must be at least 6 characters.", "var(--red)");
+  if (p1 !== p2) return setStatus("forgot-modal-status", "Passwords do not match.", "var(--red)");
   isForgotResetInFlight = true;
-  if (btn) { btn.disabled = true; btn.innerText = "Verifying & Resetting..."; }
-  setStatus("forgot-modal-status", "Verifying OTP & updating password...", "var(--cyan)");
+  const btn = document.getElementById("forgot-reset-password-btn");
+  if (btn) { btn.disabled = true; btn.innerText = "Resetting..."; }
   try {
-    const res = await invokePasswordRecoveryOtp({
-      action: "verify_recovery_otp",
-      email: forgotResolvedEmail,
-      otp: otp,
-      new_password: newPassword
-    });
-    if (!res.ok) return setStatus("forgot-modal-status", res.error || "Invalid or expired OTP.", "var(--red)");
-    const loginId = document.getElementById("login-identifier");
-    if (loginId) loginId.value = forgotResolvedEmail;
+    const res = await invokePasswordRecoveryOtp({ action: "verify_recovery_otp", email: forgotResolvedEmail, otp: otp, new_password: p1 });
+    if (!res.ok) return setStatus("forgot-modal-status", res.error, "var(--red)");
     closeForgotPasswordModal();
     switchAuthTab("login");
+    document.getElementById("login-identifier").value = forgotResolvedEmail;
     setStatus("login-status", "Password reset successful. Sign in with your new password.", "var(--green)");
   } finally {
     isForgotResetInFlight = false;
@@ -974,134 +938,54 @@ async function submitForgotPasswordOtpReset() {
   }
 }
 
-/* --- Authenticated OTP Modal (Features 1, 2 & Password Change) --- */
-function getRegisteredUserEmail() { return ((currentProfile && currentProfile.email) || (currentUser && currentUser.email) || "").trim(); }
-function clearPasswordOtpCooldown() { if (passwordOtpCooldownTimer) { clearInterval(passwordOtpCooldownTimer); passwordOtpCooldownTimer = null; } }
-function startPasswordOtpCooldown(seconds) {
-  clearPasswordOtpCooldown();
-  const btn = document.getElementById("password-otp-resend-btn"), timerEl = document.getElementById("password-otp-timer");
-  let remaining = Math.max(0, Number(seconds || OTP_RESEND_COOLDOWN_SECONDS));
-  function tick() {
-    if (btn) btn.disabled = remaining > 0 || isOtpRequestInFlight || isOtpVerifyInFlight;
-    if (timerEl) timerEl.innerText = remaining > 0 ? ("Resend available in " + remaining + "s (expires in 5m)") : "Code expires in 5 minutes — Resend OTP";
-    if (remaining <= 0) clearPasswordOtpCooldown();
-    remaining -= 1;
-  }
-  tick();
-  passwordOtpCooldownTimer = setInterval(tick, 1000);
-}
-function closePasswordOtpModal() {
-  if (isOtpVerifyInFlight) return;
-  clearPasswordOtpCooldown(); pendingOtpFlow = null;
-  const modal = document.getElementById("password-otp-modal"); if (modal) modal.classList.remove("active");
-  if (!isAppLocked) document.body.style.overflow = "";
-  const input = document.getElementById("password-otp-input"); if (input) input.value = "";
-  setStatus("password-otp-modal-status", "", "var(--red)");
-}
-function openOtpModalForFlow(flow) {
-  pendingOtpFlow = flow;
-  const titleEl = document.getElementById("otp-modal-title");
-  const subEl = document.getElementById("password-otp-sub");
-  const verifyBtn = document.getElementById("password-otp-verify-btn");
-  const otpInput = document.getElementById("password-otp-input");
-  if (flow.mode === "tx_pin") {
-    if (titleEl) titleEl.innerText = "Confirm Transaction PIN Change";
-    if (subEl) subEl.innerText = "Enter the 6-digit OTP sent to " + flow.email + " (expires in 5 minutes).";
-    if (verifyBtn) verifyBtn.innerText = "Verify & Save PIN";
-  } else if (flow.mode === "app_passcode") {
-    if (titleEl) titleEl.innerText = "Confirm App Passcode Change";
-    if (subEl) subEl.innerText = "Enter the 6-digit OTP sent to " + flow.email + " (expires in 5 minutes).";
-    if (verifyBtn) verifyBtn.innerText = "Verify & Save Passcode";
-  } else {
-    if (titleEl) titleEl.innerText = "Verify Email OTP";
-    if (subEl) subEl.innerText = "Enter the 6-digit OTP sent to " + flow.email + " (expires in 5 minutes).";
-    if (verifyBtn) verifyBtn.innerText = "Verify & Update";
-  }
-  if (otpInput) otpInput.value = "";
-  setStatus("password-otp-modal-status", "OTP sent to " + flow.email + ".", "var(--green)");
-  document.getElementById("password-otp-modal").classList.add("active");
-  document.body.style.overflow = "hidden";
-  startPasswordOtpCooldown(OTP_RESEND_COOLDOWN_SECONDS);
-  if (otpInput) setTimeout(function () { otpInput.focus(); }, 60);
-}
-async function resendOtpModal() {
-  if (!pendingOtpFlow || isOtpRequestInFlight || isOtpVerifyInFlight) return;
-  isOtpRequestInFlight = true;
-  const resendBtn = document.getElementById("password-otp-resend-btn");
-  if (resendBtn) resendBtn.disabled = true;
-  setStatus("password-otp-modal-status", "Resending OTP...", "var(--cyan)");
-  try {
-    let otpRes = null;
-    if (pendingOtpFlow.mode === "tx_pin") {
-      otpRes = await invokeSetSecurityPin({ action: "request_tx_pin_otp", old_tx_pin: pendingOtpFlow.oldValue, new_tx_pin: pendingOtpFlow.newValue });
-    } else if (pendingOtpFlow.mode === "app_passcode") {
-      otpRes = await invokeSetSecurityPin({ action: "request_app_passcode_otp", old_app_passcode: pendingOtpFlow.oldValue, new_app_passcode: pendingOtpFlow.newValue });
-    } else {
-      otpRes = await invokeSetSecurityPin({ action: "request_password_otp", old_password: pendingOtpFlow.oldValue, new_password: pendingOtpFlow.newValue });
-    }
-    if (!otpRes.ok) return setStatus("password-otp-modal-status", otpRes.error || "Could not resend OTP.", "var(--red)");
-    setStatus("password-otp-modal-status", "New OTP sent to " + pendingOtpFlow.email + ".", "var(--green)");
-    startPasswordOtpCooldown(OTP_RESEND_COOLDOWN_SECONDS);
-  } finally {
-    isOtpRequestInFlight = false;
-    if (resendBtn) resendBtn.disabled = false;
-  }
-}
-async function verifyOtpModalAction() {
-  if (!pendingOtpFlow || isOtpVerifyInFlight) return;
-  if (!requireBackend("password-otp-modal-status")) return;
-  const otp = ((document.getElementById("password-otp-input") || {}).value || "").trim();
-  const verifyBtn = document.getElementById("password-otp-verify-btn");
-  const cancelBtn = document.getElementById("password-otp-cancel-btn");
-  if (!/^\d{6}$/.test(otp)) return setStatus("password-otp-modal-status", "Enter the 6-digit OTP code sent to your email.", "var(--red)");
+async function bootApplication() {
+  renderCoinGrids();
+  syncGasNetworks();
 
-  isOtpVerifyInFlight = true;
-  if (verifyBtn) { verifyBtn.disabled = true; verifyBtn.innerText = "Verifying..."; }
-  if (cancelBtn) cancelBtn.disabled = true;
-  const flow = pendingOtpFlow;
+  if (bootTimeoutId) clearTimeout(bootTimeoutId);
+  bootTimeoutId = setTimeout(function () {
+    if (!bootCompleted) {
+      setBootStatus("Taking longer than expected...", true);
+    }
+  }, BOOT_TIMEOUT_MS);
+
+  if (!sb) {
+    showAuthScreen("Offline mode: sign in once connected.");
+    return;
+  }
+
   try {
-    if (flow.mode === "tx_pin") {
-      setStatus("password-otp-modal-status", "Verifying OTP & updating Transaction PIN...", "var(--cyan)");
-      const fnRes = await invokeSetSecurityPin({ action: "verify_tx_pin_otp", otp: otp, new_tx_pin: flow.newValue });
-      if (!fnRes.ok) return setStatus("password-otp-modal-status", fnRes.error || "Invalid or expired OTP.", "var(--red)");
-      ["old-tx-pin", "new-tx-pin", "confirm-tx-pin"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
-      setScopedSecurityFlag("pin", true, currentUser);
-      if (currentProfile) { currentProfile.has_tx_pin = true; currentProfile.transaction_pin_enabled = true; persistProfile(currentProfile); }
-      syncSecurityHubUI();
-      isOtpVerifyInFlight = false;
-      closePasswordOtpModal();
-      setStatus("pin-status", "Transaction PIN updated successfully after OTP verification.", "var(--green)");
+    const { data, error } = await sb.auth.getSession();
+    if (error) {
+      showAuthScreen("Could not restore session. Please sign in.");
       return;
     }
-    if (flow.mode === "app_passcode") {
-      setStatus("password-otp-modal-status", "Verifying OTP & updating App Passcode...", "var(--cyan)");
-      const fnRes = await invokeSetSecurityPin({ action: "verify_app_passcode_otp", otp: otp, new_app_passcode: flow.newValue });
-      if (!fnRes.ok) return setStatus("password-otp-modal-status", fnRes.error || "Invalid or expired OTP.", "var(--red)");
-      setScopedPasscode(flow.newValue, currentUser);
-      setScopedSecurityFlag("passcode", true, currentUser);
-      if (currentProfile) { currentProfile.has_app_passcode = true; currentProfile.app_passcode_enabled = true; persistProfile(currentProfile); }
-      ["old-app-passcode", "new-app-passcode", "confirm-app-passcode", "lock-reset-new-pin", "lock-reset-confirm-pin"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
-      syncSecurityHubUI();
-      isOtpVerifyInFlight = false;
-      closePasswordOtpModal();
-      closeLockForgotPasscode();
-      if (isAppLocked) unlockAppSuccess();
-      setStatus("passcode-profile-status", "App Passcode updated successfully after OTP verification.", "var(--green)");
-      return;
+    if (data && data.session && data.session.user) {
+      currentUser = data.session.user;
+      await loadProfileAndBalance(currentUser);
+      showMainApp();
+    } else {
+      showAuthScreen();
     }
-    setStatus("password-otp-modal-status", "Verifying OTP & updating password...", "var(--cyan)");
-    const fnRes = await invokeSetSecurityPin({ action: "verify_password_otp", otp: otp, new_password: flow.newValue });
-    if (!fnRes.ok) return setStatus("password-otp-modal-status", fnRes.error || "Invalid or expired OTP.", "var(--red)");
-    ["sec-old-password", "sec-new-password", "sec-confirm-password"].forEach(function (id) { const el = document.getElementById(id); if (el) el.value = ""; });
-    isOtpVerifyInFlight = false;
-    closePasswordOtpModal();
-    setStatus("sec-password-status", "Password updated successfully.", "var(--green)");
-  } finally {
-    isOtpVerifyInFlight = false;
-    if (verifyBtn) { verifyBtn.disabled = false; verifyBtn.innerText = "Verify & Update"; }
-    if (cancelBtn) cancelBtn.disabled = false;
+  } catch (err) {
+    setBootStatus("Connection error while checking session.", true);
   }
 }
+
+if (sb && sb.auth && typeof sb.auth.onAuthStateChange === "function") {
+  sb.auth.onAuthStateChange(function (event, session) {
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
+      currentProfile = null;
+      showAuthScreen();
+    } else if (session && session.user) {
+      currentUser = session.user;
+      loadProfileAndBalance(currentUser).then(showMainApp).catch(showMainApp);
+    }
+  });
+}
+
+window.addEventListener("DOMContentLoaded", bootApplication);
 </script>
 </body>
 </html>
